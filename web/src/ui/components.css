@@ -239,7 +239,7 @@
   .menu-sep { height: 1px; margin: 8px 12px; background: var(--line); }
   .menu-h { padding: 8px 12px 4px; font-size: var(--t-label); color: var(--ink3); font-weight: 500; }
 
-  .toasts { position: absolute; left: 0; right: 0; top: 12px; margin: 0 auto; width: min(calc(100% - 24px), 380px); pointer-events: none; }
+  .toasts { position: absolute; left: 0; right: 0; top: max(12px, env(safe-area-inset-top)); margin: 0 auto; width: min(calc(100% - 24px), 380px); pointer-events: none; }
   .host[data-scope="frame"] > .layer .toasts { top: 56px; }
   .toast { position: absolute; left: 0; right: 0; top: 0; pointer-events: auto; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 12px 12px 12px 16px; border-radius: 22px; background: var(--s2); border: 1px solid var(--line); touch-action: none; user-select: none; }
   .toast .txt { flex: 1; min-width: 0; padding: 8px 0; }

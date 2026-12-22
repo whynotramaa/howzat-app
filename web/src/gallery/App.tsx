@@ -19,11 +19,14 @@ const GROUPS: { name: string; pages: Page[] }[] = [
 ];
 const PAGES = GROUPS.flatMap((g) => g.pages); const hash = () => location.hash.slice(1).split("/")[0] || "colour";
 const saved = (k: string, d: string) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } }; const keep = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private window */ } };
+type Mode = "lights" | "day"; const HOSTED: Record<string, Mode> = { dark: "lights", light: "day" };
 
 export function App() {
-  const [id, setId] = useState(hash); const [mode, setMode] = useState(() => saved("ds-mode", "lights") as "lights" | "day"); const [accent, setAccent] = useState(() => saved("ds-accent", "amber")); const [cmd, setCmd] = useState(false); const [menu, setMenu] = useState(false);
+  const [id, setId] = useState(hash); const [mode, setMode] = useState(() => saved("ds-mode", HOSTED[document.documentElement.dataset.theme ?? ""] ?? "lights") as Mode); const [accent, setAccent] = useState(() => saved("ds-accent", "amber")); const [cmd, setCmd] = useState(false); const [menu, setMenu] = useState(false);
   useEffect(() => { const f = () => { setId(hash()); scrollTo(0, 0); }; addEventListener("hashchange", f); const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key === "k") { e.preventDefault(); setCmd((x) => !x); } }; addEventListener("keydown", k); return () => { removeEventListener("hashchange", f); removeEventListener("keydown", k); }; }, []);
   useLayoutEffect(() => { const r = document.documentElement; r.dataset.theme = mode; r.removeAttribute("style"); if (accent.startsWith("#")) Object.entries(U.accentVars({ hex: accent })).forEach(([k, v]) => r.style.setProperty(k, v)); else r.dataset.accent = accent; keep("ds-mode", mode); keep("ds-accent", accent); document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getComputedStyle(r).getPropertyValue("--canvas")); }, [mode, accent]);
+  // A page that hosts this one may write its own "light" or "dark" on the root.
+  useEffect(() => { const r = document.documentElement; const o = new MutationObserver(() => { const m = HOSTED[r.dataset.theme ?? ""]; if (m) { r.dataset.theme = m; setMode(m); } }); o.observe(r, { attributes: true, attributeFilter: ["data-theme"] }); return () => o.disconnect(); }, []);
   const page = PAGES.find((p) => p.id === id) ?? PAGES[0]!; const go = (to: string) => { location.hash = to; setCmd(false); setMenu(false); };
   const nav: ReactNode = GROUPS.map((g) => <U.Col key={g.name} gap="tight"><span className="text-label text-ink3 pl-3">{g.name}</span><U.Sidebar label={g.name} value={page.id} onChange={go} items={g.pages.map((p) => ({ id: p.id, label: p.title }))} /></U.Col>);
   return (

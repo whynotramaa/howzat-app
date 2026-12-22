@@ -1,5 +1,5 @@
 @layer components {
-  .page { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100dvh; }
+  .page { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   .page > aside { display: none; }
   .page main { position: relative; padding: 16px 16px 64px; min-width: 0; overflow: clip; }
   .cols { columns: 1; column-gap: 32px; }
