@@ -1,0 +1,8 @@
+{
+  "$schema": "./web/node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    "includes": ["web/**", "auth/**", "!**/node_modules", "!**/dist", "!**/*.gen.ts"]
+  },
+  "formatter": { "indentStyle": "space", "lineWidth": 100 },
+  "css": { "parser": { "tailwindDirectives": true } }
+}

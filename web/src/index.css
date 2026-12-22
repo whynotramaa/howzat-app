@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/geist-mono";
+
+@theme {
+  --font-sans: "DM Sans Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --color-paper: #ffffff;
+  --color-surface: #f3f5f7;
+  --color-ink: #14181f;
+  --color-muted: #556070;
+  --color-line: #d5dbe2;
+  --color-accent: #1f4fd8;
+  --color-live: #c62828;
+  --color-good: #1b7a43;
+  --color-warn: #8a5a00;
+  --radius-control: 8px;
+  --radius-panel: 12px;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
