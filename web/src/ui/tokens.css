@@ -1,0 +1,120 @@
+@import "tailwindcss" source("../");
+@import "@fontsource-variable/dm-sans/index.css";
+@import "@fontsource-variable/stack-sans-headline/index.css";
+
+@import "./themes.css";
+
+@source not inline("{ring,shadow,inset-ring,inset-shadow}");
+
+@custom-variant day (&:where([data-theme="day"], [data-theme="day"] *));
+
+/* Everything off-system is removed, so a stray text-sm or shadow-lg simply does not exist. */
+@theme inline {
+  --color-*: initial;
+  --text-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --radius-*: initial;
+  --font-*: initial;
+  --font-weight-*: initial;
+  --ease-*: initial;
+  --animate-*: initial;
+  --spacing: initial;
+  --spacing-0: 0px;
+  --spacing-px: 1px;
+  --spacing-0\.5: 2px;
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --spacing-12: 48px;
+  --spacing-16: 64px;
+
+  --color-canvas: var(--canvas);
+  --color-s1: var(--s1);
+  --color-s2: var(--s2);
+  --color-s3: var(--s3);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-ink: var(--ink);
+  --color-ink2: var(--ink2);
+  --color-ink3: var(--ink3);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-text: var(--accent-text);
+  --color-mark: var(--mark);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-live: var(--live);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-head: var(--head);
+  --font-text: var(--body);
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --text-display: var(--t-display);
+  --text-display--line-height: 0.96;
+  --text-title: var(--t-title);
+  --text-title--line-height: 1.15;
+  --text-heading: var(--t-heading);
+  --text-heading--line-height: 1.25;
+  --text-body: var(--t-body);
+  --text-body--line-height: 1.4;
+  --text-label: var(--t-label);
+  --text-label--line-height: 1.35;
+
+  --radius-sheet: var(--r-sheet);
+  --radius-card: var(--r-card);
+  --radius-control: var(--r-control);
+  --radius-pill: 999px;
+
+  --ease-out: var(--out);
+  --ease-in-out: var(--in-out);
+}
+
+:root {
+  --head: "Stack Sans Headline Variable", "DM Sans Variable", system-ui, sans-serif;
+  --body: "DM Sans Variable", system-ui, sans-serif;
+
+  /* Five sizes. A screen uses at most four. */
+  --t-display: 56px;
+  --t-title: 28px;
+  --t-heading: 18px;
+  --t-body: 15px;
+  --t-label: 12px;
+
+  --r-sheet: 32px;
+  --r-card: 24px;
+  --r-control: 16px;
+
+  --wash: #ffffff;
+
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --d-press: 140ms;
+  --d-fast: 180ms;
+  --d-base: 240ms;
+}
+
+:root, [data-theme="lights"] { color-scheme: dark; }
+[data-theme="day"] { color-scheme: light; }
+
+@layer base {
+  * { -webkit-tap-highlight-color: transparent; }
+  html { background: var(--canvas); color: var(--ink); font: 400 var(--t-body) / 1.4 var(--body); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+  h1, h2, h3, h4 { font-family: var(--head); font-weight: 600; letter-spacing: -0.015em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; touch-action: manipulation; }
+  :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
+  ::selection { background: var(--accent); color: var(--on-accent); }
+}
