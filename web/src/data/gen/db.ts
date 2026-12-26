@@ -2600,6 +2600,14 @@ export interface ListAuditRow {
   created_at: string;
   actor_name: string;
 }
+export interface ListFailedJobsRow {
+  id: string;
+  kind: string;
+  attempts: number /* int */;
+  problem: string;
+  due_at: string;
+  created_at: string;
+}
 export interface RetryFailedJobParams {
   due_at: string;
   id: string;

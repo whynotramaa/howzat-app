@@ -196,27 +196,33 @@ func (q *Queries) ListAudit(ctx context.Context, arg ListAuditParams) ([]ListAud
 }
 
 const listFailedJobs = `-- name: ListFailedJobs :many
-SELECT id, kind, dedupe, payload, status, attempts, due_at, problem, created_at FROM job WHERE status = 'failed' ORDER BY created_at DESC LIMIT 100
+SELECT id, kind, attempts, problem, due_at, created_at FROM job WHERE status = 'failed' ORDER BY created_at DESC LIMIT 100
 `
 
-func (q *Queries) ListFailedJobs(ctx context.Context) ([]Job, error) {
+type ListFailedJobsRow struct {
+	ID        string `json:"id"`
+	Kind      string `json:"kind"`
+	Attempts  int    `json:"attempts"`
+	Problem   string `json:"problem"`
+	DueAt     string `json:"due_at"`
+	CreatedAt string `json:"created_at"`
+}
+
+func (q *Queries) ListFailedJobs(ctx context.Context) ([]ListFailedJobsRow, error) {
 	rows, err := q.db.QueryContext(ctx, listFailedJobs)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []Job{}
+	items := []ListFailedJobsRow{}
 	for rows.Next() {
-		var i Job
+		var i ListFailedJobsRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.Kind,
-			&i.Dedupe,
-			&i.Payload,
-			&i.Status,
 			&i.Attempts,
-			&i.DueAt,
 			&i.Problem,
+			&i.DueAt,
 			&i.CreatedAt,
 		); err != nil {
 			return nil, err

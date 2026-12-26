@@ -42,7 +42,7 @@ UPDATE job SET status = ?, due_at = ?, problem = ? WHERE id = ? AND status = 'ru
 UPDATE job SET status = 'queued' WHERE status = 'running';
 
 -- name: ListFailedJobs :many
-SELECT * FROM job WHERE status = 'failed' ORDER BY created_at DESC LIMIT 100;
+SELECT id, kind, attempts, problem, due_at, created_at FROM job WHERE status = 'failed' ORDER BY created_at DESC LIMIT 100;
 
 -- name: RetryFailedJob :execrows
 UPDATE job SET status = 'queued', attempts = 0, due_at = ? WHERE id = ? AND status = 'failed';

@@ -34,7 +34,7 @@ export interface Overview {
   overdue_count: number /* int */;
   joins: number /* int */;
   held_emails: number /* int */;
-  matches: db.Match[];
+  upcoming: number /* int */;
   coaches: CoachView[];
 }
 

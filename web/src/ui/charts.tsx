@@ -8,7 +8,9 @@ function useWidth() {
   const [width, setWidth] = useState(320);
   useEffect(() => {
     if (!box.current) return;
-    const watch = new ResizeObserver(([entry]) => entry && setWidth(entry.contentRect.width));
+    const watch = new ResizeObserver(
+      ([entry]) => entry?.contentRect.width && setWidth(entry.contentRect.width),
+    );
     watch.observe(box.current);
     return () => watch.disconnect();
   }, []);

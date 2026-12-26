@@ -220,5 +220,5 @@ SELECT CAST(coalesce(sum(max(owed, 0)), 0) AS INTEGER) AS amount, CAST(coalesce(
   FROM fee_due WHERE fee_due.academy_id = @academy_id AND fee_due.due_on <= date(@today, '+31 days')
 );
 
--- name: UpcomingMatches :many
-SELECT * FROM match WHERE academy_id = ? AND starts_at >= ? AND status IN ('draft', 'ready', 'live', 'paused') ORDER BY starts_at LIMIT 10;
+-- name: UpcomingMatches :one
+SELECT count(*) FROM match WHERE academy_id = ? AND starts_at >= ? AND status IN ('draft', 'ready', 'live', 'paused');

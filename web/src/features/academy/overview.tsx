@@ -107,7 +107,7 @@ export function AcademyHome() {
                     o.overdue_count > 0 ? t.academy.overdue(o.overdue_count) : t.academy.noneOverdue
                   }
                 />
-                <Stat label={t.academy.upcoming} value={o.matches.length} />
+                <Stat label={t.academy.upcoming} value={o.upcoming} />
               </div>
             </Card>
             <Section title={t.academy.notesBy}>

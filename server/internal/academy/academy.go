@@ -62,7 +62,7 @@ type Overview struct {
 	OverdueCount   int         `json:"overdue_count"`
 	Joins          int         `json:"joins"`
 	HeldEmails     int         `json:"held_emails"`
-	Matches        []db.Match  `json:"matches"`
+	Upcoming       int         `json:"upcoming"`
 	Coaches        []CoachView `json:"coaches"`
 }
 

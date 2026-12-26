@@ -87,6 +87,7 @@ const publicCup = () => import("../features/tournaments/public");
 const auctionPlan = () => import("../features/auction/plan");
 const auctionRoom = () => import("../features/auction/room");
 const auctionScreen = () => import("../features/auction/screen");
+const admin = () => import("../features/admin/admin");
 const teams = () => import("../features/teams/teams");
 const myReports = () => import("../features/reports/mine");
 const reportCards = () => import("../features/reports/cards");
@@ -163,6 +164,8 @@ const routes = root.addChildren([
       tabbed("/academy/branding", office, "Branding"),
       tabbed("/academy/exports", office, "Exports"),
       tabbed("/academy/audit", office, "Audit"),
+      tabbed("/admin", admin, "Admin"),
+      tabbed("/admin/academies/$academy", admin, "AdminAcademy"),
       tabbed("/settings", settings, "Settings"),
       tabbed("/settings/profile", settings, "Profile"),
       tabbed("/settings/notifications", settings, "Notifications"),

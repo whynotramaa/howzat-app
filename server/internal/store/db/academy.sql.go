@@ -1619,8 +1619,8 @@ func (q *Queries) UndoImport(ctx context.Context, arg UndoImportParams) error {
 	return err
 }
 
-const upcomingMatches = `-- name: UpcomingMatches :many
-SELECT id, academy_id, batch_id, tournament_id, created_by, sport, kind, status, title, config, ground_id, starts_at, epoch, scorer, scorer_device, handover_hash, handover_expires, public_token, is_public, winner, summary, seq, finished_at, reminded_at, created_at FROM match WHERE academy_id = ? AND starts_at >= ? AND status IN ('draft', 'ready', 'live', 'paused') ORDER BY starts_at LIMIT 10
+const upcomingMatches = `-- name: UpcomingMatches :one
+SELECT count(*) FROM match WHERE academy_id = ? AND starts_at >= ? AND status IN ('draft', 'ready', 'live', 'paused')
 `
 
 type UpcomingMatchesParams struct {
@@ -1628,53 +1628,11 @@ type UpcomingMatchesParams struct {
 	StartsAt  string  `json:"starts_at"`
 }
 
-func (q *Queries) UpcomingMatches(ctx context.Context, arg UpcomingMatchesParams) ([]Match, error) {
-	rows, err := q.db.QueryContext(ctx, upcomingMatches, arg.AcademyID, arg.StartsAt)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := []Match{}
-	for rows.Next() {
-		var i Match
-		if err := rows.Scan(
-			&i.ID,
-			&i.AcademyID,
-			&i.BatchID,
-			&i.TournamentID,
-			&i.CreatedBy,
-			&i.Sport,
-			&i.Kind,
-			&i.Status,
-			&i.Title,
-			&i.Config,
-			&i.GroundID,
-			&i.StartsAt,
-			&i.Epoch,
-			&i.Scorer,
-			&i.ScorerDevice,
-			&i.HandoverHash,
-			&i.HandoverExpires,
-			&i.PublicToken,
-			&i.IsPublic,
-			&i.Winner,
-			&i.Summary,
-			&i.Seq,
-			&i.FinishedAt,
-			&i.RemindedAt,
-			&i.CreatedAt,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
+func (q *Queries) UpcomingMatches(ctx context.Context, arg UpcomingMatchesParams) (int64, error) {
+	row := q.db.QueryRowContext(ctx, upcomingMatches, arg.AcademyID, arg.StartsAt)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
 }
 
 const updateAcademy = `-- name: UpdateAcademy :exec

@@ -146,9 +146,11 @@ func (s *Service) overview(c *web.Context) (any, error) {
 		return nil, err
 	}
 	out.Outstanding, out.OverdueCount = int(owed.Amount), int(owed.Overdue)
-	if out.Matches, err = q.UpcomingMatches(c, db.UpcomingMatchesParams{AcademyID: &c.Academy.ID, StartsAt: store.Stamp(c.Now.Add(-liveWindow))}); err != nil {
+	upcoming, err := q.UpcomingMatches(c, db.UpcomingMatchesParams{AcademyID: &c.Academy.ID, StartsAt: store.Stamp(c.Now.Add(-liveWindow))})
+	if err != nil {
 		return nil, err
 	}
+	out.Upcoming = int(upcoming)
 	out.Coaches, err = s.listCoaches(c)
 	return out, err
 }

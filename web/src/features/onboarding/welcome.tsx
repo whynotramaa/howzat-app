@@ -48,7 +48,8 @@ export const pick = (values: string[], words: Record<string, string>) =>
 function firstStep(me: Me): Step {
   const { step } = me.onboarding as Draft;
   if (!me.person?.birth_date) return "name";
-  if (me.minor && me.consent !== "granted" && (me.onboarded || step === "wait")) return "wait";
+  if (me.minor && me.consent !== "granted" && (me.onboarded || me.read_only || step === "wait"))
+    return "wait";
   return step ?? "sport";
 }
 

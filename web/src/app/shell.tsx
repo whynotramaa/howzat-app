@@ -161,9 +161,9 @@ const waiting = (me: Me) => me.minor && me.consent !== "granted";
 export function Shell({ bare = false }: { bare?: boolean }) {
   const me = useMe();
   const { side, academy } = usePlace();
-  useTheme(me.theme, academy?.accent);
+  useTheme(me.theme || (side === "player" ? "dark" : "light"), academy?.accent);
   const { pathname } = useLocation();
-  if (!me.onboarded || waiting(me)) {
+  if ((!me.onboarded && !me.read_only) || waiting(me)) {
     if (pathname !== "/welcome") return <Navigate to="/welcome" replace />;
   }
   return (
