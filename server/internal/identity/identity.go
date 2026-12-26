@@ -34,7 +34,7 @@ type Me struct {
 	Joining     []db.PendingJoinOfRow `json:"joining"`
 	Consent     string                `json:"consent"`
 	Minor       bool                  `json:"minor"`
-	Onboarding  raw.JSON              `json:"onboarding" tstype:"Record<string, unknown>"`
+	Onboarding  raw.JSON              `json:"onboarding" tstype:"{ [key: string]: unknown }"`
 	Onboarded   bool                  `json:"onboarded"`
 	Theme       string                `json:"theme"`
 	Unread      int                   `json:"unread"`
@@ -63,7 +63,7 @@ type ProfileChange struct {
 	GuardianName  *string   `json:"guardian_name,omitempty"`
 	GuardianEmail *string   `json:"guardian_email,omitempty"`
 	Theme         *string   `json:"theme,omitempty"`
-	Onboarding    *raw.JSON `json:"onboarding,omitempty" tstype:"Record<string, unknown>"`
+	Onboarding    *raw.JSON `json:"onboarding,omitempty" tstype:"{ [key: string]: unknown }"`
 	Onboarded     bool      `json:"onboarded,omitempty"`
 }
 

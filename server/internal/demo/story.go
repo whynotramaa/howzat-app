@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 
 	"github.com/whynotramaa/howzat-app/engine"
+	"github.com/whynotramaa/howzat-app/server/api"
 	"github.com/whynotramaa/howzat-app/server/internal/raw"
 )
 
@@ -59,7 +60,7 @@ var groups = []group{
 var stories = map[engine.SportID]story{
 	engine.Cricket: {
 		name:     "Maidan Cricket Academy",
-		crest:    crest("shield", "stripe", "#1d5c8f", "#f2c14e", "M"),
+		crest:    raw.Of(api.Crest{Shape: "shield", Pattern: "chevron", Motif: "stumps", A: "#1D4FA8", B: "#12336F", C: "#FFFFFF"}),
 		roles:    []squadRole{{"batter", 5}, {"keeper", 2}, {"all_rounder", 4}, {"bowler", 4}},
 		rules:    json.RawMessage(`{"overs":12}`),
 		cup:      json.RawMessage(`{"overs":6,"players":8,"max_overs_per_bowler":2}`),
@@ -79,7 +80,7 @@ var stories = map[engine.SportID]story{
 	},
 	engine.Football: {
 		name:     "Harbour Football Academy",
-		crest:    crest("round", "half", "#8f2d3a", "#f4efe6", "H"),
+		crest:    raw.Of(api.Crest{Shape: "round", Pattern: "half", Motif: "ball", A: "#8C1D2F", B: "#6B1020", C: "#FFFFFF"}),
 		roles:    []squadRole{{"goalkeeper", 2}, {"defender", 5}, {"midfielder", 5}, {"forward", 3}},
 		rules:    json.RawMessage(`{"half_minutes":30}`),
 		cup:      json.RawMessage(`{"players":7,"half_minutes":15,"rolling":true,"max_subs":0,"extra_half_minutes":5}`),
@@ -99,13 +100,16 @@ var stories = map[engine.SportID]story{
 	},
 }
 
-func crest(shape, pattern, main, second, letter string) raw.JSON {
-	return raw.Of(map[string]string{"shape": shape, "pattern": pattern, "main": main, "second": second, "letter": letter})
-}
-
-func sideCrest(i int, name string) raw.JSON {
-	shapes, patterns := []string{"shield", "round", "hex"}, []string{"plain", "stripe", "half", "chevron"}
-	colors := [][2]string{{"#a63d2f", "#f2c14e"}, {"#5b3a8c", "#e9e2f5"}, {"#0f6b5c", "#f4efe6"}, {"#1f3a5f", "#e8743b"}, {"#b3541e", "#fbe9c6"}, {"#3d4a57", "#9fd3c7"}}
-	pair := colors[i%len(colors)]
-	return crest(shapes[i%len(shapes)], patterns[i%len(patterns)], pair[0], pair[1], name[:1])
+func sideCrest(i int) raw.JSON {
+	looks := []api.Crest{
+		{Shape: "round", Pattern: "chevron", Motif: "star", A: "#1D4FA8", B: "#12336F"},
+		{Shape: "crown", Pattern: "plain", Motif: "crown", A: "#8C1D2F", B: "#6B1020"},
+		{Shape: "shield", Pattern: "stripes", Motif: "bolt", A: "#D9480F", B: "#B53A08"},
+		{Shape: "hex", Pattern: "half", Motif: "flame", A: "#5B2A86", B: "#451C69"},
+		{Shape: "diamond", Pattern: "sash", Motif: "ball", A: "#0C5C57", B: "#084440"},
+		{Shape: "badge", Pattern: "plain", Motif: "peaks", A: "#22303C", B: "#141E27"},
+	}
+	look := looks[i%len(looks)]
+	look.C = "#FFFFFF"
+	return raw.Of(look)
 }

@@ -40,7 +40,7 @@ type Service struct {
 }
 
 type Settings struct {
-	Rules        json.RawMessage `json:"rules,omitempty" tstype:"Record<string, unknown>"`
+	Rules        json.RawMessage `json:"rules,omitempty" tstype:"{ [key: string]: unknown }"`
 	Double       bool            `json:"double"`
 	Groups       int             `json:"groups"`
 	Advance      int             `json:"advance"`

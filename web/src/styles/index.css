@@ -1,0 +1,6 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/preflight" layer(base);
+@import "./tokens.css";
+@import "../../../design/components.css" layer(components);
+@import "tailwindcss/utilities" layer(utilities);
+@source "../";

@@ -44,8 +44,8 @@ type FootballState struct {
 	Goals    [2]int        `json:"goals"`
 	Corners  [2]int        `json:"corners"`
 	Subs     [2]int        `json:"subs"`
-	Courts   [2]court      `json:"courts" tstype:"[Court, Court]"`
-	Stats    counts        `json:"stats" tstype:"Record<string, Record<string, number>>"`
+	Courts   [2]Court      `json:"courts" tstype:"Court[]"`
+	Stats    counts        `json:"stats" tstype:"{ [key: string]: { [key: string]: number } }"`
 	Moments  []Moment      `json:"moments"`
 	Kicks    []Kick        `json:"kicks"`
 }
@@ -97,7 +97,7 @@ func (football) Init(cfg Config, lineups Lineups) (State, error) {
 	}
 	return &FootballState{
 		Rules: rules, Knockout: cfg.Knockout, Lineups: lineups, Stats: counts{},
-		Courts: [2]court{newCourt(lineups[0]), newCourt(lineups[1])},
+		Courts: [2]Court{newCourt(lineups[0]), newCourt(lineups[1])},
 	}, nil
 }
 
@@ -109,7 +109,7 @@ func (f football) Validate(s State, e Event) error {
 func (football) Apply(st State, e Event) (State, error) {
 	prev := st.(*FootballState)
 	s := *prev
-	s.Courts = [2]court{prev.Courts[0].clone(), prev.Courts[1].clone()}
+	s.Courts = [2]Court{prev.Courts[0].clone(), prev.Courts[1].clone()}
 	s.Stats = prev.Stats.clone()
 	s.Moments = slices.Clip(prev.Moments)
 	s.Kicks = slices.Clip(prev.Kicks)

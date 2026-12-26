@@ -38,7 +38,7 @@ func (c *Clock) end() {
 	c.Open = false
 }
 
-type court struct {
+type Court struct {
 	On      map[string]int  `json:"on"`
 	Ms      map[string]int  `json:"ms"`
 	Started map[string]bool `json:"started"`
@@ -46,8 +46,8 @@ type court struct {
 	Barred  map[string]bool `json:"barred"`
 }
 
-func newCourt(t Team) court {
-	c := court{On: map[string]int{}, Ms: map[string]int{}, Started: map[string]bool{}, Played: map[string]bool{}, Barred: map[string]bool{}}
+func newCourt(t Team) Court {
+	c := Court{On: map[string]int{}, Ms: map[string]int{}, Started: map[string]bool{}, Played: map[string]bool{}, Barred: map[string]bool{}}
 	for _, p := range t.Players {
 		if p.Starting {
 			c.On[p.ID], c.Started[p.ID], c.Played[p.ID] = 0, true, true
@@ -56,25 +56,25 @@ func newCourt(t Team) court {
 	return c
 }
 
-func (c court) clone() court {
-	return court{On: maps.Clone(c.On), Ms: maps.Clone(c.Ms), Started: maps.Clone(c.Started), Played: maps.Clone(c.Played), Barred: maps.Clone(c.Barred)}
+func (c Court) clone() Court {
+	return Court{On: maps.Clone(c.On), Ms: maps.Clone(c.Ms), Started: maps.Clone(c.Started), Played: maps.Clone(c.Played), Barred: maps.Clone(c.Barred)}
 }
 
-func (c court) has(id string) bool {
+func (c Court) has(id string) bool {
 	_, ok := c.On[id]
 	return ok
 }
 
-func (c court) enter(id string, now int) {
+func (c Court) enter(id string, now int) {
 	c.On[id], c.Played[id] = now, true
 }
 
-func (c court) leave(id string, now int) {
+func (c Court) leave(id string, now int) {
 	c.Ms[id] += now - c.On[id]
 	delete(c.On, id)
 }
 
-func (c court) minutes(id string, now int) int {
+func (c Court) minutes(id string, now int) int {
 	ms := c.Ms[id]
 	if since, ok := c.On[id]; ok {
 		ms += now - since
@@ -140,7 +140,7 @@ func periodName(n, regular int, one string) string {
 	return fmt.Sprintf("Period %d", n)
 }
 
-func linesFor(lineups Lineups, courts [2]court, stats counts, now int, progress map[string][]Point) []PlayerLine {
+func linesFor(lineups Lineups, courts [2]Court, stats counts, now int, progress map[string][]Point) []PlayerLine {
 	var lines []PlayerLine
 	for side, t := range lineups {
 		for _, p := range t.Players {

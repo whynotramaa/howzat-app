@@ -35,7 +35,7 @@ func (r *rawValue) UnmarshalJSON(b []byte) error {
 type BrokenError struct {
 	EventID string
 	Seq     int
-	Cause   error
+	Cause   error `tstype:"string"`
 }
 
 func (e *BrokenError) Error() string { return e.Cause.Error() }

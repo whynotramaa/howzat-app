@@ -63,7 +63,7 @@ type StudentView struct {
 	Age           *int     `json:"age"`
 	Minor         bool     `json:"minor"`
 	Role          string   `json:"role"`
-	Attributes    raw.JSON `json:"attributes" tstype:"Record<string, string>"`
+	Attributes    raw.JSON `json:"attributes" tstype:"{ [key: string]: string }"`
 	GuardianName  string   `json:"guardian_name"`
 	GuardianEmail string   `json:"guardian_email"`
 	Consent       string   `json:"consent"`

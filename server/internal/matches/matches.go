@@ -73,7 +73,7 @@ type Input struct {
 	Kind      string          `json:"kind"`
 	Title     string          `json:"title"`
 	Sport     string          `json:"sport"`
-	Rules     json.RawMessage `json:"rules,omitempty" tstype:"Record<string, unknown>"`
+	Rules     json.RawMessage `json:"rules,omitempty" tstype:"{ [key: string]: unknown }"`
 	Knockout  bool            `json:"knockout"`
 	StartsAt  string          `json:"starts_at"`
 	Teams     [2]TeamInput    `json:"teams"`

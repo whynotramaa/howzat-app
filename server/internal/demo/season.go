@@ -71,7 +71,7 @@ func (g *garden) fixture(b batch, turn int, at time.Time) (db.Match, error) {
 		AcademyID: g.academy.ID, BatchID: b.id, GroundID: g.oval, Kind: matches.Official, Sport: g.academy.Sport, Rules: g.story.rules, StartsAt: store.Stamp(at),
 		Teams: [2]matches.TeamInput{
 			{Name: strings.Fields(g.academy.Name)[0] + " " + b.name, Crest: g.story.crest, Players: g.lineup(b.students, true)},
-			{Name: rival, Crest: sideCrest(turn, rival), Players: g.lineup(g.guests(), false)},
+			{Name: rival, Crest: sideCrest(turn), Players: g.lineup(g.guests(), false)},
 		},
 	}
 	in.Title = in.Teams[0].Name + " v " + in.Teams[1].Name
@@ -152,7 +152,7 @@ func (g *garden) deal(sides int) []tournaments.Side {
 	out := make([]tournaments.Side, sides)
 	for i := range out {
 		out[i].Name = g.story.cupSides[i]
-		out[i].Crest = sideCrest(i, out[i].Name)
+		out[i].Crest = sideCrest(i)
 	}
 	turn := 0
 	for _, r := range g.story.roles {

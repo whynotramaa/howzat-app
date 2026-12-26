@@ -6,6 +6,8 @@
 export interface AppInfo {
   name: string;
   sports: Sport[];
+  google: boolean;
+  email: boolean;
 }
 export interface Sport {
   id: string;
@@ -22,4 +24,13 @@ export interface ErrorBody {
   code: string;
   message: string;
   details: { [key: string]: any};
+}
+export interface Crest {
+  shape: string;
+  pattern: string;
+  motif: string;
+  text: string;
+  a: string;
+  b: string;
+  c: string;
 }

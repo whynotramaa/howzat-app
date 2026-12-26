@@ -34,7 +34,7 @@ type Event struct {
 
 type Config struct {
 	Sport    SportID         `json:"sport"`
-	Rules    json.RawMessage `json:"rules,omitempty" tstype:"Record<string, unknown>"`
+	Rules    json.RawMessage `json:"rules,omitempty" tstype:"{ [key: string]: unknown }"`
 	Knockout bool            `json:"knockout"`
 }
 

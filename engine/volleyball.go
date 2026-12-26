@@ -39,7 +39,7 @@ type VolleyballState struct {
 	SetsWon  [2]int             `json:"sets_won"`
 	Played   map[string]bool    `json:"played"`
 	Started  map[string]bool    `json:"started"`
-	Stats    counts             `json:"stats" tstype:"Record<string, Record<string, number>>"`
+	Stats    counts             `json:"stats" tstype:"{ [key: string]: { [key: string]: number } }"`
 	Progress map[string][]Point `json:"progress"`
 	Moments  []Moment           `json:"moments"`
 }

@@ -36,7 +36,7 @@ func shell(mux *http.ServeMux, cfg config.Config, log *slog.Logger) {
 }
 
 func appInfo(cfg config.Config) http.HandlerFunc {
-	info := api.AppInfo{Name: cfg.AppName}
+	info := api.AppInfo{Name: cfg.AppName, Google: cfg.Has("google_sign_in"), Email: cfg.Has("email")}
 	for _, id := range engine.Sports() {
 		info.Sports = append(info.Sports, api.Sport{ID: string(id), Enabled: slices.Contains(cfg.EnabledSports, id)})
 	}

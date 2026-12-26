@@ -1,8 +1,28 @@
 {
   "$schema": "./web/node_modules/@biomejs/biome/configuration_schema.json",
   "files": {
-    "includes": ["web/**", "auth/**", "!**/node_modules", "!**/dist", "!**/*.gen.ts"]
+    "includes": [
+      "web/**",
+      "auth/**",
+      "!**/node_modules",
+      "!**/dist",
+      "!**/dev-dist",
+      "!**/data/gen",
+      "!**/src/engine",
+      "!**/styles/tokens.css"
+    ]
   },
   "formatter": { "indentStyle": "space", "lineWidth": 100 },
-  "css": { "parser": { "tailwindDirectives": true } }
+  "css": { "parser": { "tailwindDirectives": true } },
+  "linter": { "rules": { "a11y": { "useSemanticElements": "off", "noLabelWithoutControl": "off" } } },
+  "overrides": [
+    {
+      "includes": ["web/src/ui/brand.tsx", "web/src/ui/icon.tsx"],
+      "linter": { "rules": { "security": { "noDangerouslySetInnerHtml": "off" } } }
+    },
+    {
+      "includes": ["web/src/data/db.ts"],
+      "linter": { "rules": { "correctness": { "useExhaustiveDependencies": "off" } } }
+    }
+  ]
 }

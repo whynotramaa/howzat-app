@@ -34,8 +34,8 @@ type BasketballState struct {
 	Fouls     [2]int              `json:"fouls"`
 	Timeouts  [2]int              `json:"timeouts"`
 	Bonus     [2]bool             `json:"bonus"`
-	Courts    [2]court            `json:"courts" tstype:"[Court, Court]"`
-	Stats     counts              `json:"stats" tstype:"Record<string, Record<string, number>>"`
+	Courts    [2]Court            `json:"courts" tstype:"Court[]"`
+	Stats     counts              `json:"stats" tstype:"{ [key: string]: { [key: string]: number } }"`
 	Made      map[string]MadeShot `json:"made"`
 	Progress  map[string][]Point  `json:"progress"`
 	FouledOut string              `json:"fouled_out"`
@@ -82,7 +82,7 @@ func (basketball) Init(cfg Config, lineups Lineups) (State, error) {
 	}
 	return &BasketballState{
 		Rules: rules, Lineups: lineups, Stats: counts{}, Made: map[string]MadeShot{}, Progress: map[string][]Point{},
-		Courts: [2]court{newCourt(lineups[0]), newCourt(lineups[1])},
+		Courts: [2]Court{newCourt(lineups[0]), newCourt(lineups[1])},
 	}, nil
 }
 
@@ -94,7 +94,7 @@ func (b basketball) Validate(s State, e Event) error {
 func (basketball) Apply(st State, e Event) (State, error) {
 	prev := st.(*BasketballState)
 	s := *prev
-	s.Courts = [2]court{prev.Courts[0].clone(), prev.Courts[1].clone()}
+	s.Courts = [2]Court{prev.Courts[0].clone(), prev.Courts[1].clone()}
 	s.Stats = prev.Stats.clone()
 	s.Made = maps.Clone(prev.Made)
 	s.Progress = maps.Clone(prev.Progress)

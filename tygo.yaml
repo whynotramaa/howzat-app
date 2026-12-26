@@ -1,5 +1,141 @@
 packages:
   - path: "github.com/whynotramaa/howzat-app/server/api"
-    output_path: "web/src/api/types.gen.ts"
-    type_mappings:
+    output_path: "web/src/data/gen/api.ts"
+    type_mappings: &types
       time.Time: "string"
+      time.Duration: "number"
+      raw.JSON: "unknown"
+      json.RawMessage: "unknown"
+      app.Deps: "never"
+      sql.NullInt64: "number | null"
+      backup.Status: "backup.Status"
+      bidding.Settings: "bidding.Settings"
+      bidding.State: "bidding.State"
+      db.Academy: "db.Academy"
+      db.AttendanceOfRow: "db.AttendanceOfRow"
+      db.FeeAssignment: "db.FeeAssignment"
+      db.ListEntriesRow: "db.ListEntriesRow"
+      db.ListReportVersionsRow: "db.ListReportVersionsRow"
+      db.Match: "db.Match"
+      db.MatchTeam: "db.MatchTeam"
+      db.Notification: "db.Notification"
+      db.PendingJoinOfRow: "db.PendingJoinOfRow"
+      db.Person: "db.Person"
+      db.PersonSport: "db.PersonSport"
+      db.Session: "db.Session"
+      engine.Event: "engine.Event"
+      engine.Point: "engine.Point"
+      engine.Setup: "engine.Setup"
+      engine.SportID: "engine.SportID"
+      engine.Stat: "engine.Stat"
+      form.Point: "form.Point"
+      form.State: "form.State"
+      league.Points: "league.Points"
+      lineup.Pick: "lineup.Pick"
+      notify.Kind: "notify.Kind"
+  - path: "github.com/whynotramaa/howzat-app/engine"
+    output_path: "web/src/data/gen/engine.ts"
+    type_mappings: *types
+  - path: "github.com/whynotramaa/howzat-app/server/internal/store/db"
+    output_path: "web/src/data/gen/db.ts"
+    type_mappings: *types
+  - path: "github.com/whynotramaa/howzat-app/server/internal/academy"
+    output_path: "web/src/data/gen/academy.ts"
+    frontmatter: |
+      import type { Crest } from "./api";
+      import type * as db from "./db";
+      import type * as form from "./form";
+    type_mappings: *types
+  - path: "github.com/whynotramaa/howzat-app/server/internal/admin"
+    output_path: "web/src/data/gen/admin.ts"
+    frontmatter: |
+      import type * as backup from "./backup";
+      import type * as db from "./db";
+    type_mappings: *types
+  - path: "github.com/whynotramaa/howzat-app/server/internal/backup"
+    output_path: "web/src/data/gen/backup.ts"
+    type_mappings: *types
+  - path: "github.com/whynotramaa/howzat-app/server/internal/bidding"
+    output_path: "web/src/data/gen/bidding.ts"
+    type_mappings: *types
+  - path: "github.com/whynotramaa/howzat-app/server/internal/demo"
+    output_path: "web/src/data/gen/demo.ts"
+    type_mappings: *types
+  - path: "github.com/whynotramaa/howzat-app/server/internal/fees"
+    output_path: "web/src/data/gen/fees.ts"
+    frontmatter: |
+      import type * as db from "./db";
+    type_mappings: *types
+  - path: "github.com/whynotramaa/howzat-app/server/internal/form"
+    output_path: "web/src/data/gen/form.ts"
+    type_mappings: *types
+  - path: "github.com/whynotramaa/howzat-app/server/internal/identity"
+    output_path: "web/src/data/gen/identity.ts"
+    frontmatter: |
+      import type { Crest } from "./api";
+      import type * as db from "./db";
+    type_mappings: *types
+  - path: "github.com/whynotramaa/howzat-app/server/internal/inbox"
+    output_path: "web/src/data/gen/inbox.ts"
+    frontmatter: |
+      import type * as db from "./db";
+      import type * as notify from "./notify";
+    type_mappings: *types
+  - path: "github.com/whynotramaa/howzat-app/server/internal/league"
+    output_path: "web/src/data/gen/league.ts"
+    type_mappings: *types
+  - path: "github.com/whynotramaa/howzat-app/server/internal/lineup"
+    output_path: "web/src/data/gen/lineup.ts"
+    frontmatter: |
+      import type * as engine from "./engine";
+    type_mappings: *types
+  - path: "github.com/whynotramaa/howzat-app/server/internal/matches"
+    output_path: "web/src/data/gen/matches.ts"
+    frontmatter: |
+      import type { Snapshot } from "./engine";
+      import type { Crest } from "./api";
+      import type * as db from "./db";
+      import type * as engine from "./engine";
+    type_mappings: *types
+  - path: "github.com/whynotramaa/howzat-app/server/internal/notes"
+    output_path: "web/src/data/gen/notes.ts"
+    frontmatter: |
+      import type * as db from "./db";
+    type_mappings: *types
+  - path: "github.com/whynotramaa/howzat-app/server/internal/notify"
+    output_path: "web/src/data/gen/notify.ts"
+    frontmatter: |
+      import type * as db from "./db";
+    type_mappings: *types
+  - path: "github.com/whynotramaa/howzat-app/server/internal/progress"
+    output_path: "web/src/data/gen/progress.ts"
+    frontmatter: |
+      import type * as engine from "./engine";
+      import type * as db from "./db";
+      import type * as form from "./form";
+      import type * as lineup from "./lineup";
+    type_mappings: *types
+  - path: "github.com/whynotramaa/howzat-app/server/internal/schedule"
+    output_path: "web/src/data/gen/schedule.ts"
+    frontmatter: |
+      import type * as db from "./db";
+    type_mappings: *types
+  - path: "github.com/whynotramaa/howzat-app/server/internal/stats"
+    output_path: "web/src/data/gen/stats.ts"
+    frontmatter: |
+      import type * as engine from "./engine";
+      import type * as form from "./form";
+    type_mappings: *types
+  - path: "github.com/whynotramaa/howzat-app/server/internal/system"
+    output_path: "web/src/data/gen/system.ts"
+    type_mappings: *types
+  - path: "github.com/whynotramaa/howzat-app/server/internal/tags"
+    output_path: "web/src/data/gen/tags.ts"
+    type_mappings: *types
+  - path: "github.com/whynotramaa/howzat-app/server/internal/tournaments"
+    output_path: "web/src/data/gen/tournaments.ts"
+    frontmatter: |
+      import type { Crest } from "./api";
+      import type * as bidding from "./bidding";
+      import type * as league from "./league";
+    type_mappings: *types

@@ -10,9 +10,9 @@ type StatDef struct {
 }
 
 type Stat struct {
-	StatDef
-	Value *float64 `json:"value"`
-	Text  string   `json:"text"`
+	StatDef `tstype:",extends"`
+	Value   *float64 `json:"value"`
+	Text    string   `json:"text"`
 }
 
 type statRule struct {
