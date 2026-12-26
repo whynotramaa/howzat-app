@@ -1,0 +1,99 @@
+Howzat is where a sports academy keeps score: of matches, of attendance, and of how each player is coming along. It should feel like a well-kept scorebook under floodlights. Big honest numbers, very little decoration, and light only where the game is.
+
+## Five ideas that make it Howzat
+
+1. **The sky tells you where you are.** A glow falls from the top edge of a screen. Ember is live, green is tournaments, blue is progress, plum is awards, gold is the auction. Admin has none. See `Sky`.
+2. **Marks before colours.** A four is ringed, a six is solid, a wicket is a block. The same marks run through scoring, form and history. See `EventMarks`.
+3. **Ink does the work.** The main button is solid `ink`. `accent` blue only means selected, focused or adjustable.
+4. **No number stands alone.** Every stat arrives with its comparison, or says how many matches are still needed.
+5. **Things have weight.** Sheets follow the finger, coins roll, tickets tear, and anything can be caught mid-flight.
+
+## Choosing a theme
+
+- **Floodlight** (dark) is for players, live pages, awards and the auction.
+- **Daylight** (light) is for work outdoors: attendance, notes and scoring. It is the default for coaches and scorers.
+- The role sets the first theme: Daylight for coaches, scorers and admins, Floodlight for players and public pages. Anyone can switch, and the choice is remembered on that phone.
+- The auction board is always Floodlight.
+
+## Colour
+
+- Grounds, low to high: `paper`, `surface`, `raised`, `float`. Wells use `sunken`. Move one step at a time.
+- Text: `ink` first, `muted` second, `faint` for placeholders. All three reach 4.5 to 1 on every ground. Text sitting directly on a glow uses `ink` or `sky-muted`.
+- `line` divides. It is too faint to outline a control, so use `line-strong` for that.
+- `good`, `warn` and `live` always come with an icon or a word. On a tint, pair each with its `-soft` ground.
+- `live-fill` is for live badges, wickets and destructive fills. Nothing else on a screen is solid red.
+- Charts use `chart-1` to `chart-4` in that order. A team keeps its colour when others are filtered out. Chart text is `ink` or `muted`, never the series colour.
+- An academy's own accent paints its header, crest, living card and PDFs. It never recolours buttons or status.
+
+## Type
+
+| Face | Job | Never |
+|---|---|---|
+| Stack Sans Headline | Titles, big scores, stats, dates | Paragraphs |
+| DM Sans | Everything people read or press | Numbers that move or line up |
+| Geist Mono | Overs, clocks, money, tables, codes | Sentences |
+| Stack Sans Notch | The wordmark | Anything else |
+
+- Stack Sans Headline has a flat-footed 1 and fixed-width figures, so a rolling score does not wobble. DM Sans has no fixed-width figures. That is why moving numbers never use it.
+- One `score-hero` per screen. Then drop at least two sizes, so the eye knows where to land.
+- Tighten large sizes, leave reading sizes alone. Nothing under 13px except tab labels.
+- Weights are 400, 500 and 600. Bold 700 is only for figures struck into badges and crests.
+
+## Space and shape
+
+- Work in fours. 16px at the screen edge, 12px between cards, 32px between sections.
+- Touch: 48px at least, 64px for scoring keys, 8px between keys.
+- Buttons and chips are pills. Cards are 20px, feature cards and sheets 28px. Nested corners are concentric: inner radius is outer radius minus the padding.
+- Three shapes are ours. The **ticket** is for something with your name on it, the **notch** is for the one match that matters now, and the **stack** is for a folded day.
+
+## Light and depth
+
+- Light comes from above. Every surface has `edge` all round and `sheen` along the top.
+- **As few shadows as possible.** There is one, `shadow-float`, for menus and toasts. Cards, the live pill, buttons, thumbs, the tab bar, sheets and dialogs have none: use `edge`, `line` or a change of surface.
+- Only the tab bar is see-through.
+- **Dashed means not settled**: a draft, a self-scored match, an entry not synced, an open place.
+
+## Icons, crests and faces
+
+- Rune Icons, outline, 2px. `SportIcons` fills the gaps Rune has, drawn on the same grid.
+- Selected icons get a light fill. The shape does not change.
+- People are Inkfolk portraits seeded by person ID. Never initials, never a photo of a child.
+- Teams and academies get a crest from `CrestMaker`. The sample teams here are invented.
+- No emoji anywhere.
+
+## Logo
+
+- **Lead with the H.** Two posts, a crossbar and a ball. It reads as stumps, a goal or a player with arms up, so it belongs to every sport.
+- Use the H for the app icon, loading and headers. Use H with name for web, email and PDFs. Use the crest for shirts, certificates and trophies.
+- Use the name alone only where the H is already on screen.
+- The bowler is a cricket picture for posters and wins. It is never the logo, never an icon, and never on a football screen.
+- One ink: `paper` on dark, `ink` on light. The app icon is white on ember. Never outline it, tilt it, or colour the ball.
+
+## Words
+
+Short, plain, sentence case. Say what happened and what to do.
+
+| Say | Not |
+|---|---|
+| Not synced yet | Sync pending |
+| Couldn't save. Your entry is still on this phone. | Error 500 |
+| Not enough to compare yet (6 of 10) | Insufficient data |
+| Share with Rahul | Submit |
+| Last 5: 46.2 runs a match | Out of form |
+
+- Talk to the player as "you". Name the person when a coach is acting on someone.
+- No exclamation marks, no blame, and no judging a player's form.
+
+## The system is the only source
+
+- Build every screen from these tokens and components. No loose colours, sizes, shadows, radii or timings in app code.
+- When a screen needs something new, first try combining what exists. If that fails, add the component here, in both themes with all its states, then use it.
+- When the app and this system disagree, one of them is a bug. Fix it the same day.
+
+## Using it in code
+
+- Load `tokens.css`, `components/bundle.css` and `components/bundle.js`, then call `Howzat.init()`.
+- Style with the `hz-` classes. Add behaviour with `data-hz="name"` and settings as JSON in `data-opts`. Each preview is a working example to copy.
+- Components announce changes with an `hz-change`, `hz-confirm`, `hz-open` or `hz-close` event.
+- These are reference builds. In the React app, wrap the same classes and motion in components, and import icons one at a time from `runeicons-react`.
+- Sample names, scores and money are invented.
