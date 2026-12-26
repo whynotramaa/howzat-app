@@ -114,7 +114,11 @@ func (s *BasketballState) apply(e Event) error {
 		if s.Clock.Open || s.over() {
 			return reject("quarter_open", "A new quarter can't start now.")
 		}
-		s.Clock.start(s.Clock.Period+1, e.OccurredAt)
+		length := s.Rules.QuarterMinutes
+		if s.Clock.Period >= s.Rules.Quarters {
+			length = s.Rules.OvertimeMinutes
+		}
+		s.Clock.start(e.OccurredAt, 0, length)
 		if s.Clock.Period <= s.Rules.Quarters {
 			s.Fouls, s.Bonus = [2]int{}, [2]bool{}
 		}
@@ -327,11 +331,7 @@ func (s *BasketballState) substitute(e Event) error {
 }
 
 func (s *BasketballState) note(id, team, player, kind string) {
-	left := s.Rules.QuarterMinutes
-	if s.Clock.Period > s.Rules.Quarters {
-		left = s.Rules.OvertimeMinutes
-	}
-	remaining := max(left*60-s.Clock.PeriodMs/1000, 0)
+	remaining := max(s.Clock.LengthMin*60-s.Clock.PeriodMs/1000, 0)
 	s.Moments = append(s.Moments, Moment{
 		EventID: id, TeamID: team, Player: player, Kind: kind,
 		Detail: fmt.Sprintf("%d-%d", s.Points[0], s.Points[1]),

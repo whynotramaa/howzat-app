@@ -168,7 +168,8 @@ type CricketRetire struct {
 }
 
 type CricketBatterIn struct {
-	Batter string `json:"batter"`
+	Batter   string `json:"batter"`
+	TimedOut bool   `json:"timed_out,omitempty"`
 }
 
 type CricketPenalty struct {
@@ -642,6 +643,13 @@ func (s *CricketState) batterIn(in *CricketInnings, e Event) error {
 	} else {
 		in.Batters = append(in.Batters, CricketBatter{ID: p.Batter})
 	}
+	if p.TimedOut {
+		b := in.batter(p.Batter)
+		b.Out, b.HowOut = true, "timed_out"
+		s.fall(in, p.Batter)
+		s.closeIfDone(in)
+		return nil
+	}
 	if in.Striker == "" {
 		in.Striker = p.Batter
 	} else {
@@ -1031,6 +1039,9 @@ func (cricket) Describe(st State, e Event) string {
 		}
 	case "cricket.batter_in":
 		if p, err := decode[CricketBatterIn](e); err == nil {
+			if p.TimedOut {
+				return name(p.Batter) + " timed out"
+			}
 			return name(p.Batter) + " in"
 		}
 	case "cricket.retire":

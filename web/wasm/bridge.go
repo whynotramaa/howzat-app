@@ -22,7 +22,13 @@ type reply struct {
 	Snapshot *engine.Snapshot     `json:"snapshot,omitempty"`
 	History  []engine.HistoryItem `json:"history,omitempty"`
 	Stats    []engine.PlayerLine  `json:"stats,omitempty"`
+	Checks   []check              `json:"checks,omitempty"`
 	Error    *failure             `json:"error,omitempty"`
+}
+
+type check struct {
+	Problem string `json:"problem"`
+	Text    string `json:"text"`
 }
 
 type failure struct {
@@ -68,6 +74,25 @@ func (b *bridge) history(id int) string {
 		return encode(failed(errors.New("This match isn't open.")))
 	}
 	return encode(reply{ID: id, History: m.History(), Stats: m.Stats()})
+}
+
+func (b *bridge) check(id int, body string) string {
+	var events []engine.Event
+	if err := json.Unmarshal([]byte(body), &events); err != nil {
+		return encode(failed(err))
+	}
+	m, ok := b.matches[id]
+	if !ok {
+		return encode(failed(errors.New("This match isn't open.")))
+	}
+	checks := make([]check, len(events))
+	for i, e := range events {
+		checks[i].Text = m.Describe(e)
+		if err := m.Check(e); err != nil {
+			checks[i].Problem = err.Error()
+		}
+	}
+	return encode(reply{ID: id, Checks: checks})
 }
 
 func (b *bridge) close(id int) string {

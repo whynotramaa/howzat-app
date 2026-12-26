@@ -125,6 +125,8 @@ func (m *Match) Append(e Event) error {
 	return nil
 }
 
+func (m *Match) Check(e Event) error { return m.sport.Validate(m.state, e) }
+
 func (m *Match) rebuild() error {
 	resolved, active, err := resolve(m.log)
 	if err != nil {

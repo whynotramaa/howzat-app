@@ -93,7 +93,8 @@ INSERT INTO match_snapshot (match_id, seq, body) VALUES (?, ?, ?) ON CONFLICT (m
 SELECT * FROM match_snapshot WHERE match_id = ?;
 
 -- name: ListAcademyMatches :many
-SELECT m.*, h.name AS home, h.crest AS home_crest, a.name AS away, a.crest AS away_crest, h.id AS home_id, a.id AS away_id,
+SELECT m.id, m.academy_id, m.batch_id, m.tournament_id, m.sport, m.kind, m.status, m.title, m.starts_at, m.scorer, m.winner, m.summary,
+  h.name AS home, h.crest AS home_crest, a.name AS away, a.crest AS away_crest, h.id AS home_id, a.id AS away_id,
   CAST(coalesce(json_extract(s.body, '$.board.teams[0].score'), '') AS TEXT) AS home_score, CAST(coalesce(json_extract(s.body, '$.board.teams[1].score'), '') AS TEXT) AS away_score,
   CAST(coalesce(json_extract(s.body, '$.board.status'), '') AS TEXT) AS live_status,
   CAST(coalesce((SELECT answer FROM availability v WHERE v.subject_id = m.id AND v.person_id = @person_id), '') AS TEXT) AS answer
@@ -105,7 +106,8 @@ WHERE m.academy_id = @academy_id AND (m.status IN ('draft', 'ready', 'live', 'pa
 ORDER BY m.starts_at DESC, m.id DESC LIMIT 50;
 
 -- name: ListMyMatches :many
-SELECT m.*, h.name AS home, h.crest AS home_crest, a.name AS away, a.crest AS away_crest, h.id AS home_id, a.id AS away_id,
+SELECT m.id, m.academy_id, m.batch_id, m.tournament_id, m.sport, m.kind, m.status, m.title, m.starts_at, m.scorer, m.winner, m.summary,
+  h.name AS home, h.crest AS home_crest, a.name AS away, a.crest AS away_crest, h.id AS home_id, a.id AS away_id,
   CAST(coalesce(json_extract(s.body, '$.board.teams[0].score'), '') AS TEXT) AS home_score, CAST(coalesce(json_extract(s.body, '$.board.teams[1].score'), '') AS TEXT) AS away_score,
   CAST(coalesce(json_extract(s.body, '$.board.status'), '') AS TEXT) AS live_status,
   CAST(coalesce((SELECT answer FROM availability v WHERE v.subject_id = m.id AND v.person_id = @person_id), '') AS TEXT) AS answer

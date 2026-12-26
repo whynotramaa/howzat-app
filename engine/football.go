@@ -20,19 +20,9 @@ func FootballDefaults() FootballRules {
 	return FootballRules{Players: 11, Halves: 2, HalfMinutes: 45, MaxSubs: 5, ExtraHalfMinutes: 15, ShootoutKicks: 5}
 }
 
-func FootballPreset(players int) FootballRules {
+func smallSided(players, half int) FootballRules {
 	r := FootballDefaults()
-	switch players {
-	case 5:
-		r.HalfMinutes = 20
-	case 7:
-		r.HalfMinutes = 25
-	case 9:
-		r.HalfMinutes = 30
-	default:
-		return r
-	}
-	r.Players, r.Rolling, r.MaxSubs, r.ExtraHalfMinutes = players, true, 0, 5
+	r.Players, r.HalfMinutes, r.Rolling, r.MaxSubs, r.ExtraHalfMinutes = players, half, true, 0, 5
 	return r
 }
 
@@ -225,7 +215,12 @@ func (s *FootballState) startPeriod(e Event) error {
 	if s.next() != "period_start" {
 		return reject("match_over", "There are no more halves to play.")
 	}
-	s.Clock.start(s.Clock.Period+1, e.OccurredAt)
+	from, length := s.Clock.Period*s.Rules.HalfMinutes, s.Rules.HalfMinutes
+	if extra := s.Clock.Period - s.Rules.Halves; extra >= 0 {
+		length = s.Rules.ExtraHalfMinutes
+		from = s.Rules.Halves*s.Rules.HalfMinutes + extra*length
+	}
+	s.Clock.start(e.OccurredAt, from, length)
 	return nil
 }
 
@@ -454,11 +449,7 @@ func (s *FootballState) note(id, team, player, kind, detail string) {
 }
 
 func (s *FootballState) minute() string {
-	length, before := s.Rules.HalfMinutes, (s.Clock.Period-1)*s.Rules.HalfMinutes
-	if s.Clock.Period > s.Rules.Halves {
-		length = s.Rules.ExtraHalfMinutes
-		before = s.Rules.Halves*s.Rules.HalfMinutes + (s.Clock.Period-s.Rules.Halves-1)*length
-	}
+	length, before := s.Clock.LengthMin, s.Clock.FromMin
 	played := s.Clock.PeriodMs/60000 + 1
 	if played > length {
 		return fmt.Sprintf("%d+%d", before+length, played-length)

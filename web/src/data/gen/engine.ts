@@ -63,6 +63,8 @@ export interface Clock {
   since?: string | null;
   period_ms: number /* int */;
   elapsed_ms: number /* int */;
+  from_min: number /* int */;
+  length_min: number /* int */;
 }
 export interface Court {
   on: { [key: string]: number /* int */};
@@ -237,6 +239,7 @@ export interface CricketRetire {
 }
 export interface CricketBatterIn {
   batter: string;
+  timed_out?: boolean;
 }
 export interface CricketPenalty {
   team: string;
@@ -375,6 +378,14 @@ export interface FootballPenalty {
   player: string;
   outcome: string;
   keeper?: string;
+}
+
+//////////
+// source: formats.go
+
+export interface Format {
+  name: string;
+  rules: { [key: string]: number | boolean };
 }
 
 //////////

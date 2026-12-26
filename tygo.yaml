@@ -1,6 +1,8 @@
 packages:
   - path: "github.com/whynotramaa/howzat-app/server/api"
     output_path: "web/src/data/gen/api.ts"
+    frontmatter: |
+      import type * as engine from "./engine";
     type_mappings: &types
       time.Time: "string"
       time.Duration: "number"
@@ -24,6 +26,7 @@ packages:
       db.PersonSport: "db.PersonSport"
       db.Session: "db.Session"
       engine.Event: "engine.Event"
+      engine.Format: "engine.Format"
       engine.Point: "engine.Point"
       engine.Setup: "engine.Setup"
       engine.SportID: "engine.SportID"

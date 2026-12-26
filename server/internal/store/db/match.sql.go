@@ -402,7 +402,8 @@ func (q *Queries) LinkMatchPlayer(ctx context.Context, arg LinkMatchPlayerParams
 }
 
 const listAcademyMatches = `-- name: ListAcademyMatches :many
-SELECT m.id, m.academy_id, m.batch_id, m.tournament_id, m.created_by, m.sport, m.kind, m.status, m.title, m.config, m.ground_id, m.starts_at, m.epoch, m.scorer, m.scorer_device, m.handover_hash, m.handover_expires, m.public_token, m.is_public, m.winner, m.summary, m.seq, m.finished_at, m.reminded_at, m.created_at, h.name AS home, h.crest AS home_crest, a.name AS away, a.crest AS away_crest, h.id AS home_id, a.id AS away_id,
+SELECT m.id, m.academy_id, m.batch_id, m.tournament_id, m.sport, m.kind, m.status, m.title, m.starts_at, m.scorer, m.winner, m.summary,
+  h.name AS home, h.crest AS home_crest, a.name AS away, a.crest AS away_crest, h.id AS home_id, a.id AS away_id,
   CAST(coalesce(json_extract(s.body, '$.board.teams[0].score'), '') AS TEXT) AS home_score, CAST(coalesce(json_extract(s.body, '$.board.teams[1].score'), '') AS TEXT) AS away_score,
   CAST(coalesce(json_extract(s.body, '$.board.status'), '') AS TEXT) AS live_status,
   CAST(coalesce((SELECT answer FROM availability v WHERE v.subject_id = m.id AND v.person_id = ?1), '') AS TEXT) AS answer
@@ -424,41 +425,28 @@ type ListAcademyMatchesParams struct {
 }
 
 type ListAcademyMatchesRow struct {
-	ID              string   `json:"id"`
-	AcademyID       *string  `json:"academy_id"`
-	BatchID         string   `json:"batch_id"`
-	TournamentID    string   `json:"tournament_id"`
-	CreatedBy       string   `json:"created_by"`
-	Sport           string   `json:"sport"`
-	Kind            string   `json:"kind"`
-	Status          string   `json:"status"`
-	Title           string   `json:"title"`
-	Config          raw.JSON `json:"config"`
-	GroundID        string   `json:"ground_id"`
-	StartsAt        string   `json:"starts_at"`
-	Epoch           int      `json:"epoch"`
-	Scorer          string   `json:"scorer"`
-	ScorerDevice    string   `json:"scorer_device"`
-	HandoverHash    string   `json:"handover_hash"`
-	HandoverExpires string   `json:"handover_expires"`
-	PublicToken     string   `json:"public_token"`
-	IsPublic        bool     `json:"is_public"`
-	Winner          string   `json:"winner"`
-	Summary         string   `json:"summary"`
-	Seq             int      `json:"seq"`
-	FinishedAt      string   `json:"finished_at"`
-	RemindedAt      string   `json:"reminded_at"`
-	CreatedAt       string   `json:"created_at"`
-	Home            string   `json:"home"`
-	HomeCrest       raw.JSON `json:"home_crest"`
-	Away            string   `json:"away"`
-	AwayCrest       raw.JSON `json:"away_crest"`
-	HomeID          string   `json:"home_id"`
-	AwayID          string   `json:"away_id"`
-	HomeScore       string   `json:"home_score"`
-	AwayScore       string   `json:"away_score"`
-	LiveStatus      string   `json:"live_status"`
-	Answer          string   `json:"answer"`
+	ID           string   `json:"id"`
+	AcademyID    *string  `json:"academy_id"`
+	BatchID      string   `json:"batch_id"`
+	TournamentID string   `json:"tournament_id"`
+	Sport        string   `json:"sport"`
+	Kind         string   `json:"kind"`
+	Status       string   `json:"status"`
+	Title        string   `json:"title"`
+	StartsAt     string   `json:"starts_at"`
+	Scorer       string   `json:"scorer"`
+	Winner       string   `json:"winner"`
+	Summary      string   `json:"summary"`
+	Home         string   `json:"home"`
+	HomeCrest    raw.JSON `json:"home_crest"`
+	Away         string   `json:"away"`
+	AwayCrest    raw.JSON `json:"away_crest"`
+	HomeID       string   `json:"home_id"`
+	AwayID       string   `json:"away_id"`
+	HomeScore    string   `json:"home_score"`
+	AwayScore    string   `json:"away_score"`
+	LiveStatus   string   `json:"live_status"`
+	Answer       string   `json:"answer"`
 }
 
 func (q *Queries) ListAcademyMatches(ctx context.Context, arg ListAcademyMatchesParams) ([]ListAcademyMatchesRow, error) {
@@ -490,27 +478,14 @@ func (q *Queries) ListAcademyMatches(ctx context.Context, arg ListAcademyMatches
 			&i.AcademyID,
 			&i.BatchID,
 			&i.TournamentID,
-			&i.CreatedBy,
 			&i.Sport,
 			&i.Kind,
 			&i.Status,
 			&i.Title,
-			&i.Config,
-			&i.GroundID,
 			&i.StartsAt,
-			&i.Epoch,
 			&i.Scorer,
-			&i.ScorerDevice,
-			&i.HandoverHash,
-			&i.HandoverExpires,
-			&i.PublicToken,
-			&i.IsPublic,
 			&i.Winner,
 			&i.Summary,
-			&i.Seq,
-			&i.FinishedAt,
-			&i.RemindedAt,
-			&i.CreatedAt,
 			&i.Home,
 			&i.HomeCrest,
 			&i.Away,
@@ -753,7 +728,8 @@ func (q *Queries) ListMatchTeams(ctx context.Context, matchID string) ([]MatchTe
 }
 
 const listMyMatches = `-- name: ListMyMatches :many
-SELECT m.id, m.academy_id, m.batch_id, m.tournament_id, m.created_by, m.sport, m.kind, m.status, m.title, m.config, m.ground_id, m.starts_at, m.epoch, m.scorer, m.scorer_device, m.handover_hash, m.handover_expires, m.public_token, m.is_public, m.winner, m.summary, m.seq, m.finished_at, m.reminded_at, m.created_at, h.name AS home, h.crest AS home_crest, a.name AS away, a.crest AS away_crest, h.id AS home_id, a.id AS away_id,
+SELECT m.id, m.academy_id, m.batch_id, m.tournament_id, m.sport, m.kind, m.status, m.title, m.starts_at, m.scorer, m.winner, m.summary,
+  h.name AS home, h.crest AS home_crest, a.name AS away, a.crest AS away_crest, h.id AS home_id, a.id AS away_id,
   CAST(coalesce(json_extract(s.body, '$.board.teams[0].score'), '') AS TEXT) AS home_score, CAST(coalesce(json_extract(s.body, '$.board.teams[1].score'), '') AS TEXT) AS away_score,
   CAST(coalesce(json_extract(s.body, '$.board.status'), '') AS TEXT) AS live_status,
   CAST(coalesce((SELECT answer FROM availability v WHERE v.subject_id = m.id AND v.person_id = ?1), '') AS TEXT) AS answer
@@ -771,41 +747,28 @@ type ListMyMatchesParams struct {
 }
 
 type ListMyMatchesRow struct {
-	ID              string   `json:"id"`
-	AcademyID       *string  `json:"academy_id"`
-	BatchID         string   `json:"batch_id"`
-	TournamentID    string   `json:"tournament_id"`
-	CreatedBy       string   `json:"created_by"`
-	Sport           string   `json:"sport"`
-	Kind            string   `json:"kind"`
-	Status          string   `json:"status"`
-	Title           string   `json:"title"`
-	Config          raw.JSON `json:"config"`
-	GroundID        string   `json:"ground_id"`
-	StartsAt        string   `json:"starts_at"`
-	Epoch           int      `json:"epoch"`
-	Scorer          string   `json:"scorer"`
-	ScorerDevice    string   `json:"scorer_device"`
-	HandoverHash    string   `json:"handover_hash"`
-	HandoverExpires string   `json:"handover_expires"`
-	PublicToken     string   `json:"public_token"`
-	IsPublic        bool     `json:"is_public"`
-	Winner          string   `json:"winner"`
-	Summary         string   `json:"summary"`
-	Seq             int      `json:"seq"`
-	FinishedAt      string   `json:"finished_at"`
-	RemindedAt      string   `json:"reminded_at"`
-	CreatedAt       string   `json:"created_at"`
-	Home            string   `json:"home"`
-	HomeCrest       raw.JSON `json:"home_crest"`
-	Away            string   `json:"away"`
-	AwayCrest       raw.JSON `json:"away_crest"`
-	HomeID          string   `json:"home_id"`
-	AwayID          string   `json:"away_id"`
-	HomeScore       string   `json:"home_score"`
-	AwayScore       string   `json:"away_score"`
-	LiveStatus      string   `json:"live_status"`
-	Answer          string   `json:"answer"`
+	ID           string   `json:"id"`
+	AcademyID    *string  `json:"academy_id"`
+	BatchID      string   `json:"batch_id"`
+	TournamentID string   `json:"tournament_id"`
+	Sport        string   `json:"sport"`
+	Kind         string   `json:"kind"`
+	Status       string   `json:"status"`
+	Title        string   `json:"title"`
+	StartsAt     string   `json:"starts_at"`
+	Scorer       string   `json:"scorer"`
+	Winner       string   `json:"winner"`
+	Summary      string   `json:"summary"`
+	Home         string   `json:"home"`
+	HomeCrest    raw.JSON `json:"home_crest"`
+	Away         string   `json:"away"`
+	AwayCrest    raw.JSON `json:"away_crest"`
+	HomeID       string   `json:"home_id"`
+	AwayID       string   `json:"away_id"`
+	HomeScore    string   `json:"home_score"`
+	AwayScore    string   `json:"away_score"`
+	LiveStatus   string   `json:"live_status"`
+	Answer       string   `json:"answer"`
 }
 
 func (q *Queries) ListMyMatches(ctx context.Context, arg ListMyMatchesParams) ([]ListMyMatchesRow, error) {
@@ -822,27 +785,14 @@ func (q *Queries) ListMyMatches(ctx context.Context, arg ListMyMatchesParams) ([
 			&i.AcademyID,
 			&i.BatchID,
 			&i.TournamentID,
-			&i.CreatedBy,
 			&i.Sport,
 			&i.Kind,
 			&i.Status,
 			&i.Title,
-			&i.Config,
-			&i.GroundID,
 			&i.StartsAt,
-			&i.Epoch,
 			&i.Scorer,
-			&i.ScorerDevice,
-			&i.HandoverHash,
-			&i.HandoverExpires,
-			&i.PublicToken,
-			&i.IsPublic,
 			&i.Winner,
 			&i.Summary,
-			&i.Seq,
-			&i.FinishedAt,
-			&i.RemindedAt,
-			&i.CreatedAt,
 			&i.Home,
 			&i.HomeCrest,
 			&i.Away,

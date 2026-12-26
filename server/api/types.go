@@ -1,5 +1,7 @@
 package api
 
+import "github.com/whynotramaa/howzat-app/engine"
+
 type AppInfo struct {
 	Name   string  `json:"name"`
 	Sports []Sport `json:"sports"`
@@ -8,8 +10,9 @@ type AppInfo struct {
 }
 
 type Sport struct {
-	ID      string `json:"id"`
-	Enabled bool   `json:"enabled"`
+	ID      string          `json:"id"`
+	Enabled bool            `json:"enabled"`
+	Formats []engine.Format `json:"formats"`
 }
 
 type Readiness struct {

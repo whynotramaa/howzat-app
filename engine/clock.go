@@ -14,6 +14,8 @@ type Clock struct {
 	Since     *time.Time `json:"since" tstype:"string | null"`
 	PeriodMs  int        `json:"period_ms"`
 	ElapsedMs int        `json:"elapsed_ms"`
+	FromMin   int        `json:"from_min"`
+	LengthMin int        `json:"length_min"`
 }
 
 func (c *Clock) tick(at time.Time) {
@@ -25,8 +27,9 @@ func (c *Clock) tick(at time.Time) {
 	}
 }
 
-func (c *Clock) start(period int, at time.Time) {
-	c.Period, c.Open, c.Running, c.Since, c.PeriodMs = period, true, true, &at, 0
+func (c *Clock) start(at time.Time, from, length int) {
+	c.Period, c.Open, c.Running, c.Since, c.PeriodMs = c.Period+1, true, true, &at, 0
+	c.FromMin, c.LengthMin = from, length
 }
 
 func (c *Clock) pause() { c.Running, c.Since = false, nil }
