@@ -98,7 +98,8 @@ export const savedTheme = () => localStorage.getItem(themeKey) ?? "";
 
 export function SignedIn({ children = <Outlet /> }: { children?: ReactNode }) {
   const me = useQuery(read<Me>("/me"));
-  const { href } = useLocation();
+  const { href, pathname } = useLocation();
+  if (pathname === "/sign-in") return null;
   if (signedOut(me.error) && !me.isFetching)
     return <Navigate to="/sign-in" search={{ next: href }} replace />;
   if (!me.data)

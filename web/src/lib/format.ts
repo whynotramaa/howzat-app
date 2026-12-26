@@ -87,3 +87,18 @@ export const percent = (part: number, whole: number) =>
   whole === 0 ? "0%" : `${Math.round((part / whole) * 100)}%`;
 
 export const firstName = (name: string) => name.split(" ")[0] ?? name;
+
+export function atZone(day: string, time: string, zone: string): string {
+  const wanted = Date.parse(`${day}T${time}:00Z`);
+  const shown = (at: number) => {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: zone || undefined,
+      dateStyle: "short",
+      timeStyle: "medium",
+      hourCycle: "h23",
+    }).format(at);
+    return Date.parse(`${parts.replace(", ", "T")}Z`);
+  };
+  const first = wanted - (shown(wanted) - wanted);
+  return new Date(first - (shown(first) - wanted)).toISOString();
+}

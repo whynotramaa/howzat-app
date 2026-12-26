@@ -97,8 +97,8 @@ export function Row({ lead, title, sub, end, to, onPick, pressed }: Row) {
     <>
       {lead}
       <span className="hz-grow">
-        <span className="t hz-trunc block">{title}</span>
-        {sub && <span className="s hz-trunc block">{sub}</span>}
+        <span className="t wrap-anywhere block">{title}</span>
+        {sub && <span className="s wrap-anywhere block">{sub}</span>}
       </span>
       {end}
       {to && (

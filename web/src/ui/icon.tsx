@@ -62,6 +62,7 @@ import { Plus } from "runeicons-react/icons/Plus";
 import { Printer } from "runeicons-react/icons/Printer";
 import { Receipt } from "runeicons-react/icons/Receipt";
 import { RefreshCw } from "runeicons-react/icons/RefreshCw";
+import { Repeat } from "runeicons-react/icons/Repeat";
 import { RotateCcw } from "runeicons-react/icons/RotateCcw";
 import { Search } from "runeicons-react/icons/Search";
 import { Send } from "runeicons-react/icons/Send";
@@ -155,6 +156,7 @@ const rune = {
   Printer,
   Receipt,
   RefreshCw,
+  Repeat,
   RotateCcw,
   Search,
   Send,

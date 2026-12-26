@@ -69,6 +69,17 @@ func (s *Service) previewImport(c *web.Context) (any, error) {
 	return s.checkRows(c, s.Store.Q(), rows)
 }
 
+func (s *Service) checkImport(c *web.Context) (any, error) {
+	var in ImportInput
+	if err := c.Body(&in); err != nil {
+		return nil, err
+	}
+	if len(in.Rows) > maxImportRows {
+		return nil, web.Invalid("too_many", "Import fewer students at a time.")
+	}
+	return s.checkRows(c, s.Store.Q(), in.Rows)
+}
+
 func readImport(body []byte) ([]ImportRow, error) {
 	bad := web.Invalid("bad_file", "Use the Excel template for this import.")
 	f, err := excelize.OpenReader(bytes.NewReader(body), excelize.Options{UnzipSizeLimit: 32 << 20, UnzipXMLSizeLimit: 16 << 20})

@@ -64,6 +64,29 @@ const welcome = () => import("../features/onboarding/welcome");
 const settings = () => import("../features/settings/settings");
 const syncing = () => import("../features/settings/sync");
 const home = () => import("../features/home/home");
+const schedule = () => import("../features/schedule/schedule");
+const session = () => import("../features/schedule/session");
+const plans = () => import("../features/schedule/plans");
+const inbox = () => import("../features/inbox/inbox");
+const notes = () => import("../features/notes/notes");
+const record = () => import("../features/record/record");
+const review = () => import("../features/record/review");
+const squad = () => import("../features/squad/squad");
+const person = () => import("../features/squad/person");
+const compare = () => import("../features/squad/compare");
+const progress = () => import("../features/progress/progress");
+const teams = () => import("../features/teams/teams");
+const myReports = () => import("../features/reports/mine");
+const reportCards = () => import("../features/reports/cards");
+const myFees = () => import("../features/fees/mine");
+const fees = () => import("../features/fees/office");
+const academy = () => import("../features/academy/overview");
+const requests = () => import("../features/academy/requests");
+const batches = () => import("../features/academy/batches");
+const students = () => import("../features/academy/students");
+const coaches = () => import("../features/academy/coaches");
+const timetable = () => import("../features/academy/timetable");
+const office = () => import("../features/academy/office");
 
 const routes = root.addChildren([
   open("/sign-in", entry, "SignIn"),
@@ -77,6 +100,45 @@ const routes = root.addChildren([
     linked("/invite/$token", links, "Invite"),
     inside.addChildren([
       tabbed("/", home, "Home"),
+      tabbed("/schedule", schedule, "Schedule"),
+      tabbed("/schedule/new", session, "NewSession"),
+      tabbed("/sessions/$session", session, "SessionScreen"),
+      tabbed("/plans", plans, "Plans"),
+      tabbed("/inbox", inbox, "Inbox"),
+      tabbed("/announcements", inbox, "Announcements"),
+      tabbed("/announcements/new", office, "Announce"),
+      tabbed("/notes", notes, "Notes"),
+      tabbed("/notes/review", review, "ReviewNotes"),
+      tabbed("/record", record, "Record"),
+      tabbed("/squad", squad, "Squad"),
+      tabbed("/people/$person", person, "Person"),
+      tabbed("/compare/$one/$two", compare, "Compare"),
+      tabbed("/progress", progress, "Progress"),
+      tabbed("/teams", teams, "Teams"),
+      tabbed("/teams/new", teams, "NewTeam"),
+      tabbed("/teams/$team", teams, "Team"),
+      tabbed("/reports", myReports, "MyReports"),
+      tabbed("/reports/$report", myReports, "MyReport"),
+      tabbed("/report-cards", reportCards, "ReportCards"),
+      tabbed("/report-cards/$report", reportCards, "ReportCard"),
+      tabbed("/fees", myFees, "MyFees"),
+      tabbed("/fees/$fee", myFees, "MyFee"),
+      tabbed("/academy", academy, "AcademyHome"),
+      tabbed("/academy/requests", requests, "Requests"),
+      tabbed("/academy/batches", batches, "Batches"),
+      tabbed("/academy/grounds", batches, "Grounds"),
+      tabbed("/academy/students", students, "Students"),
+      tabbed("/academy/students/new", students, "NewStudent"),
+      tabbed("/academy/students/$person", students, "EditStudent"),
+      tabbed("/academy/import", students, "ImportStudents"),
+      tabbed("/academy/coaches", coaches, "Coaches"),
+      tabbed("/academy/timetable", timetable, "Timetable"),
+      tabbed("/academy/fees", fees, "Fees"),
+      tabbed("/academy/fees/plans", fees, "FeePlans"),
+      tabbed("/academy/fees/$fee", fees, "Fee"),
+      tabbed("/academy/branding", office, "Branding"),
+      tabbed("/academy/exports", office, "Exports"),
+      tabbed("/academy/audit", office, "Audit"),
       tabbed("/settings", settings, "Settings"),
       tabbed("/settings/profile", settings, "Profile"),
       tabbed("/settings/notifications", settings, "Notifications"),

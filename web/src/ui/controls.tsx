@@ -465,7 +465,7 @@ type FlagProps = {
 };
 
 const toggle =
-  (kind: "hz-check" | "hz-check hz-switch", lead: boolean) =>
+  (kind: "hz-check" | "hz-switch hz-row", lead: boolean) =>
   ({ label, help, checked, onChange, disabled }: FlagProps) => {
     const box = (
       <input
@@ -489,7 +489,7 @@ const toggle =
   };
 
 export const Check = toggle("hz-check", true);
-export const Switch = toggle("hz-check hz-switch", false);
+export const Switch = toggle("hz-switch hz-row", false);
 
 export function Stepper({
   label,

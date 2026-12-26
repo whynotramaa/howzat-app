@@ -6,7 +6,7 @@ import type { Academy } from "../../data/gen/db";
 import type { Me, ProfileChange } from "../../data/gen/identity";
 import { queryClient, send, useSave } from "../../data/queries";
 import { t } from "../../strings.en";
-import { autoCrest } from "../../ui/brand";
+import { autoCrest, initialsOf } from "../../ui/brand";
 import { Button, Check, Chips, LinkButton, SelectField, TextField } from "../../ui/controls";
 import { useForm } from "../../ui/form";
 import { Icon, type IconName } from "../../ui/icon";
@@ -15,6 +15,7 @@ import { CrestMaker } from "../academy/crest-maker";
 import { TryDemo } from "../academy/demo";
 import { ClaimForm, JoinForm } from "../entry/links";
 import { useAppInfo } from "../entry/sign-in";
+import { roles } from "./roles";
 
 type Step =
   | "name"
@@ -31,13 +32,6 @@ type Step =
   | "ready";
 
 type Draft = { step?: Step; sport?: string; academy?: string };
-
-const roles: Record<string, string[]> = {
-  cricket: ["batter", "bowler", "all_rounder", "keeper"],
-  football: ["goalkeeper", "defender", "midfielder", "forward"],
-  basketball: ["guard", "forward", "centre"],
-  volleyball: ["setter", "outside", "opposite", "middle", "libero"],
-};
 
 const sportIcons: Record<string, IconName> = {
   cricket: "Ball",
@@ -424,7 +418,7 @@ function CoachStep({ draft, go }: StepProps) {
 }
 
 function AcademyStep({ draft, go, busy }: StepProps) {
-  const { values, bind } = useForm({
+  const { values, set, bind } = useForm({
     name: "",
     city: "",
     currency: "INR",
@@ -444,9 +438,20 @@ function AcademyStep({ draft, go, busy }: StepProps) {
       },
     },
   );
+  const rename = (name: string) =>
+    set({
+      name,
+      crest: { ...values.crest, text: values.crest.motif === "none" ? initialsOf(name) : "" },
+    });
   return (
     <Form busy={busy || save.isPending} onSave={() => save.mutate()}>
-      <TextField label={t.onboarding.academyName} required maxLength={60} {...bind("name")} />
+      <TextField
+        label={t.onboarding.academyName}
+        required
+        maxLength={60}
+        value={values.name}
+        onChange={rename}
+      />
       <TextField label={t.onboarding.city} {...bind("city")} />
       <SelectField
         label={t.onboarding.currency}

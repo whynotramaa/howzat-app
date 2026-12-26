@@ -113,6 +113,7 @@ func Register(r *web.Router, d app.Deps) *Service {
 	r.Academy("GET /imports", web.Head, s.imports)
 	r.Academy("GET /imports/template", web.Head, s.importTemplate)
 	r.Academy("POST /imports/preview", web.Head, s.previewImport)
+	r.Academy("POST /imports/check", web.Head, s.checkImport)
 	r.Academy("POST /imports", web.Head, s.runImport)
 	r.Academy("POST /imports/{import}/undo", web.Head, s.undoImport)
 
