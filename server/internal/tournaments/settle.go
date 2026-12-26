@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/whynotramaa/howzat-app/server/internal/backup"
 	"github.com/whynotramaa/howzat-app/server/internal/league"
 	"github.com/whynotramaa/howzat-app/server/internal/matches"
 	"github.com/whynotramaa/howzat-app/server/internal/raw"
@@ -24,10 +25,19 @@ type book struct {
 	tables   map[int][]league.Row
 }
 
-func (s *Service) Rebuilt(ctx context.Context, q *db.Queries, m db.Match, _ []string) error {
-	if m.TournamentID == "" {
-		return nil
+func (s *Service) Rebuilt(ctx context.Context, q *db.Queries, rebuilt []db.Match) error {
+	for _, m := range rebuilt {
+		if m.TournamentID == "" {
+			continue
+		}
+		if err := s.settleMatch(ctx, q, m); err != nil {
+			return err
+		}
 	}
+	return nil
+}
+
+func (s *Service) settleMatch(ctx context.Context, q *db.Queries, m db.Match) error {
 	f, err := q.GetFixtureOfMatch(ctx, m.ID)
 	if err != nil {
 		return err
@@ -109,7 +119,7 @@ func (s *Service) settle(ctx context.Context, q *db.Queries, id string) error {
 	if err := s.advance(ctx, q, b); err != nil {
 		return err
 	}
-	return b.stage(ctx, q)
+	return s.stage(ctx, q, b)
 }
 
 func (b *book) rank() error {
@@ -220,7 +230,7 @@ func (s *Service) advance(ctx context.Context, q *db.Queries, b *book) error {
 	return nil
 }
 
-func (b *book) stage(ctx context.Context, q *db.Queries) error {
+func (s *Service) stage(ctx context.Context, q *db.Queries, b *book) error {
 	status := Scheduled
 	if slices.ContainsFunc(b.fixtures, begun) {
 		status = Live
@@ -234,7 +244,10 @@ func (b *book) stage(ctx context.Context, q *db.Queries) error {
 	if status == b.t.Status {
 		return nil
 	}
-	return q.SetTournamentStatus(ctx, db.SetTournamentStatusParams{Status: status, ID: b.t.ID})
+	if err := q.SetTournamentStatus(ctx, db.SetTournamentStatusParams{Status: status, ID: b.t.ID}); err != nil || status != Finished {
+		return err
+	}
+	return backup.Ask(ctx, s.Deps, q)
 }
 
 func (s *Service) drawLots(c *web.Context) (any, error) {

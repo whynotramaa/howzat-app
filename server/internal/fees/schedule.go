@@ -71,7 +71,7 @@ func (s *Service) routine(ctx context.Context) error {
 	}
 	for _, a := range all {
 		if err := s.Store.Tx(ctx, func(q *db.Queries) error {
-			if err := s.raise(ctx, q, a); err != nil {
+			if err := Raise(ctx, q, a, s.Now()); err != nil {
 				return err
 			}
 			return s.chase(ctx, q, a)
@@ -82,12 +82,12 @@ func (s *Service) routine(ctx context.Context) error {
 	return nil
 }
 
-func (s *Service) raise(ctx context.Context, q *db.Queries, a db.Academy) error {
+func Raise(ctx context.Context, q *db.Queries, a db.Academy, at time.Time) error {
 	targets, err := q.FeeTargets(ctx, a.ID)
 	if err != nil {
 		return err
 	}
-	now, err := time.Parse(time.DateOnly, today(a, s.Now()))
+	now, err := time.Parse(time.DateOnly, today(a, at))
 	if err != nil {
 		return err
 	}

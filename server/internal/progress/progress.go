@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/whynotramaa/howzat-app/server/internal/app"
+	"github.com/whynotramaa/howzat-app/server/internal/matches"
 	"github.com/whynotramaa/howzat-app/server/internal/raw"
 	"github.com/whynotramaa/howzat-app/server/internal/schedule"
 	"github.com/whynotramaa/howzat-app/server/internal/store"
@@ -56,15 +57,23 @@ func Register(r *web.Router, d app.Deps, accounts Accounts) *Service {
 	return s
 }
 
-func (s *Service) Rebuilt(ctx context.Context, q *db.Queries, m db.Match, _ []string) error {
-	if m.AcademyID == nil {
-		return nil
+func (s *Service) Rebuilt(ctx context.Context, q *db.Queries, rebuilt []db.Match) error {
+	done := map[string]bool{"": true}
+	for _, m := range rebuilt {
+		id := matches.AcademyOf(m)
+		if done[id] {
+			continue
+		}
+		done[id] = true
+		a, err := q.GetAcademy(ctx, id)
+		if err != nil {
+			return err
+		}
+		if err := s.refresh(ctx, q, a); err != nil {
+			return err
+		}
 	}
-	a, err := q.GetAcademy(ctx, *m.AcademyID)
-	if err != nil {
-		return err
-	}
-	return s.refresh(ctx, q, a)
+	return nil
 }
 
 func (s *Service) afterAttendance(ctx context.Context, payload raw.JSON) error {

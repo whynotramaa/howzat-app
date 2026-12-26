@@ -22,8 +22,8 @@ const (
 	Overdue  = "overdue"
 	Waived   = "waived"
 
-	payment  = "payment"
-	waiver   = "waiver"
+	Payment  = "payment"
+	Waiver   = "waiver"
 	reversal = "reversal"
 
 	mostAmount = 100_000_000_000
@@ -304,7 +304,7 @@ func (s *Service) assign(c *web.Context) (any, error) {
 		if err := s.record(c, q, "fee.assigned", p.ID, map[string]any{"batch": in.BatchID, "person": in.PersonID, "starts_on": in.StartsOn}); err != nil {
 			return err
 		}
-		return s.raise(c, q, c.Academy)
+		return Raise(c, q, c.Academy, c.Now)
 	})
 }
 

@@ -174,10 +174,7 @@ func (t *intake) accept(e engine.Event) error {
 	if err := t.game.Append(e); err != nil {
 		return err
 	}
-	if err := t.q.InsertMatchEvent(t.c, db.InsertMatchEventParams{
-		ID: e.ID, MatchID: t.m.ID, AcademyID: t.m.AcademyID, Seq: e.Seq, Epoch: e.Epoch, Type: e.Type, Version: e.Version, Payload: raw.JSON(e.Payload),
-		OccurredAt: e.OccurredAt.UTC().Format(time.RFC3339Nano), DeviceID: e.DeviceID, RecordedBy: t.c.Viewer.PersonID, ReceivedAt: store.Stamp(t.c.Now),
-	}); err != nil {
+	if err := insertEvent(t.c, t.q, t.m, e, t.c.Viewer.PersonID, t.c.Now); err != nil {
 		return err
 	}
 	t.out.Stored++

@@ -84,6 +84,12 @@ Choices made where `BRIEF.md` is silent, and questions still open.
 | Motion | 120 to 200 ms | Set by how often it is seen, up to 700 ms for rare moments, longer for confetti |
 | Scoring screen | Undo in the bottom bar, Wicket beside 4 and 6 | Undo beside the over, Wicket full width at the bottom |
 
+- **Backups:** each copy is both databases in one archive, encrypted in chunks with HPKE to `BACKUP_PUBLIC_KEY`. The server never holds the private key, so a stolen server can't read old copies. Audio and logos are uploaded once each and kept 28 days after they are removed, which matches the oldest weekly copy.
+- **Account deletion:** `DELETE /me` starts the 14 days and `POST /me/keep` cancels it. Fees, attendance marks and the audit log stay under "Former player". A coach's own recordings lose their audio, and players keep the text.
+- **Export:** private coach notes are not part of a person's export. The brief hides them from players everywhere else.
+- **Demo academy:** one per sport for each head coach. Every match is played ball by ball or minute by minute through the engine from a fixed seed. Only a demo's event logs can be deleted, and the database enforces it.
+- **Admin commands:** `howzat backup-keys`, `push-keys`, `restore` and `rebuild`, in `server/cmd/howzat`.
+
 ## Open
 
 - Which always-on server will host real match days? Instabox starts with a 120-minute run limit.

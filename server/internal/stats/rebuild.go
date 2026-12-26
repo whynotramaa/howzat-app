@@ -21,11 +21,13 @@ const (
 	stateKey = "stats_version"
 	allJob   = "stats.all"
 
+	PersonJob = "stats.person"
+
 	career   = "career"
 	practice = "practice"
 )
 
-type Hook func(ctx context.Context, q *db.Queries, m db.Match, people []string) error
+type Hook func(ctx context.Context, q *db.Queries, rebuilt []db.Match) error
 
 type Service struct {
 	app.Deps
@@ -44,7 +46,7 @@ func Register(r *web.Router, d app.Deps) *Service {
 	r.Academy("GET /people/{person}/stats", web.Player, s.person)
 	r.Academy("GET /people/{person}/ghost", web.Player, s.personGhost)
 	d.Jobs.On(matches.StatsJob, 5, s.onMatch, nil)
-	d.Jobs.On("stats.person", 5, s.onPerson, nil)
+	d.Jobs.On(PersonJob, 5, s.onPerson, nil)
 	d.Jobs.On(allJob, 3, func(ctx context.Context, _ raw.JSON) error { return s.RebuildAll(ctx) }, nil)
 	d.Jobs.Every("stats version", time.Hour, s.checkVersion)
 	return s
@@ -98,27 +100,41 @@ func (s *Service) onPerson(ctx context.Context, payload raw.JSON) error {
 }
 
 func (s *Service) RebuildMatch(ctx context.Context, id string) error {
-	return s.Store.Tx(ctx, func(q *db.Queries) error {
+	return s.Store.Tx(ctx, func(q *db.Queries) error { return s.Rebuild(ctx, q, id) })
+}
+
+func (s *Service) Rebuild(ctx context.Context, q *db.Queries, ids ...string) error {
+	type owner struct{ person, sport string }
+	touched := map[owner]bool{}
+	var rebuilt []db.Match
+	for _, id := range ids {
 		m, err := q.GetMatch(ctx, id)
+		if store.Missing(err) {
+			continue
+		}
 		if err != nil {
 			return err
 		}
-		touched, err := rebuildLines(ctx, q, m)
+		people, err := rebuildLines(ctx, q, m)
 		if err != nil {
 			return err
 		}
-		for _, person := range touched {
-			if err := rebuildPerson(ctx, q, person, m.Sport); err != nil {
-				return err
-			}
+		for _, person := range people {
+			touched[owner{person, m.Sport}] = true
 		}
-		for _, hook := range s.hooks {
-			if err := hook(ctx, q, m, touched); err != nil {
-				return err
-			}
+		rebuilt = append(rebuilt, m)
+	}
+	for who := range touched {
+		if err := rebuildPerson(ctx, q, who.person, who.sport); err != nil {
+			return err
 		}
-		return nil
-	})
+	}
+	for _, hook := range s.hooks {
+		if err := hook(ctx, q, rebuilt); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (s *Service) RebuildAll(ctx context.Context) error {

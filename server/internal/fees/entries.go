@@ -1,6 +1,7 @@
 package fees
 
 import (
+	"context"
 	"slices"
 	"strconv"
 	"strings"
@@ -24,14 +25,14 @@ func (in *EntryInput) check(latest string) error {
 		return web.Invalid("bad_date", "Choose a date that isn't in the future.")
 	}
 	switch {
-	case in.Kind != payment && in.Kind != waiver:
+	case in.Kind != Payment && in.Kind != Waiver:
 		return web.Invalid("bad_kind", "Choose a payment or a waiver.")
-	case in.Kind == payment && methods[in.Method] == "":
+	case in.Kind == Payment && methods[in.Method] == "":
 		return web.Invalid("bad_method", "Choose how it was paid.")
 	case len(in.Reference) > 100:
 		return web.Invalid("too_long", "Shorten the reference.")
 	}
-	if in.Kind == waiver {
+	if in.Kind == Waiver {
 		in.Method = ""
 	}
 	return nil
@@ -54,17 +55,9 @@ func (s *Service) addEntry(c *web.Context) (any, error) {
 		if in.Amount < 1 || in.Amount > view.Item.Left {
 			return web.Invalid("bad_amount", "Enter up to "+money.Text(view.Item.Left, view.Item.Currency)+".")
 		}
-		id := uuid.NewV7().String()
-		if err := q.InsertEntry(c, db.InsertEntryParams{
-			ID: id, AcademyID: c.Academy.ID, DueID: view.Item.ID, Kind: in.Kind, Amount: in.Amount, PaidOn: in.PaidOn, Method: in.Method, Reference: in.Reference,
-			RecordedBy: c.Viewer.PersonID, CreatedAt: store.Stamp(c.Now),
-		}); err != nil {
+		id, err := Record(c, q, view.Item, in, c.Viewer.PersonID, c.Now)
+		if err != nil {
 			return err
-		}
-		if in.Kind == payment {
-			if err := q.InsertReceipt(c, db.InsertReceiptParams{ID: uuid.NewV7().String(), AcademyID: c.Academy.ID, EntryID: id, CreatedAt: store.Stamp(c.Now)}); err != nil {
-				return err
-			}
 		}
 		if err := s.record(c, q, "fee."+in.Kind, view.Item.PersonID, map[string]any{"due": view.Item.ID, "entry": id, "amount": in.Amount}); err != nil {
 			return err
@@ -73,6 +66,18 @@ func (s *Service) addEntry(c *web.Context) (any, error) {
 		return err
 	})
 	return out, err
+}
+
+func Record(ctx context.Context, q *db.Queries, item Item, in EntryInput, by string, now time.Time) (string, error) {
+	id, at := uuid.NewV7().String(), store.Stamp(now)
+	err := q.InsertEntry(ctx, db.InsertEntryParams{
+		ID: id, AcademyID: item.AcademyID, DueID: item.ID, Kind: in.Kind, Amount: in.Amount, PaidOn: in.PaidOn, Method: in.Method, Reference: in.Reference,
+		RecordedBy: by, CreatedAt: at,
+	})
+	if err == nil && in.Kind == Payment {
+		err = q.InsertReceipt(ctx, db.InsertReceiptParams{ID: uuid.NewV7().String(), AcademyID: item.AcademyID, EntryID: id, CreatedAt: at})
+	}
+	return id, err
 }
 
 func (s *Service) reverse(c *web.Context) (any, error) {

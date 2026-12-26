@@ -54,29 +54,33 @@ func (s *Service) schedule(c *web.Context) (any, error) {
 		if err := checkSquads(t, set, teams, members); err != nil {
 			return err
 		}
-		if err := s.dropFixtures(c, q, t); err != nil {
-			return err
-		}
-		rows, err := s.plan(c, q, t, set, teams, members)
-		if err != nil {
-			return err
-		}
-		for _, row := range rows {
-			if err := q.InsertFixture(c, row); err != nil {
-				return err
-			}
-		}
-		if err := q.SetTournamentStatus(c, db.SetTournamentStatusParams{Status: Scheduled, ID: t.ID}); err != nil {
-			return err
-		}
-		if err := s.settle(c, q, t.ID); err != nil {
-			return err
-		}
-		if err := s.record(c, q, t, "tournament.scheduled", map[string]any{"fixtures": len(rows)}); err != nil {
-			return err
-		}
-		return s.tellSquads(c, q, t, members)
+		return s.publishFixtures(c, q, t, set, teams, members)
 	})
+}
+
+func (s *Service) publishFixtures(c *web.Context, q *db.Queries, t db.Tournament, set Settings, teams []db.TournamentTeam, members []db.ListSquadMembersRow) error {
+	if err := s.dropFixtures(c, q, t); err != nil {
+		return err
+	}
+	rows, err := s.plan(c, q, t, set, teams, members)
+	if err != nil {
+		return err
+	}
+	for _, row := range rows {
+		if err := q.InsertFixture(c, row); err != nil {
+			return err
+		}
+	}
+	if err := q.SetTournamentStatus(c, db.SetTournamentStatusParams{Status: Scheduled, ID: t.ID}); err != nil {
+		return err
+	}
+	if err := s.settle(c, q, t.ID); err != nil {
+		return err
+	}
+	if err := s.record(c, q, t, "tournament.scheduled", map[string]any{"fixtures": len(rows)}); err != nil {
+		return err
+	}
+	return s.tellSquads(c, q, t, members)
 }
 
 func (s *Service) tellSquads(c *web.Context, q *db.Queries, t db.Tournament, members []db.ListSquadMembersRow) error {

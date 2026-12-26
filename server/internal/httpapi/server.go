@@ -10,8 +10,11 @@ import (
 
 	"github.com/whynotramaa/howzat-app/server/internal/academy"
 	"github.com/whynotramaa/howzat-app/server/internal/access"
+	"github.com/whynotramaa/howzat-app/server/internal/admin"
 	"github.com/whynotramaa/howzat-app/server/internal/app"
+	"github.com/whynotramaa/howzat-app/server/internal/backup"
 	"github.com/whynotramaa/howzat-app/server/internal/config"
+	"github.com/whynotramaa/howzat-app/server/internal/demo"
 	"github.com/whynotramaa/howzat-app/server/internal/exports"
 	"github.com/whynotramaa/howzat-app/server/internal/fees"
 	"github.com/whynotramaa/howzat-app/server/internal/identity"
@@ -20,6 +23,7 @@ import (
 	"github.com/whynotramaa/howzat-app/server/internal/matches"
 	"github.com/whynotramaa/howzat-app/server/internal/notes"
 	"github.com/whynotramaa/howzat-app/server/internal/notify"
+	"github.com/whynotramaa/howzat-app/server/internal/privacy"
 	"github.com/whynotramaa/howzat-app/server/internal/progress"
 	"github.com/whynotramaa/howzat-app/server/internal/schedule"
 	"github.com/whynotramaa/howzat-app/server/internal/stats"
@@ -39,6 +43,7 @@ type Server struct {
 	Handler http.Handler
 	Routes  []web.Route
 	Stats   *stats.Service
+	Demo    *demo.Service
 }
 
 func NewDeps(cfg config.Config, s *store.Store, log *slog.Logger, now func() time.Time) (app.Deps, error) {
@@ -54,7 +59,8 @@ func NewDeps(cfg config.Config, s *store.Store, log *slog.Logger, now func() tim
 	if cfg.Has("email") {
 		mail = notify.NewMailer(cfg.Secrets["RESEND_API_KEY"], cfg.Secrets["EMAIL_FROM"])
 	}
-	return app.Deps{Config: cfg, Store: s, Jobs: runner, Notify: notify.New(s, runner, push, mail, log, now), Hub: web.NewHub(), Speech: app.NewSpeechClient(cfg.SpeechURL), Log: log, Now: now}, nil
+	d := app.Deps{Config: cfg, Store: s, Jobs: runner, Notify: notify.New(s, runner, push, mail, log, now), Hub: web.NewHub(), Speech: app.NewSpeechClient(cfg.SpeechURL), Log: log, Now: now}
+	return d, backup.Register(d)
 }
 
 func New(d app.Deps, tokens access.Verifier, accounts Accounts) *Server {
@@ -67,14 +73,18 @@ func New(d app.Deps, tokens access.Verifier, accounts Accounts) *Server {
 	notes.Register(r, d)
 	figures := stats.Register(r, d)
 	figures.OnRebuilt(progress.Register(r, d, accounts).Rebuilt)
-	figures.OnRebuilt(tournaments.Register(r, d).Rebuilt)
+	cups := tournaments.Register(r, d)
+	figures.OnRebuilt(cups.Rebuilt)
+	samples := demo.Register(r, d, figures, cups)
 	fees.Register(r, d)
 	exports.Register(r, d)
 	inbox.Register(r, d)
 	r.Handle("POST /qr", web.Ready, drawCode)
+	privacy.Register(r, d, accounts)
+	admin.Register(r, d)
 	system.Register(mux, d)
 	shell(mux, d.Config, d.Log)
-	return &Server{Deps: d, Handler: realIP(d.Config.TrustProxy, mux), Routes: r.Routes, Stats: figures}
+	return &Server{Deps: d, Handler: realIP(d.Config.TrustProxy, mux), Routes: r.Routes, Stats: figures, Demo: samples}
 }
 
 func realIP(trust bool, next http.Handler) http.Handler {

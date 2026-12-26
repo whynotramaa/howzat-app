@@ -269,20 +269,26 @@ func (s *Service) create(c *web.Context) (any, error) {
 	if err := c.Body(&in); err != nil {
 		return nil, err
 	}
-	id := uuid.NewV7().String()
-	if err := s.Store.Tx(c, func(q *db.Queries) error {
-		if err := in.check(c, q); err != nil {
-			return err
-		}
-		return q.InsertTournament(c, db.InsertTournamentParams{
-			ID: id, AcademyID: c.Academy.ID, Organiser: c.Viewer.PersonID, Name: in.Name, Sport: c.Academy.Sport, Format: in.Format, StartsOn: in.StartsOn, EndsOn: in.EndsOn,
-			TeamCount: in.TeamCount, SquadSize: in.SquadSize, Settings: raw.Of(in.Settings), PublicToken: secret.Token(), CreatedAt: store.Stamp(c.Now),
-		})
+	var id string
+	if err := s.Store.Tx(c, func(q *db.Queries) (err error) {
+		id, err = insert(c, q, in)
+		return err
 	}); err != nil {
 		return nil, err
 	}
 	c.R.SetPathValue("tournament", id)
 	return s.show(c)
+}
+
+func insert(c *web.Context, q *db.Queries, in Input) (string, error) {
+	if err := in.check(c, q); err != nil {
+		return "", err
+	}
+	id := uuid.NewV7().String()
+	return id, q.InsertTournament(c, db.InsertTournamentParams{
+		ID: id, AcademyID: c.Academy.ID, Organiser: c.Viewer.PersonID, Name: in.Name, Sport: c.Academy.Sport, Format: in.Format, StartsOn: in.StartsOn, EndsOn: in.EndsOn,
+		TeamCount: in.TeamCount, SquadSize: in.SquadSize, Settings: raw.Of(in.Settings), PublicToken: secret.Token(), CreatedAt: store.Stamp(c.Now),
+	})
 }
 
 func (s *Service) update(c *web.Context) (any, error) {

@@ -123,3 +123,95 @@ func migrateOne(ctx context.Context, w *sql.DB, name string) error {
 	}
 	return tx.Commit()
 }
+
+func (s *Store) Table(ctx context.Context, query string, args ...any) (head []string, rows [][]any, err error) {
+	found, err := s.read.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer found.Close()
+	if head, err = found.Columns(); err != nil {
+		return nil, nil, err
+	}
+	for found.Next() {
+		row, into := make([]any, len(head)), make([]any, len(head))
+		for i := range row {
+			into[i] = &row[i]
+		}
+		if err := found.Scan(into...); err != nil {
+			return nil, nil, err
+		}
+		rows = append(rows, row)
+	}
+	return head, rows, found.Err()
+}
+
+func EraseAcademy(ctx context.Context, tx *sql.Tx, academy string) error {
+	if _, err := tx.ExecContext(ctx, "PRAGMA defer_foreign_keys = ON"); err != nil {
+		return err
+	}
+	tables, err := tablesWith(ctx, tx, "academy_id")
+	if err != nil {
+		return err
+	}
+	for _, child := range []struct{ table, key, parent string }{
+		{"match_team", "match_id", "match"}, {"match_player", "match_id", "match"}, {"match_lock", "match_id", "match"}, {"match_snapshot", "match_id", "match"},
+		{"personal_best", "match_id", "match"}, {"badge", "match_id", "match"}, {"standing", "tournament_id", "tournament"}, {"auction_snapshot", "auction_id", "auction"},
+		{"announcement_recipient", "announcement_id", "announcement"},
+	} {
+		if _, err := tx.ExecContext(ctx, "DELETE FROM "+child.table+" WHERE "+child.key+" IN (SELECT id FROM "+child.parent+" WHERE academy_id = ?)", academy); err != nil {
+			return err
+		}
+	}
+	for _, table := range tables {
+		if _, err := tx.ExecContext(ctx, "DELETE FROM "+table+" WHERE academy_id = ?", academy); err != nil {
+			return err
+		}
+	}
+	_, err = tx.ExecContext(ctx, "DELETE FROM academy WHERE id = ?", academy)
+	return err
+}
+
+func tablesWith(ctx context.Context, tx *sql.Tx, column string) ([]string, error) {
+	rows, err := tx.QueryContext(ctx, "SELECT m.name FROM sqlite_schema m JOIN pragma_table_info(m.name) c ON c.name = ? WHERE m.type = 'table'", column)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			return nil, err
+		}
+		out = append(out, name)
+	}
+	return out, rows.Err()
+}
+
+func ErasePerson(ctx context.Context, tx *sql.Tx, person string) error {
+	tables, err := tablesWith(ctx, tx, "person_id")
+	if err != nil {
+		return err
+	}
+	for _, table := range tables {
+		if _, err := tx.ExecContext(ctx, "DELETE FROM "+table+" WHERE person_id = ?", person); err != nil {
+			return err
+		}
+	}
+	_, err = tx.ExecContext(ctx, "DELETE FROM person WHERE id = ?", person)
+	return err
+}
+
+func Forget(ctx context.Context, tx *sql.Tx, person string) error {
+	for _, table := range []string{"person_sport", "guardian_consent", "goal", "alert", "note_recipient", "availability", "push_subscription", "notification", "notification_setting", "announcement_recipient", "claim_code", "join_request", "problem_report"} {
+		if _, err := tx.ExecContext(ctx, "DELETE FROM "+table+" WHERE person_id = ?", person); err != nil {
+			return err
+		}
+	}
+	_, err := tx.ExecContext(ctx, "DELETE FROM report_card_version WHERE report_id IN (SELECT id FROM report_card WHERE person_id = ?)", person)
+	if err == nil {
+		_, err = tx.ExecContext(ctx, "DELETE FROM report_card WHERE person_id = ?", person)
+	}
+	return err
+}
