@@ -131,6 +131,16 @@ export const Card = ({ children, raised }: { children: ReactNode; raised?: boole
   <div className={`hz-card${raised ? " raised" : ""}`}>{children}</div>
 );
 
+export const Fold = ({ title, children }: { title: ReactNode; children: ReactNode }) => (
+  <details className="hz-card hz-fold">
+    <summary>
+      <span className="hz-grow min-w-0">{title}</span>
+      <Icon name="ChevronDown" />
+    </summary>
+    {children}
+  </details>
+);
+
 type Tone = "good" | "warn" | "bad" | "info" | "live" | "draft" | "plain";
 
 export const Badge = ({

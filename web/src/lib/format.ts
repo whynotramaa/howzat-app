@@ -83,6 +83,9 @@ export function toMinor(text: string, currency: string): number | undefined {
   return Number(whole + part.padEnd(places, "0"));
 }
 
+const grouping = new Intl.NumberFormat(locale);
+export const grouped = (value: number) => grouping.format(value);
+
 export const percent = (part: number, whole: number) =>
   whole === 0 ? "0%" : `${Math.round((part / whole) * 100)}%`;
 

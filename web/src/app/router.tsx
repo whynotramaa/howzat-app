@@ -80,6 +80,13 @@ const match = () => import("../features/matches/match");
 const matchForm = () => import("../features/matches/form");
 const publicMatch = () => import("../features/matches/public");
 const score = () => import("../features/scoring/score");
+const cups = () => import("../features/tournaments/list");
+const cupForm = () => import("../features/tournaments/form");
+const cup = () => import("../features/tournaments/tournament");
+const publicCup = () => import("../features/tournaments/public");
+const auctionPlan = () => import("../features/auction/plan");
+const auctionRoom = () => import("../features/auction/room");
+const auctionScreen = () => import("../features/auction/screen");
 const teams = () => import("../features/teams/teams");
 const myReports = () => import("../features/reports/mine");
 const reportCards = () => import("../features/reports/cards");
@@ -102,6 +109,8 @@ const routes = root.addChildren([
   open("/privacy", legal, "Privacy"),
   open("/terms", legal, "Terms"),
   open("/m/$token", publicMatch, "PublicMatch"),
+  open("/t/$token", publicCup, "PublicTournament"),
+  open("/a/$token", auctionScreen, "AuctionScreen"),
   signedIn.addChildren([
     linked("/invite/$token", links, "Invite"),
     inside.addChildren([
@@ -124,6 +133,11 @@ const routes = root.addChildren([
       tabbed("/matches/new", matchForm, "NewMatch"),
       tabbed("/matches/$match", match, "MatchScreen"),
       tabbed("/matches/$match/edit", matchForm, "EditMatch"),
+      tabbed("/tournaments", cups, "Tournaments"),
+      tabbed("/tournaments/new", cupForm, "NewTournament"),
+      tabbed("/tournaments/$tournament", cup, "TournamentScreen"),
+      tabbed("/tournaments/$tournament/edit", cupForm, "EditTournament"),
+      tabbed("/tournaments/$tournament/auction", auctionPlan, "AuctionPlan"),
       tabbed("/teams", teams, "Teams"),
       tabbed("/teams/new", teams, "NewTeam"),
       tabbed("/teams/$team", teams, "Team"),
@@ -160,6 +174,7 @@ const routes = root.addChildren([
     focus.addChildren([
       alone("/matches/$match/score", score, "Score"),
       alone("/matches/$match/take/$code", score, "TakeScoring"),
+      alone("/auctions/$auction", auctionRoom, "AuctionRoom"),
       alone("/welcome", welcome, "Welcome"),
       alone("/join", links, "Join"),
       alone("/join/$code", links, "Join"),

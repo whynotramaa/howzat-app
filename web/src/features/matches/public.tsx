@@ -1,12 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParam } from "../../app/params";
+import { PublicPage } from "../../app/public";
 import type { LiveMatch } from "../../data/gen/matches";
 import { keyOf, read } from "../../data/queries";
 import { useStream } from "../../data/stream";
 import { t } from "../../strings.en";
-import { Logo } from "../../ui/brand";
-import { LinkButton } from "../../ui/controls";
-import { Badge, Loaded, Page } from "../../ui/layout";
+import { Badge, Loaded } from "../../ui/layout";
 import { LiveBoard, ScoreTop } from "./board";
 
 export function PublicMatch() {
@@ -25,17 +24,7 @@ export function PublicMatch() {
     true,
   );
   return (
-    <Page
-      title={match.data?.title ?? t.match.one}
-      heading={
-        <div className="hz-row hz-between mb-5">
-          <Logo />
-          <LinkButton to="/" size="sm">
-            {t.match.openApp}
-          </LinkButton>
-        </div>
-      }
-    >
+    <PublicPage sky="ember" title={match.data?.title ?? t.match.one}>
       <Loaded from={match}>
         {(live) => (
           <>
@@ -50,6 +39,6 @@ export function PublicMatch() {
           </>
         )}
       </Loaded>
-    </Page>
+    </PublicPage>
   );
 }

@@ -1,0 +1,255 @@
+import { useState } from "react";
+import { useParam } from "../../app/params";
+import { useAcademy } from "../../app/session";
+import type { AuctionEvent, AuctionView } from "../../data/gen/tournaments";
+import { keyOf, queryClient, refresh, send, useSave } from "../../data/queries";
+import { useAwake } from "../../lib/awake";
+import { grouped } from "../../lib/format";
+import { newId } from "../../lib/id";
+import { t } from "../../strings.en";
+import { Avatar } from "../../ui/brand";
+import { Button, Chips, HoldButton, LinkButton } from "../../ui/controls";
+import { Badge, Banner, List, Loaded, Page, Row, Section } from "../../ui/layout";
+import { type Action, Confirm, MenuButton } from "../../ui/overlay";
+import { shareLink } from "../../ui/share";
+import { LotBoard } from "./lot";
+import { pursesOf, useAuction } from "./sale";
+
+type Step = Pick<AuctionEvent, "type"> & Partial<AuctionEvent>;
+
+function useAuctioneer(path: string, view: AuctionView) {
+  return useSave(
+    (step: Step) =>
+      send<AuctionView>("POST", `${path}/events`, {
+        id: newId(),
+        seq: view.state.seq + 1,
+        team: "",
+        amount: 0,
+        ...step,
+      } satisfies AuctionEvent),
+    {
+      after: (next) => queryClient.setQueryData(keyOf(path), next),
+    },
+  );
+}
+
+function Floor({ view, path, connected }: { view: AuctionView; path: string; connected: boolean }) {
+  const { state, settings } = view;
+  const [raise, setRaise] = useState(String(settings.increments[0]));
+  const act = useAuctioneer(path, view);
+  const [finishing, setFinishing] = useState(false);
+  const live = view.status === "live" && connected;
+  const busy = act.isPending || !connected;
+  const run = (type: string) => () => act.mutate({ type }, { onError: () => void refresh(path) });
+  const bid = !live || !state.player ? undefined : nextBid(view, Number(raise));
+  return (
+    <LotBoard
+      view={view}
+      bid={bid}
+      onBid={(team) => !act.isPending && act.mutate({ type: "bid", team: team.id, amount: bid })}
+    >
+      <div className="hz-col gap-3 mt-4">
+        {live && state.player && state.leader && (
+          <Chips
+            label={t.auction.steps}
+            value={raise}
+            onChange={setRaise}
+            options={settings.increments.map((n) => ({
+              value: String(n),
+              label: t.auction.step(grouped(n)),
+            }))}
+          />
+        )}
+        <div className="hz-row gap-2 flex-wrap">
+          <Button icon="RotateCcw" disabled={busy || !state.undo} onClick={run("voided")}>
+            {state.undo ? t.auction.undo(t.auction.acts[state.undo] ?? "") : t.auction.nothingUndo}
+          </Button>
+          {live && state.player && (
+            <span className="hz-grow flex">
+              <Button
+                kind="primary"
+                size="lg"
+                full
+                icon={state.leader ? "Gavel" : "X"}
+                disabled={busy}
+                onClick={run(state.leader ? "sold" : "unsold")}
+              >
+                {state.leader ? t.auction.sold : t.auction.unsold}
+              </Button>
+            </span>
+          )}
+          {live && !state.player && state.queue.length > 0 && (
+            <span className="hz-grow flex">
+              <Button
+                kind="primary"
+                size="lg"
+                full
+                icon="ArrowRight"
+                disabled={busy}
+                onClick={run("lot_opened")}
+              >
+                {t.auction.next}
+              </Button>
+            </span>
+          )}
+          {view.status === "paused" && (
+            <span className="hz-grow flex">
+              <Button
+                kind="primary"
+                size="lg"
+                full
+                icon="Play"
+                disabled={busy}
+                onClick={run("resumed")}
+              >
+                {t.auction.resume}
+              </Button>
+            </span>
+          )}
+        </div>
+        {live && !state.player && state.queue.length === 0 && (
+          <>
+            {state.passed.length > 0 && (
+              <Button icon="Repeat" full disabled={busy} onClick={run("lot_reopened")}>
+                {t.auction.bringBack(state.passed.length)}
+              </Button>
+            )}
+            <HoldButton
+              icon="Flag"
+              busy={act.isPending}
+              disabled={!connected}
+              onHold={() => (state.short.length > 0 ? setFinishing(true) : run("finished")())}
+            >
+              {t.auction.holdFinish}
+            </HoldButton>
+          </>
+        )}
+        {live && (
+          <Button kind="quiet" icon="Pause" disabled={busy} onClick={run("paused")}>
+            {t.auction.pause}
+          </Button>
+        )}
+      </div>
+      <Confirm
+        title={t.auction.finish}
+        open={finishing}
+        yes={t.auction.finish}
+        onClose={() => setFinishing(false)}
+        onYes={() => {
+          setFinishing(false);
+          run("finished")();
+        }}
+      >
+        {t.auction.short(
+          state.short.map((id) => view.teams.find((team) => team.id === id)?.name ?? ""),
+        )}
+      </Confirm>
+    </LotBoard>
+  );
+}
+
+const nextBid = ({ state, settings }: AuctionView, raise: number) =>
+  state.leader ? state.price + raise : settings.base;
+
+function Bought({ view }: { view: AuctionView }) {
+  return pursesOf(view)
+    .filter((team) => team.squad.length > 0)
+    .map((team) => (
+      <Section key={team.id} title={team.name}>
+        <List>
+          {team.squad.map(({ player, price }) => (
+            <Row
+              key={player?.id}
+              lead={<Avatar id={player?.id ?? ""} size="sm" />}
+              title={player?.name}
+              sub={t.roles[player?.role ?? ""]}
+              end={<span className="hz-mono">{grouped(price)}</span>}
+            />
+          ))}
+        </List>
+      </Section>
+    ));
+}
+
+function Tools({ view, path }: { view: AuctionView; path: string }) {
+  const [asking, setAsking] = useState(false);
+  const take = useSave(() => send<AuctionView>("POST", `${path}/control`), {
+    refresh: [path],
+    after: () => setAsking(false),
+  });
+  const screen = `${location.origin}/a/${view.screen_token}`;
+  const actions: Action[] = [
+    {
+      label: t.auction.openScreen,
+      icon: "Tv",
+      onPick: () => window.open(screen, "_blank", "noopener"),
+    },
+    {
+      label: t.auction.shareScreen,
+      icon: "Share2",
+      onPick: () => void shareLink(screen, view.tournament),
+    },
+  ];
+  if (!view.control && view.status !== "finished")
+    actions.push({ label: t.auction.take, icon: "Gavel", onPick: () => setAsking(true) });
+  return (
+    <>
+      <MenuButton label={t.auction.manage} actions={actions} />
+      <Confirm
+        title={t.auction.take}
+        open={asking}
+        yes={t.auction.take}
+        busy={take.isPending}
+        onClose={() => setAsking(false)}
+        onYes={() => take.mutate()}
+      >
+        {t.auction.takeHelp}
+      </Confirm>
+    </>
+  );
+}
+
+export function AuctionRoom() {
+  const path = `${useAcademy().path}/auctions/${useParam("auction")}`;
+  const { auction, connected } = useAuction(path);
+  const view = auction.data;
+  const back = view ? `/tournaments/${view.tournament_id}` : "/tournaments";
+  useAwake();
+  return (
+    <Page
+      title={view?.tournament ?? t.auction.title}
+      sky="gold"
+      back={back}
+      wide
+      actions={view?.manage && <Tools view={view} path={path} />}
+    >
+      <Loaded from={auction}>
+        {(sale) => (
+          <>
+            {!connected && sale.status !== "finished" && (
+              <Banner tone="warn" icon="WifiOff">
+                {sale.control ? t.auction.dropped : t.match.reconnecting}
+              </Banner>
+            )}
+            {sale.control && ["live", "paused"].includes(sale.status) ? (
+              <Floor view={sale} path={path} connected={connected} />
+            ) : (
+              <LotBoard view={sale} />
+            )}
+            {sale.status === "finished" && (
+              <>
+                <Badge tone="good" icon="Check">
+                  {t.auction.squadsMoved}
+                </Badge>
+                <LinkButton to={back} kind="primary" full>
+                  {t.auction.toTournament}
+                </LinkButton>
+              </>
+            )}
+            <Bought view={sale} />
+          </>
+        )}
+      </Loaded>
+    </Page>
+  );
+}

@@ -3,6 +3,7 @@ import type { AppInfo } from "../../data/gen/api";
 import { read } from "../../data/queries";
 import { t } from "../../strings.en";
 import { SelectField, Stepper, Switch } from "../../ui/controls";
+import { Fold } from "../../ui/layout";
 
 export type Rules = Record<string, number | boolean>;
 
@@ -40,8 +41,7 @@ export function RulesField({
           ...(known ? [] : [{ value: "", label: t.match.ownRules }]),
         ]}
       />
-      <details className="hz-card">
-        <summary className="font-semibold min-h-11 content-center">{t.match.changeRules}</summary>
+      <Fold title={t.match.changeRules}>
         <div className="hz-col gap-3 mt-3">
           {Object.entries(rules).map(([key, value]) =>
             typeof value === "boolean" ? (
@@ -62,7 +62,7 @@ export function RulesField({
             ),
           )}
         </div>
-      </details>
+      </Fold>
     </>
   );
 }
