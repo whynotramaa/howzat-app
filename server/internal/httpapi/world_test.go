@@ -29,6 +29,7 @@ type world struct {
 	upstream *httptest.Server
 	deleted  []string
 	key      int
+	hearing  *ears
 }
 
 func (w *world) Verify(_ context.Context, token string) (string, error) {
@@ -73,6 +74,8 @@ func newWorld(t *testing.T) *world {
 	if err != nil {
 		t.Fatal(err)
 	}
+	w.hearing = &ears{}
+	d.Speech = w.hearing
 	w.Server = New(d, w, w)
 	return w
 }

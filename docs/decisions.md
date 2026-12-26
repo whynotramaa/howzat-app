@@ -38,6 +38,11 @@ Choices made where `BRIEF.md` is silent, and questions still open.
 | Guests on public pages | First name and last initial | Their age is unknown |
 | Under-18s without consent on public pages | Shown as "Player 7" | Section 20 bars a public listing |
 | Season in stats | The calendar year of the match, in the academy's time zone | Matches the season rule above |
+| Skills and phrases | Data files in `server/internal/tags/data`, and no `skill`, `skill_phrase` or `note_tag` table | They ship with the app, and a note has one tag, kept on its own row |
+| Speech model folder | `SPEECH_MODEL_DIR`, by default `DATA_DIR/models/speech`, with a `SHA256SUMS` file | Any transducer model with the brief's four files works |
+| Phrase boosting | On when the folder also has `hotwords.txt` and `bpe.vocab` | Untested with VoxNexus, so it stays optional |
+| Silent clip | Marked as failed with "We couldn't hear anything". The coach can still tag it | The clip is the real note |
+| Report comment by voice | Transcribed at once, audio not kept | Only the text goes in the report |
 | Events from an old scorer phone | Check `epoch` before `seq` | They reach review instead of a 409 |
 
 ### Where `/design` changes section 23

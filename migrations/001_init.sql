@@ -399,22 +399,6 @@ CREATE TABLE badge (
   PRIMARY KEY (person_id, sport, kind)
 ) WITHOUT ROWID;
 
-CREATE TABLE skill (
-  sport TEXT NOT NULL,
-  key TEXT NOT NULL,
-  label TEXT NOT NULL,
-  area TEXT NOT NULL,
-  position INTEGER NOT NULL,
-  PRIMARY KEY (sport, key)
-) WITHOUT ROWID;
-
-CREATE TABLE skill_phrase (
-  sport TEXT NOT NULL,
-  skill TEXT NOT NULL,
-  phrase TEXT NOT NULL,
-  PRIMARY KEY (sport, phrase)
-) WITHOUT ROWID;
-
 CREATE TABLE phrase_suggestion (
   academy_id TEXT NOT NULL REFERENCES academy(id),
   sport TEXT NOT NULL,

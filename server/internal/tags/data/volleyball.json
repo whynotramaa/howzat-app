@@ -1,0 +1,15 @@
+{
+  "fixes": {"serve receives": "serve receive", "foot work": "footwork", "over head": "overhead", "fore arm": "forearm", "receiving serve": "serve receive"},
+  "skills": [
+    {"key": "serve", "label": "Serve", "area": "Serve", "phrases": ["serve", "serves", "serving", "float serve", "jump serve", "ball toss", {"serving into the net": "needs_work"}]},
+    {"key": "serve_receive", "label": "Serve receive", "area": "Serve", "phrases": ["serve receive", "reception", "forearm pass", "platform", "passing", "first contact"]},
+    {"key": "setting", "label": "Setting", "area": "Attack", "phrases": ["setting", "set", "sets", "overhead pass", "back set", {"double contact": "needs_work"}, {"double touch": "needs_work"}]},
+    {"key": "spiking", "label": "Spiking", "area": "Attack", "phrases": ["spiking", "spike", "spikes", "attacking", "hitting", "arm swing", {"hitting into the net": "needs_work"}, {"hitting out": "needs_work"}]},
+    {"key": "blocking", "label": "Blocking", "area": "Defence", "phrases": ["blocking", "block", "blocks", "closing the block", "penetrating the net", {"touching the net": "needs_work"}]},
+    {"key": "digging", "label": "Digging", "area": "Defence", "phrases": ["digging", "dig", "digs", "low ball", "floor defence", "floor defense", "pancake"]},
+    {"key": "rotation", "label": "Rotation", "area": "Team", "phrases": ["rotation", "rotations", "rotating", {"out of rotation": "needs_work"}]},
+    {"key": "court_coverage", "label": "Court coverage", "area": "Team", "phrases": ["court coverage", "coverage", "covering the court", "covering the tip", "covering", "base position"]},
+    {"key": "footwork", "label": "Footwork", "area": "General", "phrases": ["footwork", "approach", "approach steps", "three step approach", "feet"]},
+    {"key": "timing", "label": "Timing", "area": "General", "phrases": ["timing", "jump timing", {"jumping early": "needs_work"}, {"jumping late": "needs_work"}]}
+  ]
+}

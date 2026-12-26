@@ -16,6 +16,7 @@ import (
 	"github.com/whynotramaa/howzat-app/server/internal/inbox"
 	"github.com/whynotramaa/howzat-app/server/internal/jobs"
 	"github.com/whynotramaa/howzat-app/server/internal/matches"
+	"github.com/whynotramaa/howzat-app/server/internal/notes"
 	"github.com/whynotramaa/howzat-app/server/internal/notify"
 	"github.com/whynotramaa/howzat-app/server/internal/schedule"
 	"github.com/whynotramaa/howzat-app/server/internal/stats"
@@ -49,7 +50,7 @@ func NewDeps(cfg config.Config, s *store.Store, log *slog.Logger, now func() tim
 	if cfg.Has("email") {
 		mail = notify.NewMailer(cfg.Secrets["RESEND_API_KEY"], cfg.Secrets["EMAIL_FROM"])
 	}
-	return app.Deps{Config: cfg, Store: s, Jobs: runner, Notify: notify.New(s, runner, push, mail, log, now), Hub: web.NewHub(), Log: log, Now: now}, nil
+	return app.Deps{Config: cfg, Store: s, Jobs: runner, Notify: notify.New(s, runner, push, mail, log, now), Hub: web.NewHub(), Speech: app.NewSpeechClient(cfg.SpeechURL), Log: log, Now: now}, nil
 }
 
 func New(d app.Deps, tokens access.Verifier, accounts Accounts) *Server {
@@ -59,6 +60,7 @@ func New(d app.Deps, tokens access.Verifier, accounts Accounts) *Server {
 	academy.Register(r, d)
 	schedule.Register(r, d)
 	matches.Register(r, d)
+	notes.Register(r, d)
 	figures := stats.Register(r, d)
 	inbox.Register(r, d)
 	system.Register(mux, d)

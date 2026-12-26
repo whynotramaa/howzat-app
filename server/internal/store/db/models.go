@@ -651,20 +651,6 @@ type SessionSeries struct {
 	EndsOn    string `json:"ends_on"`
 }
 
-type Skill struct {
-	Sport    string `json:"sport"`
-	Key      string `json:"key"`
-	Label    string `json:"label"`
-	Area     string `json:"area"`
-	Position int    `json:"position"`
-}
-
-type SkillPhrase struct {
-	Sport  string `json:"sport"`
-	Skill  string `json:"skill"`
-	Phrase string `json:"phrase"`
-}
-
 type SquadMember struct {
 	ID           string  `json:"id"`
 	TournamentID string  `json:"tournament_id"`

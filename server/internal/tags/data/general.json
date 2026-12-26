@@ -1,0 +1,10 @@
+{
+  "ignore": ["focus on", "focusing on", "concentrate on", "a lot of", "at the end of the day", "you know", "in the nets"],
+  "skills": [
+    {"key": "fitness", "label": "Fitness", "area": "General", "phrases": ["fitness", "stamina", "endurance", "conditioning", "fit", "strength", {"out of breath": "needs_work"}, {"getting tired": "needs_work"}, {"tiring": "needs_work"}]},
+    {"key": "focus", "label": "Focus", "area": "General", "phrases": ["focus", "concentration", "concentrating", "attention", "focused", {"switching off": "needs_work"}, {"switched off": "needs_work"}, {"distracted": "needs_work"}, {"losing concentration": "needs_work"}, {"lost concentration": "needs_work"}]},
+    {"key": "effort", "label": "Effort", "area": "General", "phrases": ["effort", "attitude", "work rate", "commitment", "intensity", "energy", "hustle", {"worked hard": "good"}, {"working hard": "good"}, {"works hard": "good"}, {"lazy": "needs_work"}, {"not trying": "needs_work"}, {"giving up": "needs_work"}]},
+    {"key": "communication", "label": "Communication", "area": "General", "phrases": ["communication", "communicating", "talking", "talking to teammates", "calling for the ball", "leadership", {"too quiet": "needs_work"}, {"not talking": "needs_work"}, {"not calling": "needs_work"}, {"no talking": "needs_work"}]},
+    {"key": "decision_making", "label": "Decision making", "area": "General", "phrases": ["decision making", "decisions", "decision", "choices", "awareness", "reading the game", "game sense", "game awareness", "scanning", {"holding on too long": "needs_work"}, {"wrong option": "needs_work"}, {"wrong decision": "needs_work"}, {"wrong decisions": "needs_work"}]}
+  ]
+}

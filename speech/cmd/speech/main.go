@@ -1,28 +1,58 @@
 package main
 
 import (
-	"io"
+	"cmp"
+	"context"
+	"errors"
 	"log/slog"
 	"net/http"
 	"os"
+	"os/signal"
+	"path/filepath"
+	"syscall"
 	"time"
+
+	"github.com/whynotramaa/howzat-app/speech/internal/model"
+	"github.com/whynotramaa/howzat-app/speech/internal/service"
 )
 
+const threads = 2
+
 func main() {
-	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-	addr := os.Getenv("SPEECH_ADDR")
-	if addr == "" {
-		addr = "127.0.0.1:3002"
-	}
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = io.WriteString(w, `{"ok":true}`)
-	})
-	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
-	log.Info("speech listening", "addr", addr)
-	if err := srv.ListenAndServe(); err != nil {
-		log.Error("speech stopped", "error", err)
+	log := slog.New(slog.NewJSONHandler(os.Stdout, nil)).With("process", "speech")
+	if err := run(log); err != nil {
+		log.Error("stopped", "error", err)
 		os.Exit(1)
 	}
+}
+
+func run(log *slog.Logger) error {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	dir := cmp.Or(os.Getenv("SPEECH_MODEL_DIR"), filepath.Join(cmp.Or(os.Getenv("DATA_DIR"), "/data"), "models", "speech"))
+
+	var engine service.Transcriber
+	loaded, err := model.Open(dir, threads)
+	switch {
+	case errors.Is(err, os.ErrNotExist):
+		log.Warn("no speech model, notes need a tag by hand", "dir", dir)
+	case err != nil:
+		return err
+	default:
+		defer loaded.Close()
+		engine = loaded
+	}
+
+	srv := &http.Server{Addr: cmp.Or(os.Getenv("SPEECH_ADDR"), "127.0.0.1:3002"), Handler: service.New(engine, log), ReadHeaderTimeout: 5 * time.Second}
+	go func() {
+		<-ctx.Done()
+		limit, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+		defer cancel()
+		_ = srv.Shutdown(limit)
+	}()
+	log.Info("listening", "addr", srv.Addr, "model", engine != nil)
+	if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	return nil
 }

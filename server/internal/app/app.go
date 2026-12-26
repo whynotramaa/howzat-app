@@ -17,6 +17,7 @@ type Deps struct {
 	Jobs   *jobs.Runner
 	Notify *notify.Service
 	Hub    *web.Hub
+	Speech Speech
 	Log    *slog.Logger
 	Now    func() time.Time
 }

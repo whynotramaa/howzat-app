@@ -1,0 +1,15 @@
+{
+  "breaks": ["but", "however", "although", "though", "whereas", "yet"],
+  "negations": ["not", "isnt", "wasnt", "arent", "werent", "dont", "doesnt", "didnt", "never", "no", "hasnt", "cant", "without", "aint"],
+  "ended": ["no more", "anymore", "any more", "no longer", "stopped", "fixed", "gone now", "less"],
+  "phrases": {
+    "needs_work": ["needs work", "need work", "needs more work", "needs to work", "need to work", "work on", "working on", "needs to improve", "need to improve", "must improve", "should improve", "needs improvement", "need improvement", "needs improving", "room for improvement", "could be better", "can be better", "should be better", "needs to be better", "need to be better", "has to be better", "have to be better", "must be better", "can do better", "do better", "needs to get better", "want to see better", "want better", "want more", "needs more", "need more", "needs a lot", "needs to", "need to", "has to", "have to", "must", "should", "let down", "too many", "too much", "all over the place", "keep an eye on", "lack of", "getting worse", "got worse", "gone backwards", "a bit off", "off today", "stop"],
+    "improving": ["getting better", "got better", "coming along", "coming on", "getting there", "much better", "a lot better", "far better", "way better", "bit better", "looking better", "better than", "on the right track", "big improvement", "good improvement", "great improvement", "good progress", "making progress", "great progress", "huge improvement", "nice improvement", "has come on", "moving forward", "step up", "starting to click", "picking up well", "catching up"],
+    "good": ["not bad", "well done", "spot on", "on point", "top class", "first class", "keep it up", "keep doing", "really well", "very well", "well today", "so well", "no problem", "no problems", "no complaints", "cant fault", "couldnt be better", "could not be better", "best in the group", "nothing to fix"]
+  },
+  "words": {
+    "needs_work": ["poor", "bad", "badly", "weak", "late", "early", "slow", "sloppy", "wrong", "inconsistent", "struggling", "struggles", "struggled", "lacking", "lacks", "missing", "missed", "heavy", "rushed", "rushing", "lazy", "terrible", "awful", "worse", "worst", "loose", "wayward", "erratic", "careless", "rusty", "stiff", "tense", "average", "disappointing", "problem", "problems", "issue", "issues", "worry", "worried", "concern", "flat", "short", "low", "needs", "untidy", "hesitant", "nervous", "wild", "messy", "ropey"],
+    "improving": ["better", "improving", "improved", "improvement", "improves", "progress", "progressing", "developing", "growing", "sharper", "stronger", "tighter", "quicker", "faster", "cleaner", "smoother", "calmer", "tidier"],
+    "good": ["good", "great", "excellent", "brilliant", "superb", "fantastic", "nice", "lovely", "solid", "strong", "sharp", "perfect", "outstanding", "amazing", "awesome", "impressive", "clean", "tidy", "accurate", "consistent", "beautiful", "well", "confident", "quality", "best", "happy", "pleased", "wonderful", "super", "terrific", "crisp", "calm", "spotless", "love", "loved", "smooth", "tight", "quick", "right", "fine"]
+  }
+}

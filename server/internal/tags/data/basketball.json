@@ -1,0 +1,15 @@
+{
+  "fixes": {"lay up": "layup", "lay ups": "layups", "foot work": "footwork", "re bounding": "rebounding", "free throw": "freethrow", "free throws": "freethrows", "box out": "boxout", "boxing out": "boxout"},
+  "skills": [
+    {"key": "shooting", "label": "Shooting", "area": "Offence", "phrases": ["shooting", "jump shot", "jump shots", "shot", "three point shooting", "threes", "release", "shooting form", {"shooting flat": "needs_work"}]},
+    {"key": "free_throws", "label": "Free throws", "area": "Offence", "phrases": ["freethrow", "freethrows", "foul line"]},
+    {"key": "layups", "label": "Layups", "area": "Offence", "phrases": ["layup", "layups", "finishing at the rim", "finishing at the basket", "attacking the rim"]},
+    {"key": "dribbling", "label": "Dribbling", "area": "Offence", "phrases": ["dribbling", "dribble", "ball handling", "handles", "crossover", {"dribbling too high": "needs_work"}]},
+    {"key": "passing", "label": "Passing", "area": "Offence", "phrases": ["passing", "pass", "passes", "chest pass", "bounce pass", "assists", {"telegraphing": "needs_work"}, {"turnovers": "needs_work"}]},
+    {"key": "rebounding", "label": "Rebounding", "area": "Defence", "phrases": ["rebounding", "rebound", "rebounds", "boxout", "on the boards", "on the glass"]},
+    {"key": "defence", "label": "Defence", "area": "Defence", "phrases": ["defence", "defense", "defending", "on ball defence", "help defence", "help side", "closing out", "close outs", {"reaching in": "needs_work"}]},
+    {"key": "footwork", "label": "Footwork", "area": "General", "phrases": ["footwork", "pivot", "pivoting", "jump stop", "drop step", {"travelling": "needs_work"}, {"traveling": "needs_work"}]},
+    {"key": "spacing", "label": "Spacing", "area": "Offence", "phrases": ["spacing", "space", "floor spacing", "cutting", "off the ball", {"bunching up": "needs_work"}]},
+    {"key": "screens", "label": "Screens", "area": "Offence", "phrases": ["screens", "screen", "setting screens", "pick and roll", "picks", {"moving screen": "needs_work"}, {"illegal screen": "needs_work"}]}
+  ]
+}
