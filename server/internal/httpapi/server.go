@@ -25,6 +25,7 @@ import (
 	"github.com/whynotramaa/howzat-app/server/internal/stats"
 	"github.com/whynotramaa/howzat-app/server/internal/store"
 	"github.com/whynotramaa/howzat-app/server/internal/system"
+	"github.com/whynotramaa/howzat-app/server/internal/tournaments"
 	"github.com/whynotramaa/howzat-app/server/internal/web"
 )
 
@@ -66,6 +67,7 @@ func New(d app.Deps, tokens access.Verifier, accounts Accounts) *Server {
 	notes.Register(r, d)
 	figures := stats.Register(r, d)
 	figures.OnRebuilt(progress.Register(r, d, accounts).Rebuilt)
+	figures.OnRebuilt(tournaments.Register(r, d).Rebuilt)
 	fees.Register(r, d)
 	exports.Register(r, d)
 	inbox.Register(r, d)

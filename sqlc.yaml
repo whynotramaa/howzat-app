@@ -23,6 +23,7 @@ sql:
           - { column: "*.keeper", go_type: bool }
           - { column: "*.libero", go_type: bool }
           - { column: "*.rated", go_type: bool }
+          - { column: "*.picking", go_type: bool }
           - { column: "person_sport.attributes", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
           - { column: "user_link.onboarding", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
           - { column: "person_merge.moved", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }

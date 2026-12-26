@@ -147,6 +147,24 @@ func rulesFrom[T any](cfg Config, defaults T) (T, error) {
 	return defaults, nil
 }
 
+func Starters(cfg Config) (int, error) {
+	switch cfg.Sport {
+	case Cricket:
+		r, err := rulesFrom(cfg, CricketDefaults())
+		return r.Players, err
+	case Football:
+		r, err := rulesFrom(cfg, FootballDefaults())
+		return r.Players, err
+	case Basketball:
+		r, err := rulesFrom(cfg, BasketballDefaults())
+		return r.OnCourt, err
+	case Volleyball:
+		r, err := rulesFrom(cfg, VolleyballDefaults())
+		return r.OnCourt, err
+	}
+	return 0, reject("bad_sport", "This sport isn't known.")
+}
+
 func (l Lineups) team(id string) int {
 	for i := range l {
 		if l[i].ID == id {

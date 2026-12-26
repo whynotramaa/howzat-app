@@ -525,6 +525,8 @@ CREATE TABLE tournament (
   public_token TEXT NOT NULL UNIQUE,
   is_public INTEGER NOT NULL DEFAULT 1,
   best_player TEXT NOT NULL DEFAULT '',
+  picking INTEGER NOT NULL DEFAULT 0,
+  turn_at TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL
 );
 CREATE INDEX tournament_academy ON tournament(academy_id);
@@ -552,7 +554,6 @@ CREATE TABLE squad_member (
   role TEXT NOT NULL DEFAULT '',
   score INTEGER NOT NULL DEFAULT 50,
   rated INTEGER NOT NULL DEFAULT 0,
-  tier TEXT NOT NULL DEFAULT '',
   team_id TEXT NOT NULL DEFAULT '',
   pick INTEGER NOT NULL DEFAULT 0,
   price INTEGER NOT NULL DEFAULT 0,

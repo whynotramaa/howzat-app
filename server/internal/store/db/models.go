@@ -660,7 +660,6 @@ type SquadMember struct {
 	Role         string  `json:"role"`
 	Score        int     `json:"score"`
 	Rated        bool    `json:"rated"`
-	Tier         string  `json:"tier"`
 	TeamID       string  `json:"team_id"`
 	Pick         int     `json:"pick"`
 	Price        int     `json:"price"`
@@ -704,6 +703,8 @@ type Tournament struct {
 	PublicToken string   `json:"public_token"`
 	IsPublic    bool     `json:"is_public"`
 	BestPlayer  string   `json:"best_player"`
+	Picking     bool     `json:"picking"`
+	TurnAt      string   `json:"turn_at"`
 	CreatedAt   string   `json:"created_at"`
 }
 

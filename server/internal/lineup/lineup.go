@@ -253,6 +253,24 @@ func rank(players []Candidate) []Pick {
 	return out
 }
 
+func Strengths(players []Candidate) map[string]int {
+	groups := map[string][]Candidate{}
+	for _, p := range players {
+		if proven(p, p.Recent) != nil {
+			groups[p.Role] = append(groups[p.Role], p)
+		}
+	}
+	out := map[string]int{}
+	for _, group := range groups {
+		for _, p := range group {
+			if len(group) > 1 {
+				out[p.ID] = int(place(group, p, func(c Candidate) *float64 { return c.Recent }) + 0.5)
+			}
+		}
+	}
+	return out
+}
+
 func proven(c Candidate, v *float64) *float64 {
 	if c.Matches < provenAfter {
 		return nil

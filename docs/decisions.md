@@ -58,6 +58,16 @@ Choices made where `BRIEF.md` is silent, and questions still open.
 | Part paid after the due day | Shown as overdue, with the amount left | The date matters more to the reader |
 | Reversed payment | The receipt stays and says it is reversed | Receipt numbers are never reused |
 | Fee amounts in text | Currency code, then the amount | Clear for every currency |
+| Group draw | Seeds are dealt back and forth across the groups | Keeps groups even |
+| Seeds | The order teams are listed in | The organiser already knows who is strongest |
+| Player strength in team making | Recent form as a rank within the same role. Fewer than 3 matches counts as unrated | Same rule as Best XI |
+| Auction tiers | Tiers come up in order, shuffled inside each. Everyone else follows | Tiers have no other use in the brief |
+| Captains in an auction | Already in their team and outside the auction | They run the bidding table |
+| Captain's pick timer | Counts down on screen and picks nobody by itself | A missed pick is for the organiser to settle |
+| Cancelled tournament match | Counts as no result | The table needs an outcome |
+| Changed knockout result | The next match is made again if it has not started. A match already under way keeps its teams | Scores are never thrown away |
+| Player of the tournament | Suggested from runs + 20 a wicket + 10 a catch, goals x 3 + assists x 2 + clean sheets x 2, points + rebounds + assists, or points | The brief names no formula |
+| Auction screen link | Shows under-18s by first name and initial | Anyone with the link can open it |
 | Events from an old scorer phone | Check `epoch` before `seq` | They reach review instead of a 409 |
 
 ### Where `/design` changes section 23
