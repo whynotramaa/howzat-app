@@ -51,6 +51,13 @@ Choices made where `BRIEF.md` is silent, and questions still open.
 | Best XI bowling options | Bowlers and all-rounders | A batter's occasional overs should not fill the quota |
 | Goal progress | Counts matches after the goal was set | A goal is about what comes next |
 | Report email | Says a report is ready and links to it | Children's reports stay behind sign-in |
+| First fee for a student | The first due date on or after both the plan's start and the day they joined | Nobody is charged for time before they came |
+| Quarterly and yearly fees | Counted from the month the plan starts | No fixed financial year is given |
+| Upcoming fees | Created 31 days ahead | Families can see the next one |
+| Ending a fee | Keeps what is already due and drops unpaid future dues | Section 11 is silent |
+| Part paid after the due day | Shown as overdue, with the amount left | The date matters more to the reader |
+| Reversed payment | The receipt stays and says it is reversed | Receipt numbers are never reused |
+| Fee amounts in text | Currency code, then the amount | Clear for every currency |
 | Events from an old scorer phone | Check `epoch` before `seq` | They reach review instead of a 409 |
 
 ### Where `/design` changes section 23

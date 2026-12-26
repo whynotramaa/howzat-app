@@ -12,6 +12,8 @@ import (
 	"github.com/whynotramaa/howzat-app/server/internal/access"
 	"github.com/whynotramaa/howzat-app/server/internal/app"
 	"github.com/whynotramaa/howzat-app/server/internal/config"
+	"github.com/whynotramaa/howzat-app/server/internal/exports"
+	"github.com/whynotramaa/howzat-app/server/internal/fees"
 	"github.com/whynotramaa/howzat-app/server/internal/identity"
 	"github.com/whynotramaa/howzat-app/server/internal/inbox"
 	"github.com/whynotramaa/howzat-app/server/internal/jobs"
@@ -64,6 +66,8 @@ func New(d app.Deps, tokens access.Verifier, accounts Accounts) *Server {
 	notes.Register(r, d)
 	figures := stats.Register(r, d)
 	figures.OnRebuilt(progress.Register(r, d, accounts).Rebuilt)
+	fees.Register(r, d)
+	exports.Register(r, d)
 	inbox.Register(r, d)
 	r.Handle("POST /qr", web.Ready, drawCode)
 	system.Register(mux, d)
