@@ -15,8 +15,10 @@ import (
 	"github.com/whynotramaa/howzat-app/server/internal/identity"
 	"github.com/whynotramaa/howzat-app/server/internal/inbox"
 	"github.com/whynotramaa/howzat-app/server/internal/jobs"
+	"github.com/whynotramaa/howzat-app/server/internal/matches"
 	"github.com/whynotramaa/howzat-app/server/internal/notify"
 	"github.com/whynotramaa/howzat-app/server/internal/schedule"
+	"github.com/whynotramaa/howzat-app/server/internal/stats"
 	"github.com/whynotramaa/howzat-app/server/internal/store"
 	"github.com/whynotramaa/howzat-app/server/internal/system"
 	"github.com/whynotramaa/howzat-app/server/internal/web"
@@ -31,6 +33,7 @@ type Server struct {
 	app.Deps
 	Handler http.Handler
 	Routes  []web.Route
+	Stats   *stats.Service
 }
 
 func NewDeps(cfg config.Config, s *store.Store, log *slog.Logger, now func() time.Time) (app.Deps, error) {
@@ -55,10 +58,12 @@ func New(d app.Deps, tokens access.Verifier, accounts Accounts) *Server {
 	identity.Register(r, d, accounts)
 	academy.Register(r, d)
 	schedule.Register(r, d)
+	matches.Register(r, d)
+	figures := stats.Register(r, d)
 	inbox.Register(r, d)
 	system.Register(mux, d)
 	shell(mux, d.Config, d.Log)
-	return &Server{Deps: d, Handler: realIP(d.Config.TrustProxy, mux), Routes: r.Routes}
+	return &Server{Deps: d, Handler: realIP(d.Config.TrustProxy, mux), Routes: r.Routes, Stats: figures}
 }
 
 func realIP(trust bool, next http.Handler) http.Handler {

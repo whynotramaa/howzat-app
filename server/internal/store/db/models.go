@@ -399,6 +399,14 @@ type MatchEventReview struct {
 	ResolvedAt string   `json:"resolved_at"`
 }
 
+type MatchLock struct {
+	MatchID   string `json:"match_id"`
+	Epoch     int    `json:"epoch"`
+	PersonID  string `json:"person_id"`
+	DeviceID  string `json:"device_id"`
+	CreatedAt string `json:"created_at"`
+}
+
 type MatchPlayer struct {
 	ID       string  `json:"id"`
 	MatchID  string  `json:"match_id"`

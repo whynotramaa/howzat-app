@@ -33,6 +33,12 @@ func (h *Hub) Publish(topic string, m Message) {
 	}
 }
 
+func (h *Hub) Watched(topic string) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return len(h.channels[topic]) > 0
+}
+
 func (h *Hub) join(topic string) chan Message {
 	h.mu.Lock()
 	defer h.mu.Unlock()

@@ -72,8 +72,12 @@ func (g *Gate) Ready(ctx context.Context, v web.Viewer) error {
 }
 
 func (g *Gate) Academy(ctx context.Context, v web.Viewer, id string) (db.Academy, web.Roles, error) {
+	return Roles(ctx, g.store.Q(), v.PersonID, id)
+}
+
+func Roles(ctx context.Context, q *db.Queries, person, academy string) (db.Academy, web.Roles, error) {
 	var roles web.Roles
-	rows, err := g.store.Q().RolesIn(ctx, db.RolesInParams{AcademyID: id, PersonID: v.PersonID})
+	rows, err := q.RolesIn(ctx, db.RolesInParams{AcademyID: academy, PersonID: person})
 	if err != nil {
 		return db.Academy{}, roles, err
 	}
@@ -91,7 +95,7 @@ func (g *Gate) Academy(ctx context.Context, v web.Viewer, id string) (db.Academy
 		}
 		roles.RunsTournaments = roles.RunsTournaments || m.RunsTournaments || roles.Head
 	}
-	a, err := g.store.Q().GetAcademy(ctx, id)
+	a, err := q.GetAcademy(ctx, academy)
 	if err != nil {
 		return a, roles, err
 	}

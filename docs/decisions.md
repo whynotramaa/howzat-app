@@ -32,6 +32,12 @@ Choices made where `BRIEF.md` is silent, and questions still open.
 | `BETTER_AUTH_SECRET` | Required to start | Sign-in and internal calls depend on it |
 | `TRUST_PROXY` | Reads the last `X-Forwarded-For` address when `true` | Rate limits need the visitor's address behind a host's proxy |
 | Unknown birth date | Treated as under 18 | Private by default |
+| Last ball after a match ends | The scorer can undo it. Any other change needs a coach | A mistaken final wicket is common, and section 3 keeps corrections with coaches |
+| Match result notice | Sent 2 minutes after the end | Gives time to undo a wrong last entry |
+| Abandoned and walkover matches | Not counted in player stats | There is no result to count |
+| Guests on public pages | First name and last initial | Their age is unknown |
+| Under-18s without consent on public pages | Shown as "Player 7" | Section 20 bars a public listing |
+| Season in stats | The calendar year of the match, in the academy's time zone | Matches the season rule above |
 | Events from an old scorer phone | Check `epoch` before `seq` | They reach review instead of a 409 |
 
 ### Where `/design` changes section 23

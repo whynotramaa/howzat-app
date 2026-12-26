@@ -323,6 +323,15 @@ CREATE TABLE match_event (
   UNIQUE (match_id, seq)
 );
 
+CREATE TABLE match_lock (
+  match_id TEXT NOT NULL REFERENCES match(id),
+  epoch INTEGER NOT NULL,
+  person_id TEXT NOT NULL REFERENCES person(id),
+  device_id TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (match_id, epoch, person_id)
+) WITHOUT ROWID;
+
 CREATE TABLE match_event_review (
   id TEXT PRIMARY KEY,
   match_id TEXT NOT NULL REFERENCES match(id),
