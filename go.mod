@@ -8,9 +8,11 @@ ignore (
 )
 
 require (
+	codeberg.org/go-pdf/fpdf v0.12.0
 	github.com/k2-fsa/sherpa-onnx-go v1.13.8
 	github.com/xuri/excelize/v2 v2.11.1
 	modernc.org/sqlite v1.64.0
+	rsc.io/qr v0.2.0
 )
 
 require (

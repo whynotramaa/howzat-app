@@ -43,6 +43,14 @@ Choices made where `BRIEF.md` is silent, and questions still open.
 | Phrase boosting | On when the folder also has `hotwords.txt` and `bpe.vocab` | Untested with VoxNexus, so it stays optional |
 | Silent clip | Marked as failed with "We couldn't hear anything". The coach can still tag it | The clip is the real note |
 | Report comment by voice | Transcribed at once, audio not kept | Only the text goes in the report |
+| PDF library | `codeberg.org/go-pdf/fpdf` | MIT and still maintained. DM Sans is embedded from `/design/fonts` |
+| QR library | `rsc.io/qr` | BSD licence, no dependencies. The format is finished, so is the library |
+| Best XI for new players | Only the 20% attendance part counts | A new player should not pass proven ones on attendance alone |
+| Best XI all-rounders | Runs plus 20 for each wicket | One number is needed to rank them |
+| Best XI defenders and goalkeepers | Clean sheets | They have no form number in section 14 |
+| Best XI bowling options | Bowlers and all-rounders | A batter's occasional overs should not fill the quota |
+| Goal progress | Counts matches after the goal was set | A goal is about what comes next |
+| Report email | Says a report is ready and links to it | Children's reports stay behind sign-in |
 | Events from an old scorer phone | Check `epoch` before `seq` | They reach review instead of a 409 |
 
 ### Where `/design` changes section 23

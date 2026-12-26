@@ -18,6 +18,7 @@ import (
 	"github.com/whynotramaa/howzat-app/server/internal/matches"
 	"github.com/whynotramaa/howzat-app/server/internal/notes"
 	"github.com/whynotramaa/howzat-app/server/internal/notify"
+	"github.com/whynotramaa/howzat-app/server/internal/progress"
 	"github.com/whynotramaa/howzat-app/server/internal/schedule"
 	"github.com/whynotramaa/howzat-app/server/internal/stats"
 	"github.com/whynotramaa/howzat-app/server/internal/store"
@@ -62,7 +63,9 @@ func New(d app.Deps, tokens access.Verifier, accounts Accounts) *Server {
 	matches.Register(r, d)
 	notes.Register(r, d)
 	figures := stats.Register(r, d)
+	figures.OnRebuilt(progress.Register(r, d, accounts).Rebuilt)
 	inbox.Register(r, d)
+	r.Handle("POST /qr", web.Ready, drawCode)
 	system.Register(mux, d)
 	shell(mux, d.Config, d.Log)
 	return &Server{Deps: d, Handler: realIP(d.Config.TrustProxy, mux), Routes: r.Routes, Stats: figures}

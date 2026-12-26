@@ -1223,6 +1223,7 @@ const listStudents = `-- name: ListStudents :many
 SELECT person.id, person.name, person.birth_date, membership.status, membership.joined_at,
   CAST(coalesce((SELECT role FROM person_sport ps WHERE ps.person_id = person.id AND ps.sport = ?1), '') AS TEXT) AS role,
   EXISTS (SELECT 1 FROM user_link u WHERE u.person_id = person.id) AS claimed,
+  CAST(coalesce((SELECT json_extract(ps.attributes, '$.second_position') FROM person_sport ps WHERE ps.person_id = person.id AND ps.sport = ?1), '') AS TEXT) AS second_role,
   CAST(coalesce((SELECT group_concat(bm.batch_id) FROM batch_member bm WHERE bm.person_id = person.id AND bm.academy_id = membership.academy_id AND bm.left_at = ''), '') AS TEXT) AS batch_ids
 FROM membership JOIN person ON person.id = membership.person_id
 WHERE membership.academy_id = ?2 AND membership.role = 'player' AND membership.status = ?3 ORDER BY person.name
@@ -1235,14 +1236,15 @@ type ListStudentsParams struct {
 }
 
 type ListStudentsRow struct {
-	ID        string `json:"id"`
-	Name      string `json:"name"`
-	BirthDate string `json:"birth_date"`
-	Status    string `json:"status"`
-	JoinedAt  string `json:"joined_at"`
-	Role      string `json:"role"`
-	Claimed   bool   `json:"claimed"`
-	BatchIds  string `json:"batch_ids"`
+	ID         string `json:"id"`
+	Name       string `json:"name"`
+	BirthDate  string `json:"birth_date"`
+	Status     string `json:"status"`
+	JoinedAt   string `json:"joined_at"`
+	Role       string `json:"role"`
+	Claimed    bool   `json:"claimed"`
+	SecondRole string `json:"second_role"`
+	BatchIds   string `json:"batch_ids"`
 }
 
 func (q *Queries) ListStudents(ctx context.Context, arg ListStudentsParams) ([]ListStudentsRow, error) {
@@ -1262,6 +1264,7 @@ func (q *Queries) ListStudents(ctx context.Context, arg ListStudentsParams) ([]L
 			&i.JoinedAt,
 			&i.Role,
 			&i.Claimed,
+			&i.SecondRole,
 			&i.BatchIds,
 		); err != nil {
 			return nil, err

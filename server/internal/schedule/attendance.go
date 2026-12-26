@@ -11,6 +11,8 @@ import (
 )
 
 const (
+	AttendanceJob = "attendance.saved"
+
 	coachEditFor = 7 * 24 * time.Hour
 	openEarly    = 2 * time.Hour
 )
@@ -125,11 +127,15 @@ func (s *Service) saveRegister(c *web.Context) (any, error) {
 			}
 		}
 		session.AttendanceAt = now
+		if err := s.Jobs.Add(c, q, AttendanceJob, c.Academy.ID, map[string]string{"academy": c.Academy.ID}, c.Now); err != nil {
+			return err
+		}
 		return q.MarkAttendanceSaved(c, db.MarkAttendanceSavedParams{AttendanceAt: now, ID: session.ID, AcademyID: c.Academy.ID})
 	})
 	if err != nil {
 		return nil, err
 	}
+	s.Jobs.Wake()
 	return s.registerView(c, session)
 }
 

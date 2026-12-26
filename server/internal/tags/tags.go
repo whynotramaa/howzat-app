@@ -220,3 +220,5 @@ func (m *Matcher) Label(skill string) string {
 	}
 	return m.Skills[i].Label
 }
+
+var DirectionLabels = map[string]string{NeedsWork: "needs work", Improving: "improving", Good: "good"}

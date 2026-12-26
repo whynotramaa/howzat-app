@@ -99,6 +99,7 @@ WHERE bm.academy_id = ? AND bm.batch_id = ? AND bm.left_at = '' ORDER BY person.
 SELECT person.id, person.name, person.birth_date, membership.status, membership.joined_at,
   CAST(coalesce((SELECT role FROM person_sport ps WHERE ps.person_id = person.id AND ps.sport = @sport), '') AS TEXT) AS role,
   EXISTS (SELECT 1 FROM user_link u WHERE u.person_id = person.id) AS claimed,
+  CAST(coalesce((SELECT json_extract(ps.attributes, '$.second_position') FROM person_sport ps WHERE ps.person_id = person.id AND ps.sport = @sport), '') AS TEXT) AS second_role,
   CAST(coalesce((SELECT group_concat(bm.batch_id) FROM batch_member bm WHERE bm.person_id = person.id AND bm.academy_id = membership.academy_id AND bm.left_at = ''), '') AS TEXT) AS batch_ids
 FROM membership JOIN person ON person.id = membership.person_id
 WHERE membership.academy_id = @academy_id AND membership.role = 'player' AND membership.status = @status ORDER BY person.name;

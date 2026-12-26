@@ -17,6 +17,7 @@ import (
 	"github.com/whynotramaa/howzat-app/server/internal/access"
 	"github.com/whynotramaa/howzat-app/server/internal/app"
 	"github.com/whynotramaa/howzat-app/server/internal/audit"
+	"github.com/whynotramaa/howzat-app/server/internal/pdf"
 	"github.com/whynotramaa/howzat-app/server/internal/raw"
 	"github.com/whynotramaa/howzat-app/server/internal/secret"
 	"github.com/whynotramaa/howzat-app/server/internal/store"
@@ -288,4 +289,12 @@ func (s *Service) batches(c *web.Context) (any, error) {
 		out = append(out, view)
 	}
 	return out, nil
+}
+
+func Brand(dataDir string, a db.Academy) (pdf.Brand, error) {
+	logo, err := Logo(dataDir, a)
+	if a.LogoType == "" {
+		logo, err = nil, nil
+	}
+	return pdf.Brand{Name: a.Name, Place: a.City, Accent: a.Accent, Logo: logo, LogoType: a.LogoType}, err
 }
