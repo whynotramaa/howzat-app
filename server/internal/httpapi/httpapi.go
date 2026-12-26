@@ -2,7 +2,6 @@ package httpapi
 
 import (
 	"context"
-	"encoding/json"
 	"log/slog"
 	"net/http"
 	"net/http/httputil"
@@ -17,12 +16,15 @@ import (
 	"github.com/whynotramaa/howzat-app/engine"
 	"github.com/whynotramaa/howzat-app/server/api"
 	"github.com/whynotramaa/howzat-app/server/internal/config"
+	"github.com/whynotramaa/howzat-app/server/internal/web"
 )
 
-func New(cfg config.Config, log *slog.Logger) http.Handler {
-	mux := http.NewServeMux()
+const contentPolicy = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; " +
+	"img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+
+func shell(mux *http.ServeMux, cfg config.Config, log *slog.Logger) {
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
-		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+		web.JSON(w, http.StatusOK, map[string]bool{"ok": true})
 	})
 	mux.HandleFunc("GET /readyz", readyz(cfg))
 	mux.HandleFunc("GET /api/v1/app", appInfo(cfg))
@@ -31,7 +33,6 @@ func New(cfg config.Config, log *slog.Logger) http.Handler {
 		writeError(w, http.StatusNotFound, "not_found", "Nothing here.")
 	})
 	mux.HandleFunc("/", static(cfg.WebDir))
-	return mux
 }
 
 func appInfo(cfg config.Config) http.HandlerFunc {
@@ -39,7 +40,7 @@ func appInfo(cfg config.Config) http.HandlerFunc {
 	for _, id := range engine.Sports() {
 		info.Sports = append(info.Sports, api.Sport{ID: string(id), Enabled: slices.Contains(cfg.EnabledSports, id)})
 	}
-	return func(w http.ResponseWriter, _ *http.Request) { writeJSON(w, http.StatusOK, info) }
+	return func(w http.ResponseWriter, _ *http.Request) { web.JSON(w, http.StatusOK, info) }
 }
 
 func readyz(cfg config.Config) http.HandlerFunc {
@@ -57,7 +58,7 @@ func readyz(cfg config.Config) http.HandlerFunc {
 				status = http.StatusServiceUnavailable
 			}
 		}
-		writeJSON(w, status, res)
+		web.JSON(w, status, res)
 	}
 }
 
@@ -99,6 +100,9 @@ func authProxy(target *url.URL, log *slog.Logger) http.Handler {
 
 func static(dir string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Security-Policy", contentPolicy)
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		name := path.Clean("/" + r.URL.Path)
 		file := filepath.Join(dir, filepath.FromSlash(name))
 		if info, err := os.Stat(file); err == nil && !info.IsDir() {
@@ -119,12 +123,6 @@ func static(dir string) http.HandlerFunc {
 	}
 }
 
-func writeJSON(w http.ResponseWriter, status int, v any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(v)
-}
-
 func writeError(w http.ResponseWriter, status int, code, message string) {
-	writeJSON(w, status, api.ErrorResponse{Error: api.ErrorBody{Code: code, Message: message, Details: map[string]any{}}})
+	web.JSON(w, status, api.ErrorResponse{Error: api.ErrorBody{Code: code, Message: message, Details: map[string]any{}}})
 }

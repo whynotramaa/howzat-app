@@ -1,0 +1,125 @@
+package store
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"io/fs"
+	"path/filepath"
+	"time"
+
+	_ "modernc.org/sqlite"
+
+	"github.com/whynotramaa/howzat-app/migrations"
+	"github.com/whynotramaa/howzat-app/server/internal/store/db"
+)
+
+const (
+	pragmas = "?_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)&_pragma=synchronous(NORMAL)"
+	layout  = "2006-01-02T15:04:05Z"
+	Day     = "2006-01-02"
+)
+
+type Store struct {
+	read  *sql.DB
+	write *sql.DB
+	q     *db.Queries
+}
+
+func Open(ctx context.Context, dir string) (*Store, error) {
+	dsn := "file:" + filepath.Join(dir, "app.db") + pragmas
+	write, err := sql.Open("sqlite", dsn+"&_txlock=immediate")
+	if err != nil {
+		return nil, err
+	}
+	write.SetMaxOpenConns(1)
+	if err := migrate(ctx, write); err != nil {
+		return nil, errors.Join(err, write.Close())
+	}
+	read, err := sql.Open("sqlite", dsn+"&_pragma=query_only(1)")
+	if err != nil {
+		return nil, errors.Join(err, write.Close())
+	}
+	read.SetMaxOpenConns(8)
+	read.SetMaxIdleConns(8)
+	return &Store{read: read, write: write, q: db.New(read)}, nil
+}
+
+func (s *Store) Close() error { return errors.Join(s.read.Close(), s.write.Close()) }
+
+func (s *Store) Q() *db.Queries { return s.q }
+
+func (s *Store) Tx(ctx context.Context, fn func(q *db.Queries) error) error {
+	return s.TxSQL(ctx, func(_ *sql.Tx, q *db.Queries) error { return fn(q) })
+}
+
+func (s *Store) TxSQL(ctx context.Context, fn func(tx *sql.Tx, q *db.Queries) error) error {
+	tx, err := s.write.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	if err := fn(tx, db.New(tx)); err != nil {
+		return errors.Join(err, tx.Rollback())
+	}
+	return tx.Commit()
+}
+
+func (s *Store) CopyTo(ctx context.Context, path string) error {
+	_, err := s.write.ExecContext(ctx, "VACUUM INTO ?", path)
+	return err
+}
+
+func (s *Store) Exec(ctx context.Context, query string, args ...any) error {
+	_, err := s.write.ExecContext(ctx, query, args...)
+	return err
+}
+
+func Stamp(t time.Time) string { return t.UTC().Format(layout) }
+
+func ParseStamp(s string) (time.Time, error) { return time.Parse(time.RFC3339, s) }
+
+func Missing(err error) bool { return errors.Is(err, sql.ErrNoRows) }
+
+func migrate(ctx context.Context, w *sql.DB) error {
+	if _, err := w.ExecContext(ctx, "CREATE TABLE IF NOT EXISTS schema_migration (name TEXT PRIMARY KEY)"); err != nil {
+		return err
+	}
+	names, err := fs.Glob(migrations.Files, "*.sql")
+	if err != nil {
+		return err
+	}
+	for _, name := range names {
+		if err := migrateOne(ctx, w, name); err != nil {
+			return fmt.Errorf("migration %s: %w", name, err)
+		}
+	}
+	return nil
+}
+
+func migrateOne(ctx context.Context, w *sql.DB, name string) error {
+	var done int
+	if err := w.QueryRowContext(ctx, "SELECT count(*) FROM schema_migration WHERE name = ?", name).Scan(&done); err != nil || done > 0 {
+		return err
+	}
+	body, err := migrations.Files.ReadFile(name)
+	if err != nil {
+		return err
+	}
+	tx, err := w.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	for _, step := range []func() error{
+		func() error { _, err := tx.ExecContext(ctx, string(body)); return err },
+		func() error {
+			_, err := tx.ExecContext(ctx, "INSERT INTO schema_migration VALUES (?)", name)
+			return err
+		},
+	} {
+		if err := step(); err != nil {
+			return errors.Join(err, tx.Rollback())
+		}
+	}
+	return tx.Commit()
+}

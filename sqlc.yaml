@@ -1,0 +1,56 @@
+version: "2"
+sql:
+  - engine: sqlite
+    schema: migrations
+    queries: server/internal/store/queries
+    gen:
+      go:
+        package: db
+        out: server/internal/store/db
+        emit_json_tags: true
+        emit_empty_slices: true
+        emit_pointers_for_null_types: true
+        overrides:
+          - { db_type: INTEGER, go_type: int }
+          - { column: "*.is_demo", go_type: bool }
+          - { column: "*.is_public", go_type: bool }
+          - { column: "*.is_private", go_type: bool }
+          - { column: "*.is_guest", go_type: bool }
+          - { column: "*.has_audio", go_type: bool }
+          - { column: "*.fee_reminders", go_type: bool }
+          - { column: "*.runs_tournaments", go_type: bool }
+          - { column: "*.starting", go_type: bool }
+          - { column: "*.keeper", go_type: bool }
+          - { column: "*.libero", go_type: bool }
+          - { column: "*.rated", go_type: bool }
+          - { column: "person_sport.attributes", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "user_link.onboarding", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "person_merge.moved", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "academy.crest", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "invite.batch_ids", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "match.config", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "match_team.crest", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "match_event.payload", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "match_event_review.event", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "match_snapshot.body", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "player_match_stats.counts", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "player_match_stats.progress", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "player_totals.counts", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "voice_note.candidates", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "alert.detail", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "selection.batch_ids", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "selection.picks", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "report_card.ratings", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "report_card_version.content", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "tournament.settings", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "tournament_team.crest", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "fixture.metrics", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "standing.body", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "auction.settings", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "auction.lots", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "auction_event.payload", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "auction_snapshot.body", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "announcement.batch_ids", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "job.payload", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "audit_log.detail", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "import_batch.people", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }

@@ -4,14 +4,18 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
 
+	"github.com/whynotramaa/howzat-app/server/internal/access"
+	"github.com/whynotramaa/howzat-app/server/internal/accounts"
 	"github.com/whynotramaa/howzat-app/server/internal/config"
 	"github.com/whynotramaa/howzat-app/server/internal/httpapi"
+	"github.com/whynotramaa/howzat-app/server/internal/store"
 )
 
 func main() {
@@ -36,9 +40,27 @@ func run(log *slog.Logger) error {
 		}
 	}
 
-	srv := &http.Server{Addr: cfg.Addr, Handler: httpapi.New(cfg, log), ReadHeaderTimeout: 10 * time.Second}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	db, err := store.Open(ctx, cfg.DataDir)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	deps, err := httpapi.NewDeps(cfg, db, log, time.Now)
+	if err != nil {
+		return err
+	}
+	tokens := access.NewJWKS(cfg.AuthURL.JoinPath("api", "auth", "jwks").String(), cfg.AppURL.String(), time.Now)
+	api := httpapi.New(deps, tokens, accounts.New(cfg.AuthURL, cfg.InternalKey()))
+	working := make(chan struct{})
+	go func() {
+		defer close(working)
+		deps.Jobs.Start(ctx)
+	}()
+	defer func() { <-working }()
+
+	srv := &http.Server{Addr: cfg.Addr, Handler: api.Handler, ReadHeaderTimeout: 10 * time.Second, BaseContext: func(net.Listener) context.Context { return ctx }}
 
 	failed := make(chan error, 1)
 	go func() { failed <- srv.ListenAndServe() }()
@@ -46,6 +68,7 @@ func run(log *slog.Logger) error {
 
 	select {
 	case err := <-failed:
+		stop()
 		if errors.Is(err, http.ErrServerClosed) {
 			return nil
 		}

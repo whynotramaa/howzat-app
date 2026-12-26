@@ -2,35 +2,17 @@ package httpapi
 
 import (
 	"encoding/json"
-	"io"
-	"log/slog"
 	"net/http"
 	"net/http/httptest"
-	"os"
-	"path/filepath"
 	"testing"
 
 	"github.com/whynotramaa/howzat-app/server/api"
-	"github.com/whynotramaa/howzat-app/server/internal/config"
 )
 
 func setup(t *testing.T) (http.Handler, *httptest.Server) {
 	t.Helper()
-	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = io.WriteString(w, r.URL.Path)
-	}))
-	t.Cleanup(upstream.Close)
-
-	web := t.TempDir()
-	if err := os.WriteFile(filepath.Join(web, "index.html"), []byte("shell"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	vars := map[string]string{"DATA_DIR": t.TempDir(), "WEB_DIR": web, "AUTH_URL": upstream.URL, "SPEECH_URL": upstream.URL}
-	cfg, err := config.Load(func(k string) string { return vars[k] })
-	if err != nil {
-		t.Fatal(err)
-	}
-	return New(cfg, slog.New(slog.DiscardHandler)), upstream
+	w := newWorld(t)
+	return w.Handler, w.upstream
 }
 
 func get(h http.Handler, path string) *httptest.ResponseRecorder {

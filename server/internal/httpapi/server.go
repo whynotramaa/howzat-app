@@ -1,0 +1,75 @@
+package httpapi
+
+import (
+	"context"
+	"log/slog"
+	"net"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/whynotramaa/howzat-app/server/internal/academy"
+	"github.com/whynotramaa/howzat-app/server/internal/access"
+	"github.com/whynotramaa/howzat-app/server/internal/app"
+	"github.com/whynotramaa/howzat-app/server/internal/config"
+	"github.com/whynotramaa/howzat-app/server/internal/identity"
+	"github.com/whynotramaa/howzat-app/server/internal/inbox"
+	"github.com/whynotramaa/howzat-app/server/internal/jobs"
+	"github.com/whynotramaa/howzat-app/server/internal/notify"
+	"github.com/whynotramaa/howzat-app/server/internal/schedule"
+	"github.com/whynotramaa/howzat-app/server/internal/store"
+	"github.com/whynotramaa/howzat-app/server/internal/system"
+	"github.com/whynotramaa/howzat-app/server/internal/web"
+)
+
+type Accounts interface {
+	Email(ctx context.Context, userID string) (string, error)
+	Delete(ctx context.Context, userID string) error
+}
+
+type Server struct {
+	app.Deps
+	Handler http.Handler
+	Routes  []web.Route
+}
+
+func NewDeps(cfg config.Config, s *store.Store, log *slog.Logger, now func() time.Time) (app.Deps, error) {
+	runner := jobs.New(s, log, now)
+	var push *notify.Pusher
+	if cfg.Has("push") {
+		var err error
+		if push, err = notify.NewPusher(cfg.Secrets["VAPID_PUBLIC_KEY"], cfg.Secrets["VAPID_PRIVATE_KEY"], cfg.Secrets["VAPID_SUBJECT"], now); err != nil {
+			return app.Deps{}, err
+		}
+	}
+	var mail *notify.Mailer
+	if cfg.Has("email") {
+		mail = notify.NewMailer(cfg.Secrets["RESEND_API_KEY"], cfg.Secrets["EMAIL_FROM"])
+	}
+	return app.Deps{Config: cfg, Store: s, Jobs: runner, Notify: notify.New(s, runner, push, mail, log, now), Hub: web.NewHub(), Log: log, Now: now}, nil
+}
+
+func New(d app.Deps, tokens access.Verifier, accounts Accounts) *Server {
+	mux := http.NewServeMux()
+	r := web.NewRouter(mux, access.New(d.Store, tokens, d.Config.AdminUserIDs, d.Now), d.Store, d.Log, d.Now)
+	identity.Register(r, d, accounts)
+	academy.Register(r, d)
+	schedule.Register(r, d)
+	inbox.Register(r, d)
+	system.Register(mux, d)
+	shell(mux, d.Config, d.Log)
+	return &Server{Deps: d, Handler: realIP(d.Config.TrustProxy, mux), Routes: r.Routes}
+}
+
+func realIP(trust bool, next http.Handler) http.Handler {
+	if !trust {
+		return next
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hops := strings.Split(r.Header.Get("X-Forwarded-For"), ",")
+		if ip := net.ParseIP(strings.TrimSpace(hops[len(hops)-1])); ip != nil {
+			r.RemoteAddr = net.JoinHostPort(ip.String(), "0")
+		}
+		next.ServeHTTP(w, r)
+	})
+}

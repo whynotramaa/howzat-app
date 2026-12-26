@@ -1,6 +1,8 @@
 package config
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"net/url"
 	"slices"
@@ -8,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/whynotramaa/howzat-app/engine"
+	"github.com/whynotramaa/howzat-app/server/internal/form"
 )
 
 type Config struct {
@@ -22,6 +25,10 @@ type Config struct {
 	AudioRetentionDays int
 	AdminUserIDs       []string
 	TickSecret         string
+	AuthSecret         string
+	TrustProxy         bool
+	Form               form.Rules
+	Secrets            map[string]string
 	Features           []Feature
 }
 
@@ -56,6 +63,12 @@ func Load(getenv func(string) string) (Config, error) {
 		DataDir:      get("DATA_DIR", "/data"),
 		AdminUserIDs: list(getenv("ADMIN_USER_IDS")),
 		TickSecret:   get("TICK_SECRET", ""),
+		AuthSecret:   get("BETTER_AUTH_SECRET", ""),
+		TrustProxy:   get("TRUST_PROXY", "") == "true",
+		Secrets:      map[string]string{},
+	}
+	if c.AuthSecret == "" {
+		return Config{}, fmt.Errorf("BETTER_AUTH_SECRET is required")
 	}
 
 	for _, u := range []struct {
@@ -66,7 +79,7 @@ func Load(getenv func(string) string) (Config, error) {
 		{"AUTH_URL", "http://127.0.0.1:3001", &c.AuthURL},
 		{"SPEECH_URL", "http://127.0.0.1:3002", &c.SpeechURL},
 	} {
-		parsed, err := url.Parse(get(u.key, u.fallback))
+		parsed, err := url.Parse(strings.TrimRight(get(u.key, u.fallback), "/"))
 		if err != nil || parsed.Host == "" || (parsed.Scheme != "http" && parsed.Scheme != "https") {
 			return Config{}, fmt.Errorf("%s must be an http or https URL", u.key)
 		}
@@ -92,10 +105,30 @@ func Load(getenv func(string) string) (Config, error) {
 	}
 	c.AudioRetentionDays = days
 
+	for _, n := range []struct {
+		key      string
+		fallback int
+		dst      *int
+	}{
+		{"FORM_RECENT", 5, &c.Form.Recent},
+		{"FORM_NEEDED", 10, &c.Form.Needed},
+		{"FORM_EARLIER", 20, &c.Form.Earlier},
+		{"FORM_DROP_PCT", 25, &c.Form.DropPct},
+	} {
+		v, err := strconv.Atoi(get(n.key, strconv.Itoa(n.fallback)))
+		if err != nil || v < 1 {
+			return Config{}, fmt.Errorf("%s must be a whole number above 0", n.key)
+		}
+		*n.dst = v
+	}
+	if c.Form.Needed <= c.Form.Recent {
+		return Config{}, fmt.Errorf("FORM_NEEDED must be above FORM_RECENT")
+	}
+
 	for _, o := range optional {
 		f := Feature{Name: o.name}
 		for _, v := range o.vars {
-			if get(v, "") == "" {
+			if c.Secrets[v] = get(v, ""); c.Secrets[v] == "" {
 				f.Missing = append(f.Missing, v)
 			}
 		}
@@ -113,4 +146,15 @@ func list(s string) []string {
 		}
 	}
 	return out
+}
+
+func (c Config) SportEnabled(id engine.SportID) bool { return slices.Contains(c.EnabledSports, id) }
+
+func (c Config) Has(feature string) bool {
+	return slices.ContainsFunc(c.Features, func(f Feature) bool { return f.Name == feature && f.Enabled })
+}
+
+func (c Config) InternalKey() string {
+	sum := sha256.Sum256([]byte("internal:" + c.AuthSecret))
+	return hex.EncodeToString(sum[:])
 }

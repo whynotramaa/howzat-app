@@ -1,0 +1,127 @@
+package notify
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"html"
+	"net/http"
+	"time"
+	"uuid"
+
+	"github.com/whynotramaa/howzat-app/server/internal/store"
+	"github.com/whynotramaa/howzat-app/server/internal/store/db"
+)
+
+type Priority int
+
+const (
+	Security Priority = iota
+	Consent
+	Invite
+	Reports
+)
+
+const (
+	perDay     = 100
+	perMonth   = 3000
+	emailTries = 5
+)
+
+type Email struct {
+	Academy  string
+	Priority Priority
+	To       string
+	Subject  string
+	Body     string
+	Link     string
+}
+
+type Mailer struct {
+	key    string
+	from   string
+	url    string
+	client *http.Client
+}
+
+func NewMailer(key, from string) *Mailer {
+	return &Mailer{key: key, from: from, url: "https://api.resend.com/emails", client: &http.Client{Timeout: 15 * time.Second}}
+}
+
+func (n *Service) QueueEmail(ctx context.Context, q *db.Queries, e Email) error {
+	now := store.Stamp(n.now())
+	return q.QueueEmail(ctx, db.QueueEmailParams{
+		ID: uuid.NewV7().String(), AcademyID: e.Academy, Priority: int(e.Priority), Recipient: e.To,
+		Subject: e.Subject, Body: e.Body, Link: e.Link, DueAt: now, CreatedAt: now,
+	})
+}
+
+func (n *Service) MailReady() bool { return n.mail != nil }
+
+func (n *Service) sendEmails(ctx context.Context) error {
+	if n.mail == nil {
+		return nil
+	}
+	now := n.now().UTC()
+	q := n.store.Q()
+	today, err := q.CountEmailsSince(ctx, now.Format(store.Day))
+	if err != nil {
+		return err
+	}
+	month, err := q.CountEmailsSince(ctx, now.Format("2006-01"))
+	if err != nil {
+		return err
+	}
+	room := min(perDay-int(today), perMonth-int(month))
+	if room <= 0 {
+		return nil
+	}
+	due, err := q.NextEmails(ctx, db.NextEmailsParams{DueAt: store.Stamp(now), Limit: int64(room)})
+	if err != nil {
+		return err
+	}
+	for _, e := range due {
+		settle := db.SettleEmailParams{ID: e.ID, Status: "sent", SentAt: store.Stamp(now), DueAt: e.DueAt}
+		if err := n.mail.send(ctx, e); err != nil {
+			n.log.Error("email failed", "id", e.ID, "error", err)
+			settle = db.SettleEmailParams{ID: e.ID, Status: "queued", DueAt: store.Stamp(now.Add(time.Duration(1<<e.Attempts) * time.Minute)), Problem: err.Error()}
+			if e.Attempts+1 >= emailTries {
+				settle.Status = "failed"
+			}
+		}
+		if err := n.store.Tx(ctx, func(q *db.Queries) error { return q.SettleEmail(ctx, settle) }); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (m *Mailer) send(ctx context.Context, e db.EmailQueue) error {
+	text := e.Body
+	page := "<p>" + html.EscapeString(e.Body) + "</p>"
+	if e.Link != "" {
+		text += "\n\n" + e.Link
+		page += `<p><a href="` + html.EscapeString(e.Link) + `">` + html.EscapeString(e.Link) + "</a></p>"
+	}
+	body, err := json.Marshal(map[string]any{"from": m.from, "to": []string{e.Recipient}, "subject": e.Subject, "text": text, "html": page})
+	if err != nil {
+		return err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, m.url, bytes.NewReader(body))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Authorization", "Bearer "+m.key)
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Idempotency-Key", e.ID)
+	res, err := m.client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer res.Body.Close()
+	if res.StatusCode >= 300 {
+		return fmt.Errorf("email service returned %d", res.StatusCode)
+	}
+	return nil
+}

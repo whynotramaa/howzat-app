@@ -14,7 +14,6 @@ Choices made where `BRIEF.md` is silent, and questions still open.
 | Local ports | api 8080, auth 3001, speech 3002, Vite 5173 | Only api is public in production |
 | Extra settings | `API_ADDR`, `WEB_DIR`, `AUTH_PORT`, `SPEECH_ADDR` | Optional overrides with working defaults |
 | Partly configured feature | Stays off, and the missing variable names are logged | A half-set feature should not fail later at use |
-
 | Look, layout and motion | `/design` wins over `BRIEF.md` section 23 | Owner's instruction |
 | Solo matches | An adult without an academy can create, score and correct their own matches | Section 7 promises it, and section 3 describes academy roles |
 | SQLite driver | `modernc.org/sqlite` | Pure Go, so the server builds without a C toolchain |
@@ -23,6 +22,16 @@ Choices made where `BRIEF.md` is silent, and questions still open.
 | Batch voice notes | Skip under-18s without recorded consent | Section 20 bars audio notes before consent |
 | Auction undo | A `voided` event | The log is append-only |
 | Grounds | Store opening hours | Fixture scheduling needs them |
+| Academy addresses | `/academies/{academy}/...` for everything an academy owns | One place checks membership and role for every route |
+| Student data for staff | Stats, form and notes from that academy only | A head coach sees their own academy only |
+| Seasons | Calendar years in the academy's time zone | The brief names no season dates |
+| Repeating sessions | Created 8 weeks ahead, topped up twice a day | Each date can then be moved or cancelled alone |
+| Attendance | Opens 2 hours before a session | Stops marks for the wrong day |
+| Session reminders | 2 hours before, or 19:00 the evening before for a start before 08:00 | The brief sets only the evening rule |
+| Excel library | `excelize` | Maintained, BSD licence, reads and writes |
+| `BETTER_AUTH_SECRET` | Required to start | Sign-in and internal calls depend on it |
+| `TRUST_PROXY` | Reads the last `X-Forwarded-For` address when `true` | Rate limits need the visitor's address behind a host's proxy |
+| Unknown birth date | Treated as under 18 | Private by default |
 | Events from an old scorer phone | Check `epoch` before `seq` | They reach review instead of a 409 |
 
 ### Where `/design` changes section 23

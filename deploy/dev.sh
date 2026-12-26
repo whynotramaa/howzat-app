@@ -8,6 +8,12 @@ if [ -f .env ]; then
   set +a
 fi
 export DATA_DIR="${DATA_DIR:-.data}"
+mkdir -p "$DATA_DIR"
+if [ -z "${BETTER_AUTH_SECRET:-}" ]; then
+  [ -f "$DATA_DIR/dev-secret" ] || (umask 077 && openssl rand -hex 32 >"$DATA_DIR/dev-secret")
+  BETTER_AUTH_SECRET="$(cat "$DATA_DIR/dev-secret")"
+  export BETTER_AUTH_SECRET
+fi
 
 [ -d web/node_modules ] && [ -d auth/node_modules ] || make install
 go build -o bin/ ./server/cmd/api ./speech/cmd/speech

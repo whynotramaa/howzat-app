@@ -8,7 +8,12 @@ import (
 )
 
 func env(m map[string]string) func(string) string {
-	return func(k string) string { return m[k] }
+	return func(k string) string {
+		if v, ok := m[k]; ok || k != "BETTER_AUTH_SECRET" {
+			return v
+		}
+		return "test-secret"
+	}
 }
 
 func TestDefaultsStartWithoutOptionalServices(t *testing.T) {
@@ -45,6 +50,8 @@ func TestInvalidValuesAreRejected(t *testing.T) {
 		"ENABLED_SPORTS":       "cricket,chess",
 		"AUDIO_RETENTION_DAYS": "0",
 		"AUTH_URL":             "localhost:3001",
+		"BETTER_AUTH_SECRET":   "",
+		"FORM_NEEDED":          "3",
 	} {
 		if _, err := Load(env(map[string]string{key: value})); err == nil {
 			t.Errorf("%s=%q was accepted", key, value)
