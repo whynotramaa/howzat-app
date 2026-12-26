@@ -4,7 +4,7 @@ declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: { url: string; revision: string | null }[];
 };
 
-type Message = { title: string; body: string; link: string; tag?: string };
+type Message = { id: string; title: string; body: string; link: string };
 
 const files = self.__WB_MANIFEST;
 const stamp = files.map((file) => file.url + (file.revision ?? "")).join("|");
@@ -57,7 +57,7 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(message.title, {
       body: message.body,
-      tag: message.tag,
+      tag: message.id,
       icon: "/icons/192.png",
       badge: "/icons/badge.png",
       data: message.link,

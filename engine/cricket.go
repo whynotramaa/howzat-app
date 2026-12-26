@@ -206,7 +206,7 @@ func (cricket) Init(cfg Config, lineups Lineups) (State, error) {
 	if err := lineups.check(rules.Players); err != nil {
 		return nil, err
 	}
-	return &CricketState{Rules: rules, Knockout: cfg.Knockout, Lineups: lineups}, nil
+	return &CricketState{Rules: rules, Knockout: cfg.Knockout, Lineups: lineups, Innings: []CricketInnings{}}, nil
 }
 
 func (c cricket) Validate(s State, e Event) error {
@@ -336,7 +336,10 @@ func (s *CricketState) open(e Event, super bool) error {
 	if batting < 0 || (side >= 0 && side != batting) {
 		return reject("wrong_side", "The other team bats now.")
 	}
-	in := CricketInnings{Batting: batting, SuperOver: super, Overs: s.Rules.Overs}
+	in := CricketInnings{
+		Batting: batting, SuperOver: super, Overs: s.Rules.Overs,
+		Fielders: []CricketFielder{}, ThisOver: []CricketMark{}, Falls: []CricketFall{}, Shots: []CricketShot{},
+	}
 	if super {
 		in.Overs = 1
 	}
@@ -598,7 +601,7 @@ func (s *CricketState) changeBowler(in *CricketInnings, e Event) error {
 		in.Bowlers = append(in.Bowlers, CricketBowler{ID: p.Bowler})
 	}
 	if !midOver {
-		in.ThisOver = nil
+		in.ThisOver = []CricketMark{}
 	}
 	in.Bowler = p.Bowler
 	return nil

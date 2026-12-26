@@ -81,7 +81,8 @@ func (basketball) Init(cfg Config, lineups Lineups) (State, error) {
 		return nil, err
 	}
 	return &BasketballState{
-		Rules: rules, Lineups: lineups, Stats: counts{}, Made: map[string]MadeShot{}, Progress: map[string][]Point{},
+		Moments: []Moment{},
+		Rules:   rules, Lineups: lineups, Stats: counts{}, Made: map[string]MadeShot{}, Progress: map[string][]Point{},
 		Courts: [2]Court{newCourt(lineups[0]), newCourt(lineups[1])},
 	}, nil
 }

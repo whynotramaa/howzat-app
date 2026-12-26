@@ -14,7 +14,9 @@
   },
   "formatter": { "indentStyle": "space", "lineWidth": 100 },
   "css": { "parser": { "tailwindDirectives": true } },
-  "linter": { "rules": { "a11y": { "useSemanticElements": "off", "noLabelWithoutControl": "off" } } },
+  "linter": {
+    "rules": { "a11y": { "useSemanticElements": "off", "noLabelWithoutControl": "off" } }
+  },
   "overrides": [
     {
       "includes": ["web/src/ui/brand.tsx", "web/src/ui/icon.tsx"],

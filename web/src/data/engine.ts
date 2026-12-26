@@ -3,15 +3,19 @@ import type { Event, HistoryItem, PlayerLine, Setup, Snapshot } from "./gen/engi
 type Bridge = {
   open: (body: string) => string;
   append: (id: number, body: string) => string;
+  check: (id: number, body: string) => string;
   history: (id: number) => string;
   close: (id: number) => string;
 };
+
+export type Checked = { problem: string; text: string };
 
 type Reply = {
   id: number;
   snapshot?: Snapshot;
   history?: HistoryItem[];
   stats?: PlayerLine[];
+  checks?: Checked[];
   error?: { code: string; message: string; event_id?: string };
 };
 
@@ -76,6 +80,10 @@ export class LocalMatch {
 
   append(event: Event) {
     this.snapshot = answer(this.bridge.append(this.id, JSON.stringify(event))).snapshot as Snapshot;
+  }
+
+  check(events: Event[]): Checked[] {
+    return answer(this.bridge.check(this.id, JSON.stringify(events))).checks ?? [];
   }
 
   history(): HistoryItem[] {

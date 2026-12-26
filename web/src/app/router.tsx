@@ -75,6 +75,11 @@ const squad = () => import("../features/squad/squad");
 const person = () => import("../features/squad/person");
 const compare = () => import("../features/squad/compare");
 const progress = () => import("../features/progress/progress");
+const matchList = () => import("../features/matches/list");
+const match = () => import("../features/matches/match");
+const matchForm = () => import("../features/matches/form");
+const publicMatch = () => import("../features/matches/public");
+const score = () => import("../features/scoring/score");
 const teams = () => import("../features/teams/teams");
 const myReports = () => import("../features/reports/mine");
 const reportCards = () => import("../features/reports/cards");
@@ -96,6 +101,7 @@ const routes = root.addChildren([
   open("/consent/$token", links, "Consent"),
   open("/privacy", legal, "Privacy"),
   open("/terms", legal, "Terms"),
+  open("/m/$token", publicMatch, "PublicMatch"),
   signedIn.addChildren([
     linked("/invite/$token", links, "Invite"),
     inside.addChildren([
@@ -114,6 +120,10 @@ const routes = root.addChildren([
       tabbed("/people/$person", person, "Person"),
       tabbed("/compare/$one/$two", compare, "Compare"),
       tabbed("/progress", progress, "Progress"),
+      tabbed("/matches", matchList, "Matches"),
+      tabbed("/matches/new", matchForm, "NewMatch"),
+      tabbed("/matches/$match", match, "MatchScreen"),
+      tabbed("/matches/$match/edit", matchForm, "EditMatch"),
       tabbed("/teams", teams, "Teams"),
       tabbed("/teams/new", teams, "NewTeam"),
       tabbed("/teams/$team", teams, "Team"),
@@ -148,6 +158,8 @@ const routes = root.addChildren([
       tabbed("/settings/sync", syncing, "SyncScreen"),
     ]),
     focus.addChildren([
+      alone("/matches/$match/score", score, "Score"),
+      alone("/matches/$match/take/$code", score, "TakeScoring"),
       alone("/welcome", welcome, "Welcome"),
       alone("/join", links, "Join"),
       alone("/join/$code", links, "Join"),

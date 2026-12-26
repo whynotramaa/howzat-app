@@ -107,6 +107,29 @@ func TestGoldenMatches(t *testing.T) {
 	})
 }
 
+func TestSnapshotsHaveNoMissingLists(t *testing.T) {
+	eachGolden(t, func(t *testing.T, g golden) {
+		m, err := NewMatch(g.Setup)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, e := range g.Events {
+			if err := m.Append(e); err != nil {
+				t.Fatal(err)
+			}
+			raw, err := json.Marshal(m.State())
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, field := range []string{"innings", "batters", "bowlers", "fielders", "this_over", "falls", "partnerships", "shots", "moments", "kicks", "sets"} {
+				if strings.Contains(string(raw), `"`+field+`":null`) {
+					t.Fatalf("%s is null after %s", field, e.ID)
+				}
+			}
+		}
+	})
+}
+
 func TestReplayIsStable(t *testing.T) {
 	eachGolden(t, func(t *testing.T, g golden) {
 		want := snapshotJSON(t, play(t, g))

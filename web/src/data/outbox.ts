@@ -80,6 +80,7 @@ async function settle(match: string, sent: Entry[], result: EventsResult) {
       const accepted = done.filter((e) => e.event.epoch >= result.epoch).map((e) => e.event);
       const known = new Set(game.events.map((e) => e.id));
       await db.games.update(match, {
+        epoch: result.epoch,
         events: [...game.events, ...accepted.filter((e) => !known.has(e.id))],
       });
     }

@@ -86,6 +86,7 @@ func (football) Init(cfg Config, lineups Lineups) (State, error) {
 		return nil, err
 	}
 	return &FootballState{
+		Moments: []Moment{}, Kicks: []Kick{},
 		Rules: rules, Knockout: cfg.Knockout, Lineups: lineups, Stats: counts{},
 		Courts: [2]Court{newCourt(lineups[0]), newCourt(lineups[1])},
 	}, nil

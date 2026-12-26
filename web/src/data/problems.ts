@@ -1,10 +1,11 @@
 import { t } from "../strings.en";
 import { ApiError, Unreachable } from "./client";
+import { RuleBroken } from "./engine";
 
 export function explain(error: unknown): string {
   if (error instanceof Unreachable)
     return navigator.onLine ? t.problems.asleep : t.problems.offline;
-  if (error instanceof ApiError) return error.message;
+  if (error instanceof ApiError || error instanceof RuleBroken) return error.message;
   return t.problems.unknown;
 }
 
