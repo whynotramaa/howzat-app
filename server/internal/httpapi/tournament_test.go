@@ -127,15 +127,6 @@ func TestLeagueRunsFromSquadsToAwards(t *testing.T) {
 	if v = k.do("PUT", "/award", obj{"player": v.Suggested[0].Player}); v.BestPlayer != v.Suggested[0].Player {
 		t.Fatal("award not kept")
 	}
-	if len(v.Standings) != 3 || !v.Standings[0].Tied {
-		t.Fatalf("a perfect circle should need lots: %+v", v.Standings)
-	}
-	last := v.Standings[2].TeamID
-	k.send("head", "PUT", k.path("/lots"), obj{"teams": []string{last}}).wantCode(422, "not_level")
-	v = k.do("PUT", "/lots", obj{"teams": []string{last, v.Standings[0].TeamID, v.Standings[1].TeamID}})
-	if v.Standings[0].TeamID != last || v.Standings[0].Tied {
-		t.Fatalf("lots ignored: %+v", v.Standings)
-	}
 	if diff, err := c.Stats.RebuildAndCompare(t.Context()); err != nil || len(diff) > 0 {
 		t.Fatalf("rebuild differs: %v %v", diff, err)
 	}
@@ -149,6 +140,26 @@ func TestLeagueRunsFromSquadsToAwards(t *testing.T) {
 	}
 	k.do("PUT", "/sharing", obj{"public": false})
 	c.send("", "GET", "/public/tournaments/"+v.PublicToken, nil).want(404)
+}
+
+func TestLevelTeamsNeedADrawOfLots(t *testing.T) {
+	c := newClub(t, "cricket")
+	k := c.cup(cupPlan{format: "league", teams: 3, size: 3, days: 2, method: "balance"})
+	k.balanced(9)
+	for _, f := range k.do("POST", "/fixtures", nil).Fixtures {
+		c.send("head", "POST", "/matches/"+f.MatchID+"/status", obj{"status": "cancelled"}).want(200)
+	}
+	c.Jobs.RunDue(t.Context())
+	v := k.show()
+	if v.Status != tournaments.Finished || v.Standings[0].Points != 2 || !v.Standings[0].Tied {
+		t.Fatalf("got %s %+v", v.Status, v.Standings)
+	}
+	last := v.Standings[2].TeamID
+	k.send("head", "PUT", k.path("/lots"), obj{"teams": []string{last}}).wantCode(422, "not_level")
+	v = k.do("PUT", "/lots", obj{"teams": []string{last, v.Standings[0].TeamID, v.Standings[1].TeamID}})
+	if v.Standings[0].TeamID != last || v.Standings[0].Tied {
+		t.Fatalf("lots ignored: %+v", v.Standings)
+	}
 }
 
 func TestKnockoutAdvancesAndCorrectsWinners(t *testing.T) {
