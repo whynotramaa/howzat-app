@@ -1,0 +1,66 @@
+{
+"setup": {"config": {"sport": "basketball", "rules": {"quarters": 2, "quarter_minutes": 5, "on_court": 2, "foul_limit": 2, "overtime_minutes": 3}, "knockout": false}, "lineups": [{"id": "A", "name": "Hawks", "players": [{"id": "h1", "name": "H1", "starting": true}, {"id": "h2", "name": "H2", "starting": true}, {"id": "h3", "name": "H3", "starting": false}]}, {"id": "B", "name": "Bulls", "players": [{"id": "l1", "name": "L1", "starting": true}, {"id": "l2", "name": "L2", "starting": true}, {"id": "l3", "name": "L3", "starting": false}]}]},
+"events": [
+{"id": "e1", "match_id": "basketball_overtime", "seq": 1, "epoch": 1, "type": "basketball.period_start", "version": 1, "payload": {}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e2", "match_id": "basketball_overtime", "seq": 2, "epoch": 1, "type": "basketball.shot", "version": 1, "payload": {"team": "A", "player": "h1", "points": 3, "made": true}, "occurred_at": "2026-01-10T10:01:00Z", "device_id": "golden"},
+{"id": "e3", "match_id": "basketball_overtime", "seq": 3, "epoch": 1, "type": "basketball.assist", "version": 1, "payload": {"team": "A", "player": "h2", "shot": "e2"}, "occurred_at": "2026-01-10T10:01:01Z", "device_id": "golden"},
+{"id": "e4", "match_id": "basketball_overtime", "seq": 4, "epoch": 1, "type": "basketball.shot", "version": 1, "payload": {"team": "B", "player": "l1", "points": 2, "made": true}, "occurred_at": "2026-01-10T10:01:30Z", "device_id": "golden"},
+{"id": "e5", "match_id": "basketball_overtime", "seq": 5, "epoch": 1, "type": "basketball.foul", "version": 1, "payload": {"team": "A", "player": "h1"}, "occurred_at": "2026-01-10T10:01:40Z", "device_id": "golden"},
+{"id": "e6", "match_id": "basketball_overtime", "seq": 6, "epoch": 1, "type": "basketball.free_throw", "version": 1, "payload": {"team": "B", "player": "l1", "made": true}, "occurred_at": "2026-01-10T10:01:41Z", "device_id": "golden"},
+{"id": "e7", "match_id": "basketball_overtime", "seq": 7, "epoch": 1, "type": "basketball.foul", "version": 1, "payload": {"team": "A", "player": "h1"}, "occurred_at": "2026-01-10T10:02:00Z", "device_id": "golden"},
+{"id": "e8", "match_id": "basketball_overtime", "seq": 8, "epoch": 1, "type": "basketball.substitution", "version": 1, "payload": {"team": "A", "off": "h1", "on": "h3"}, "occurred_at": "2026-01-10T10:02:05Z", "device_id": "golden"},
+{"id": "e9", "match_id": "basketball_overtime", "seq": 9, "epoch": 1, "type": "basketball.rebound", "version": 1, "payload": {"team": "B", "player": "l2", "kind": "defensive"}, "occurred_at": "2026-01-10T10:02:10Z", "device_id": "golden"},
+{"id": "e10", "match_id": "basketball_overtime", "seq": 10, "epoch": 1, "type": "basketball.period_end", "version": 1, "payload": {}, "occurred_at": "2026-01-10T10:05:00Z", "device_id": "golden"},
+{"id": "e11", "match_id": "basketball_overtime", "seq": 11, "epoch": 1, "type": "basketball.period_start", "version": 1, "payload": {}, "occurred_at": "2026-01-10T10:06:40Z", "device_id": "golden"},
+{"id": "e12", "match_id": "basketball_overtime", "seq": 12, "epoch": 1, "type": "basketball.shot", "version": 1, "payload": {"team": "A", "player": "h3", "points": 2, "made": false}, "occurred_at": "2026-01-10T10:07:00Z", "device_id": "golden"},
+{"id": "e13", "match_id": "basketball_overtime", "seq": 13, "epoch": 1, "type": "basketball.steal", "version": 1, "payload": {"team": "B", "player": "l2"}, "occurred_at": "2026-01-10T10:07:10Z", "device_id": "golden"},
+{"id": "e14", "match_id": "basketball_overtime", "seq": 14, "epoch": 1, "type": "basketball.period_end", "version": 1, "payload": {}, "occurred_at": "2026-01-10T10:11:40Z", "device_id": "golden"},
+{"id": "e15", "match_id": "basketball_overtime", "seq": 15, "epoch": 1, "type": "basketball.period_start", "version": 1, "payload": {}, "occurred_at": "2026-01-10T10:13:20Z", "device_id": "golden"},
+{"id": "e16", "match_id": "basketball_overtime", "seq": 16, "epoch": 1, "type": "basketball.shot", "version": 1, "payload": {"team": "B", "player": "l2", "points": 2, "made": true}, "occurred_at": "2026-01-10T10:14:20Z", "device_id": "golden"},
+{"id": "e17", "match_id": "basketball_overtime", "seq": 17, "epoch": 1, "type": "basketball.period_end", "version": 1, "payload": {}, "occurred_at": "2026-01-10T10:16:20Z", "device_id": "golden"}
+],
+"expect": {
+ "scores": [
+  "3",
+  "5"
+ ],
+ "finished": true,
+ "drawn": false,
+ "winner": "B",
+ "summary": "Bulls won by 2 points",
+ "stats": {
+  "h1": {
+   "points": 3,
+   "three_made": 1,
+   "fg_attempts": 1,
+   "fouls": 2,
+   "minutes": 2
+  },
+  "h2": {
+   "assists": 1,
+   "minutes": 13
+  },
+  "h3": {
+   "fg_attempts": 1,
+   "fg_made": 0,
+   "minutes": 10
+  },
+  "l1": {
+   "points": 3,
+   "ft_made": 1,
+   "ft_attempts": 1
+  },
+  "l2": {
+   "points": 2,
+   "steals": 1,
+   "defensive_rebounds": 1
+  }
+ },
+ "metrics": {
+  "B": {
+   "for": 5,
+   "against": 3
+  }
+ }
+}
+}

@@ -1,0 +1,84 @@
+{
+"setup": {"config": {"sport": "volleyball", "rules": {"sets": 3, "points": 3, "deciding_points": 9}, "knockout": false}, "lineups": [{"id": "A", "name": "Spikers", "players": [{"id": "s1", "name": "S1", "starting": true}, {"id": "s2", "name": "S2", "starting": true}, {"id": "s3", "name": "S3", "starting": true}, {"id": "s4", "name": "S4", "starting": true}, {"id": "s5", "name": "S5", "starting": true}, {"id": "s6", "name": "S6", "starting": true}, {"id": "sl", "name": "SL", "starting": false, "libero": true}]}, {"id": "B", "name": "Setters", "players": [{"id": "t1", "name": "T1", "starting": true}, {"id": "t2", "name": "T2", "starting": true}, {"id": "t3", "name": "T3", "starting": true}, {"id": "t4", "name": "T4", "starting": true}, {"id": "t5", "name": "T5", "starting": true}, {"id": "t6", "name": "T6", "starting": true}]}]},
+"events": [
+{"id": "e1", "match_id": "volleyball_deciding", "seq": 1, "epoch": 1, "type": "volleyball.set_start", "version": 1, "payload": {"serving": "A"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e2", "match_id": "volleyball_deciding", "seq": 2, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "A", "how": "ace", "player": "s1"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e3", "match_id": "volleyball_deciding", "seq": 3, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "A", "how": "kill", "player": "s4", "touches": [{"player": "t5", "kind": "dig"}]}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e4", "match_id": "volleyball_deciding", "seq": 4, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "A", "how": "opponent_error", "error": {"player": "t4", "kind": "attack"}}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e5", "match_id": "volleyball_deciding", "seq": 5, "epoch": 1, "type": "volleyball.set_end", "version": 1, "payload": {}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e6", "match_id": "volleyball_deciding", "seq": 6, "epoch": 1, "type": "volleyball.set_start", "version": 1, "payload": {"serving": "A"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e7", "match_id": "volleyball_deciding", "seq": 7, "epoch": 1, "type": "volleyball.libero_swap", "version": 1, "payload": {"team": "A", "libero": "sl", "player": "s5"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e8", "match_id": "volleyball_deciding", "seq": 8, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "B", "how": "block", "player": "t3"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e9", "match_id": "volleyball_deciding", "seq": 9, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "A", "how": "opponent_error", "error": {"player": "t2", "kind": "serve"}}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e10", "match_id": "volleyball_deciding", "seq": 10, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "B"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e11", "match_id": "volleyball_deciding", "seq": 11, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "B"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e12", "match_id": "volleyball_deciding", "seq": 12, "epoch": 1, "type": "volleyball.set_end", "version": 1, "payload": {}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e13", "match_id": "volleyball_deciding", "seq": 13, "epoch": 1, "type": "volleyball.set_start", "version": 1, "payload": {"serving": "B"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e14", "match_id": "volleyball_deciding", "seq": 14, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "A"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e15", "match_id": "volleyball_deciding", "seq": 15, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "B"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e16", "match_id": "volleyball_deciding", "seq": 16, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "A"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e17", "match_id": "volleyball_deciding", "seq": 17, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "B"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e18", "match_id": "volleyball_deciding", "seq": 18, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "A"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e19", "match_id": "volleyball_deciding", "seq": 19, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "B"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e20", "match_id": "volleyball_deciding", "seq": 20, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "A"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e21", "match_id": "volleyball_deciding", "seq": 21, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "B"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e22", "match_id": "volleyball_deciding", "seq": 22, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "A"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e23", "match_id": "volleyball_deciding", "seq": 23, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "B"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e24", "match_id": "volleyball_deciding", "seq": 24, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "A"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e25", "match_id": "volleyball_deciding", "seq": 25, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "B"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e26", "match_id": "volleyball_deciding", "seq": 26, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "A"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e27", "match_id": "volleyball_deciding", "seq": 27, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "B"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e28", "match_id": "volleyball_deciding", "seq": 28, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "A"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e29", "match_id": "volleyball_deciding", "seq": 29, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "B"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e30", "match_id": "volleyball_deciding", "seq": 30, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "A"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e31", "match_id": "volleyball_deciding", "seq": 31, "epoch": 1, "type": "volleyball.rally", "version": 1, "payload": {"winner": "A", "how": "ace", "player": "s4"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"}
+],
+"expect": {
+ "scores": [
+  "2",
+  "1"
+ ],
+ "finished": true,
+ "drawn": false,
+ "winner": "A",
+ "summary": "Spikers won 2-1",
+ "stats": {
+  "s1": {
+   "aces": 1,
+   "points": 1
+  },
+  "s4": {
+   "kills": 1,
+   "attempts": 1,
+   "aces": 1,
+   "points": 2
+  },
+  "t4": {
+   "attack_errors": 1,
+   "attempts": 1
+  },
+  "t2": {
+   "serve_errors": 1
+  },
+  "t3": {
+   "blocks": 1,
+   "points": 1
+  },
+  "t5": {
+   "digs": 1
+  },
+  "sl": {
+   "matches": 1,
+   "starts": 0
+  }
+ },
+ "metrics": {
+  "A": {
+   "sets_for": 2,
+   "sets_against": 1,
+   "for": 14,
+   "against": 11
+  }
+ }
+}
+}

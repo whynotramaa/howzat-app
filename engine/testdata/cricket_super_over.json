@@ -1,0 +1,99 @@
+{
+"setup": {"config": {"sport": "cricket", "rules": {"overs": 2, "players": 3}, "knockout": true}, "lineups": [{"id": "A", "name": "Tigers", "players": [{"id": "a1", "name": "A1", "starting": true}, {"id": "a2", "name": "A2", "starting": true}, {"id": "a3", "name": "A3", "starting": true}]}, {"id": "B", "name": "Lions", "players": [{"id": "b1", "name": "B1", "starting": true}, {"id": "b2", "name": "B2", "starting": true}, {"id": "b3", "name": "B3", "starting": true}]}]},
+"events": [
+{"id": "e1", "match_id": "cricket_super_over", "seq": 1, "epoch": 1, "type": "cricket.toss", "version": 1, "payload": {"winner": "A", "decision": "bat"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e2", "match_id": "cricket_super_over", "seq": 2, "epoch": 1, "type": "cricket.innings_start", "version": 1, "payload": {"batting": "A", "striker": "a1", "non_striker": "a2", "bowler": "b1"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e3", "match_id": "cricket_super_over", "seq": 3, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "a1", "non_striker": "a2", "bowler": "b1", "bat_runs": 1}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e4", "match_id": "cricket_super_over", "seq": 4, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "a2", "non_striker": "a1", "bowler": "b1", "bat_runs": 0, "no_ball": true}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e5", "match_id": "cricket_super_over", "seq": 5, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "a2", "non_striker": "a1", "bowler": "b1", "bat_runs": 4, "boundary": true}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e6", "match_id": "cricket_super_over", "seq": 6, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "a2", "non_striker": "a1", "bowler": "b1", "bat_runs": 0, "wide": true, "byes": 1}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e7", "match_id": "cricket_super_over", "seq": 7, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "a1", "non_striker": "a2", "bowler": "b1", "bat_runs": 0, "wide": true, "wicket": {"kind": "run_out", "batter": "a2", "fielder": "b2"}}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e8", "match_id": "cricket_super_over", "seq": 8, "epoch": 1, "type": "cricket.batter_in", "version": 1, "payload": {"batter": "a3"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e9", "match_id": "cricket_super_over", "seq": 9, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "a1", "non_striker": "a3", "bowler": "b1", "bat_runs": 0, "leg_byes": 1}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e10", "match_id": "cricket_super_over", "seq": 10, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "a3", "non_striker": "a1", "bowler": "b1", "bat_runs": 0}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e11", "match_id": "cricket_super_over", "seq": 11, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "a3", "non_striker": "a1", "bowler": "b1", "bat_runs": 6, "boundary": true}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e12", "match_id": "cricket_super_over", "seq": 12, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "a3", "non_striker": "a1", "bowler": "b1", "bat_runs": 1}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e13", "match_id": "cricket_super_over", "seq": 13, "epoch": 1, "type": "cricket.bowler_change", "version": 1, "payload": {"bowler": "b2"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e14", "match_id": "cricket_super_over", "seq": 14, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "a3", "non_striker": "a1", "bowler": "b2", "bat_runs": 0}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e15", "match_id": "cricket_super_over", "seq": 15, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "a3", "non_striker": "a1", "bowler": "b2", "bat_runs": 2}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e16", "match_id": "cricket_super_over", "seq": 16, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "a3", "non_striker": "a1", "bowler": "b2", "bat_runs": 0, "wicket": {"kind": "caught", "batter": "a3", "fielder": "b3"}}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e17", "match_id": "cricket_super_over", "seq": 17, "epoch": 1, "type": "cricket.innings_start", "version": 1, "payload": {"batting": "B", "striker": "b1", "non_striker": "b2", "bowler": "a1"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e18", "match_id": "cricket_super_over", "seq": 18, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "b1", "non_striker": "b2", "bowler": "a1", "bat_runs": 4, "boundary": true}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e19", "match_id": "cricket_super_over", "seq": 19, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "b1", "non_striker": "b2", "bowler": "a1", "bat_runs": 4, "boundary": true}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e20", "match_id": "cricket_super_over", "seq": 20, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "b1", "non_striker": "b2", "bowler": "a1", "bat_runs": 2}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e21", "match_id": "cricket_super_over", "seq": 21, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "b1", "non_striker": "b2", "bowler": "a1", "bat_runs": 0, "wicket": {"kind": "bowled", "batter": "b1"}}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e22", "match_id": "cricket_super_over", "seq": 22, "epoch": 1, "type": "cricket.batter_in", "version": 1, "payload": {"batter": "b3"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e23", "match_id": "cricket_super_over", "seq": 23, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "b3", "non_striker": "b2", "bowler": "a1", "bat_runs": 1}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e24", "match_id": "cricket_super_over", "seq": 24, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "b2", "non_striker": "b3", "bowler": "a1", "bat_runs": 1}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e25", "match_id": "cricket_super_over", "seq": 25, "epoch": 1, "type": "cricket.bowler_change", "version": 1, "payload": {"bowler": "a2"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e26", "match_id": "cricket_super_over", "seq": 26, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "b2", "non_striker": "b3", "bowler": "a2", "bat_runs": 6, "boundary": true}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e27", "match_id": "cricket_super_over", "seq": 27, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "b2", "non_striker": "b3", "bowler": "a2", "bat_runs": 0}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e28", "match_id": "cricket_super_over", "seq": 28, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "b2", "non_striker": "b3", "bowler": "a2", "bat_runs": 1}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e29", "match_id": "cricket_super_over", "seq": 29, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "b3", "non_striker": "b2", "bowler": "a2", "bat_runs": 0}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e30", "match_id": "cricket_super_over", "seq": 30, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "b3", "non_striker": "b2", "bowler": "a2", "bat_runs": 0}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e31", "match_id": "cricket_super_over", "seq": 31, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "b3", "non_striker": "b2", "bowler": "a2", "bat_runs": 0}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e32", "match_id": "cricket_super_over", "seq": 32, "epoch": 1, "type": "cricket.super_over_start", "version": 1, "payload": {"batting": "B", "striker": "b1", "non_striker": "b2", "bowler": "a1"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e33", "match_id": "cricket_super_over", "seq": 33, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "b1", "non_striker": "b2", "bowler": "a1", "bat_runs": 1}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e34", "match_id": "cricket_super_over", "seq": 34, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "b2", "non_striker": "b1", "bowler": "a1", "bat_runs": 6, "boundary": true}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e35", "match_id": "cricket_super_over", "seq": 35, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "b2", "non_striker": "b1", "bowler": "a1", "bat_runs": 0}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e36", "match_id": "cricket_super_over", "seq": 36, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "b2", "non_striker": "b1", "bowler": "a1", "bat_runs": 0}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e37", "match_id": "cricket_super_over", "seq": 37, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "b2", "non_striker": "b1", "bowler": "a1", "bat_runs": 0}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e38", "match_id": "cricket_super_over", "seq": 38, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "b2", "non_striker": "b1", "bowler": "a1", "bat_runs": 0}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e39", "match_id": "cricket_super_over", "seq": 39, "epoch": 1, "type": "cricket.super_over_start", "version": 1, "payload": {"batting": "A", "striker": "a1", "non_striker": "a2", "bowler": "b1"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e40", "match_id": "cricket_super_over", "seq": 40, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "a1", "non_striker": "a2", "bowler": "b1", "bat_runs": 4, "boundary": true}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e41", "match_id": "cricket_super_over", "seq": 41, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "a1", "non_striker": "a2", "bowler": "b1", "bat_runs": 4, "boundary": true}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"}
+],
+"expect": {
+ "scores": [
+  "19/2",
+  "19/1"
+ ],
+ "finished": true,
+ "drawn": false,
+ "winner": "A",
+ "summary": "Tigers won the super over",
+ "stats": {
+  "a1": {
+   "runs": 1,
+   "balls": 2,
+   "not_outs": 1,
+   "conceded": 12,
+   "balls_bowled": 6,
+   "wickets": 1
+  },
+  "a2": {
+   "runs": 4,
+   "balls": 2,
+   "fours": 1,
+   "out_run_out": 1
+  },
+  "a3": {
+   "runs": 9,
+   "balls": 6,
+   "sixes": 1,
+   "out_caught": 1
+  },
+  "b1": {
+   "runs": 10,
+   "balls": 4,
+   "conceded": 16,
+   "balls_bowled": 6,
+   "wides": 2,
+   "no_balls": 1,
+   "wickets": 0
+  },
+  "b2": {
+   "runs": 8,
+   "conceded": 2,
+   "balls_bowled": 3,
+   "wickets": 1,
+   "run_outs": 1
+  },
+  "b3": {
+   "catches": 1,
+   "runs": 1
+  }
+ },
+ "metrics": {}
+}
+}

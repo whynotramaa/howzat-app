@@ -1,0 +1,32 @@
+{
+"setup": {"config": {"sport": "cricket", "rules": {"overs": 2, "players": 3}, "knockout": false}, "lineups": [{"id": "A", "name": "Tigers", "players": [{"id": "a1", "name": "A1", "starting": true}, {"id": "a2", "name": "A2", "starting": true}, {"id": "a3", "name": "A3", "starting": true}]}, {"id": "B", "name": "Lions", "players": [{"id": "b1", "name": "B1", "starting": true}, {"id": "b2", "name": "B2", "starting": true}, {"id": "b3", "name": "B3", "starting": true}]}]},
+"events": [
+{"id": "e1", "match_id": "cricket_corrections", "seq": 1, "epoch": 1, "type": "cricket.toss", "version": 1, "payload": {"winner": "A", "decision": "bat"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e2", "match_id": "cricket_corrections", "seq": 2, "epoch": 1, "type": "cricket.innings_start", "version": 1, "payload": {"batting": "A", "striker": "a1", "non_striker": "a2", "bowler": "b1"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e3", "match_id": "cricket_corrections", "seq": 3, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "a1", "non_striker": "a2", "bowler": "b1", "bat_runs": 4, "boundary": true}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e4", "match_id": "cricket_corrections", "seq": 4, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "a1", "non_striker": "a2", "bowler": "b1", "bat_runs": 2}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e5", "match_id": "cricket_corrections", "seq": 5, "epoch": 1, "type": "core.amend", "version": 1, "payload": {"target": "e3", "type": "cricket.ball", "payload": {"striker": "a1", "non_striker": "a2", "bowler": "b1", "bat_runs": 6, "boundary": true}}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e6", "match_id": "cricket_corrections", "seq": 6, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "a1", "non_striker": "a2", "bowler": "b1", "bat_runs": 3}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e7", "match_id": "cricket_corrections", "seq": 7, "epoch": 1, "type": "core.void", "version": 1, "payload": {"target": "e6"}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e8", "match_id": "cricket_corrections", "seq": 8, "epoch": 1, "type": "cricket.ball", "version": 1, "payload": {"striker": "a1", "non_striker": "a2", "bowler": "b1", "bat_runs": 1}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"}
+],
+"expect": {
+ "scores": [
+  "9/0",
+  "-"
+ ],
+ "finished": false,
+ "drawn": false,
+ "winner": "",
+ "summary": "",
+ "stats": {
+  "a1": {
+   "runs": 9,
+   "sixes": 1,
+   "fours": 0,
+   "balls": 3
+  }
+ },
+ "metrics": {}
+}
+}

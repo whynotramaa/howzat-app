@@ -1,0 +1,84 @@
+{
+"setup": {"config": {"sport": "football", "rules": {"players": 3, "half_minutes": 10, "extra_half_minutes": 5, "shootout_kicks": 3, "max_subs": 1}, "knockout": true}, "lineups": [{"id": "A", "name": "Reds", "players": [{"id": "r1", "name": "R1", "starting": true}, {"id": "r2", "name": "R2", "starting": true}, {"id": "r3", "name": "R3", "starting": true}, {"id": "r4", "name": "R4", "starting": false}]}, {"id": "B", "name": "Blues", "players": [{"id": "u1", "name": "U1", "starting": true}, {"id": "u2", "name": "U2", "starting": true}, {"id": "u3", "name": "U3", "starting": true}, {"id": "u4", "name": "U4", "starting": false}]}]},
+"events": [
+{"id": "e1", "match_id": "football_shootout", "seq": 1, "epoch": 1, "type": "football.period_start", "version": 1, "payload": {}, "occurred_at": "2026-01-10T10:00:00Z", "device_id": "golden"},
+{"id": "e2", "match_id": "football_shootout", "seq": 2, "epoch": 1, "type": "football.goal", "version": 1, "payload": {"team": "A", "scorer": "r1", "assist": "r2", "kind": "open_play"}, "occurred_at": "2026-01-10T10:02:10Z", "device_id": "golden"},
+{"id": "e3", "match_id": "football_shootout", "seq": 3, "epoch": 1, "type": "football.card", "version": 1, "payload": {"team": "B", "player": "u2", "color": "yellow"}, "occurred_at": "2026-01-10T10:05:00Z", "device_id": "golden"},
+{"id": "e4", "match_id": "football_shootout", "seq": 4, "epoch": 1, "type": "football.goal", "version": 1, "payload": {"team": "B", "scorer": "r3", "kind": "own_goal"}, "occurred_at": "2026-01-10T10:11:00Z", "device_id": "golden"},
+{"id": "e5", "match_id": "football_shootout", "seq": 5, "epoch": 1, "type": "football.period_end", "version": 1, "payload": {}, "occurred_at": "2026-01-10T10:12:00Z", "device_id": "golden"},
+{"id": "e6", "match_id": "football_shootout", "seq": 6, "epoch": 1, "type": "football.period_start", "version": 1, "payload": {}, "occurred_at": "2026-01-10T10:15:00Z", "device_id": "golden"},
+{"id": "e7", "match_id": "football_shootout", "seq": 7, "epoch": 1, "type": "football.card", "version": 1, "payload": {"team": "B", "player": "u2", "color": "yellow"}, "occurred_at": "2026-01-10T10:16:00Z", "device_id": "golden"},
+{"id": "e8", "match_id": "football_shootout", "seq": 8, "epoch": 1, "type": "football.substitution", "version": 1, "payload": {"team": "A", "off": "r3", "on": "r4"}, "occurred_at": "2026-01-10T10:20:00Z", "device_id": "golden"},
+{"id": "e9", "match_id": "football_shootout", "seq": 9, "epoch": 1, "type": "football.clock_pause", "version": 1, "payload": {}, "occurred_at": "2026-01-10T10:21:00Z", "device_id": "golden"},
+{"id": "e10", "match_id": "football_shootout", "seq": 10, "epoch": 1, "type": "football.clock_resume", "version": 1, "payload": {}, "occurred_at": "2026-01-10T10:23:00Z", "device_id": "golden"},
+{"id": "e11", "match_id": "football_shootout", "seq": 11, "epoch": 1, "type": "football.save", "version": 1, "payload": {"team": "A", "player": "r1"}, "occurred_at": "2026-01-10T10:23:20Z", "device_id": "golden"},
+{"id": "e12", "match_id": "football_shootout", "seq": 12, "epoch": 1, "type": "football.period_end", "version": 1, "payload": {}, "occurred_at": "2026-01-10T10:27:00Z", "device_id": "golden"},
+{"id": "e13", "match_id": "football_shootout", "seq": 13, "epoch": 1, "type": "football.period_start", "version": 1, "payload": {}, "occurred_at": "2026-01-10T10:28:20Z", "device_id": "golden"},
+{"id": "e14", "match_id": "football_shootout", "seq": 14, "epoch": 1, "type": "football.period_end", "version": 1, "payload": {}, "occurred_at": "2026-01-10T10:33:20Z", "device_id": "golden"},
+{"id": "e15", "match_id": "football_shootout", "seq": 15, "epoch": 1, "type": "football.period_start", "version": 1, "payload": {}, "occurred_at": "2026-01-10T10:33:30Z", "device_id": "golden"},
+{"id": "e16", "match_id": "football_shootout", "seq": 16, "epoch": 1, "type": "football.penalty_kick", "version": 1, "payload": {"team": "A", "player": "r1", "outcome": "saved", "keeper": "u1"}, "occurred_at": "2026-01-10T10:35:00Z", "device_id": "golden"},
+{"id": "e17", "match_id": "football_shootout", "seq": 17, "epoch": 1, "type": "football.period_end", "version": 1, "payload": {}, "occurred_at": "2026-01-10T10:38:30Z", "device_id": "golden"},
+{"id": "e18", "match_id": "football_shootout", "seq": 18, "epoch": 1, "type": "football.shootout_kick", "version": 1, "payload": {"team": "A", "player": "r1", "scored": true}, "occurred_at": "2026-01-10T10:40:00Z", "device_id": "golden"},
+{"id": "e19", "match_id": "football_shootout", "seq": 19, "epoch": 1, "type": "football.shootout_kick", "version": 1, "payload": {"team": "B", "player": "u1", "scored": true}, "occurred_at": "2026-01-10T10:40:00Z", "device_id": "golden"},
+{"id": "e20", "match_id": "football_shootout", "seq": 20, "epoch": 1, "type": "football.shootout_kick", "version": 1, "payload": {"team": "A", "player": "r2", "scored": true}, "occurred_at": "2026-01-10T10:40:00Z", "device_id": "golden"},
+{"id": "e21", "match_id": "football_shootout", "seq": 21, "epoch": 1, "type": "football.shootout_kick", "version": 1, "payload": {"team": "B", "player": "u3", "scored": false}, "occurred_at": "2026-01-10T10:40:00Z", "device_id": "golden"},
+{"id": "e22", "match_id": "football_shootout", "seq": 22, "epoch": 1, "type": "football.shootout_kick", "version": 1, "payload": {"team": "A", "player": "r4", "scored": false}, "occurred_at": "2026-01-10T10:40:00Z", "device_id": "golden"},
+{"id": "e23", "match_id": "football_shootout", "seq": 23, "epoch": 1, "type": "football.shootout_kick", "version": 1, "payload": {"team": "B", "player": "u1", "scored": true}, "occurred_at": "2026-01-10T10:40:00Z", "device_id": "golden"},
+{"id": "e24", "match_id": "football_shootout", "seq": 24, "epoch": 1, "type": "football.shootout_kick", "version": 1, "payload": {"team": "A", "player": "r1", "scored": true}, "occurred_at": "2026-01-10T10:40:00Z", "device_id": "golden"},
+{"id": "e25", "match_id": "football_shootout", "seq": 25, "epoch": 1, "type": "football.shootout_kick", "version": 1, "payload": {"team": "B", "player": "u3", "scored": false}, "occurred_at": "2026-01-10T10:40:00Z", "device_id": "golden"}
+],
+"expect": {
+ "scores": [
+  "1",
+  "1"
+ ],
+ "finished": true,
+ "drawn": false,
+ "winner": "A",
+ "summary": "Reds won 3-2 on penalties",
+ "stats": {
+  "r1": {
+   "goals": 1,
+   "minutes": 32,
+   "shots": 2,
+   "shots_on_target": 2,
+   "saves": 1,
+   "clean_sheets": 0
+  },
+  "r2": {
+   "assists": 1,
+   "goals": 0
+  },
+  "r3": {
+   "own_goals": 1,
+   "goals": 0,
+   "minutes": 17
+  },
+  "r4": {
+   "minutes": 15,
+   "starts": 0,
+   "clean_sheets": 1
+  },
+  "u2": {
+   "yellow_cards": 2,
+   "red_cards": 1,
+   "minutes": 13
+  },
+  "u1": {
+   "saves": 1
+  }
+ },
+ "metrics": {
+  "A": {
+   "for": 1,
+   "against": 1
+  }
+ },
+ "clocks": [
+  "3",
+  "6",
+  "10+2",
+  "12"
+ ]
+}
+}

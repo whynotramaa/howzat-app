@@ -14,14 +14,14 @@ types:
 	$(TYGO) generate
 
 format:
-	gofmt -w engine server speech
+	gofmt -w engine server speech web/wasm
 	$(BIOME) check --write .
 
 check:
 	$(MAKE) -j4 --output-sync=target check-format check-vet check-go check-lint check-auth check-web
 
 check-format:
-	@test -z "$$(gofmt -l engine server speech)" || { gofmt -l engine server speech; exit 1; }
+	@test -z "$$(gofmt -l engine server speech web/wasm)" || { gofmt -l engine server speech web/wasm; exit 1; }
 
 check-vet:
 	go vet ./...
