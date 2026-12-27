@@ -26,7 +26,7 @@ import { Badge, Banner, Card, Empty, List, Loaded, Page, Row, Section } from "..
 import { type Action, Confirm, MenuButton, Sheet } from "../../ui/overlay";
 import { shareLink } from "../../ui/share";
 import { lock } from "../scoring/lock";
-import { isOver } from "./bits";
+import { isOver, MatchTitle } from "./bits";
 import { Lineups, LiveBoard, ScoreTop } from "./board";
 
 type Tab = "score" | "lineups" | "history";
@@ -46,6 +46,13 @@ export function MatchScreen() {
   return (
     <Page
       title={match.data?.live.title ?? t.match.one}
+      heading={
+        match.data && (
+          <div className="mb-5">
+            <MatchTitle live={match.data.live} />
+          </div>
+        )
+      }
       back="/matches"
       actions={match.data && <Manage view={match.data} />}
       wide

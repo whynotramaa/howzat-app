@@ -3,8 +3,9 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import type { Crest as CrestSpec } from "../../data/gen/api";
 import type { ListAcademyMatchesRow, ListMyMatchesRow } from "../../data/gen/db";
+import type { LiveMatch } from "../../data/gen/matches";
 import { read } from "../../data/queries";
-import { clock, shortDay } from "../../lib/format";
+import { clock, shortDay, shortTitle } from "../../lib/format";
 import { wash } from "../../lib/tint";
 import { t } from "../../strings.en";
 import { Crest } from "../../ui/brand";
@@ -107,6 +108,18 @@ function StartTime({ match }: { match: MatchRow }) {
   );
 }
 
+export function MatchTitle({ live, small }: { live: LiveMatch; small?: boolean }) {
+  const [home, away] = live.teams;
+  return (
+    <h1
+      className={`hz-h m-0 line-clamp-2 wrap-anywhere ${small ? "type-title-lg" : "type-title-xl"}`}
+      aria-label={live.title}
+    >
+      {shortTitle(live.title, home?.name, away?.name)}
+    </h1>
+  );
+}
+
 export function MatchTicket({ match, children }: { match: MatchRow; children?: ReactNode }) {
   return (
     <div className="hz-ticket">
@@ -118,12 +131,12 @@ export function MatchTicket({ match, children }: { match: MatchRow; children?: R
         <div className="vs mt-0">
           <div className="team">
             <Crest name={match.home} crest={crestOf(match.home_crest)} size="lg" />
-            <span className="hz-trunc max-w-full">{match.home}</span>
+            <span className="line-clamp-2 max-w-full wrap-anywhere">{match.home}</span>
           </div>
           {playing(match) ? <LiveScore match={match} /> : <StartTime match={match} />}
           <div className="team">
             <Crest name={match.away} crest={crestOf(match.away_crest)} size="lg" />
-            <span className="hz-trunc max-w-full">{match.away}</span>
+            <span className="line-clamp-2 max-w-full wrap-anywhere">{match.away}</span>
           </div>
         </div>
       </Link>

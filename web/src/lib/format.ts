@@ -105,3 +105,18 @@ export function atZone(day: string, time: string, zone: string): string {
   const first = wanted - (shown(wanted) - wanted);
   return new Date(first - (shown(first) - wanted)).toISOString();
 }
+
+const roomyTitle = 24;
+const roomyName = 12;
+
+function initials(name: string): string {
+  const words = name.split(/[\s-]+/).filter(Boolean);
+  if (name.length <= roomyName || words.length < 2) return name;
+  return words.map((word) => (/^\d+$/.test(word) ? word : word.slice(0, 1).toUpperCase())).join("");
+}
+
+export function shortTitle(title: string, home = "", away = ""): string {
+  if (title.length <= roomyTitle || title !== `${home} v ${away}`) return title;
+  const [one, two] = [initials(home), initials(away)];
+  return one === two ? title : `${one} v ${two}`;
+}

@@ -53,7 +53,7 @@ export function ScoreTop({ live }: { live: LiveMatch }) {
     return (
       <div className="team">
         <Crest name={team?.name ?? ""} crest={crestOf(team?.crest)} size="lg" />
-        <span className="max-w-full wrap-anywhere">{team?.name}</span>
+        <span className="line-clamp-3 max-w-full wrap-anywhere">{team?.name}</span>
         {detail && <span className="hz-mono text-muted text-sm">{detail}</span>}
       </div>
     );

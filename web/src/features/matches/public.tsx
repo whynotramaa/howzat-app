@@ -6,6 +6,7 @@ import { keyOf, read } from "../../data/queries";
 import { useStream } from "../../data/stream";
 import { t } from "../../strings.en";
 import { Badge, Loaded } from "../../ui/layout";
+import { MatchTitle } from "./bits";
 import { LiveBoard, ScoreTop } from "./board";
 
 export function PublicMatch() {
@@ -28,7 +29,7 @@ export function PublicMatch() {
       <Loaded from={match}>
         {(live) => (
           <>
-            <h1 className="hz-h type-title-lg m-0">{live.title}</h1>
+            <MatchTitle live={live} small />
             <ScoreTop live={live} />
             {live.status === "live" && !connected && (
               <Badge tone="warn" icon="WifiOff">
