@@ -123,7 +123,7 @@ func (s *Service) due(ctx context.Context, q *db.Queries, a db.Academy) (map[ale
 		if missed(marks[p.ID]) {
 			out[alertKey{p.ID, absence}] = AlertDetail{Text: fmt.Sprintf("Missed the last %d sessions", missedInARow)}
 		}
-		if p.JoinedAt < store.Stamp(since) && heard[p.ID] < store.Stamp(since) && attended(marks[p.ID], since) {
+		if s.Config.Voice && p.JoinedAt < store.Stamp(since) && heard[p.ID] < store.Stamp(since) && attended(marks[p.ID], since) {
 			out[alertKey{p.ID, noFeedback}] = AlertDetail{Text: fmt.Sprintf("No note in %d days", feedbackDays)}
 		}
 	}

@@ -183,6 +183,9 @@ func (s *Service) giveUp(ctx context.Context, payload raw.JSON, _ error) error {
 }
 
 func (s *Service) transcribeNow(c *web.Context) (any, error) {
+	if err := s.recording(); err != nil {
+		return nil, err
+	}
 	clip, _, err := readClip(c)
 	if err != nil {
 		return nil, err

@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useVoice } from "../../app/info";
 import { useParam } from "../../app/params";
 import { useAcademy, usePlace } from "../../app/session";
 import type { ClaimCode, PaperConsent, StudentView } from "../../data/gen/academy";
@@ -16,13 +17,12 @@ import { type Action, Confirm, MenuButton, Sheet } from "../../ui/overlay";
 import { ClipButton, savedClip } from "../notes/clip";
 import { DirectionBadge, SkillName, sharedNotes } from "../notes/note-card";
 import { AttendanceView } from "../progress/attendance-view";
-import { GhostView } from "../progress/ghost-view";
 import { GoalsView } from "../progress/goals-view";
 import { StatsView } from "../progress/stats-view";
 import { type Subject, student } from "../progress/subject";
 import { TrendView } from "../progress/trend-view";
 
-type Tab = "stats" | "ghost" | "notes" | "attendance" | "goals";
+type Tab = "stats" | "notes" | "attendance" | "goals";
 
 function StaffNotes({ path }: { path: string }) {
   const notes = useInfiniteQuery(sharedNotes(path));
@@ -239,6 +239,7 @@ export function Person() {
   const { path: academy, sport } = useAcademy();
   const path = `${academy}/people/${id}`;
   const person = useQuery(read<StudentView>(path));
+  const voice = useVoice();
   const [tab, setTab] = useState<Tab>("stats");
   const [sheet, setSheet] = useState<"" | "claim" | "consent" | "archive">("");
   const close = () => setSheet("");
@@ -314,23 +315,23 @@ export function Person() {
                 {t.person.noConsent}
               </Banner>
             )}
-            <LinkButton to={`/record?person=${id}`} kind="primary" icon="Mic" full>
-              {t.nav.record}
-            </LinkButton>
+            {voice && (
+              <LinkButton to={`/record?person=${id}`} kind="primary" icon="Mic" full>
+                {t.nav.record}
+              </LinkButton>
+            )}
             <Tabs
               label={who.name}
               value={tab}
               onChange={setTab}
               options={[
                 { value: "stats", label: t.progress.stats },
-                { value: "ghost", label: t.progress.ghost },
-                { value: "notes", label: t.progress.notes },
+                ...(voice ? [{ value: "notes" as const, label: t.progress.notes }] : []),
                 { value: "attendance", label: t.attendance.title },
                 { value: "goals", label: t.progress.goals },
               ]}
             />
             {tab === "stats" && <StatsView subject={subject} />}
-            {tab === "ghost" && <GhostView subject={subject} />}
             {tab === "notes" && (
               <>
                 <TrendView path={`${path}/tags`} sport={sport} />

@@ -1,13 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";
+import { useAppInfo } from "../../app/info";
 import { useAsk } from "../../app/params";
-import { savedTheme, useTheme } from "../../app/session";
+import { useTheme } from "../../app/session";
 import { confirmEmail, markSignedIn, sendCode, signInWithGoogle } from "../../data/auth";
 import { ApiError, forgetToken } from "../../data/client";
-import type { AppInfo } from "../../data/gen/api";
 import { explain } from "../../data/problems";
-import { queryClient, read, useSave } from "../../data/queries";
+import { queryClient, useSave } from "../../data/queries";
 import { phone } from "../../lib/phone";
 import { t } from "../../strings.en";
 import { Button, CodeField } from "../../ui/controls";
@@ -43,10 +42,6 @@ export const Trouble = ({ error }: { error: unknown }) =>
     </Banner>
   ) : null;
 
-export function useAppInfo() {
-  return useQuery({ ...read<AppInfo>("/app", true), staleTime: Number.POSITIVE_INFINITY });
-}
-
 export function useNext() {
   const next = useAsk("next");
   return next.startsWith("/") && !next.startsWith("//") ? next : "/";
@@ -64,7 +59,7 @@ export function useArrive() {
 }
 
 export function Outside({ children }: { children: ReactNode }) {
-  useTheme(savedTheme());
+  useTheme("light");
   return <div className="hz-shell bare">{children}</div>;
 }
 
@@ -158,14 +153,19 @@ export function CodeEntry({
   );
 }
 
-export function ConfirmEmail({ email }: { email: string }) {
-  const arrive = useArrive();
+export function ConfirmEmail({
+  email,
+  onConfirmed,
+}: {
+  email: string;
+  onConfirmed: (isNew: boolean) => void | Promise<void>;
+}) {
   return (
     <CodeEntry
       email={email}
       check={async (code) => {
-        await confirmEmail(email, code);
-        await arrive();
+        const { token } = await confirmEmail(email, code);
+        await onConfirmed(Boolean(token));
       }}
       resend={() => sendCode(email)}
     />

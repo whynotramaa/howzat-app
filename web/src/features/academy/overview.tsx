@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useVoice } from "../../app/info";
 import { useAcademy, useMe } from "../../app/session";
 import type { Overview } from "../../data/gen/academy";
 import { read, send, useSave } from "../../data/queries";
@@ -114,6 +115,7 @@ function Feedback({ coaches }: { coaches?: Overview["coaches"] }) {
 export function AcademyHome() {
   const me = useMe();
   const { path, name, crest, currency, is_demo } = useAcademy();
+  const voice = useVoice();
   const overview = useQuery(read<Overview>(`${path}/overview`));
   return (
     <Page
@@ -181,7 +183,7 @@ export function AcademyHome() {
           </List>
         </Section>
       ))}
-      <Feedback coaches={overview.data?.coaches} />
+      {voice && <Feedback coaches={overview.data?.coaches} />}
       {is_demo && <DemoTools />}
     </Page>
   );

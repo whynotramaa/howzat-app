@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useVoice } from "../../app/info";
 import { useAcademy } from "../../app/session";
 import type { ListAlertsRow } from "../../data/gen/db";
 import type { AlertDetail } from "../../data/gen/progress";
@@ -56,6 +57,7 @@ export function Alerts() {
   const alerts = useQuery(read<ListAlertsRow[]>(`${path}/alerts`));
   const [open, setOpen] = useState("");
   const [all, setAll] = useState(false);
+  const voice = useVoice();
   const people = byPerson(alerts.data ?? []);
   if (people.length === 0) return null;
   const shown = people.find(([first]) => first?.person_id === open) ?? [];
@@ -88,10 +90,14 @@ export function Alerts() {
             <Reason key={alert.id} alert={alert} onDone={() => shown.length < 2 && setOpen("")} />
           ))}
           <div className="hz-actions">
-            <LinkButton to={`/record?person=${open}`} kind="primary" icon="Mic">
-              {t.nav.record}
+            {voice && (
+              <LinkButton to={`/record?person=${open}`} icon="Mic">
+                {t.nav.record}
+              </LinkButton>
+            )}
+            <LinkButton to={`/people/${open}`} kind="primary">
+              {t.alerts.open}
             </LinkButton>
-            <LinkButton to={`/people/${open}`}>{t.alerts.open}</LinkButton>
           </div>
         </div>
       </Sheet>

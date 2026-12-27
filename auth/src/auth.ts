@@ -12,6 +12,10 @@ mkdirSync(config.dataDir, { recursive: true });
 const database = new Database(join(config.dataDir, "auth.db"), { create: true });
 database.exec("PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;");
 
+async function sendCodeTo(email: string): Promise<void> {
+  await auth.api.sendVerificationOTP({ body: { email, type: "email-verification" } });
+}
+
 export const auth = betterAuth({
   appName: config.name,
   baseURL: config.url,
@@ -25,12 +29,7 @@ export const auth = betterAuth({
     minPasswordLength: 10,
     requireEmailVerification: config.emailReady,
     revokeSessionsOnPasswordReset: true,
-    onExistingUserSignUp: ({ user }) =>
-      sendEmail({
-        to: user.email,
-        subject: `You already have a ${config.name} account`,
-        body: "Someone tried to create an account with this address. If it was you, open the app and choose Sign in. If you've forgotten your password, you can set a new one there.",
-      }),
+    onExistingUserSignUp: ({ user }) => sendCodeTo(user.email),
   },
   emailVerification: {
     sendOnSignUp: false,

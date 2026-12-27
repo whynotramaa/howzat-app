@@ -1,14 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
-import type { AppInfo } from "../../data/gen/api";
-import { read } from "../../data/queries";
+import { useAppInfo } from "../../app/info";
 import { t } from "../../strings.en";
 import { SelectField, Stepper, Switch } from "../../ui/controls";
 import { Fold } from "../../ui/layout";
 
 export type Rules = Record<string, number | boolean>;
-
-export const useAppInfo = () =>
-  useQuery({ ...read<AppInfo>("/app", true), staleTime: Number.POSITIVE_INFINITY });
 
 export function useFormats(sport: string) {
   const app = useAppInfo();

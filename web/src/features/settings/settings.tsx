@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { useVoice } from "../../app/info";
 import { choosePlace, placesOf, useMe, usePlace } from "../../app/session";
 import { signOut } from "../../data/auth";
 import { download } from "../../data/client";
@@ -13,7 +14,18 @@ import { Avatar, Crest, Logo } from "../../ui/brand";
 import { Button, HoldButton, Segmented, Switch, TextArea, TextField } from "../../ui/controls";
 import { useForm } from "../../ui/form";
 import { Icon } from "../../ui/icon";
-import { Banner, DownloadRow, Fold, List, Loaded, Page, Row, Section, Tile } from "../../ui/layout";
+import {
+  Badge,
+  Banner,
+  DownloadRow,
+  Fold,
+  List,
+  Loaded,
+  Page,
+  Row,
+  Section,
+  Tile,
+} from "../../ui/layout";
 import { Confirm, Sheet } from "../../ui/overlay";
 import { ClaimForm } from "../entry/links";
 import { PlayerDetails } from "../onboarding/welcome";
@@ -82,6 +94,7 @@ function SignOut() {
 
 export function Settings() {
   const me = useMe();
+  const voice = useVoice();
   const theme = useSave((value: string) => send("PATCH", "/me", { theme: value }), {
     refresh: ["/me"],
   });
@@ -153,6 +166,18 @@ export function Settings() {
           />
         )}
       </List>
+      {!voice && (
+        <Section title={t.settings.soon}>
+          <List>
+            <Row
+              lead={<Tile name="Mic" />}
+              title={t.settings.voice}
+              sub={t.settings.voiceHelp}
+              end={<Badge tone="draft">{t.common.soon}</Badge>}
+            />
+          </List>
+        </Section>
+      )}
       <SignOut />
     </Page>
   );
@@ -160,6 +185,7 @@ export function Settings() {
 
 export function Profile() {
   const me = useMe();
+  const plays = placesOf(me).some((place) => place.side === "player");
   const { values, bind } = useForm({
     name: me.person?.name ?? "",
     birth_date: me.person?.birth_date ?? "",
@@ -207,7 +233,7 @@ export function Profile() {
           {t.common.save}
         </Button>
       </form>
-      {me.sports.length > 0 && (
+      {plays && me.sports.length > 0 && (
         <Section title={t.settings.sports}>
           <List>
             {me.sports.map((s) => (
@@ -230,12 +256,14 @@ export function Profile() {
             sub={t.settings.academiesHelp}
             to="/join"
           />
-          <Row
-            lead={<Tile name="Tag" />}
-            title={t.entry.claimTitle}
-            sub={t.entry.claimHelp}
-            onPick={() => setClaiming(true)}
-          />
+          {plays && (
+            <Row
+              lead={<Tile name="Tag" />}
+              title={t.entry.claimTitle}
+              sub={t.entry.claimHelp}
+              onPick={() => setClaiming(true)}
+            />
+          )}
         </List>
       </Section>
       <Sheet title={t.entry.claimTitle} open={claiming} onClose={() => setClaiming(false)}>
@@ -262,6 +290,7 @@ export function Profile() {
 }
 
 export function Notifications() {
+  const voice = useVoice();
   const settings = useQuery(read<Alerts>("/me/notification-settings"));
   const mute = useSave(
     (input: { kind: string; muted: boolean }) => send("PUT", "/me/notification-settings", input),
@@ -273,15 +302,17 @@ export function Notifications() {
       <Loaded from={settings}>
         {({ kinds, muted }) => (
           <Section title={t.settings.kinds}>
-            {kinds.map((kind) => (
-              <Switch
-                key={kind}
-                label={t.kinds[kind] ?? kind}
-                checked={!muted.includes(kind)}
-                disabled={mute.isPending}
-                onChange={(on) => mute.mutate({ kind, muted: !on })}
-              />
-            ))}
+            {kinds
+              .filter((kind) => voice || kind !== "note")
+              .map((kind) => (
+                <Switch
+                  key={kind}
+                  label={t.kinds[kind] ?? kind}
+                  checked={!muted.includes(kind)}
+                  disabled={mute.isPending}
+                  onChange={(on) => mute.mutate({ kind, muted: !on })}
+                />
+              ))}
           </Section>
         )}
       </Loaded>
@@ -370,6 +401,7 @@ export function Report() {
 }
 
 export function About() {
+  const voice = useVoice();
   return (
     <Page title={t.settings.about} back="/settings">
       <div className="hz-col items-center gap-3 py-6">
@@ -377,7 +409,7 @@ export function About() {
         <span className="type-figure-sm text-muted">{t.settings.version(__APP_VERSION__)}</span>
       </div>
       <List>
-        <Row title={t.settings.voxnexus} sub={t.settings.voxnexusHelp} />
+        {voice && <Row title={t.settings.voxnexus} sub={t.settings.voxnexusHelp} />}
         <Row title={t.settings.privacy} to="/privacy" />
         <Row title={t.settings.terms} to="/terms" />
       </List>

@@ -1,5 +1,8 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useMe, usePlace, useSport } from "../../app/session";
+import type { Shared } from "../../data/gen/notes";
+import { read } from "../../data/queries";
 import { t } from "../../strings.en";
 import { Segmented, Tabs } from "../../ui/controls";
 import { List, Page, Row, Tile } from "../../ui/layout";
@@ -17,6 +20,8 @@ export function Progress() {
   const { academy } = usePlace();
   const [sport, setSport] = useState(useSport());
   const [tab, setTab] = useState<Tab>("stats");
+  const notes = useQuery(read<Shared[]>("/me/notes"));
+  const noted = Boolean(notes.data?.length);
   const subject = mine(
     sport,
     academy ? `/academies/${academy.id}/people/${me.person?.id}/tags` : undefined,
@@ -42,18 +47,22 @@ export function Progress() {
         label={t.nav.progress}
         value={tab}
         onChange={setTab}
-        options={academy ? tabs : tabs.slice(0, 2)}
+        options={tabs.filter(({ value }) =>
+          academy ? value !== "skills" || noted : value === "stats" || value === "ghost",
+        )}
       />
       {tab === "stats" && (
         <>
           {academy && (
             <List>
-              <Row
-                lead={<Tile name="MessageSquare" />}
-                title={t.notes.title}
-                sub={t.progress.about.notes}
-                to="/notes"
-              />
+              {noted && (
+                <Row
+                  lead={<Tile name="MessageSquare" />}
+                  title={t.notes.title}
+                  sub={t.progress.about.notes}
+                  to="/notes"
+                />
+              )}
               <Row
                 lead={<Tile name="FileText" />}
                 title={t.reports.title}

@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { useVoice } from "../../app/info";
 import { useAcademy, useMe, usePlace } from "../../app/session";
 import type { ListReviewNotesRow } from "../../data/gen/db";
 import type { RegisterView, SessionView } from "../../data/gen/schedule";
@@ -51,6 +52,7 @@ function ReviewRow() {
 export function Today() {
   const me = useMe();
   const { side } = usePlace();
+  const voice = useVoice();
   const { id, path, timezone } = useAcademy();
   const client = useQueryClient();
   const today = isoDay(new Date(), timezone);
@@ -138,7 +140,7 @@ export function Today() {
           )
         }
       </Loaded>
-      <ReviewRow />
+      {voice && <ReviewRow />}
       <Alerts />
     </Page>
   );

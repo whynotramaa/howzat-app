@@ -7,6 +7,7 @@ type AppInfo struct {
 	Sports []Sport `json:"sports"`
 	Google bool    `json:"google"`
 	Email  bool    `json:"email"`
+	Voice  bool    `json:"voice"`
 }
 
 type Sport struct {

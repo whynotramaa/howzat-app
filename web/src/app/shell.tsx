@@ -1,4 +1,5 @@
 import { Link, Navigate, Outlet, useLocation } from "@tanstack/react-router";
+import { useEffect } from "react";
 import type { Crest as CrestSpec } from "../data/gen/api";
 import type { Me } from "../data/gen/identity";
 import { send, useSave } from "../data/queries";
@@ -7,7 +8,9 @@ import { t } from "../strings.en";
 import { Crest } from "../ui/brand";
 import { Glide } from "../ui/glide";
 import { Icon, type IconName } from "../ui/icon";
-import { type Side, savedTheme, useMe, usePlace, useTheme } from "./session";
+import { useAppInfo, useVoice } from "./info";
+import { choosePlace, placesOf, type Side, useMe, usePlace, useTheme } from "./session";
+import { sidesFor, spoken } from "./sides";
 import { stopViewing, viewing } from "./viewing";
 
 type Tab = { to: string; icon: IconName; label: string; unread?: boolean };
@@ -64,12 +67,14 @@ function Count({ n }: { n: number }) {
 
 function Dock({ side, unread }: { side: Side; unread: number }) {
   const { pathname } = useLocation();
-  const current = tabs[side].find((tab) => under(pathname, tab.to));
+  const voice = useVoice();
+  const shown = tabs[side].filter((tab) => voice || tab !== record);
+  const current = shown.find((tab) => under(pathname, tab.to));
   return (
     <div className="hz-dock">
       <nav className="hz-tabbar" aria-label={t.nav.main}>
         <Glide at={current?.to} />
-        {tabs[side].map((tab) => (
+        {shown.map((tab) => (
           <Link
             key={tab.to}
             to={tab.to}
@@ -99,8 +104,9 @@ function SideNav({
   crest?: CrestSpec;
 }) {
   const { pathname } = useLocation();
+  const voice = useVoice();
   const links = [
-    ...tabs[side],
+    ...tabs[side].filter((tab) => voice || tab !== record),
     ...extras[side],
     { to: "/settings", icon: "Settings", label: t.nav.settings } as Tab,
   ];
@@ -158,15 +164,31 @@ function Notices({ me, demo }: { me: Me; demo: boolean }) {
 
 const waiting = (me: Me) => me.minor && me.consent !== "granted";
 
+function useRightSide(me: Me, side: Side, path: string): boolean {
+  const allowed = sidesFor(path);
+  const wrong = Boolean(allowed && !allowed.includes(side));
+  const other = wrong
+    ? placesOf(me).find((place) => allowed?.includes(place.side))?.key
+    : undefined;
+  useEffect(() => {
+    if (other) choosePlace(other);
+  }, [other]);
+  return !wrong || Boolean(other);
+}
+
 export function Shell({ bare = false }: { bare?: boolean }) {
   const me = useMe();
   const { side, academy } = usePlace();
   const { pathname } = useLocation();
   const usual = side === "player" ? "dark" : "light";
   const arriving = (!me.onboarded && !me.read_only) || waiting(me);
-  useTheme(me.theme || (arriving ? savedTheme() : usual), arriving ? "" : academy?.accent);
+  const info = useAppInfo();
+  const fits =
+    useRightSide(me, side, pathname) && !(info.data?.voice === false && spoken(pathname));
+  useTheme(arriving ? "light" : me.theme || usual, arriving ? "" : academy?.accent);
   if (arriving && pathname !== "/welcome") return <Navigate to="/welcome" replace />;
   if (arriving && !bare) return null;
+  if (!fits) return <Navigate to="/" replace />;
   return (
     <>
       <Notices me={me} demo={Boolean(academy?.is_demo)} />

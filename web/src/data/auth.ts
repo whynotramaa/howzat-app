@@ -24,7 +24,7 @@ async function ask<T>(path: string, body: unknown): Promise<T> {
   throw new ApiError(response.status, failure.code ?? "unknown", failure.message ?? "");
 }
 
-type SignedUp = { token: string | null };
+type Entered = { token: string | null };
 
 const place = (path: string) => new URL(path, window.location.origin).href;
 
@@ -32,13 +32,13 @@ export const signIn = (email: string, password: string) =>
   ask("/sign-in/email", { email, password });
 
 export const signUp = (email: string, password: string) =>
-  ask<SignedUp>("/sign-up/email", { email, password, name: email.split("@")[0] });
+  ask<Entered>("/sign-up/email", { email, password, name: email.split("@")[0] });
 
 export const sendCode = (email: string) =>
   ask("/email-otp/send-verification-otp", { email, type: "email-verification" });
 
 export const confirmEmail = (email: string, otp: string) =>
-  ask("/email-otp/verify-email", { email, otp });
+  ask<Entered>("/email-otp/verify-email", { email, otp });
 
 export async function signInWithGoogle(next: string) {
   const { url } = await ask<{ url: string }>("/sign-in/social", {

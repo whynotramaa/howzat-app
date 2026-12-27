@@ -1,22 +1,19 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { useAppInfo } from "../../app/info";
 import { useAsk } from "../../app/params";
 import { signUp } from "../../data/auth";
+import { ApiError } from "../../data/client";
 import { useSave } from "../../data/queries";
 import { t } from "../../strings.en";
 import { Button, TextField } from "../../ui/controls";
 import { useForm } from "../../ui/form";
+import { Confirm } from "../../ui/overlay";
 import { Way } from "../../ui/way";
-import {
-  Agreement,
-  ConfirmEmail,
-  GoogleWay,
-  Outside,
-  shortest,
-  Trouble,
-  useAppInfo,
-  useArrive,
-} from "./parts";
+import { Agreement, ConfirmEmail, GoogleWay, Outside, shortest, Trouble, useArrive } from "./parts";
+
+const alreadyThere = (error: unknown) =>
+  error instanceof ApiError && error.code.startsWith("USER_ALREADY_EXISTS");
 
 export function SignUp() {
   const navigate = useNavigate();
@@ -25,14 +22,36 @@ export function SignUp() {
   const search = next ? { next } : {};
   const arrive = useArrive();
   const [confirming, setConfirming] = useState(false);
-  const { values, bind } = useForm({ email: "", password: "" });
+  const [found, setFound] = useState(false);
+  const { values, set, bind } = useForm({ email: "", password: "" });
   const make = useSave(
     async () => {
-      const { token } = await signUp(values.email, values.password);
-      if (token) await arrive();
-      else setConfirming(true);
+      try {
+        const { token } = await signUp(values.email, values.password);
+        if (token) await arrive();
+        else setConfirming(true);
+      } catch (error) {
+        if (!alreadyThere(error)) throw error;
+        setFound(true);
+      }
     },
     { quiet: true },
+  );
+  const known = (
+    <Confirm
+      open={found}
+      onClose={() => {
+        setFound(false);
+        setConfirming(false);
+        set({ email: "", password: "" });
+      }}
+      title={t.entry.knownTitle}
+      yes={t.entry.knownGo}
+      no={t.entry.knownAnother}
+      onYes={() => void navigate({ to: "/sign-in", search, state: { email: values.email } })}
+    >
+      {t.entry.knownHelp(values.email)}
+    </Confirm>
   );
   const steps = info.data?.email ? { of: 2 } : {};
   if (confirming)
@@ -46,11 +65,15 @@ export function SignUp() {
           help={t.entry.confirmHelp(values.email)}
           onBack={() => setConfirming(false)}
         >
-          <ConfirmEmail email={values.email} />
+          <ConfirmEmail
+            email={values.email}
+            onConfirmed={(isNew) => (isNew ? arrive() : setFound(true))}
+          />
           <Link to="/sign-in" search={search} className="hz-link min-h-12 flex items-center">
             {t.entry.maybeAccount}
           </Link>
         </Way>
+        {known}
       </Outside>
     );
   return (
@@ -102,6 +125,7 @@ export function SignUp() {
           {t.entry.haveAccount}
         </Link>
       </Way>
+      {known}
     </Outside>
   );
 }

@@ -37,7 +37,7 @@ func shell(mux *http.ServeMux, cfg config.Config, log *slog.Logger) {
 }
 
 func appInfo(cfg config.Config) http.HandlerFunc {
-	info := api.AppInfo{Name: cfg.AppName, Google: cfg.Has("google_sign_in"), Email: cfg.Has("email")}
+	info := api.AppInfo{Name: cfg.AppName, Google: cfg.Has("google_sign_in"), Email: cfg.Has("email"), Voice: cfg.Voice}
 	for _, id := range engine.Sports() {
 		info.Sports = append(info.Sports, api.Sport{ID: string(id), Enabled: slices.Contains(cfg.EnabledSports, id), Formats: engine.Formats(id)})
 	}
@@ -48,10 +48,12 @@ func readyz(cfg config.Config) http.HandlerFunc {
 	client := &http.Client{Timeout: 2 * time.Second}
 	return func(w http.ResponseWriter, r *http.Request) {
 		res := api.Readiness{Ready: true, Checks: map[string]bool{
-			"auth":   healthy(r.Context(), client, cfg.AuthURL),
-			"speech": healthy(r.Context(), client, cfg.SpeechURL),
-			"data":   writable(cfg.DataDir),
+			"auth": healthy(r.Context(), client, cfg.AuthURL),
+			"data": writable(cfg.DataDir),
 		}}
+		if cfg.Voice {
+			res.Checks["speech"] = healthy(r.Context(), client, cfg.SpeechURL)
+		}
 		status := http.StatusOK
 		for _, ok := range res.Checks {
 			if !ok {

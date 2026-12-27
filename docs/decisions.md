@@ -84,8 +84,8 @@ Choices made where `BRIEF.md` is silent, and questions still open.
 | Topic | `BRIEF.md` | `/design` |
 |---|---|---|
 | Default theme | Light for everyone | Light for coaches, scorers and admins. Dark for players and public pages |
-| Fonts | DM Sans and Geist Mono | Adds Stack Sans Headline for titles and big scores. The wordmark is drawn from Matter |
-| Big scores | Geist Mono | Stack Sans Headline. Geist Mono keeps overs, clocks, money and tables |
+| Fonts | DM Sans and Geist Mono | Matter for everything, chosen by the owner, with fixed-width figures for scores, clocks and money |
+| Light and dark | Not described | The owner asked for paper: warm white, black ink, almost no colour. Dark is a soft grey instead of black. The first screen and onboarding are always paper |
 | Main button | `accent` | `ink`. `accent` only means selected, focused or adjustable |
 | Radius | 8 px controls, 12 px panels | Pill buttons, 16 px fields and scoring keys, 20 px cards, 28 px sheets |
 | Gradients | Avoid gradient backgrounds | One glow at the top of a screen, coloured by its purpose |
@@ -108,6 +108,13 @@ Choices made where `BRIEF.md` is silent, and questions still open.
 - **Android app:** the owner asked for an installable app, which `BRIEF.md` lists as not in this build. `/android` is a small shell in plain Java with no libraries. It serves the web screens from inside the app and sends only `/api` to the server, so there is one set of screens. Phone sharing, saving, screen wake and the back button go through `web/src/lib/phone.ts`. Google sign-in and push do not work inside it: Google refuses embedded browsers, and push would need Firebase.
 - **Logo:** the owner chose a round badge from drafts based on their references: a solid band, an H with a Z cut through it, and the name in lower-case Matter, black on bright green.
 - **Codes, not links:** the owner does not want anyone sent out of the app to finish a step. Sign-up and password reset use a six-digit code by email. `BRIEF.md` section 7 describes links for guardians and coaches. Those still work, and each now comes with a code that can be typed in the app. A guardian's code approves the account on the player's phone, for 7 days and five tries.
+- **Voice notes wait:** the owner put voice off to a later release. `VOICE_NOTES=true` brings it back. Until then there is no Record tab, no feedback section for coaches, no reminder that a player has had no feedback, and Settings lists it as coming soon. Phones show four tabs: Today, Squad, Matches and Inbox for a coach, with Academy in place of Inbox for a head coach. Players keep the notes they already have.
+- **Coach and player views:** each page belongs to a side, listed in `web/src/app/sides.ts`. Ghost, own notes, own reports and own fees are for players. Squad, people, plans and report cards are for staff. Academy pages are for the head coach. Someone who is both is switched to the right side, and anyone else goes home. The server still checks every request.
+- **An email that already has an account:** sign-up sends a code either way, so nobody can test which emails exist. Once the code proves the address is theirs, the app says the account is already there and takes them to sign in with it filled in.
+- **Substitutes:** a change needs the player going off to be on, and a player who has been taken off stays off, except in basketball and in volleyball where the rules allow a return.
+  - Cricket: one planned change a side by default, at the end of an over, at a wicket or between innings, plus any number for injury between balls. The new player can bat and bowl. An innings still ends after the usual number of wickets. An injury replacement carries on with the overs the injured player had left and takes over their place in the batting order.
+  - Football keeps its limit of changes. Volleyball counts six a set, and a starter can only swap back with the same player.
+- **Avatars:** masculine portraits only for now, at the owner's request.
 - **Type sizes:** the owner found the text too large, so each size in `/design` dropped one step. Text a person types into stays at 16px so phones do not zoom.
 - **Keeping a free server awake:** health calls run in the daytime only. Calling all night would make Instabox rest the server for longer.
 

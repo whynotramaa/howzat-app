@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { useVoice } from "../../app/info";
 import { useAsk, useParam } from "../../app/params";
 import { useAcademy } from "../../app/session";
 import { download } from "../../data/client";
@@ -166,6 +167,7 @@ function Editor({ report, onSaved }: { report: Report; onSaved: () => void }) {
   const [ratings, setRatings] = useState<RatingOf[]>(report.content.ratings);
   const [comment, setComment] = useState(report.content.comment);
   const [talking, setTalking] = useState(false);
+  const voice = useVoice();
   const at = `${path}/reports/${report.id}`;
   const save = useSave(() => send("PUT", at, { ratings, comment }), {
     refresh: [at],
@@ -222,9 +224,11 @@ function Editor({ report, onSaved }: { report: Report; onSaved: () => void }) {
         value={comment}
         onChange={setComment}
       />
-      <Button icon="Mic" onClick={() => setTalking(true)}>
-        {t.reports.speak}
-      </Button>
+      {voice && (
+        <Button icon="Mic" onClick={() => setTalking(true)}>
+          {t.reports.speak}
+        </Button>
+      )}
       <Button kind="primary" full busy={save.isPending} onClick={() => save.mutate()}>
         {t.reports.saveDraft}
       </Button>

@@ -9,6 +9,7 @@ export interface AppInfo {
   sports: Sport[];
   google: boolean;
   email: boolean;
+  voice: boolean;
 }
 export interface Sport {
   id: string;

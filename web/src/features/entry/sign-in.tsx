@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAsk } from "../../app/params";
 import { sendCode, signIn } from "../../data/auth";
@@ -16,7 +16,7 @@ export function SignIn() {
   const search = next ? { next } : {};
   const arrive = useArrive();
   const [confirming, setConfirming] = useState(false);
-  const { values, bind } = useForm({ email: "", password: "" });
+  const { values, bind } = useForm({ email: useLocation().state.email ?? "", password: "" });
   const enter = useSave(
     async () => {
       try {
@@ -40,7 +40,7 @@ export function SignIn() {
           help={t.entry.confirmFirst(values.email)}
           onBack={() => setConfirming(false)}
         >
-          <ConfirmEmail email={values.email} />
+          <ConfirmEmail email={values.email} onConfirmed={() => arrive()} />
         </Way>
       </Outside>
     );

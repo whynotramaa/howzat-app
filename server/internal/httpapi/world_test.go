@@ -7,6 +7,7 @@ import (
 	"errors"
 	"io"
 	"log/slog"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -50,6 +51,11 @@ func (w *world) Delete(_ context.Context, userID string) error {
 
 func newWorld(t *testing.T) *world {
 	t.Helper()
+	return newWorldWith(t, map[string]string{"VOICE_NOTES": "true"})
+}
+
+func newWorldWith(t *testing.T, extra map[string]string) *world {
+	t.Helper()
 	w := &world{t: t, now: time.Date(2026, 12, 22, 10, 0, 0, 0, time.UTC)}
 	w.upstream = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = io.WriteString(w, r.URL.Path) }))
 	t.Cleanup(w.upstream.Close)
@@ -61,6 +67,7 @@ func newWorld(t *testing.T) *world {
 		"DATA_DIR": t.TempDir(), "WEB_DIR": web, "AUTH_URL": w.upstream.URL, "SPEECH_URL": w.upstream.URL,
 		"BETTER_AUTH_SECRET": "test-secret", "TICK_SECRET": "tick", "ADMIN_USER_IDS": "root",
 	}
+	maps.Copy(vars, extra)
 	cfg, err := config.Load(func(k string) string { return vars[k] })
 	if err != nil {
 		t.Fatal(err)

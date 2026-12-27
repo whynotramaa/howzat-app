@@ -60,7 +60,7 @@ export const useSport = () => {
   return academy?.sport ?? me.sports[0]?.sport ?? "cricket";
 };
 
-const nightPaper = "#08090B";
+const nightPaper = "#1A1B1E";
 
 function lighten(hex: string): string {
   let color = hex;

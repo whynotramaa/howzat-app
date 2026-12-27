@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
+import { useAppInfo } from "../../app/info";
 import { choosePlace, useMe } from "../../app/session";
 import { signOut } from "../../data/auth";
 import type { Academy } from "../../data/gen/db";
@@ -18,7 +19,7 @@ import { Way } from "../../ui/way";
 import { CrestMaker } from "../academy/crest-maker";
 import { TryDemo } from "../academy/demo";
 import { ClaimForm, InviteCode, JoinForm } from "../entry/links";
-import { CodeEntry, useAppInfo } from "../entry/parts";
+import { CodeEntry } from "../entry/parts";
 import { roles } from "./roles";
 
 type Step =

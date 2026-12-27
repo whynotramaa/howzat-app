@@ -24,7 +24,9 @@ keep_alive() {
 }
 
 keepers=()
-for process in auth speech api; do
+processes=(auth api)
+[ "${VOICE_NOTES:-}" = true ] && processes+=(speech)
+for process in "${processes[@]}"; do
   keep_alive "bin/$process" &
   keepers+=($!)
 done

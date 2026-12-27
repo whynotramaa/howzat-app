@@ -189,6 +189,12 @@ const routes = root.addChildren([
   ]),
 ]);
 
+declare module "@tanstack/react-router" {
+  interface HistoryState {
+    email?: string;
+  }
+}
+
 export const router = createRouter({
   routeTree: routes,
   defaultPreload: "intent",

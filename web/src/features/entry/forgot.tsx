@@ -1,5 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { useAppInfo } from "../../app/info";
 import { askReset, checkReset, resetPassword, signIn } from "../../data/auth";
 import { useSave } from "../../data/queries";
 import { t } from "../../strings.en";
@@ -7,7 +8,7 @@ import { Button, TextField } from "../../ui/controls";
 import { useForm } from "../../ui/form";
 import { Banner } from "../../ui/layout";
 import { Way } from "../../ui/way";
-import { CodeEntry, Outside, shortest, Trouble, useAppInfo, useArrive } from "./parts";
+import { CodeEntry, Outside, shortest, Trouble, useArrive } from "./parts";
 
 type Stage = "email" | "code" | "password";
 

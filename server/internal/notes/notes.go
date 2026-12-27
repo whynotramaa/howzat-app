@@ -113,7 +113,17 @@ func (s *Service) skills(c *web.Context) (any, error) {
 	return m.Skills, nil
 }
 
+func (s *Service) recording() error {
+	if s.Config.Voice {
+		return nil
+	}
+	return web.Conflict("voice_off", "Voice notes aren't available yet.")
+}
+
 func (s *Service) create(c *web.Context) (any, error) {
+	if err := s.recording(); err != nil {
+		return nil, err
+	}
 	var in Input
 	if err := c.Body(&in); err != nil {
 		return nil, err

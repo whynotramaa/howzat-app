@@ -27,6 +27,7 @@ type Config struct {
 	TickSecret         string
 	AuthSecret         string
 	TrustProxy         bool
+	Voice              bool
 	Form               form.Rules
 	Secrets            map[string]string
 	Features           []Feature
@@ -65,6 +66,7 @@ func Load(getenv func(string) string) (Config, error) {
 		TickSecret:   get("TICK_SECRET", ""),
 		AuthSecret:   get("BETTER_AUTH_SECRET", ""),
 		TrustProxy:   get("TRUST_PROXY", "") == "true",
+		Voice:        get("VOICE_NOTES", "") == "true",
 		Secrets:      map[string]string{},
 	}
 	if c.AuthSecret == "" {

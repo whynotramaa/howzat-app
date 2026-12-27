@@ -9,6 +9,7 @@ export const t = {
     stepOf: (at: number, of: number) => `Step ${at} of ${of}`,
     older: "Show older",
     app: "Howzat",
+    soon: "Soon",
     add: "Add",
     all: "All",
     back: "Back",
@@ -100,7 +101,7 @@ export const t = {
     data: "A copy of everything we hold about you, or a way to leave.",
     problem: "Say what you were doing and what happened instead.",
     sync: "Work you do offline waits on this phone, then sends itself.",
-    progress: "How you're doing, from your matches and your coach's notes.",
+    progress: "How you're doing, from your matches and training.",
     notes: "What your coach said after training. Play it again any time.",
   },
   sync: {
@@ -201,6 +202,11 @@ export const t = {
     confirmHelp: (email: string) => `We sent six digits to ${email}. Type them here and you're in.`,
     confirmFirst: (email: string) =>
       `You haven't confirmed this email yet. We sent six digits to ${email}.`,
+    knownTitle: "You already have an account",
+    knownHelp: (email: string) =>
+      `${email} is already signed up. Sign in with the password you chose back then.`,
+    knownGo: "Go to sign in",
+    knownAnother: "Use a different email",
     maybeAccount: "Used this email before? Sign in",
     resetTitle: "Forgot your password?",
     resetHelp: "Tell us your email. We'll send a code, then you choose a new password here.",
@@ -224,7 +230,7 @@ export const t = {
     privacy: "privacy policy",
     consentTitle: (player: string) => `Can ${player} use Howzat?`,
     consentHelp:
-      "Howzat keeps training sessions, match scores and short voice notes from coaches. Only their academy can see them.",
+      "Howzat keeps training sessions, match scores and notes from coaches. Only their academy can see them.",
     consentName: "Your name",
     consentYes: "Yes, I approve",
     consentNo: "No, don't allow this",
@@ -232,7 +238,7 @@ export const t = {
     consentWithdrawn: (player: string) => `${player} can't use Howzat`,
     consentChange: "You can change this at any time with the same link.",
     inviteTitle: (academy: string) => `Coach at ${academy}`,
-    inviteHelp: "You'll see your batches, take attendance and leave notes.",
+    inviteHelp: "You'll see your batches, take attendance and score matches.",
     inviteAccept: "Join as a coach",
     inviteCode: "Invite code",
     inviteCodeHelp: "Eight letters and numbers, from your head coach's message or email.",
@@ -380,6 +386,9 @@ export const t = {
     profile: "Your profile",
     sports: "How you play",
     look: "Appearance",
+    soon: "Coming soon",
+    voice: "Voice notes",
+    voiceHelp: "Say what a player did well and it becomes a note for them",
     lookHelp: "Automatic is dark for players and light for coaches.",
     rows: {
       notifications: "Choose what reaches you",
@@ -564,7 +573,7 @@ export const t = {
   },
   alerts: {
     title: "Players to check on",
-    help: "Missed sessions, falling form, or nobody has told them how they're doing.",
+    help: "They missed sessions or their form is falling.",
     showAll: (n: number) => `Show all ${n}`,
     showFewer: "Show fewer",
     kinds: {

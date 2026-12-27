@@ -52,6 +52,32 @@ test("a head coach goes from nothing to an academy without leaving the app", asy
   await phone.sees("Hello, Meera");
 });
 
+test("an email that is already signed up leads back to its own account", async () => {
+  await phone.view.cdp("Network.clearBrowserCookies");
+  await phone.view.evaluate("indexedDB.deleteDatabase('howzat')");
+  await phone.go("/sign-up");
+  await phone.type("Email", "meera@example.com");
+  await phone.type("Choose a password", "not the password they had");
+  await phone.tap("Email me a code");
+  await phone.sees("Enter your code");
+  await phone.type("Six-digit code", stand.code("meera@example.com"));
+  await phone.sees("You already have an account");
+  expect(await phone.view.evaluate<string>("location.pathname")).toBe("/sign-up");
+  await phone.tap("Go to sign in");
+  await phone.sees("Welcome back");
+  await phone.type("Password", password);
+  await phone.tap("Sign in");
+  await phone.sees("Hello, Meera");
+});
+
+test("a coach is not shown pages that belong to players", async () => {
+  for (const page of ["/progress", "/notes", "/fees", "/record"]) {
+    await phone.go(page);
+    await phone.sees("Hello, Meera");
+    expect(await phone.view.evaluate<string>("location.pathname")).toBe("/");
+  }
+});
+
 test("a forgotten password is replaced with a code", async () => {
   await phone.view.cdp("Network.clearBrowserCookies");
   await phone.go("/forgot");
