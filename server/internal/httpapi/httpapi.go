@@ -106,10 +106,7 @@ var packed = []struct{ encoding, ending string }{{"br", ".br"}, {"gzip", ".gz"}}
 func static(dir string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
-		h.Set("Content-Security-Policy", contentPolicy)
-		h.Set("X-Content-Type-Options", "nosniff")
-		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
-		h.Set("Cache-Control", "no-cache")
+		guard(h)
 		name := path.Clean("/" + r.URL.Path)
 		if !isFile(dir, name) {
 			if path.Ext(name) != "" {
@@ -136,6 +133,13 @@ func static(dir string) http.HandlerFunc {
 		}
 		serve(w, r, filepath.Join(dir, filepath.FromSlash(name)))
 	}
+}
+
+func guard(h http.Header) {
+	h.Set("Content-Security-Policy", contentPolicy)
+	h.Set("X-Content-Type-Options", "nosniff")
+	h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
+	h.Set("Cache-Control", "no-cache")
 }
 
 func isFile(dir, name string) bool {

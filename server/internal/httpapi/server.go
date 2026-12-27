@@ -94,6 +94,11 @@ func New(d app.Deps, tokens access.Verifier, accounts Accounts) *Server {
 	privacy.Register(r, d, accounts)
 	admin.Register(r, d)
 	system.Register(mux, d)
+	pages := &shared{cfg: d.Config, log: d.Log}
+	pages.register(mux, "/m/", games.Card)
+	pages.register(mux, "/t/", cups.Card)
+	pages.register(mux, "/join/", plain("/join/"))
+	pages.home(mux)
 	shell(mux, d.Config, d.Log)
 	return &Server{Deps: d, Handler: realIP(d.Config.TrustProxy, squeezeAPI(mux)), Routes: r.Routes, Stats: figures, Demo: samples}
 }

@@ -11,6 +11,7 @@ import (
 	"github.com/whynotramaa/howzat-app/server/internal/people"
 	"github.com/whynotramaa/howzat-app/server/internal/raw"
 	"github.com/whynotramaa/howzat-app/server/internal/schedule"
+	"github.com/whynotramaa/howzat-app/server/internal/share"
 	"github.com/whynotramaa/howzat-app/server/internal/store"
 	"github.com/whynotramaa/howzat-app/server/internal/store/db"
 	"github.com/whynotramaa/howzat-app/server/internal/web"
@@ -241,8 +242,8 @@ func (s *Service) first(c *web.Context, id string, public bool) (web.Message, er
 	return web.Message{Seq: m.Seq, Body: raw.Of(body)}, err
 }
 
-func (s *Service) publicMatch(c *web.Context) (db.Match, error) {
-	m, err := s.Store.Q().GetMatchByToken(c, c.Path("token"))
+func (s *Service) publicMatch(c context.Context, slug string) (db.Match, error) {
+	m, err := s.Store.Q().GetMatchByToken(c, share.Token(slug))
 	if err != nil || m.AcademyID == nil {
 		return m, err
 	}
@@ -254,7 +255,7 @@ func (s *Service) publicMatch(c *web.Context) (db.Match, error) {
 }
 
 func (s *Service) publicShow(c *web.Context) (any, error) {
-	m, err := s.publicMatch(c)
+	m, err := s.publicMatch(c, c.Path("token"))
 	if err != nil {
 		return nil, err
 	}
@@ -262,7 +263,7 @@ func (s *Service) publicShow(c *web.Context) (any, error) {
 }
 
 func (s *Service) publicStream(c *web.Context) (any, error) {
-	m, err := s.publicMatch(c)
+	m, err := s.publicMatch(c, c.Path("token"))
 	if err != nil {
 		return nil, err
 	}

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/whynotramaa/howzat-app/server/api"
@@ -60,7 +61,7 @@ func TestRouting(t *testing.T) {
 	if w := get(h, "/api/auth/session"); w.Body.String() != "/api/auth/session" {
 		t.Errorf("auth proxy got %q", w.Body)
 	}
-	if w := get(h, "/squad"); w.Body.String() != "shell" {
+	if w := get(h, "/squad"); !strings.HasPrefix(w.Body.String(), "shell") {
 		t.Errorf("app route got %q", w.Body)
 	}
 	if w := get(h, "/assets/missing.js"); w.Code != http.StatusNotFound {

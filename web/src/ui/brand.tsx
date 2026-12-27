@@ -1,7 +1,10 @@
 import { createAvatarDataUri } from "inkfolk";
 import { type CSSProperties, useId } from "react";
 import type { Crest as CrestSpec } from "../data/gen/api";
-import { crestMotifs, crestPatterns, crestShapes } from "./crests";
+import { crestColors, crestMotifs, crestPatterns, crestShapes, letterSizes } from "./crests";
+
+export { crestColors };
+
 import { dotGlyphs } from "./drawings";
 import { badgeArch, badgeName, badgeRings, markPath, wordPath } from "./logo";
 
@@ -58,19 +61,6 @@ export function AvatarStack({ ids, total }: { ids: string[]; total: number }) {
 export type Shape = keyof typeof crestShapes;
 export type Pattern = keyof typeof crestPatterns;
 export type Motif = keyof typeof crestMotifs;
-
-export const crestColors = [
-  ["#17418F", "#0E2C66", "#F6E7C1"],
-  ["#D9480F", "#A83407", "#FFF1DC"],
-  ["#7C1730", "#560D20", "#F2C96B"],
-  ["#0C5C4C", "#073F34", "#F6E7C1"],
-  ["#4B2482", "#33165C", "#E3D2FF"],
-  ["#14212B", "#0A1218", "#16CE6E"],
-  ["#C4183C", "#8F0D28", "#FFFFFF"],
-  ["#1A78AD", "#105A85", "#FFFFFF"],
-  ["#EBBE4D", "#D19C22", "#14212B"],
-  ["#F2F4F6", "#CFD6DE", "#17418F"],
-] as const;
 
 function luminance(hex: string): number {
   const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => {
@@ -161,8 +151,6 @@ export function Crest({
     </span>
   );
 }
-
-const letterSizes = [0, 32, 25, 17];
 
 export function Badge({ size }: { size: number }) {
   return (

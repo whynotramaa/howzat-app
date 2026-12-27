@@ -287,7 +287,7 @@ func insert(c *web.Context, q *db.Queries, in Input) (string, error) {
 	id := uuid.NewV7().String()
 	return id, q.InsertTournament(c, db.InsertTournamentParams{
 		ID: id, AcademyID: c.Academy.ID, Organiser: c.Viewer.PersonID, Name: in.Name, Sport: c.Academy.Sport, Format: in.Format, StartsOn: in.StartsOn, EndsOn: in.EndsOn,
-		TeamCount: in.TeamCount, SquadSize: in.SquadSize, Settings: raw.Of(in.Settings), PublicToken: secret.Token(), CreatedAt: store.Stamp(c.Now),
+		TeamCount: in.TeamCount, SquadSize: in.SquadSize, Settings: raw.Of(in.Settings), PublicToken: secret.Short(), CreatedAt: store.Stamp(c.Now),
 	})
 }
 

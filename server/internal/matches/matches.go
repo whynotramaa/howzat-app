@@ -16,6 +16,7 @@ import (
 	"github.com/whynotramaa/howzat-app/server/internal/raw"
 	"github.com/whynotramaa/howzat-app/server/internal/schedule"
 	"github.com/whynotramaa/howzat-app/server/internal/secret"
+	"github.com/whynotramaa/howzat-app/server/internal/share"
 	"github.com/whynotramaa/howzat-app/server/internal/store"
 	"github.com/whynotramaa/howzat-app/server/internal/store/db"
 	"github.com/whynotramaa/howzat-app/server/internal/web"
@@ -146,7 +147,9 @@ func AcademyOf(m db.Match) string {
 
 func (s *Service) See(c *web.Context) (db.Match, Rights, error) { return s.load(c, s.Store.Q()) }
 
-func (s *Service) SeePublic(c *web.Context) (db.Match, error) { return s.publicMatch(c) }
+func (s *Service) SeePublic(c *web.Context) (db.Match, error) {
+	return s.publicMatch(c, c.Path("token"))
+}
 
 func (s *Service) load(c *web.Context, q *db.Queries) (db.Match, Rights, error) {
 	m, err := q.GetMatch(c, c.Path("match"))
@@ -346,7 +349,7 @@ func Create(ctx context.Context, q *db.Queries, in Input, tournament, by string,
 	id := uuid.NewV7().String()
 	p := db.InsertMatchParams{
 		ID: id, BatchID: in.BatchID, TournamentID: tournament, CreatedBy: by, Sport: in.Sport, Kind: in.Kind, Status: Draft, Title: in.Title,
-		Config: in.config(), GroundID: in.GroundID, StartsAt: in.StartsAt, PublicToken: secret.Token(), IsPublic: tournament != "", CreatedAt: store.Stamp(now),
+		Config: in.config(), GroundID: in.GroundID, StartsAt: in.StartsAt, PublicToken: secret.Short(), IsPublic: tournament != "", CreatedAt: store.Stamp(now),
 	}
 	if in.AcademyID != "" {
 		p.AcademyID = &in.AcademyID
@@ -526,7 +529,7 @@ func (s *Service) view(c *web.Context, m db.Match, rights Rights) (View, error) 
 	q := s.Store.Q()
 	out := View{
 		Rights: rights, AcademyID: AcademyOf(m), BatchID: m.BatchID, GroundID: m.GroundID, Scorer: m.Scorer, LockedTo: m.ScorerDevice,
-		Public: m.IsPublic, PublicToken: m.PublicToken, Players: []PlayerRef{},
+		Public: m.IsPublic, Players: []PlayerRef{},
 	}
 	var err error
 	if out.Setup, err = SetupOf(c, q, m, keepName); err != nil {
@@ -557,8 +560,7 @@ func (s *Service) view(c *web.Context, m db.Match, rights Rights) (View, error) 
 			return out, err
 		}
 		out.Reviews = int(n)
-	} else {
-		out.PublicToken = ""
+		out.PublicToken = share.Slug(m.PublicToken, out.Live.Teams[0].Name, out.Live.Teams[1].Name)
 	}
 	return out, nil
 }

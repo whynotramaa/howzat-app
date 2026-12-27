@@ -18,6 +18,7 @@ engine:
 types:
 	$(TYGO) generate
 	cd web && bun scripts/tokens.ts
+	cd web && bun scripts/art.ts
 
 format:
 	gofmt -w engine server speech web/wasm

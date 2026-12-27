@@ -43,3 +43,19 @@ func Hash(s string) string {
 func Clean(code string) string {
 	return strings.ToUpper(strings.NewReplacer(" ", "", "-", "").Replace(code))
 }
+
+const (
+	quiet = "abcdefghjkmnpqrstuvwxyz23456789"
+	short = 10
+)
+
+func Short() string {
+	raw := make([]byte, short)
+	for i := range raw {
+		n, _ := rand.Int(rand.Reader, big.NewInt(int64(len(quiet))))
+		raw[i] = quiet[n.Int64()]
+	}
+	return string(raw)
+}
+
+func IsShort(s string) bool { return len(s) == short && strings.Trim(s, quiet) == "" }

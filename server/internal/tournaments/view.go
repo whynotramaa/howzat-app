@@ -12,6 +12,7 @@ import (
 	"github.com/whynotramaa/howzat-app/server/internal/pdf"
 	"github.com/whynotramaa/howzat-app/server/internal/people"
 	"github.com/whynotramaa/howzat-app/server/internal/raw"
+	"github.com/whynotramaa/howzat-app/server/internal/share"
 	"github.com/whynotramaa/howzat-app/server/internal/store/db"
 	"github.com/whynotramaa/howzat-app/server/internal/web"
 )
@@ -172,7 +173,7 @@ func (s *Service) view(ctx context.Context, q *db.Queries, t db.Tournament, publ
 	}
 	out.Manage = !public && viewer.Roles.RunsTournaments
 	if out.Manage {
-		out.PublicToken = t.PublicToken
+		out.PublicToken = share.Slug(t.PublicToken, t.Name)
 	}
 	if err := s.fillSquads(ctx, q, &out, teams, members, public); err != nil {
 		return out, err
@@ -358,8 +359,8 @@ func (s *Service) watch(c *web.Context, id string) (any, error) {
 	})
 }
 
-func (s *Service) publicOne(c *web.Context) (db.Tournament, db.Academy, error) {
-	t, err := s.Store.Q().GetTournamentByToken(c, c.Path("token"))
+func (s *Service) publicOne(c context.Context, slug string) (db.Tournament, db.Academy, error) {
+	t, err := s.Store.Q().GetTournamentByToken(c, share.Token(slug))
 	if err != nil {
 		return t, db.Academy{}, err
 	}
@@ -367,7 +368,7 @@ func (s *Service) publicOne(c *web.Context) (db.Tournament, db.Academy, error) {
 	return t, a, err
 }
 
-func (s *Service) openAcademy(c *web.Context, id string) (db.Academy, error) {
+func (s *Service) openAcademy(c context.Context, id string) (db.Academy, error) {
 	a, err := s.Store.Q().GetAcademy(c, id)
 	if err == nil && a.SuspendedAt != "" {
 		err = web.NotFound()
@@ -376,7 +377,7 @@ func (s *Service) openAcademy(c *web.Context, id string) (db.Academy, error) {
 }
 
 func (s *Service) publicShow(c *web.Context) (any, error) {
-	t, a, err := s.publicOne(c)
+	t, a, err := s.publicOne(c, c.Path("token"))
 	if err != nil {
 		return nil, err
 	}
@@ -384,7 +385,7 @@ func (s *Service) publicShow(c *web.Context) (any, error) {
 }
 
 func (s *Service) publicStream(c *web.Context) (any, error) {
-	t, _, err := s.publicOne(c)
+	t, _, err := s.publicOne(c, c.Path("token"))
 	if err != nil {
 		return nil, err
 	}
@@ -405,7 +406,7 @@ func (s *Service) poster(c *web.Context) (any, error) {
 	doc.Centre(t.Name, 44)
 	doc.Centre(pdf.Between(t.StartsOn, t.EndsOn), 16)
 	doc.Space(6)
-	link := s.Link("/t/" + t.PublicToken)
+	link := s.Link("/t/" + share.Slug(t.PublicToken, t.Name))
 	if err := doc.QR(link, 120); err != nil {
 		return nil, err
 	}

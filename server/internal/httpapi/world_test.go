@@ -60,7 +60,7 @@ func newWorldWith(t *testing.T, extra map[string]string) *world {
 	w.upstream = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = io.WriteString(w, r.URL.Path) }))
 	t.Cleanup(w.upstream.Close)
 	web := t.TempDir()
-	if err := os.WriteFile(filepath.Join(web, "index.html"), []byte("shell"), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(web, "index.html"), []byte("shell<title>Howzat</title>"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	vars := map[string]string{
