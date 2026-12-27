@@ -10,6 +10,9 @@ export function useAuction(path: string, open = false) {
   return { auction, connected };
 }
 
+export const untouched = ({ round, passed, teams }: AuctionView["state"]) =>
+  round <= 1 && passed.length === 0 && teams.every((team) => team.squad.length === 0);
+
 export type Purse = {
   id: string;
   name: string;

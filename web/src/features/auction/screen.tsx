@@ -17,16 +17,19 @@ export function AuctionScreen() {
     <main>
       <Loaded from={auction}>
         {(view) => (
-          <LotBoard view={view} big>
-            <div className="hz-row hz-between gap-2 text-muted">
-              <b>{view.tournament}</b>
-              {!connected && (
-                <Badge tone="warn" icon="WifiOff">
-                  {t.match.reconnecting}
-                </Badge>
-              )}
-            </div>
-          </LotBoard>
+          <LotBoard
+            view={view}
+            title={
+              <div className="hz-row hz-between gap-2">
+                <b className="cup">{view.tournament}</b>
+                {!connected && (
+                  <Badge tone="warn" icon="WifiOff">
+                    {t.match.reconnecting}
+                  </Badge>
+                )}
+              </div>
+            }
+          />
         )}
       </Loaded>
     </main>

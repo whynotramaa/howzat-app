@@ -9,9 +9,9 @@ import type { AdminPeopleRow, ListFailedJobsRow, ListProblemsRow } from "../../d
 import { read, send, useSave } from "../../data/queries";
 import { ago, fullDate, grouped, percent } from "../../lib/format";
 import { t } from "../../strings.en";
-import { Avatar } from "../../ui/brand";
+import { Avatar, Crest } from "../../ui/brand";
 import { Button, TextField } from "../../ui/controls";
-import { Icon } from "../../ui/icon";
+import { Icon, type IconName } from "../../ui/icon";
 import {
   Badge,
   Banner,
@@ -23,6 +23,7 @@ import {
   Row,
   Section,
   Stat,
+  Tile,
 } from "../../ui/layout";
 import { Sheet } from "../../ui/overlay";
 
@@ -35,16 +36,18 @@ function sizeOf(bytes: number): string {
 
 function AdminPage({
   title,
+  help,
   back,
   children,
 }: {
   title: string;
+  help?: string;
   back: string;
   children: ReactNode;
 }) {
   const me = useMe();
   return (
-    <Page title={title} back={back} wide>
+    <Page title={title} help={help} back={back}>
       {me.admin ? (
         children
       ) : (
@@ -79,6 +82,7 @@ function ReasonForm({
       <p className="text-muted m-0">{help}</p>
       <TextField
         label={t.admin.reason}
+        help={t.admin.reasonHelp}
         required
         maxLength={300}
         value={reason}
@@ -90,6 +94,18 @@ function ReasonForm({
     </form>
   );
 }
+
+const glyphs: Record<string, IconName> = {
+  google_sign_in: "Lock",
+  email: "Mail",
+  push: "Zap",
+  backup: "Archive",
+};
+
+const spaced = (kind: string) => {
+  const words = kind.replace(/[._-]+/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
 
 function Health() {
   const status = useQuery(read<Status>("/admin/status"));
@@ -117,6 +133,7 @@ function Health() {
               {features.map((feature) => (
                 <Row
                   key={feature.name}
+                  lead={<Tile name={glyphs[feature.name] ?? "Settings"} />}
                   title={t.admin.feature[feature.name] ?? feature.name}
                   sub={feature.missing.length > 0 && t.admin.missing(feature.missing)}
                   end={
@@ -148,6 +165,7 @@ function Academies() {
                 <Row
                   key={a.id}
                   to={`/admin/academies/${a.id}`}
+                  lead={<Crest name={a.name} />}
                   title={a.name}
                   sub={[
                     t.sports[a.sport],
@@ -191,7 +209,7 @@ function FailedJobs() {
               {rows.map((job) => (
                 <Row
                   key={job.id}
-                  title={job.kind}
+                  title={spaced(job.kind)}
                   sub={job.problem}
                   end={
                     <Button
@@ -256,11 +274,11 @@ function Problems() {
 }
 
 export const Admin = () => (
-  <AdminPage title={t.settings.admin} back="/settings">
-    <Health />
-    <Academies />
-    <FailedJobs />
+  <AdminPage title={t.settings.admin} help={t.admin.help} back="/settings">
     <Problems />
+    <FailedJobs />
+    <Academies />
+    <Health />
   </AdminPage>
 );
 
@@ -325,6 +343,46 @@ function Suspension({ academy }: { academy: Academy }) {
   );
 }
 
+const atOnce = 20;
+
+function Found({
+  rows,
+  find,
+  onPick,
+}: {
+  rows: AdminPeopleRow[];
+  find: string;
+  onPick: (person: AdminPeopleRow) => void;
+}) {
+  const [all, setAll] = useState(false);
+  const found = rows.filter((p) => p.name.toLowerCase().includes(find.toLowerCase()));
+  if (found.length === 0) return <Empty icon="Search" title={t.squad.nobody} />;
+  return (
+    <>
+      <List>
+        {found.slice(0, all ? undefined : atOnce).map((p) => (
+          <Row
+            key={p.id}
+            lead={<Avatar id={p.id} size="sm" />}
+            title={p.name}
+            sub={(p.roles ?? "")
+              .split(",")
+              .map((role) => t.admin.role[role.trim()] ?? role)
+              .join(", ")}
+            end={<Icon name="Eye" />}
+            onPick={() => onPick(p)}
+          />
+        ))}
+      </List>
+      {!all && found.length > atOnce && (
+        <Button full onClick={() => setAll(true)}>
+          {t.admin.showAll(found.length)}
+        </Button>
+      )}
+    </>
+  );
+}
+
 export function AdminAcademy() {
   const id = useParam("academy");
   const academies = useQuery(read<Academy[]>("/admin/academies"));
@@ -337,27 +395,20 @@ export function AdminAcademy() {
       <Loaded from={academies} rows={2}>
         {() =>
           academy ? (
-            <>
-              <Card>
-                <div className="hz-grid2">
-                  <Stat label={t.admin.students} value={grouped(academy.students)} />
-                  <Stat label={t.admin.coaches} value={grouped(academy.coaches)} />
-                  <Stat
-                    label={t.admin.matches}
-                    value={grouped(academy.matches)}
-                    note={t.admin.inMonth}
-                  />
-                  <Stat
-                    label={t.admin.notes}
-                    value={grouped(academy.notes)}
-                    note={t.admin.inMonth}
-                  />
-                  <Stat label={t.admin.audio} value={sizeOf(academy.bytes)} />
-                  <Stat label={t.admin.since} value={fullDate(academy.created_at)} />
-                </div>
-              </Card>
-              <Suspension academy={academy} />
-            </>
+            <Card>
+              <div className="hz-grid2">
+                <Stat label={t.admin.students} value={grouped(academy.students)} />
+                <Stat label={t.admin.coaches} value={grouped(academy.coaches)} />
+                <Stat
+                  label={t.admin.matches}
+                  value={grouped(academy.matches)}
+                  note={t.admin.inMonth}
+                />
+                <Stat label={t.admin.notes} value={grouped(academy.notes)} note={t.admin.inMonth} />
+                <Stat label={t.admin.audio} value={sizeOf(academy.bytes)} />
+                <Stat label={t.admin.since} value={fullDate(academy.created_at)} />
+              </div>
+            </Card>
           ) : (
             <Empty icon="Search" title={t.states.missing} />
           )
@@ -372,24 +423,10 @@ export function AdminAcademy() {
           onChange={setFind}
         />
         <Loaded from={people}>
-          {(rows) => (
-            <List>
-              {rows
-                .filter((p) => p.name.toLowerCase().includes(find.toLowerCase()))
-                .map((p) => (
-                  <Row
-                    key={p.id}
-                    lead={<Avatar id={p.id} size="sm" />}
-                    title={p.name}
-                    sub={p.roles}
-                    end={<Icon name="Eye" />}
-                    onPick={() => setViewing(p)}
-                  />
-                ))}
-            </List>
-          )}
+          {(rows) => <Found rows={rows} find={find} onPick={setViewing} />}
         </Loaded>
       </Section>
+      {academy && <Suspension academy={academy} />}
       <ViewAsSheet person={viewing} onClose={() => setViewing(undefined)} />
     </AdminPage>
   );

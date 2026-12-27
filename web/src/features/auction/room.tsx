@@ -9,11 +9,12 @@ import { newId } from "../../lib/id";
 import { t } from "../../strings.en";
 import { Avatar } from "../../ui/brand";
 import { Button, Chips, HoldButton, LinkButton } from "../../ui/controls";
+import type { IconName } from "../../ui/icon";
 import { Badge, Banner, List, Loaded, Page, Row, Section } from "../../ui/layout";
 import { type Action, Confirm, MenuButton } from "../../ui/overlay";
 import { shareLink } from "../../ui/share";
 import { LotBoard } from "./lot";
-import { pursesOf, useAuction } from "./sale";
+import { pursesOf, untouched, useAuction } from "./sale";
 
 type Step = Pick<AuctionEvent, "type"> & Partial<AuctionEvent>;
 
@@ -42,6 +43,7 @@ function Floor({ view, path, connected }: { view: AuctionView; path: string; con
   const busy = act.isPending || !connected;
   const run = (type: string) => () => act.mutate({ type }, { onError: () => void refresh(path) });
   const bid = !live || !state.player ? undefined : nextBid(view, Number(raise));
+  const main = view.status === "paused" || live ? mainStep(view) : undefined;
   return (
     <LotBoard
       view={view}
@@ -49,64 +51,35 @@ function Floor({ view, path, connected }: { view: AuctionView; path: string; con
       onBid={(team) => !act.isPending && act.mutate({ type: "bid", team: team.id, amount: bid })}
     >
       <div className="hz-col gap-3 mt-4">
-        {live && state.player && state.leader && (
-          <Chips
-            label={t.auction.steps}
-            value={raise}
-            onChange={setRaise}
-            options={settings.increments.map((n) => ({
-              value: String(n),
-              label: t.auction.step(grouped(n)),
-            }))}
-          />
+        {live && state.player && (
+          <div className="hz-row min-h-11">
+            {state.leader ? (
+              <Chips
+                label={t.auction.steps}
+                value={raise}
+                onChange={setRaise}
+                options={settings.increments.map((n) => ({
+                  value: String(n),
+                  label: t.auction.step(grouped(n)),
+                }))}
+              />
+            ) : (
+              <span className="text-muted">{t.auction.firstBid}</span>
+            )}
+          </div>
         )}
-        <div className="hz-row gap-2 flex-wrap">
-          <Button icon="RotateCcw" disabled={busy || !state.undo} onClick={run("voided")}>
-            {state.undo ? t.auction.undo(t.auction.acts[state.undo] ?? "") : t.auction.nothingUndo}
+        {main && (
+          <Button
+            kind={main.quiet ? "plain" : "primary"}
+            size="lg"
+            full
+            icon={main.icon}
+            disabled={busy}
+            onClick={run(main.type)}
+          >
+            {main.label}
           </Button>
-          {live && state.player && (
-            <span className="hz-grow flex">
-              <Button
-                kind="primary"
-                size="lg"
-                full
-                icon={state.leader ? "Gavel" : "X"}
-                disabled={busy}
-                onClick={run(state.leader ? "sold" : "unsold")}
-              >
-                {state.leader ? t.auction.sold : t.auction.unsold}
-              </Button>
-            </span>
-          )}
-          {live && !state.player && state.queue.length > 0 && (
-            <span className="hz-grow flex">
-              <Button
-                kind="primary"
-                size="lg"
-                full
-                icon="ArrowRight"
-                disabled={busy}
-                onClick={run("lot_opened")}
-              >
-                {t.auction.next}
-              </Button>
-            </span>
-          )}
-          {view.status === "paused" && (
-            <span className="hz-grow flex">
-              <Button
-                kind="primary"
-                size="lg"
-                full
-                icon="Play"
-                disabled={busy}
-                onClick={run("resumed")}
-              >
-                {t.auction.resume}
-              </Button>
-            </span>
-          )}
-        </div>
+        )}
         {live && !state.player && state.queue.length === 0 && (
           <>
             {state.passed.length > 0 && (
@@ -124,11 +97,21 @@ function Floor({ view, path, connected }: { view: AuctionView; path: string; con
             </HoldButton>
           </>
         )}
-        {live && (
-          <Button kind="quiet" icon="Pause" disabled={busy} onClick={run("paused")}>
-            {t.auction.pause}
+        <div className="hz-row gap-2 hz-between">
+          <Button
+            kind="quiet"
+            icon="RotateCcw"
+            disabled={busy || !state.undo}
+            onClick={run("voided")}
+          >
+            {state.undo ? t.auction.undo(t.auction.acts[state.undo] ?? "") : t.auction.nothingUndo}
           </Button>
-        )}
+          {live && (
+            <Button kind="quiet" icon="Pause" disabled={busy} onClick={run("paused")}>
+              {t.auction.pause}
+            </Button>
+          )}
+        </div>
       </div>
       <Confirm
         title={t.auction.finish}
@@ -148,27 +131,52 @@ function Floor({ view, path, connected }: { view: AuctionView; path: string; con
   );
 }
 
+type Main = { type: string; label: string; icon: IconName; quiet?: boolean };
+
+function mainStep({ status, state }: AuctionView): Main | undefined {
+  if (status === "paused") return { type: "resumed", label: t.auction.resume, icon: "Play" };
+  if (state.player)
+    return state.leader
+      ? { type: "sold", label: t.auction.sold, icon: "Gavel" }
+      : { type: "unsold", label: t.auction.unsold, icon: "X", quiet: true };
+  if (state.queue.length === 0) return undefined;
+  return {
+    type: "lot_opened",
+    label: untouched(state) ? t.auction.first : t.auction.next,
+    icon: "ArrowRight",
+  };
+}
+
 const nextBid = ({ state, settings }: AuctionView, raise: number) =>
   state.leader ? state.price + raise : settings.base;
 
 function Bought({ view }: { view: AuctionView }) {
-  return pursesOf(view)
-    .filter((team) => team.squad.length > 0)
-    .map((team) => (
-      <Section key={team.id} title={team.name}>
-        <List>
-          {team.squad.map(({ player, price }) => (
-            <Row
-              key={player?.id}
-              lead={<Avatar id={player?.id ?? ""} size="sm" />}
-              title={player?.name}
-              sub={t.roles[player?.role ?? ""]}
-              end={<span className="hz-mono">{grouped(price)}</span>}
-            />
-          ))}
-        </List>
-      </Section>
-    ));
+  const teams = pursesOf(view).filter((team) => team.squad.length > 0);
+  return (
+    <div className="hz-squads">
+      {teams.map((team) => (
+        <Section key={team.id} title={team.name}>
+          <p className="type-callout text-muted m-0">
+            {t.auction.spent(
+              team.squad.length,
+              grouped(team.squad.reduce((total, { price }) => total + price, 0)),
+            )}
+          </p>
+          <List>
+            {team.squad.map(({ player, price }) => (
+              <Row
+                key={player?.id}
+                lead={<Avatar id={player?.id ?? ""} size="sm" />}
+                title={player?.name}
+                sub={t.roles[player?.role ?? ""]}
+                end={<span className="hz-mono">{grouped(price)}</span>}
+              />
+            ))}
+          </List>
+        </Section>
+      ))}
+    </div>
+  );
 }
 
 function Tools({ view, path }: { view: AuctionView; path: string }) {

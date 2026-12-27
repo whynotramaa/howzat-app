@@ -5,6 +5,7 @@ import { useAcademy } from "../../app/session";
 import type { Settings, Tier } from "../../data/gen/bidding";
 import type { AuctionView, View } from "../../data/gen/tournaments";
 import { read, refresh, send, useSave } from "../../data/queries";
+import { grouped } from "../../lib/format";
 import { t } from "../../strings.en";
 import { Button, ManyChips, Stepper, TextField } from "../../ui/controls";
 import { useForm } from "../../ui/form";
@@ -55,7 +56,27 @@ function usual(cup: View): Settings {
   };
 }
 
-const whole = { inputMode: "numeric", pattern: "[0-9]+", required: true } as const;
+function AmountField({
+  value,
+  onChange,
+  ...rest
+}: {
+  label: string;
+  help?: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <TextField
+      {...rest}
+      required
+      inputMode="numeric"
+      maxLength={14}
+      value={value && grouped(Number(value))}
+      onChange={(typed) => onChange(typed.replace(/\D/g, "").replace(/^0+(?=\d)/, ""))}
+    />
+  );
+}
 
 function TierEditor({
   tier,
@@ -132,17 +153,17 @@ function PlanForm({ cup, draft, start }: { cup: View; draft?: AuctionView; start
     >
       <p className="text-muted m-0">{t.auction.forSale(players.length)}</p>
       <div className="hz-grid2">
-        <TextField label={t.auction.purse} {...whole} {...bind("purse")} />
-        <TextField label={t.auction.basePrice} {...whole} {...bind("base")} />
+        <AmountField label={t.auction.purse} help={t.auction.purseHelp} {...bind("purse")} />
+        <AmountField label={t.auction.basePrice} help={t.auction.baseHelp} {...bind("base")} />
       </div>
       <fieldset className="hz-col gap-2">
-        <legend className="hz-label mb-2">{t.auction.steps}</legend>
+        <legend className="hz-label mb-1">{t.auction.steps}</legend>
+        <p className="type-callout text-muted m-0">{t.auction.stepsHelp}</p>
         <div className="grid grid-cols-3 gap-2">
           {increments.map((value, at) => (
-            <TextField
+            <AmountField
               key={t.auction.stepNames[at]}
               label={t.auction.stepNames[at] ?? ""}
-              {...whole}
               value={value}
               onChange={(next) =>
                 set({ increments: increments.map((old, i) => (i === at ? next : old)) })
@@ -151,6 +172,7 @@ function PlanForm({ cup, draft, start }: { cup: View; draft?: AuctionView; start
           ))}
         </div>
       </fieldset>
+      <p className="type-callout text-muted m-0">{t.auction.squadHelp}</p>
       <Stepper label={t.auction.minSquad} min={1} max={values.max_squad} {...bind("min_squad")} />
       <Stepper
         label={t.auction.maxSquad}
@@ -206,7 +228,7 @@ export function AuctionPlan() {
   const auctions = useQuery(read<AuctionView[]>(`${at}/auctions`));
   const [copied, setCopied] = useState<Settings>();
   return (
-    <Page title={t.auction.title} back sky="gold">
+    <Page title={t.auction.title} help={t.auction.help} back sky="gold">
       <Loaded from={tournament}>
         {(cup) => (
           <Loaded from={auctions}>
