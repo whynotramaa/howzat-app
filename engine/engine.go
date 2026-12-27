@@ -132,7 +132,7 @@ func decode[T any](e Event) (T, error) {
 	dec := json.NewDecoder(bytes.NewReader(e.Payload))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&out); err != nil {
-		return out, reject("bad_payload", "This %s entry can't be read.", e.Type)
+		return out, reject("bad_payload", "This entry can't be read.")
 	}
 	return out, nil
 }

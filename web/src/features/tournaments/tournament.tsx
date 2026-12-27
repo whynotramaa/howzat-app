@@ -243,7 +243,13 @@ export function TournamentScreen() {
   return (
     <Page
       title={view?.name ?? t.nav.tournaments}
-      heading={view ? <Heading view={view} /> : null}
+      heading={
+        view ? (
+          <div className="mb-5">
+            <Heading view={view} />
+          </div>
+        ) : null
+      }
       back="/tournaments"
       sky="pitch"
       wide

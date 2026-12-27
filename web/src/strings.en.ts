@@ -491,7 +491,7 @@ export const t = {
     sport: "Sport",
     kind: "Type",
     kindHelp: {
-      official: "Counts towards stats, form and the living card.",
+      official: "Counts towards stats, form and the player card.",
       practice: "Kept in history. It doesn't change stats.",
     } as Record<string, string>,
     format: "Match format",
