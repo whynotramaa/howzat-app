@@ -112,7 +112,7 @@ Three processes. Only `api` is public. `auth` and `speech` listen on localhost.
 | Email | Resend |
 | Push | Web Push with our own VAPID keys, no Firebase project |
 | Icons | Rune Icons (`runeicons-react`), outline style |
-| Avatars | Inkfolk (`inkfolk` npm package), `folk` or `ink` style |
+| Avatars | Our own drawings in `design/avatars`, by sport and role. Inkfolk (`inkfolk` npm package) for sports not drawn yet |
 | Excel, QR, PDF | Go libraries, chosen for active maintenance and a permissive licence |
 
 Do not add Redis, Postgres, a message queue, Docker orchestration, a UI component kit or an LLM.
@@ -206,7 +206,7 @@ CLAUDE.md
 
 **Living card**
 
-- Shows Inkfolk avatar, name, role, academy, and four headline stats for the sport.
+- Shows avatar, name, role, academy, and four headline stats for the sport.
 - Updates after every official match. A changed stat shows its old and new value.
 - Before 3 official matches it shows raw totals and "3 matches to unlock your card". No invented overall rating.
 - Can be shared as an image created on the phone. The shared image omits date of birth, academy and surname for under-18s.
@@ -889,8 +889,8 @@ Checked on 22 December 2026 unless noted. Read the current documentation first.
 - Offline work is never dropped silently.
 - Money is stored as whole minor units.
 - Icons: Rune Icons only (runeicons.com). No other icon set, no emoji as icons.
-- Avatars: Inkfolk only (ink-folk.vercel.app/docs), folk or ink style, seeded by
-  person ID. Never initials. Render locally.
+- Avatars: our own drawings in `design/avatars`, picked by person ID, sport and playing role.
+  Inkfolk (folk style) only for sports not drawn yet. Never initials. Render locally.
 - No Firebase, Redis, Postgres, UI kit or LLM. Ask before adding a dependency.
 - A scoring bug fix starts with a failing golden match.
 - Never claim a test passed without running it.

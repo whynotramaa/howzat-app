@@ -233,3 +233,7 @@ SELECT CAST(coalesce(sum(max(owed, 0)), 0) AS INTEGER) AS amount, CAST(coalesce(
 
 -- name: UpcomingMatches :one
 SELECT count(*) FROM match WHERE academy_id = ? AND starts_at >= ? AND status IN ('draft', 'ready', 'live', 'paused');
+
+-- name: PlayingRoles :many
+SELECT DISTINCT ps.person_id, ps.role FROM membership m JOIN person_sport ps ON ps.person_id = m.person_id
+WHERE m.academy_id = @academy_id AND ps.sport = @sport AND ps.role != '';

@@ -1,7 +1,7 @@
 import type { Card } from "../../data/gen/stats";
 import { firstName } from "../../lib/format";
 import { t } from "../../strings.en";
-import { faceOf } from "../../ui/brand";
+import { faceOf } from "../../ui/faces";
 import type { Holder } from "./living-card";
 
 const width = 1600;

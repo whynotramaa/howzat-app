@@ -71,6 +71,8 @@ func Register(r *web.Router, d app.Deps) *Service {
 	r.Academy("GET /overview", web.Head, s.overview)
 	r.Academy("GET /audit", web.Head, s.auditLog)
 
+	r.Academy("GET /roles", web.Player, s.playingRoles)
+
 	r.Academy("GET /batches", web.Player, s.batches)
 	r.Academy("POST /batches", web.Head, s.addBatch)
 	r.Academy("PATCH /batches/{batch}", web.Head, s.updateBatch)

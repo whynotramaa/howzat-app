@@ -427,3 +427,15 @@ func (s *Service) paperConsent(c *web.Context) (any, error) {
 	}
 	return s.studentView(c, id)
 }
+
+func (s *Service) playingRoles(c *web.Context) (any, error) {
+	rows, err := s.Store.Q().PlayingRoles(c, db.PlayingRolesParams{AcademyID: c.Academy.ID, Sport: c.Academy.Sport})
+	if err != nil {
+		return nil, err
+	}
+	roles := make(map[string]string, len(rows))
+	for _, r := range rows {
+		roles[r.PersonID] = r.Role
+	}
+	return roles, nil
+}

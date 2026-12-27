@@ -156,3 +156,16 @@ func TestRequestLimits(t *testing.T) {
 	w.now = w.now.Add(61e9)
 	w.send("", "GET", "/join/ABCDEF", nil).wantCode(422, "bad_code")
 }
+
+func TestMembersSeePlayingRolesInTheirAcademyOnly(t *testing.T) {
+	t.Parallel()
+	c := newClub(t, "cricket")
+	c.send("bo", "PUT", "/me/sports/cricket", obj{"role": "bowler", "attributes": obj{}}).want(200)
+	c.send("outsider", "PUT", "/me/sports/cricket", obj{"role": "keeper", "attributes": obj{}}).want(200)
+	roles := into[map[string]string](c.send("coach", "GET", c.at("/roles"), nil))
+	if len(roles) != 1 || roles[c.bo] != "bowler" {
+		t.Fatalf("roles %+v", roles)
+	}
+	c.send("bo", "GET", c.at("/roles"), nil).want(200)
+	c.send("outsider", "GET", c.at("/roles"), nil).want(403)
+}

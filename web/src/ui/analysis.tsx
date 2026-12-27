@@ -12,9 +12,10 @@ import type {
 } from "../data/gen/engine";
 import { monthOf, shortDay, weekday } from "../lib/format";
 import { t } from "../strings.en";
-import { Avatar, faceOf } from "./brand";
+import { Avatar } from "./brand";
 import { Frame, useWidth } from "./charts";
 import { Button } from "./controls";
+import { faceOf, useLineup } from "./faces";
 import { buzz, clamp } from "./motion";
 
 export function pressable(label: string, on: boolean, pick: () => void) {
@@ -271,6 +272,7 @@ export function PairWeb({
   me: string;
   who: (id: string) => Named;
 }) {
+  useLineup();
   const rows = pairs.slice(0, pairsShown);
   const [chosen, setChosen] = useState(rows[0]?.partner);
   const most = Math.max(...rows.map((p) => p.average), 1);

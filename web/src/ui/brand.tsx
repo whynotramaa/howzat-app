@@ -1,4 +1,3 @@
-import { createAvatarDataUri } from "inkfolk";
 import { type CSSProperties, useId } from "react";
 import type { Crest as CrestSpec } from "../data/gen/api";
 import { crestColors, crestMotifs, crestPatterns, crestShapes, letterSizes } from "./crests";
@@ -6,40 +5,13 @@ import { crestColors, crestMotifs, crestPatterns, crestShapes, letterSizes } fro
 export { crestColors };
 
 import { dotGlyphs } from "./drawings";
+import { faceOf, useLineup } from "./faces";
 import { badgeArch, badgeName, badgeRings, markPath, wordPath } from "./logo";
-
-const faces = new Map<string, string>();
-const cuts = ["crop", "curls", "coils", "spiky", "afro", "mohawk", "beanie", "bald"] as const;
-
-function traitsOf(seed: string) {
-  let hash = 0;
-  for (const letter of seed) hash = (hash * 31 + letter.charCodeAt(0)) >>> 0;
-  return {
-    gender: "masculine",
-    hair: cuts[hash % cuts.length] ?? "crop",
-    extra: hash % 7 === 0 ? "headphones" : "none",
-  } as const;
-}
-
-export function faceOf(seed: string): string {
-  let face = faces.get(seed);
-  if (!face) {
-    face = createAvatarDataUri({
-      style: "folk",
-      seed,
-      size: 96,
-      shape: "circle",
-      motion: false,
-      traits: traitsOf(seed),
-    });
-    faces.set(seed, face);
-  }
-  return face;
-}
 
 type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl";
 
 export function Avatar({ id, size = "md" }: { id: string; size?: AvatarSize }) {
+  useLineup();
   return (
     <span className={`hz-av ${size}`}>
       <img src={faceOf(id)} alt="" width="100%" height="100%" decoding="async" />

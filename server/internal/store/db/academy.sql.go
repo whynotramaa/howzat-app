@@ -1441,6 +1441,44 @@ func (q *Queries) PersonCounts(ctx context.Context, arg PersonCountsParams) ([]P
 	return items, nil
 }
 
+const playingRoles = `-- name: PlayingRoles :many
+SELECT DISTINCT ps.person_id, ps.role FROM membership m JOIN person_sport ps ON ps.person_id = m.person_id
+WHERE m.academy_id = ?1 AND ps.sport = ?2 AND ps.role != ''
+`
+
+type PlayingRolesParams struct {
+	AcademyID string `json:"academy_id"`
+	Sport     string `json:"sport"`
+}
+
+type PlayingRolesRow struct {
+	PersonID string `json:"person_id"`
+	Role     string `json:"role"`
+}
+
+func (q *Queries) PlayingRoles(ctx context.Context, arg PlayingRolesParams) ([]PlayingRolesRow, error) {
+	rows, err := q.query(ctx, q.playingRolesStmt, playingRoles, arg.AcademyID, arg.Sport)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []PlayingRolesRow{}
+	for rows.Next() {
+		var i PlayingRolesRow
+		if err := rows.Scan(&i.PersonID, &i.Role); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const recentCounts = `-- name: RecentCounts :many
 SELECT pms.person_id, pms.match_id, pms.counts, pms.played_at, match.title
 FROM membership m CROSS JOIN player_match_stats pms ON pms.person_id = m.person_id AND pms.sport = ?1 AND pms.played_at > coalesce((

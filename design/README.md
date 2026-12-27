@@ -131,6 +131,13 @@ Built from the same tokens, in both themes.
 | `hz-code`, `hz-qr`, `hz-meter` | Join codes, QR codes and the microphone level |
 | `hz-count`, `hz-demo`, `hz-link`, `hz-prose` | Unread count, demo and view-as strip, text link, legal text |
 
+## Avatars
+
+- `avatars/players.py` describes each face. `face.py`, `hair.py`, `brush.py` and `palette.py` draw it. `art/` holds the finished pictures the app loads.
+- After a change, run `bun web/scripts/faces.ts`. It needs Python 3 and Chrome.
+- Big head, facing forward, soft shading, no outlines, dark blue ground. No logos, sponsors or badges.
+- Add new faces at the end of a role. Adding or removing one changes who gets which face.
+
 ## Using it in code
 
 - Load `tokens.css`, `components/bundle.css` and `components/bundle.js`, then call `Howzat.init()`.

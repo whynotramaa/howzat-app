@@ -1,15 +1,17 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link, Navigate, Outlet, useLocation } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import type { Crest as CrestSpec } from "../data/gen/api";
 import type { Me } from "../data/gen/identity";
-import { send, useSave } from "../data/queries";
+import { read, send, useSave } from "../data/queries";
 import { useStore } from "../lib/store";
 import { t } from "../strings.en";
 import { Crest } from "../ui/brand";
+import { setLineup } from "../ui/faces";
 import { Glide } from "../ui/glide";
 import { Icon, type IconName } from "../ui/icon";
 import { useAppInfo, useVoice } from "./info";
-import { choosePlace, placesOf, type Side, useMe, usePlace, useTheme } from "./session";
+import { choosePlace, placesOf, type Side, useMe, usePlace, useSport, useTheme } from "./session";
 import { sidesFor, spoken } from "./sides";
 import { stopViewing, viewing } from "./viewing";
 
@@ -175,6 +177,21 @@ function useRightSide(me: Me, side: Side, path: string): boolean {
   return !wrong || Boolean(other);
 }
 
+function useFaces(me: Me) {
+  const { academy } = usePlace();
+  const sport = useSport();
+  const squad = useQuery({
+    ...read<Record<string, string>>(`/academies/${academy?.id}/roles`),
+    enabled: Boolean(academy),
+  });
+  const own = me.sports.find((s) => s.sport === sport)?.role ?? "";
+  const id = me.person?.id ?? "";
+  useLayoutEffect(
+    () => setLineup(sport, { ...squad.data, [id]: own }),
+    [sport, squad.data, id, own],
+  );
+}
+
 export function Shell({ bare = false }: { bare?: boolean }) {
   const me = useMe();
   const { side, academy } = usePlace();
@@ -184,6 +201,7 @@ export function Shell({ bare = false }: { bare?: boolean }) {
   const info = useAppInfo();
   const fits =
     useRightSide(me, side, pathname) && !(info.data?.voice === false && spoken(pathname));
+  useFaces(me);
   useTheme(arriving ? "light" : me.theme || usual, arriving ? "" : academy?.accent);
   if (arriving && pathname !== "/welcome") return <Navigate to="/welcome" replace />;
   if (arriving && !bare) return null;

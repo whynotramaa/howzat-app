@@ -321,6 +321,14 @@ export interface PersonCountsRow {
   played_at: string;
   title: string;
 }
+export interface PlayingRolesParams {
+  academy_id: string;
+  sport: string;
+}
+export interface PlayingRolesRow {
+  person_id: string;
+  role: string;
+}
 export interface RecentCountsParams {
   sport: string;
   most: number /* int64 */;

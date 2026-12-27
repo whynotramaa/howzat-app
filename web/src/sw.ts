@@ -35,6 +35,17 @@ async function clean() {
   await self.clients.claim();
 }
 
+const portrait = /^\/assets\/[^/]+\.webp$/;
+
+async function remember(request: Request, path: string): Promise<Response> {
+  const cache = await caches.open(await cacheName);
+  const saved = await cache.match(path);
+  if (saved) return saved;
+  const fresh = await fetch(request);
+  if (fresh.ok) await cache.put(path, fresh.clone());
+  return fresh;
+}
+
 async function answer(request: Request, path: string): Promise<Response> {
   const cache = await caches.open(await cacheName);
   return (await cache.match(path)) ?? fetch(request);
@@ -53,6 +64,7 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith("/api/")) return;
   if (request.mode === "navigate") event.respondWith(answer(request, shell));
   else if (known.has(url.pathname)) event.respondWith(answer(request, url.pathname));
+  else if (portrait.test(url.pathname)) event.respondWith(remember(request, url.pathname));
 });
 
 self.addEventListener("push", (event) => {

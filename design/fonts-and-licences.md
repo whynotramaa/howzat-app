@@ -9,4 +9,6 @@
 
 The photos are cropped, resized and faded. The BY-SA ones stay under BY-SA. Their licences cover the picture and not the people in it, so get permission before using a player's likeness to advertise.
 
+The avatars in `avatars/` are our own drawings of real players. Get their permission before a public launch or any advertising.
+
 The Howzat mark, sport icons, crests and badges were drawn for this system. Check the name and mark for trademark clashes before launch.

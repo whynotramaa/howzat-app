@@ -117,7 +117,7 @@ function StudentForm({ student }: { student?: StudentView }) {
         ? send<StudentView>("PATCH", `${path}/people/${student.id}`, values)
         : send<StudentView>("POST", `${path}/people`, values),
     {
-      refresh: [`${path}/people`, `${path}/batches`],
+      refresh: [`${path}/people`, `${path}/batches`, `${path}/roles`],
       done: t.common.saved,
       after: ({ id }) => void navigate({ to: `/people/${id}` }),
     },

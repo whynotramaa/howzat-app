@@ -924,6 +924,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.playersInStmt, err = db.PrepareContext(ctx, playersIn); err != nil {
 		return nil, fmt.Errorf("error preparing query PlayersIn: %w", err)
 	}
+	if q.playingRolesStmt, err = db.PrepareContext(ctx, playingRoles); err != nil {
+		return nil, fmt.Errorf("error preparing query PlayingRoles: %w", err)
+	}
 	if q.pruneIdempotencyStmt, err = db.PrepareContext(ctx, pruneIdempotency); err != nil {
 		return nil, fmt.Errorf("error preparing query PruneIdempotency: %w", err)
 	}
@@ -2696,6 +2699,11 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing playersInStmt: %w", cerr)
 		}
 	}
+	if q.playingRolesStmt != nil {
+		if cerr := q.playingRolesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing playingRolesStmt: %w", cerr)
+		}
+	}
 	if q.pruneIdempotencyStmt != nil {
 		if cerr := q.pruneIdempotencyStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing pruneIdempotencyStmt: %w", cerr)
@@ -3480,6 +3488,7 @@ type Queries struct {
 	personMatchStatsStmt         *sql.Stmt
 	placeSquadMemberStmt         *sql.Stmt
 	playersInStmt                *sql.Stmt
+	playingRolesStmt             *sql.Stmt
 	pruneIdempotencyStmt         *sql.Stmt
 	publishSelectionStmt         *sql.Stmt
 	publishedReportStmt          *sql.Stmt
@@ -3875,6 +3884,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		personMatchStatsStmt:         q.personMatchStatsStmt,
 		placeSquadMemberStmt:         q.placeSquadMemberStmt,
 		playersInStmt:                q.playersInStmt,
+		playingRolesStmt:             q.playingRolesStmt,
 		pruneIdempotencyStmt:         q.pruneIdempotencyStmt,
 		publishSelectionStmt:         q.publishSelectionStmt,
 		publishedReportStmt:          q.publishedReportStmt,
