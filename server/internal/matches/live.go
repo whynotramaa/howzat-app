@@ -84,7 +84,17 @@ func replayAs(ctx context.Context, q *db.Queries, m db.Match, name namer) (*engi
 		if err != nil {
 			return nil, err
 		}
-		events[i] = engine.Event{ID: r.ID, MatchID: r.MatchID, Seq: r.Seq, Epoch: r.Epoch, Type: r.Type, Version: r.Version, Payload: json.RawMessage(r.Payload), OccurredAt: at, DeviceID: r.DeviceID}
+		events[i] = engine.Event{
+			ID:         r.ID,
+			MatchID:    r.MatchID,
+			Seq:        r.Seq,
+			Epoch:      r.Epoch,
+			Type:       r.Type,
+			Version:    r.Version,
+			Payload:    json.RawMessage(r.Payload),
+			OccurredAt: at,
+			DeviceID:   r.DeviceID,
+		}
 	}
 	game, err := engine.Replay(setup, events)
 	if err != nil {
@@ -94,7 +104,18 @@ func replayAs(ctx context.Context, q *db.Queries, m db.Match, name namer) (*engi
 }
 
 func (s *Service) live(ctx context.Context, q *db.Queries, m db.Match, public bool) (LiveMatch, error) {
-	out := LiveMatch{ID: m.ID, Title: m.Title, Sport: m.Sport, Kind: m.Kind, Status: m.Status, StartsAt: m.StartsAt, Epoch: m.Epoch, Seq: m.Seq, Winner: m.Winner, Summary: m.Summary}
+	out := LiveMatch{
+		ID:       m.ID,
+		Title:    m.Title,
+		Sport:    m.Sport,
+		Kind:     m.Kind,
+		Status:   m.Status,
+		StartsAt: m.StartsAt,
+		Epoch:    m.Epoch,
+		Seq:      m.Seq,
+		Winner:   m.Winner,
+		Summary:  m.Summary,
+	}
 	var err error
 	if out.Teams, err = q.ListMatchTeams(ctx, m.ID); err != nil {
 		return out, err
@@ -295,7 +316,12 @@ func (s *Service) remind(ctx context.Context) error {
 				s.Log.Info("late reminder dropped", "match", m.ID)
 				return nil
 			}
-			return s.tell(ctx, q, m, notify.Message{Kind: notify.Reminder, Title: m.Title, Body: schedule.When(m.StartsAt, a.Timezone), Dedupe: "reminder/" + m.ID + "/" + m.StartsAt})
+			return s.tell(ctx, q, m, notify.Message{
+				Kind:   notify.Reminder,
+				Title:  m.Title,
+				Body:   schedule.When(m.StartsAt, a.Timezone),
+				Dedupe: "reminder/" + m.ID + "/" + m.StartsAt,
+			})
 		}); err != nil {
 			return err
 		}

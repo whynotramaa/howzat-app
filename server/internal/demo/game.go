@@ -23,7 +23,17 @@ func (g *game) add(kind string, payload any) error {
 	if err != nil {
 		return err
 	}
-	return g.Append(engine.Event{ID: uuid.NewV7().String(), MatchID: g.id, Seq: g.Seq() + 1, Epoch: 1, Type: kind, Version: 1, Payload: body, OccurredAt: g.at, DeviceID: "demo"})
+	return g.Append(engine.Event{
+		ID:         uuid.NewV7().String(),
+		MatchID:    g.id,
+		Seq:        g.Seq() + 1,
+		Epoch:      1,
+		Type:       kind,
+		Version:    1,
+		Payload:    body,
+		OccurredAt: g.at,
+		DeviceID:   "demo",
+	})
 }
 
 func (g *game) talent(player string) float64 {

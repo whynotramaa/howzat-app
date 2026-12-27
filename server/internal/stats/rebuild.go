@@ -340,7 +340,14 @@ func rebuildPerson(ctx context.Context, q *db.Queries, person, sport string) err
 		}
 	}
 	for scope, group := range groups {
-		if err := q.InsertTotals(ctx, db.InsertTotalsParams{PersonID: person, Sport: sport, Scope: scope, Matches: len(group), Counts: raw.Of(sum(group)), StatsVersion: version}); err != nil {
+		if err := q.InsertTotals(ctx, db.InsertTotalsParams{
+			PersonID:     person,
+			Sport:        sport,
+			Scope:        scope,
+			Matches:      len(group),
+			Counts:       raw.Of(sum(group)),
+			StatsVersion: version,
+		}); err != nil {
 			return err
 		}
 	}

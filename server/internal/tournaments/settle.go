@@ -46,7 +46,13 @@ func (s *Service) settleMatch(ctx context.Context, q *db.Queries, m db.Match) er
 	if err != nil {
 		return err
 	}
-	if err := q.SettleFixture(ctx, db.SettleFixtureParams{Outcome: outcome, Winner: winner, Metrics: raw.Of(metrics), ID: f.ID, TournamentID: m.TournamentID}); err != nil {
+	if err := q.SettleFixture(ctx, db.SettleFixtureParams{
+		Outcome:      outcome,
+		Winner:       winner,
+		Metrics:      raw.Of(metrics),
+		ID:           f.ID,
+		TournamentID: m.TournamentID,
+	}); err != nil {
 		return err
 	}
 	if err := s.settle(ctx, q, m.TournamentID); err != nil {

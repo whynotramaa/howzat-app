@@ -276,7 +276,15 @@ func (s *Service) confirm(c *web.Context) (any, error) {
 		if n.Status == confirmed && !n.IsPrivate && in.Private {
 			return web.Conflict("already_shared", "This note has already been shared.")
 		}
-		if err := q.ConfirmNote(c, db.ConfirmNoteParams{Transcript: in.Transcript, Skill: in.Skill, Direction: in.Direction, IsPrivate: in.Private, ConfirmedAt: cmp.Or(n.ConfirmedAt, store.Stamp(c.Now)), ID: n.ID, AcademyID: n.AcademyID}); err != nil {
+		if err := q.ConfirmNote(c, db.ConfirmNoteParams{
+			Transcript:  in.Transcript,
+			Skill:       in.Skill,
+			Direction:   in.Direction,
+			IsPrivate:   in.Private,
+			ConfirmedAt: cmp.Or(n.ConfirmedAt, store.Stamp(c.Now)),
+			ID:          n.ID,
+			AcademyID:   n.AcademyID,
+		}); err != nil {
 			return err
 		}
 		if n.Status != confirmed {
@@ -407,5 +415,10 @@ func (s *Service) trend(c *web.Context) (any, error) {
 	if err := access.StudentOrSelf(c, s.Store.Q(), c.Path("person")); err != nil {
 		return nil, err
 	}
-	return s.Store.Q().TagTrend(c, db.TagTrendParams{PersonID: c.Path("person"), AcademyID: c.Academy.ID, RecordedAt: store.Stamp(c.Now.AddDate(0, -trendMonths, 0)), RecordedAt_2: store.Stamp(c.Now.Add(clockSlip))})
+	return s.Store.Q().TagTrend(c, db.TagTrendParams{
+		PersonID:     c.Path("person"),
+		AcademyID:    c.Academy.ID,
+		RecordedAt:   store.Stamp(c.Now.AddDate(0, -trendMonths, 0)),
+		RecordedAt_2: store.Stamp(c.Now.Add(clockSlip)),
+	})
 }

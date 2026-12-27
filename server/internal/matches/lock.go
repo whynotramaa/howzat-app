@@ -80,7 +80,11 @@ func (s *Service) changeLock(c *web.Context, q *db.Queries, m db.Match, rights R
 			return 0, "", web.Conflict("sync_first", "Sync this phone before handing over.")
 		}
 		code := secret.Token()
-		return m.Epoch, code, q.OfferHandover(c, db.OfferHandoverParams{HandoverHash: secret.Hash(code), HandoverExpires: store.Stamp(c.Now.Add(handoverFor)), ID: m.ID})
+		return m.Epoch, code, q.OfferHandover(c, db.OfferHandoverParams{
+			HandoverHash:    secret.Hash(code),
+			HandoverExpires: store.Stamp(c.Now.Add(handoverFor)),
+			ID:              m.ID,
+		})
 	case "accept":
 		if m.HandoverHash == "" || m.HandoverHash != secret.Hash(in.Code) || m.HandoverExpires <= store.Stamp(c.Now) {
 			return 0, "", web.Conflict("handover_expired", "This handover code has expired. Show a new one.")
@@ -121,5 +125,12 @@ func (s *Service) assign(c *web.Context, q *db.Queries, m db.Match, person strin
 	if err := q.SetMatchLock(c, db.SetMatchLockParams{Epoch: m.Epoch, Scorer: person, ID: m.ID}); err != nil {
 		return 0, "", err
 	}
-	return m.Epoch, "", s.Notify.Send(c, q, notify.Message{Academy: c.Academy, People: []string{person}, Kind: notify.Change, Title: "You're scoring " + m.Title, Link: "/matches/" + m.ID, Dedupe: "scorer/" + m.ID + "/" + store.Stamp(c.Now)})
+	return m.Epoch, "", s.Notify.Send(c, q, notify.Message{
+		Academy: c.Academy,
+		People:  []string{person},
+		Kind:    notify.Change,
+		Title:   "You're scoring " + m.Title,
+		Link:    "/matches/" + m.ID,
+		Dedupe:  "scorer/" + m.ID + "/" + store.Stamp(c.Now),
+	})
 }

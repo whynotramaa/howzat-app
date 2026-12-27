@@ -48,7 +48,11 @@ func Register(r *web.Router, d app.Deps) {
 }
 
 func (s *Service) list(c *web.Context) (any, error) {
-	return s.Store.Q().ListNotifications(c, db.ListNotificationsParams{PersonID: c.Viewer.PersonID, Before: c.Query("before"), Most: int64(c.QueryInt("limit", 50, 100))})
+	return s.Store.Q().ListNotifications(c, db.ListNotificationsParams{
+		PersonID: c.Viewer.PersonID,
+		Before:   c.Query("before"),
+		Most:     int64(c.QueryInt("limit", 50, 100)),
+	})
 }
 
 func (s *Service) read(c *web.Context) (any, error) {
@@ -106,7 +110,13 @@ func (s *Service) subscribe(c *web.Context) (any, error) {
 		if len(devices) >= maxDevices {
 			return web.Invalid("too_many_devices", "Turn off notifications on another device first.")
 		}
-		return q.PutPushSubscription(c, db.PutPushSubscriptionParams{Endpoint: in.Endpoint, PersonID: c.Viewer.PersonID, P256dh: in.P256dh, Auth: in.Auth, CreatedAt: store.Stamp(c.Now)})
+		return q.PutPushSubscription(c, db.PutPushSubscriptionParams{
+			Endpoint:  in.Endpoint,
+			PersonID:  c.Viewer.PersonID,
+			P256dh:    in.P256dh,
+			Auth:      in.Auth,
+			CreatedAt: store.Stamp(c.Now),
+		})
 	})
 }
 

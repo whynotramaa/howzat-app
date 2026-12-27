@@ -142,7 +142,16 @@ func (s *Service) add(c *web.Context) (any, error) {
 		if err := s.checkPlace(c, q, in); err != nil {
 			return err
 		}
-		return q.InsertSession(c, db.InsertSessionParams{ID: id, AcademyID: c.Academy.ID, BatchID: in.BatchID, GroundID: in.GroundID, PlanID: in.PlanID, Title: in.Title, StartsAt: in.StartsAt, EndsAt: in.EndsAt})
+		return q.InsertSession(c, db.InsertSessionParams{
+			ID:        id,
+			AcademyID: c.Academy.ID,
+			BatchID:   in.BatchID,
+			GroundID:  in.GroundID,
+			PlanID:    in.PlanID,
+			Title:     in.Title,
+			StartsAt:  in.StartsAt,
+			EndsAt:    in.EndsAt,
+		})
 	})
 	if err != nil {
 		return nil, err
@@ -190,13 +199,26 @@ func (s *Service) change(c *web.Context) (any, error) {
 		if err := s.checkPlace(c, q, in); err != nil {
 			return err
 		}
-		if err := q.UpdateSession(c, db.UpdateSessionParams{Title: in.Title, StartsAt: in.StartsAt, EndsAt: in.EndsAt, GroundID: in.GroundID, PlanID: in.PlanID, ID: old.ID, AcademyID: c.Academy.ID}); err != nil {
+		if err := q.UpdateSession(c, db.UpdateSessionParams{
+			Title:     in.Title,
+			StartsAt:  in.StartsAt,
+			EndsAt:    in.EndsAt,
+			GroundID:  in.GroundID,
+			PlanID:    in.PlanID,
+			ID:        old.ID,
+			AcademyID: c.Academy.ID,
+		}); err != nil {
 			return err
 		}
 		if old.StartsAt == in.StartsAt && old.GroundID == in.GroundID {
 			return nil
 		}
-		return s.tell(c, q, c.Academy, old.BatchID, notify.Message{Kind: notify.Change, Title: in.Title + " has moved", Body: When(in.StartsAt, c.Academy.Timezone), Dedupe: "moved/" + old.ID + "/" + store.Stamp(c.Now)})
+		return s.tell(c, q, c.Academy, old.BatchID, notify.Message{
+			Kind:   notify.Change,
+			Title:  in.Title + " has moved",
+			Body:   When(in.StartsAt, c.Academy.Timezone),
+			Dedupe: "moved/" + old.ID + "/" + store.Stamp(c.Now),
+		})
 	})
 	if err != nil {
 		return nil, err
@@ -233,7 +255,13 @@ func (s *Service) cancelOne(ctx context.Context, q *db.Queries, a db.Academy, se
 	if reason != "" {
 		body += ". " + reason
 	}
-	return s.tell(ctx, q, a, session.BatchID, notify.Message{Kind: notify.Change, Urgent: true, Title: session.Title + " is cancelled", Body: body, Dedupe: "cancelled/" + session.ID})
+	return s.tell(ctx, q, a, session.BatchID, notify.Message{
+		Kind:   notify.Change,
+		Urgent: true,
+		Title:  session.Title + " is cancelled",
+		Body:   body,
+		Dedupe: "cancelled/" + session.ID,
+	})
 }
 
 func (s *Service) tell(ctx context.Context, q *db.Queries, a db.Academy, batch string, m notify.Message) error {
@@ -282,7 +310,12 @@ func (s *Service) remind(ctx context.Context) error {
 				s.Log.Info("late reminder dropped", "session", session.ID)
 				return nil
 			}
-			return s.tell(ctx, q, a, session.BatchID, notify.Message{Kind: notify.Reminder, Title: session.Title, Body: When(session.StartsAt, a.Timezone), Dedupe: "reminder/" + session.ID + "/" + session.StartsAt})
+			return s.tell(ctx, q, a, session.BatchID, notify.Message{
+				Kind:   notify.Reminder,
+				Title:  session.Title,
+				Body:   When(session.StartsAt, a.Timezone),
+				Dedupe: "reminder/" + session.ID + "/" + session.StartsAt,
+			})
 		}); err != nil {
 			return err
 		}

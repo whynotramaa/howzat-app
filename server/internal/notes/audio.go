@@ -190,7 +190,11 @@ func (s *Service) transcribeNow(c *web.Context) (any, error) {
 	heard, err := s.Speech.Transcribe(c, clip)
 	if err != nil {
 		s.Log.Error("comment transcription failed", "error", err)
-		return nil, &web.Error{Status: http.StatusServiceUnavailable, Code: "speech_unavailable", Message: "Voice typing isn't available right now. Type the comment instead."}
+		return nil, &web.Error{
+			Status:  http.StatusServiceUnavailable,
+			Code:    "speech_unavailable",
+			Message: "Voice typing isn't available right now. Type the comment instead.",
+		}
 	}
 	return Transcript(heard), nil
 }

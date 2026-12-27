@@ -36,7 +36,17 @@ func (c *club) cup(p cupPlan) *cup {
 	base := into[tournaments.Defaults](c.send("head", "GET", c.at("/tournaments/defaults"), nil))
 	v := into[tournaments.View](c.send("head", "POST", c.at("/tournaments"), obj{
 		"name": "Winter Cup", "format": p.format, "starts_on": "2026-12-26", "ends_on": fmt.Sprintf("2026-12-%d", 25+p.days), "team_count": p.teams, "squad_size": p.size,
-		"settings": obj{"rules": obj{"overs": 1, "players": 3, "max_overs_per_bowler": 1}, "groups": p.groups, "advance": 1, "points": base.Points, "tiebreakers": base.Tiebreakers, "match_minutes": 60, "rest_minutes": 30, "grounds": []string{ground}, "method": p.method},
+		"settings": obj{
+			"rules":         obj{"overs": 1, "players": 3, "max_overs_per_bowler": 1},
+			"groups":        p.groups,
+			"advance":       1,
+			"points":        base.Points,
+			"tiebreakers":   base.Tiebreakers,
+			"match_minutes": 60,
+			"rest_minutes":  30,
+			"grounds":       []string{ground},
+			"method":        p.method,
+		},
 	}))
 	k := &cup{club: c, id: v.ID, ground: ground}
 	var teams []obj
@@ -60,7 +70,11 @@ func (k *cup) enrol(n int) {
 	k.t.Helper()
 	var ids []string
 	for i := range n {
-		ids = append(ids, into[obj](k.send("head", "POST", k.at("/people"), obj{"name": fmt.Sprintf("Player %c", 'A'+i), "birth_date": "2000-01-01", "batches": []string{k.batchB}}))["id"].(string))
+		ids = append(ids, into[obj](k.send("head", "POST", k.at("/people"), obj{
+			"name":       fmt.Sprintf("Player %c", 'A'+i),
+			"birth_date": "2000-01-01",
+			"batches":    []string{k.batchB},
+		}))["id"].(string))
 	}
 	k.do("POST", "/players", obj{"people": ids})
 }
@@ -282,7 +296,10 @@ func TestCaptainsPickInSnakeOrder(t *testing.T) {
 	k.send("head", "POST", k.path("/picking"), nil).wantCode(422, "no_captain")
 	bo := slices.IndexFunc(v.Players, func(p tournaments.Player) bool { return p.PersonID == c.bo })
 	other := (bo + 1) % 6
-	v = k.do("PUT", "/teams", obj{"teams": []obj{{"id": v.Teams[0].ID, "name": "One", "captain": v.Players[bo].ID}, {"id": v.Teams[1].ID, "name": "Two", "captain": v.Players[other].ID}}})
+	v = k.do("PUT", "/teams", obj{"teams": []obj{
+		{"id": v.Teams[0].ID, "name": "One", "captain": v.Players[bo].ID},
+		{"id": v.Teams[1].ID, "name": "Two", "captain": v.Players[other].ID},
+	}})
 	v = k.do("POST", "/picking", nil)
 	want := []int{0, 1, 1, 0}
 	for n, team := range want {

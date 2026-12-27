@@ -173,7 +173,13 @@ func newClub(t *testing.T, sport string) *club {
 	c.coach = w.join("coach", "Chitra Coach", "1985-01-01")
 	c.coachB = w.join("coachb", "Bala Coach", "1986-01-01")
 	c.outsider = w.join("outsider", "Omar Outsider", "1987-01-01")
-	c.id = into[db.Academy](w.send("head", "POST", "/academies", obj{"name": "Tigers", "city": "Pune", "sport": sport, "timezone": "Asia/Kolkata", "currency": "INR"})).ID
+	c.id = into[db.Academy](w.send("head", "POST", "/academies", obj{
+		"name":     "Tigers",
+		"city":     "Pune",
+		"sport":    sport,
+		"timezone": "Asia/Kolkata",
+		"currency": "INR",
+	})).ID
 	c.batchA = c.batch("Under 14")
 	c.batchB = c.batch("Seniors")
 	c.hire("coach", c.batchA)
@@ -198,7 +204,13 @@ func (c *club) hire(user, batch string) {
 
 func (c *club) student(user, name, birth, batch string) string {
 	c.t.Helper()
-	id := into[obj](c.send("head", "POST", c.at("/people"), obj{"name": name, "birth_date": birth, "batches": []string{batch}, "guardian_name": "Guardian", "guardian_email": "g@example.com"}))["id"].(string)
+	id := into[obj](c.send("head", "POST", c.at("/people"), obj{
+		"name":           name,
+		"birth_date":     birth,
+		"batches":        []string{batch},
+		"guardian_name":  "Guardian",
+		"guardian_email": "g@example.com",
+	}))["id"].(string)
 	code := into[obj](c.send("head", "POST", c.at("/people/"+id+"/claim-code"), nil))["code"].(string)
 	into[obj](c.send(user, "POST", "/claims", obj{"code": code}))
 	return id

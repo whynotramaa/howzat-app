@@ -59,7 +59,16 @@ func NewDeps(cfg config.Config, s *store.Store, log *slog.Logger, now func() tim
 	if cfg.Has("email") {
 		mail = notify.NewMailer(cfg.Secrets["RESEND_API_KEY"], cfg.Secrets["EMAIL_FROM"])
 	}
-	d := app.Deps{Config: cfg, Store: s, Jobs: runner, Notify: notify.New(s, runner, push, mail, log, now), Hub: web.NewHub(), Speech: app.NewSpeechClient(cfg.SpeechURL), Log: log, Now: now}
+	d := app.Deps{
+		Config: cfg,
+		Store:  s,
+		Jobs:   runner,
+		Notify: notify.New(s, runner, push, mail, log, now),
+		Hub:    web.NewHub(),
+		Speech: app.NewSpeechClient(cfg.SpeechURL),
+		Log:    log,
+		Now:    now,
+	}
 	return d, backup.Register(d)
 }
 

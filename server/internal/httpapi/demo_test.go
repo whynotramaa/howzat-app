@@ -84,7 +84,21 @@ func TestDemoAcademy(t *testing.T) {
 			}
 			w.send("head", "DELETE", "/academies/"+fresh.ID+"/demo", nil).want(204)
 			w.Jobs.RunDue(t.Context())
-			for _, table := range []string{"academy", "match", "match_event", "match_player", "player_match_stats", "player_totals", "fee_entry", "tournament", "squad_member", "voice_note", "attendance", "badge", "standing"} {
+			for _, table := range []string{
+				"academy",
+				"match",
+				"match_event",
+				"match_player",
+				"player_match_stats",
+				"player_totals",
+				"fee_entry",
+				"tournament",
+				"squad_member",
+				"voice_note",
+				"attendance",
+				"badge",
+				"standing",
+			} {
 				if n := w.count("SELECT count(*) FROM " + table); n != 0 {
 					t.Errorf("%d rows left in %s", n, table)
 				}

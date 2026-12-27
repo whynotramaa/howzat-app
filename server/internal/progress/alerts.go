@@ -68,7 +68,14 @@ func (s *Service) refresh(ctx context.Context, q *db.Queries, a db.Academy) erro
 		}
 	}
 	for key, detail := range due {
-		if err := q.RaiseAlert(ctx, db.RaiseAlertParams{ID: uuid.NewV7().String(), AcademyID: a.ID, PersonID: key.person, Kind: key.kind, Detail: raw.Of(detail), RaisedAt: now}); err != nil {
+		if err := q.RaiseAlert(ctx, db.RaiseAlertParams{
+			ID:        uuid.NewV7().String(),
+			AcademyID: a.ID,
+			PersonID:  key.person,
+			Kind:      key.kind,
+			Detail:    raw.Of(detail),
+			RaisedAt:  now,
+		}); err != nil {
 			return err
 		}
 	}
@@ -108,7 +115,10 @@ func (s *Service) due(ctx context.Context, q *db.Queries, a db.Academy) (map[ale
 			return nil, err
 		}
 		if state.Dip {
-			out[alertKey{p.ID, formDip}] = AlertDetail{Text: fmt.Sprintf("%s: %.1f over the last %d, %.1f before", state.Label, state.Recent, len(state.Matches), state.Before), Matches: state.Matches}
+			out[alertKey{p.ID, formDip}] = AlertDetail{
+				Text:    fmt.Sprintf("%s: %.1f over the last %d, %.1f before", state.Label, state.Recent, len(state.Matches), state.Before),
+				Matches: state.Matches,
+			}
 		}
 		if missed(marks[p.ID]) {
 			out[alertKey{p.ID, absence}] = AlertDetail{Text: fmt.Sprintf("Missed the last %d sessions", missedInARow)}

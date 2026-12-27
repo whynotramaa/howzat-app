@@ -207,7 +207,14 @@ func (s *Service) renamePicks(ctx context.Context, q *db.Queries, person string)
 				picks[i].Name = former
 			}
 		}
-		if err := q.UpdateSelection(ctx, db.UpdateSelectionParams{Title: r.Title, MatchID: r.MatchID, BatchIds: r.BatchIds, Picks: raw.Of(picks), ID: r.ID, AcademyID: r.AcademyID}); err != nil {
+		if err := q.UpdateSelection(ctx, db.UpdateSelectionParams{
+			Title:     r.Title,
+			MatchID:   r.MatchID,
+			BatchIds:  r.BatchIds,
+			Picks:     raw.Of(picks),
+			ID:        r.ID,
+			AcademyID: r.AcademyID,
+		}); err != nil {
 			return err
 		}
 	}

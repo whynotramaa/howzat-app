@@ -80,7 +80,12 @@ func TestMinorWaitsForConsent(t *testing.T) {
 func TestGuardianApprovesByEmailedLink(t *testing.T) {
 	t.Parallel()
 	w := newWorld(t)
-	w.send("kid", "PATCH", "/me", obj{"name": "Kit Young", "birth_date": "2014-01-01", "guardian_name": "Gita Young", "guardian_email": "gita@example.com"}).want(200)
+	w.send("kid", "PATCH", "/me", obj{
+		"name":           "Kit Young",
+		"birth_date":     "2014-01-01",
+		"guardian_name":  "Gita Young",
+		"guardian_email": "gita@example.com",
+	}).want(200)
 	w.send("kid", "POST", "/me/consent", obj{}).want(200)
 	mail, err := w.Store.Q().NextEmails(t.Context(), emailsDue(w))
 	if err != nil || len(mail) != 1 || mail[0].Recipient != "gita@example.com" {

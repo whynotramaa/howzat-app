@@ -83,7 +83,14 @@ func rebuildHonours(ctx context.Context, q *db.Queries, person, sport string, of
 		}
 	}
 	for key, l := range top {
-		if err := q.InsertBest(ctx, db.InsertBestParams{PersonID: person, Sport: sport, Key: key, Value: l.values[key], MatchID: l.MatchID, AchievedAt: l.PlayedAt}); err != nil {
+		if err := q.InsertBest(ctx, db.InsertBestParams{
+			PersonID:   person,
+			Sport:      sport,
+			Key:        key,
+			Value:      l.values[key],
+			MatchID:    l.MatchID,
+			AchievedAt: l.PlayedAt,
+		}); err != nil {
 			return err
 		}
 	}

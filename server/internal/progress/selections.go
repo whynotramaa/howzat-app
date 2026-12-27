@@ -67,7 +67,13 @@ func (s *Service) suggest(c *web.Context) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	out, ok := lineup.Suggest(lineup.Request{Sport: engine.SportID(c.Academy.Sport), Formation: in.Formation, Players: players, Pins: in.Pins, Removed: in.Removed})
+	out, ok := lineup.Suggest(lineup.Request{
+		Sport:     engine.SportID(c.Academy.Sport),
+		Formation: in.Formation,
+		Players:   players,
+		Pins:      in.Pins,
+		Removed:   in.Removed,
+	})
 	if !ok {
 		return nil, web.Invalid("bad_formation", "Choose a formation with 10 outfield players, such as 4-3-3.")
 	}
@@ -223,7 +229,14 @@ func (s *Service) saveSelection(c *web.Context) (any, error) {
 		if err != nil {
 			return "", err
 		}
-		return old.ID, q.UpdateSelection(c, db.UpdateSelectionParams{Title: in.Title, MatchID: in.MatchID, BatchIds: raw.Of(in.Batches), Picks: raw.Of(in.Picks), ID: old.ID, AcademyID: c.Academy.ID})
+		return old.ID, q.UpdateSelection(c, db.UpdateSelectionParams{
+			Title:     in.Title,
+			MatchID:   in.MatchID,
+			BatchIds:  raw.Of(in.Batches),
+			Picks:     raw.Of(in.Picks),
+			ID:        old.ID,
+			AcademyID: c.Academy.ID,
+		})
 	})
 }
 
@@ -296,7 +309,14 @@ func (s *Service) publishSelection(c *web.Context) (any, error) {
 				}
 			}
 		}
-		return s.Notify.Send(c, q, notify.Message{Academy: c.Academy, People: to, Kind: notify.Announcement, Title: "Team announced: " + v.Title, Link: "/teams/" + v.ID, Dedupe: "team/" + v.ID})
+		return s.Notify.Send(c, q, notify.Message{
+			Academy: c.Academy,
+			People:  to,
+			Kind:    notify.Announcement,
+			Title:   "Team announced: " + v.Title,
+			Link:    "/teams/" + v.ID,
+			Dedupe:  "team/" + v.ID,
+		})
 	}); err != nil {
 		return nil, err
 	}

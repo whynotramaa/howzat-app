@@ -41,7 +41,14 @@ func NewBucket(get func(string) string, now func() time.Time) (*Bucket, error) {
 	if err != nil || endpoint.Host == "" {
 		return nil, fmt.Errorf("BACKUP_ENDPOINT must be a full address")
 	}
-	return &Bucket{base: endpoint.JoinPath(get("BACKUP_BUCKET")), access: get("BACKUP_ACCESS_KEY"), secret: get("BACKUP_SECRET_KEY"), region: regionOf(endpoint.Hostname()), http: &http.Client{Timeout: 10 * time.Minute}, now: now}, nil
+	return &Bucket{
+		base:   endpoint.JoinPath(get("BACKUP_BUCKET")),
+		access: get("BACKUP_ACCESS_KEY"),
+		secret: get("BACKUP_SECRET_KEY"),
+		region: regionOf(endpoint.Hostname()),
+		http:   &http.Client{Timeout: 10 * time.Minute},
+		now:    now,
+	}, nil
 }
 
 func regionOf(host string) string {

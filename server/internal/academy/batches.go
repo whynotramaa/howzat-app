@@ -81,7 +81,15 @@ func (s *Service) saveBatch(c *web.Context, id string) (any, error) {
 			}); err != nil {
 				return err
 			}
-		} else if n, err := q.UpdateBatch(c, db.UpdateBatchParams{Name: in.Name, MinAge: in.MinAge, MaxAge: in.MaxAge, GroundID: in.GroundID, Capacity: in.Capacity, ID: id, AcademyID: c.Academy.ID}); err != nil || n == 0 {
+		} else if n, err := q.UpdateBatch(c, db.UpdateBatchParams{
+			Name:      in.Name,
+			MinAge:    in.MinAge,
+			MaxAge:    in.MaxAge,
+			GroundID:  in.GroundID,
+			Capacity:  in.Capacity,
+			ID:        id,
+			AcademyID: c.Academy.ID,
+		}); err != nil || n == 0 {
 			return missing(err)
 		}
 		if err := q.ClearBatchCoaches(c, db.ClearBatchCoachesParams{AcademyID: c.Academy.ID, BatchID: id}); err != nil {
@@ -133,7 +141,11 @@ func (s *Service) archiveBatch(c *web.Context) (any, error) {
 		if err := q.EmptyBatch(c, db.EmptyBatchParams{LeftAt: at, AcademyID: academy, BatchID: batch}); err != nil {
 			return err
 		}
-		if err := q.EndBatchSeries(c, db.EndBatchSeriesParams{EndsOn: c.Now.UTC().AddDate(0, 0, -1).Format(store.Day), AcademyID: academy, BatchID: batch}); err != nil {
+		if err := q.EndBatchSeries(c, db.EndBatchSeriesParams{
+			EndsOn:    c.Now.UTC().AddDate(0, 0, -1).Format(store.Day),
+			AcademyID: academy,
+			BatchID:   batch,
+		}); err != nil {
 			return err
 		}
 		if err := q.DropBatchSessions(c, db.DropBatchSessionsParams{AcademyID: academy, BatchID: batch, StartsAt: at}); err != nil {
@@ -173,7 +185,15 @@ func (s *Service) addGround(c *web.Context) (any, error) {
 	if err := in.check(); err != nil {
 		return nil, err
 	}
-	g := db.InsertGroundParams{ID: uuid.NewV7().String(), AcademyID: c.Academy.ID, Name: in.Name, Location: in.Location, Slots: in.Slots, Opens: in.Opens, Closes: in.Closes}
+	g := db.InsertGroundParams{
+		ID:        uuid.NewV7().String(),
+		AcademyID: c.Academy.ID,
+		Name:      in.Name,
+		Location:  in.Location,
+		Slots:     in.Slots,
+		Opens:     in.Opens,
+		Closes:    in.Closes,
+	}
 	return g, s.Store.Tx(c, func(q *db.Queries) error { return q.InsertGround(c, g) })
 }
 
@@ -185,7 +205,15 @@ func (s *Service) updateGround(c *web.Context) (any, error) {
 	if err := in.check(); err != nil {
 		return nil, err
 	}
-	g := db.UpdateGroundParams{Name: in.Name, Location: in.Location, Slots: in.Slots, Opens: in.Opens, Closes: in.Closes, ID: c.Path("ground"), AcademyID: c.Academy.ID}
+	g := db.UpdateGroundParams{
+		Name:      in.Name,
+		Location:  in.Location,
+		Slots:     in.Slots,
+		Opens:     in.Opens,
+		Closes:    in.Closes,
+		ID:        c.Path("ground"),
+		AcademyID: c.Academy.ID,
+	}
 	return g, s.Store.Tx(c, func(q *db.Queries) error {
 		n, err := q.UpdateGround(c, g)
 		if err != nil || n == 0 {

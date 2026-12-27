@@ -197,7 +197,14 @@ func (s *Service) addStudent(c *web.Context) (any, error) {
 
 func InsertStudent(ctx context.Context, q *db.Queries, a db.Academy, in StudentInput, now time.Time) (string, error) {
 	id, at := uuid.NewV7().String(), store.Stamp(now)
-	if err := q.InsertPerson(ctx, db.InsertPersonParams{ID: id, Name: in.Name, BirthDate: in.BirthDate, GuardianName: in.GuardianName, GuardianEmail: in.GuardianEmail, CreatedAt: at}); err != nil {
+	if err := q.InsertPerson(ctx, db.InsertPersonParams{
+		ID:            id,
+		Name:          in.Name,
+		BirthDate:     in.BirthDate,
+		GuardianName:  in.GuardianName,
+		GuardianEmail: in.GuardianEmail,
+		CreatedAt:     at,
+	}); err != nil {
 		return "", err
 	}
 	if in.Attributes == nil {
@@ -231,7 +238,15 @@ func (s *Service) studentView(c *web.Context, id string) (StudentView, error) {
 	if err != nil {
 		return StudentView{}, err
 	}
-	out := StudentView{ID: p.ID, Name: p.Name, BirthDate: p.BirthDate, Minor: people.Minor(p.BirthDate, c.Now), Attributes: raw.JSON("{}"), Consent: "missing", Status: "left"}
+	out := StudentView{
+		ID:         p.ID,
+		Name:       p.Name,
+		BirthDate:  p.BirthDate,
+		Minor:      people.Minor(p.BirthDate, c.Now),
+		Attributes: raw.JSON("{}"),
+		Consent:    "missing",
+		Status:     "left",
+	}
 	if c.Roles.Head || id == c.Viewer.PersonID {
 		out.GuardianName, out.GuardianEmail = p.GuardianName, p.GuardianEmail
 	}
@@ -278,7 +293,13 @@ func (s *Service) updateStudent(c *web.Context) (any, error) {
 		if err := access.Student(c, q, id); err != nil {
 			return err
 		}
-		if err := q.UpdatePerson(c, db.UpdatePersonParams{Name: in.Name, BirthDate: in.BirthDate, GuardianName: in.GuardianName, GuardianEmail: in.GuardianEmail, ID: id}); err != nil {
+		if err := q.UpdatePerson(c, db.UpdatePersonParams{
+			Name:          in.Name,
+			BirthDate:     in.BirthDate,
+			GuardianName:  in.GuardianName,
+			GuardianEmail: in.GuardianEmail,
+			ID:            id,
+		}); err != nil {
 			return err
 		}
 		if in.Attributes == nil {
@@ -313,7 +334,13 @@ func (s *Service) setStatus(c *web.Context) (any, error) {
 	}
 	id := c.Path("person")
 	return nil, s.Store.Tx(c, func(q *db.Queries) error {
-		n, err := q.SetMembership(c, db.SetMembershipParams{Status: in.Status, Now: store.Stamp(c.Now), AcademyID: c.Academy.ID, PersonID: id, Role: string(web.Player)})
+		n, err := q.SetMembership(c, db.SetMembershipParams{
+			Status:    in.Status,
+			Now:       store.Stamp(c.Now),
+			AcademyID: c.Academy.ID,
+			PersonID:  id,
+			Role:      string(web.Player),
+		})
 		if err != nil || n == 0 {
 			return missing(err)
 		}
@@ -339,7 +366,14 @@ func (s *Service) claimCode(c *web.Context) (any, error) {
 		if err := q.ExpireClaimCodes(c, db.ExpireClaimCodesParams{ExpiresAt: store.Stamp(c.Now), PersonID: id}); err != nil {
 			return err
 		}
-		return q.InsertClaimCode(c, db.InsertClaimCodeParams{ID: uuid.NewV7().String(), AcademyID: c.Academy.ID, PersonID: id, CodeHash: secret.Hash(out.Code), ExpiresAt: out.ExpiresAt, CreatedAt: store.Stamp(c.Now)})
+		return q.InsertClaimCode(c, db.InsertClaimCodeParams{
+			ID:        uuid.NewV7().String(),
+			AcademyID: c.Academy.ID,
+			PersonID:  id,
+			CodeHash:  secret.Hash(out.Code),
+			ExpiresAt: out.ExpiresAt,
+			CreatedAt: store.Stamp(c.Now),
+		})
 	})
 }
 
@@ -362,13 +396,31 @@ func (s *Service) paperConsent(c *web.Context) (any, error) {
 		at, action := store.Stamp(c.Now), "consent.withdrawn"
 		if in.Granted {
 			action = "consent.granted"
-			if err := q.InsertConsent(c, db.InsertConsentParams{ID: uuid.NewV7().String(), PersonID: id, AcademyID: c.Academy.ID, Method: "paper", Status: "granted", GuardianName: strings.TrimSpace(in.Guardian), SignedOn: in.SignedOn, RecordedBy: c.Viewer.PersonID, CreatedAt: at, DecidedAt: at}); err != nil {
+			if err := q.InsertConsent(c, db.InsertConsentParams{
+				ID:           uuid.NewV7().String(),
+				PersonID:     id,
+				AcademyID:    c.Academy.ID,
+				Method:       "paper",
+				Status:       "granted",
+				GuardianName: strings.TrimSpace(in.Guardian),
+				SignedOn:     in.SignedOn,
+				RecordedBy:   c.Viewer.PersonID,
+				CreatedAt:    at,
+				DecidedAt:    at,
+			}); err != nil {
 				return err
 			}
 		} else if err := q.WithdrawConsents(c, db.WithdrawConsentsParams{DecidedAt: at, PersonID: id}); err != nil {
 			return err
 		}
-		return audit.Log(c, q, audit.Entry{Academy: c.Academy.ID, Actor: c.Viewer.PersonID, Action: action, Subject: id, Detail: map[string]any{"method": "paper"}, At: c.Now})
+		return audit.Log(c, q, audit.Entry{
+			Academy: c.Academy.ID,
+			Actor:   c.Viewer.PersonID,
+			Action:  action,
+			Subject: id,
+			Detail:  map[string]any{"method": "paper"},
+			At:      c.Now,
+		})
 	})
 	if err != nil {
 		return nil, err

@@ -110,7 +110,11 @@ func TestPlayersSeeOnlyThePublishedTeam(t *testing.T) {
 		t.Fatalf("got %+v", s)
 	}
 	pick := lineup.Pick{PersonID: c.asha, Role: "forward", Score: 88, Reason: "Forward. 3 goals."}
-	v := into[progress.Selection](c.send("coach", "POST", c.at("/selections"), obj{"title": "Saturday", "batches": []string{c.batchA}, "picks": []lineup.Pick{pick}}))
+	v := into[progress.Selection](c.send("coach", "POST", c.at("/selections"), obj{
+		"title":   "Saturday",
+		"batches": []string{c.batchA},
+		"picks":   []lineup.Pick{pick},
+	}))
 	if list := into[[]progress.Selection](c.send("asha", "GET", c.at("/selections"), nil)); len(list) != 0 {
 		t.Fatal("draft team was shown")
 	}
@@ -136,12 +140,19 @@ func TestReportIsFrozenWhenPublished(t *testing.T) {
 	note("late on the front foot", "footwork", false)
 	note("attitude was poor", "effort", true)
 
-	id := into[map[string][]string](c.send("coach", "POST", c.at("/reports"), obj{"batch_id": c.batchA, "from_day": "2026-12-01", "to_day": "2026-12-31"}))["ids"][0]
+	id := into[map[string][]string](c.send("coach", "POST", c.at("/reports"), obj{
+		"batch_id": c.batchA,
+		"from_day": "2026-12-01",
+		"to_day":   "2026-12-31",
+	}))["ids"][0]
 	path := c.at("/reports/" + id)
 	c.send("coachb", "GET", path, nil).want(403)
 	c.send("asha", "GET", "/me/reports/"+id, nil).want(404)
 	c.send("coach", "PUT", path, obj{"ratings": []obj{{"skill": "footwork", "score": 6}}}).wantCode(422, "bad_rating")
-	edit := obj{"ratings": []obj{{"skill": "footwork", "score": 3}, {"skill": "catching", "score": 5}}, "comment": "Good month. Keep working on moving forward to full balls."}
+	edit := obj{
+		"ratings": []obj{{"skill": "footwork", "score": 3}, {"skill": "catching", "score": 5}},
+		"comment": "Good month. Keep working on moving forward to full balls.",
+	}
 	r := into[progress.Report](c.send("coach", "PUT", path, edit))
 	if len(r.Content.Tags) != 1 || r.Content.Tags[0].Text != "needs work twice in December" || r.Content.Matches != 1 || *r.Content.Attendance.Percent != 100 {
 		t.Fatalf("got %+v", r.Content)

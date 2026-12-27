@@ -38,7 +38,14 @@ func TestArchivedStudentsAreListedApart(t *testing.T) {
 func TestArchivingABatchStopsItsSessionsAndFees(t *testing.T) {
 	t.Parallel()
 	c := newClub(t, "cricket")
-	c.send("head", "POST", c.at("/series"), obj{"batch_id": c.batchA, "title": "Nets", "weekdays": []int{1, 4}, "start_time": "17:00", "end_time": "18:00", "starts_on": "2026-12-01"}).want(200)
+	c.send("head", "POST", c.at("/series"), obj{
+		"batch_id":   c.batchA,
+		"title":      "Nets",
+		"weekdays":   []int{1, 4},
+		"start_time": "17:00",
+		"end_time":   "18:00",
+		"starts_on":  "2026-12-01",
+	}).want(200)
 	if due := c.charge("monthly", 28, obj{"batch_id": c.batchA, "starts_on": "2026-12-01"}); len(due) == 0 {
 		t.Fatal("no fee was raised")
 	}
@@ -130,7 +137,11 @@ func TestGoalsAndReportsStayWithTheirCoaches(t *testing.T) {
 	if left := into[[]progress.Goal](c.send("coach", "GET", path, nil)); len(left) != 0 {
 		t.Fatalf("got %+v", left)
 	}
-	id := into[map[string][]string](c.send("coach", "POST", c.at("/reports"), obj{"batch_id": c.batchA, "from_day": "2026-12-01", "to_day": "2026-12-31"}))["ids"][0]
+	id := into[map[string][]string](c.send("coach", "POST", c.at("/reports"), obj{
+		"batch_id": c.batchA,
+		"from_day": "2026-12-01",
+		"to_day":   "2026-12-31",
+	}))["ids"][0]
 	c.send("coach", "GET", c.at("/reports/"+id+"/pdf"), nil).want(200)
 	if mine, others := into[[]obj](c.send("coach", "GET", c.at("/reports"), nil)), into[[]obj](c.send("coachb", "GET", c.at("/reports"), nil)); len(mine) != 1 || len(others) != 0 {
 		t.Fatalf("coach sees %d, the other %d", len(mine), len(others))

@@ -56,7 +56,15 @@ func (s *Service) announce(c *web.Context) (any, error) {
 		if in.Batches == nil {
 			in.Batches = []string{}
 		}
-		if err := q.InsertAnnouncement(c, db.InsertAnnouncementParams{ID: id, AcademyID: c.Academy.ID, Title: in.Title, Body: in.Body, BatchIds: raw.Of(in.Batches), CreatedBy: c.Viewer.PersonID, CreatedAt: store.Stamp(c.Now)}); err != nil {
+		if err := q.InsertAnnouncement(c, db.InsertAnnouncementParams{
+			ID:        id,
+			AcademyID: c.Academy.ID,
+			Title:     in.Title,
+			Body:      in.Body,
+			BatchIds:  raw.Of(in.Batches),
+			CreatedBy: c.Viewer.PersonID,
+			CreatedAt: store.Stamp(c.Now),
+		}); err != nil {
 			return err
 		}
 		for _, person := range to {
@@ -64,7 +72,15 @@ func (s *Service) announce(c *web.Context) (any, error) {
 				return err
 			}
 		}
-		return s.Notify.Send(c, q, notify.Message{Academy: c.Academy, People: to, Kind: notify.Announcement, Title: in.Title, Body: c.Academy.Name, Link: "/announcements", Dedupe: "announcement/" + id})
+		return s.Notify.Send(c, q, notify.Message{
+			Academy: c.Academy,
+			People:  to,
+			Kind:    notify.Announcement,
+			Title:   in.Title,
+			Body:    c.Academy.Name,
+			Link:    "/announcements",
+			Dedupe:  "announcement/" + id,
+		})
 	})
 	if err != nil {
 		return nil, err

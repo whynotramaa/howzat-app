@@ -109,7 +109,13 @@ func TestSeriesSkipsHolidaysAndKeepsLocalTime(t *testing.T) {
 	t.Parallel()
 	c := newClub(t, "cricket")
 	c.send("head", "POST", c.at("/holidays"), obj{"day": "2026-12-25", "name": "Christmas"}).want(200)
-	c.send("head", "POST", c.at("/series"), obj{"batch_id": c.batchA, "weekdays": []int{5}, "start_time": "06:30", "end_time": "08:00", "starts_on": "2026-12-22"}).want(200)
+	c.send("head", "POST", c.at("/series"), obj{
+		"batch_id":   c.batchA,
+		"weekdays":   []int{5},
+		"start_time": "06:30",
+		"end_time":   "08:00",
+		"starts_on":  "2026-12-22",
+	}).want(200)
 	rng := "?from=2026-12-22T00:00:00Z&to=2027-02-10T00:00:00Z"
 	got := into[[]schedule.SessionView](c.send("coach", "GET", c.at("/sessions"+rng), nil))
 	if len(got) != 6 || got[0].StartsAt != "2027-01-01T01:00:00Z" {
@@ -128,7 +134,12 @@ func TestSeriesSkipsHolidaysAndKeepsLocalTime(t *testing.T) {
 
 func (c *club) session(batch string, start time.Time) string {
 	c.t.Helper()
-	return into[db.Session](c.send("head", "POST", c.at("/sessions"), obj{"batch_id": batch, "title": "Nets", "starts_at": start, "ends_at": start.Add(time.Hour)})).ID
+	return into[db.Session](c.send("head", "POST", c.at("/sessions"), obj{
+		"batch_id":  batch,
+		"title":     "Nets",
+		"starts_at": start,
+		"ends_at":   start.Add(time.Hour),
+	})).ID
 }
 
 func TestAttendanceWindow(t *testing.T) {
@@ -192,7 +203,13 @@ func TestMergeKeepsHistoryAndCanBeUndone(t *testing.T) {
 	c := newClub(t, "cricket")
 	solo := c.join("solo", "Sam Solo", "1999-01-01")
 	code := into[db.Academy](c.send("head", "GET", c.at(""), nil)).JoinCode
-	other := into[db.Academy](c.send("outsider", "POST", "/academies", obj{"name": "Lions", "city": "Pune", "sport": "cricket", "timezone": "Asia/Kolkata", "currency": "INR"}))
+	other := into[db.Academy](c.send("outsider", "POST", "/academies", obj{
+		"name":     "Lions",
+		"city":     "Pune",
+		"sport":    "cricket",
+		"timezone": "Asia/Kolkata",
+		"currency": "INR",
+	}))
 	_ = code
 	c.send("solo", "POST", "/join", obj{"code": other.JoinCode}).want(200)
 	req := into[[]db.ListJoinRequestsRow](c.send("outsider", "GET", "/academies/"+other.ID+"/join-requests", nil))[0]

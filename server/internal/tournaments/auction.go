@@ -104,7 +104,15 @@ func (s *Service) addAuction(c *web.Context) (any, error) {
 		if err := s.noAuction(c, q, t.ID); err != nil {
 			return err
 		}
-		return q.InsertAuction(c, db.InsertAuctionParams{ID: id, TournamentID: t.ID, AcademyID: t.AcademyID, Settings: raw.Of(in.Settings), Auctioneer: c.Viewer.PersonID, ScreenToken: secret.Token(), CreatedAt: store.Stamp(c.Now)})
+		return q.InsertAuction(c, db.InsertAuctionParams{
+			ID:           id,
+			TournamentID: t.ID,
+			AcademyID:    t.AcademyID,
+			Settings:     raw.Of(in.Settings),
+			Auctioneer:   c.Viewer.PersonID,
+			ScreenToken:  secret.Token(),
+			CreatedAt:    store.Stamp(c.Now),
+		})
 	}); err != nil {
 		return nil, err
 	}
@@ -246,7 +254,16 @@ func (a *sale) add(c *web.Context, q *db.Queries, e bidding.Event) error {
 	if err := a.game.Append(e); err != nil {
 		return err
 	}
-	if err := q.InsertAuctionEvent(c, db.InsertAuctionEventParams{ID: e.ID, AuctionID: a.row.ID, AcademyID: a.row.AcademyID, Seq: e.Seq, Type: e.Type, Payload: raw.JSON(e.Payload), RecordedBy: c.Viewer.PersonID, OccurredAt: store.Stamp(c.Now)}); err != nil {
+	if err := q.InsertAuctionEvent(c, db.InsertAuctionEventParams{
+		ID:         e.ID,
+		AuctionID:  a.row.ID,
+		AcademyID:  a.row.AcademyID,
+		Seq:        e.Seq,
+		Type:       e.Type,
+		Payload:    raw.JSON(e.Payload),
+		RecordedBy: c.Viewer.PersonID,
+		OccurredAt: store.Stamp(c.Now),
+	}); err != nil {
 		return err
 	}
 	state := a.game.State()
@@ -261,7 +278,14 @@ func (s *Service) takeAuction(c *web.Context) (any, error) {
 		if err := q.SetAuctioneer(c, db.SetAuctioneerParams{Auctioneer: c.Viewer.PersonID, ID: a.row.ID, AcademyID: a.row.AcademyID}); err != nil {
 			return err
 		}
-		return audit.Log(c, q, audit.Entry{Academy: a.row.AcademyID, Actor: c.Viewer.PersonID, Action: "auction.control", Subject: a.row.ID, Detail: map[string]any{"from": a.row.Auctioneer}, At: c.Now})
+		return audit.Log(c, q, audit.Entry{
+			Academy: a.row.AcademyID,
+			Actor:   c.Viewer.PersonID,
+			Action:  "auction.control",
+			Subject: a.row.ID,
+			Detail:  map[string]any{"from": a.row.Auctioneer},
+			At:      c.Now,
+		})
 	})
 }
 
@@ -287,7 +311,12 @@ func (s *Service) auctionEvent(c *web.Context) (any, error) {
 		if state.Status == a.row.Status {
 			return nil
 		}
-		if err := q.SetAuctionStatus(c, db.SetAuctionStatusParams{Status: state.Status, Lots: raw.Of(a.lots), ID: a.row.ID, AcademyID: a.row.AcademyID}); err != nil || state.Status != bidding.Finished {
+		if err := q.SetAuctionStatus(c, db.SetAuctionStatusParams{
+			Status:    state.Status,
+			Lots:      raw.Of(a.lots),
+			ID:        a.row.ID,
+			AcademyID: a.row.AcademyID,
+		}); err != nil || state.Status != bidding.Finished {
 			return err
 		}
 		return s.deliverSquads(c, q, a, state)
@@ -323,7 +352,14 @@ func (s *Service) deliverSquads(c *web.Context, q *db.Queries, a *sale, state bi
 			}
 		}
 	}
-	if err := audit.Log(c, q, audit.Entry{Academy: a.row.AcademyID, Actor: c.Viewer.PersonID, Action: "auction.finished", Subject: a.row.ID, Detail: map[string]any{"sold": n}, At: c.Now}); err != nil {
+	if err := audit.Log(c, q, audit.Entry{
+		Academy: a.row.AcademyID,
+		Actor:   c.Viewer.PersonID,
+		Action:  "auction.finished",
+		Subject: a.row.ID,
+		Detail:  map[string]any{"sold": n},
+		At:      c.Now,
+	}); err != nil {
 		return err
 	}
 	return s.Jobs.Add(c, q, changedJob, a.t.ID, map[string]string{"tournament": a.t.ID}, c.Now)
@@ -346,7 +382,17 @@ func (s *Service) viewAuction(ctx context.Context, q *db.Queries, row db.Auction
 	if err != nil {
 		return AuctionView{}, err
 	}
-	out := AuctionView{ID: row.ID, TournamentID: a.t.ID, Tournament: a.t.Name, Settings: a.set, Status: row.Status, Auctioneer: row.Auctioneer, Teams: []Team{}, Players: []AuctionPlayer{}, State: a.game.State()}
+	out := AuctionView{
+		ID:           row.ID,
+		TournamentID: a.t.ID,
+		Tournament:   a.t.Name,
+		Settings:     a.set,
+		Status:       row.Status,
+		Auctioneer:   row.Auctioneer,
+		Teams:        []Team{},
+		Players:      []AuctionPlayer{},
+		State:        a.game.State(),
+	}
 	out.State.Status = row.Status
 	if viewer != nil {
 		out.Manage = viewer.Roles.RunsTournaments

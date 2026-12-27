@@ -90,7 +90,14 @@ func (s *Service) tellSquads(c *web.Context, q *db.Queries, t db.Tournament, mem
 			to = append(to, *m.PersonID)
 		}
 	}
-	return s.Notify.Send(c, q, notify.Message{Academy: c.Academy, People: to, Kind: notify.Change, Title: "Fixtures are out: " + t.Name, Link: "/tournaments/" + t.ID, Dedupe: "fixtures/" + t.ID + "/" + store.Stamp(c.Now)})
+	return s.Notify.Send(c, q, notify.Message{
+		Academy: c.Academy,
+		People:  to,
+		Kind:    notify.Change,
+		Title:   "Fixtures are out: " + t.Name,
+		Link:    "/tournaments/" + t.ID,
+		Dedupe:  "fixtures/" + t.ID + "/" + store.Stamp(c.Now),
+	})
 }
 
 func checkSquads(t db.Tournament, set Settings, teams []db.TournamentTeam, members []db.ListSquadMembersRow) error {
@@ -136,7 +143,19 @@ func (s *Service) plan(c *web.Context, q *db.Queries, t db.Tournament, set Setti
 	rows := make([]db.InsertFixtureParams, len(drawn))
 	var games []league.Game
 	for i, f := range drawn {
-		rows[i] = db.InsertFixtureParams{ID: uuid.NewV7().String(), TournamentID: t.ID, AcademyID: t.AcademyID, Stage: f.Stage, GroupNo: f.Group, Round: f.Round, Position: f.Position, Home: f.Home, Away: f.Away, HomeFrom: f.HomeFrom, AwayFrom: f.AwayFrom}
+		rows[i] = db.InsertFixtureParams{
+			ID:           uuid.NewV7().String(),
+			TournamentID: t.ID,
+			AcademyID:    t.AcademyID,
+			Stage:        f.Stage,
+			GroupNo:      f.Group,
+			Round:        f.Round,
+			Position:     f.Position,
+			Home:         f.Home,
+			Away:         f.Away,
+			HomeFrom:     f.HomeFrom,
+			AwayFrom:     f.AwayFrom,
+		}
 		if f.Bye {
 			rows[i].Outcome, rows[i].Winner = bye, f.Home
 			continue
@@ -188,7 +207,13 @@ func (s *Service) calendar(c *web.Context, q *db.Queries, t db.Tournament, set S
 	if err != nil {
 		return nil, err
 	}
-	cal := &league.Calendar{First: first, Last: last, Length: time.Duration(set.MatchMinutes) * time.Minute, Rest: time.Duration(set.RestMinutes) * time.Minute, People: map[string][]string{}}
+	cal := &league.Calendar{
+		First:  first,
+		Last:   last,
+		Length: time.Duration(set.MatchMinutes) * time.Minute,
+		Rest:   time.Duration(set.RestMinutes) * time.Minute,
+		People: map[string][]string{},
+	}
 	grounds, err := q.ListGrounds(c, t.AcademyID)
 	if err != nil {
 		return nil, err
@@ -277,7 +302,14 @@ func dropMatch(ctx context.Context, q *db.Queries, id string) error {
 	if id == "" {
 		return nil
 	}
-	for _, drop := range []func(context.Context, string) error{q.DeleteMatchAvailability, q.DropMatchLocks, q.DropMatchSnapshot, q.ClearMatchPlayers, q.ClearMatchTeams, q.DropMatch} {
+	for _, drop := range []func(context.Context, string) error{
+		q.DeleteMatchAvailability,
+		q.DropMatchLocks,
+		q.DropMatchSnapshot,
+		q.ClearMatchPlayers,
+		q.ClearMatchTeams,
+		q.DropMatch,
+	} {
 		if err := drop(ctx, id); err != nil {
 			return err
 		}
@@ -334,7 +366,12 @@ func (s *Service) moveFixture(c *web.Context) (any, error) {
 		if err != nil {
 			return err
 		}
-		booked, err := place(cal, fixtures, i, league.Booking{ID: fixtures[i].ID, Ground: in.GroundID, From: from.In(cal.First.Location()), Teams: sides(fixtures[i])})
+		booked, err := place(cal, fixtures, i, league.Booking{
+			ID:     fixtures[i].ID,
+			Ground: in.GroundID,
+			From:   from.In(cal.First.Location()),
+			Teams:  sides(fixtures[i]),
+		})
 		if err != nil {
 			return err
 		}
@@ -370,10 +407,22 @@ func place(cal *league.Calendar, fixtures []db.ListFixturesRow, i int, want leag
 
 func (s *Service) moveTo(c *web.Context, q *db.Queries, t db.Tournament, f db.ListFixturesRow, b league.Booking) error {
 	starts := store.Stamp(b.From)
-	if err := q.MoveFixture(c, db.MoveFixtureParams{GroundID: b.Ground, Slot: b.Slot, StartsAt: starts, EndsAt: store.Stamp(b.To), ID: f.ID, TournamentID: t.ID}); err != nil {
+	if err := q.MoveFixture(c, db.MoveFixtureParams{
+		GroundID:     b.Ground,
+		Slot:         b.Slot,
+		StartsAt:     starts,
+		EndsAt:       store.Stamp(b.To),
+		ID:           f.ID,
+		TournamentID: t.ID,
+	}); err != nil {
 		return err
 	}
-	if err := s.record(c, q, t, "fixture.moved", map[string]any{"fixture": f.ID, "from": f.StartsAt, "to": starts, "ground": b.Ground}); err != nil || f.MatchID == "" {
+	if err := s.record(c, q, t, "fixture.moved", map[string]any{
+		"fixture": f.ID,
+		"from":    f.StartsAt,
+		"to":      starts,
+		"ground":  b.Ground,
+	}); err != nil || f.MatchID == "" {
 		return err
 	}
 	if err := q.MoveMatch(c, db.MoveMatchParams{StartsAt: starts, GroundID: b.Ground, ID: f.MatchID}); err != nil {
@@ -387,11 +436,27 @@ func (s *Service) moveTo(c *web.Context, q *db.Queries, t db.Tournament, f db.Li
 	if err != nil {
 		return err
 	}
-	return s.Notify.Send(c, q, notify.Message{Academy: c.Academy, People: to, Kind: notify.Change, Title: m.Title + " has moved", Body: schedule.When(starts, c.Academy.Timezone), Link: "/matches/" + m.ID, Dedupe: "moved/" + m.ID + "/" + store.Stamp(c.Now)})
+	return s.Notify.Send(c, q, notify.Message{
+		Academy: c.Academy,
+		People:  to,
+		Kind:    notify.Change,
+		Title:   m.Title + " has moved",
+		Body:    schedule.When(starts, c.Academy.Timezone),
+		Link:    "/matches/" + m.ID,
+		Dedupe:  "moved/" + m.ID + "/" + store.Stamp(c.Now),
+	})
 }
 
 func (s *Service) makeMatch(ctx context.Context, q *db.Queries, t db.Tournament, set Settings, f db.ListFixturesRow, teams []db.TournamentTeam, members []db.ListSquadMembersRow) (string, error) {
-	in := matches.Input{AcademyID: t.AcademyID, GroundID: f.GroundID, Kind: matches.Tournament, Sport: t.Sport, Rules: set.Rules, Knockout: f.Stage == league.Knockout, StartsAt: f.StartsAt}
+	in := matches.Input{
+		AcademyID: t.AcademyID,
+		GroundID:  f.GroundID,
+		Kind:      matches.Tournament,
+		Sport:     t.Sport,
+		Rules:     set.Rules,
+		Knockout:  f.Stage == league.Knockout,
+		StartsAt:  f.StartsAt,
+	}
 	starters, err := engine.Starters(engine.Config{Sport: engine.SportID(t.Sport), Rules: json.RawMessage(set.Rules)})
 	if err != nil {
 		return "", err

@@ -97,7 +97,12 @@ func (g *garden) open() error {
 	}
 	for range 3 {
 		id := uuid.NewV7().String()
-		if err := g.q.InsertPerson(g, db.InsertPersonParams{ID: id, Name: g.names.name(), BirthDate: g.birth(28 + g.rng.IntN(15)), CreatedAt: g.academy.CreatedAt}); err != nil {
+		if err := g.q.InsertPerson(g, db.InsertPersonParams{
+			ID:        id,
+			Name:      g.names.name(),
+			BirthDate: g.birth(28 + g.rng.IntN(15)),
+			CreatedAt: g.academy.CreatedAt,
+		}); err != nil {
 			return err
 		}
 		if err := academy.AddMember(g, g.q, g.academy.ID, id, web.Coach, g.academy.CreatedAt); err != nil {
@@ -107,7 +112,17 @@ func (g *garden) open() error {
 	}
 	for i, group := range groups {
 		b := batch{group: group, id: uuid.NewV7().String(), coach: g.coaches[i%len(g.coaches)]}
-		row := db.InsertBatchParams{ID: b.id, AcademyID: g.academy.ID, Name: b.name, Sport: g.academy.Sport, MinAge: b.from, MaxAge: b.to, GroundID: g.nets, Capacity: 20, CreatedAt: g.academy.CreatedAt}
+		row := db.InsertBatchParams{
+			ID:        b.id,
+			AcademyID: g.academy.ID,
+			Name:      b.name,
+			Sport:     g.academy.Sport,
+			MinAge:    b.from,
+			MaxAge:    b.to,
+			GroundID:  g.nets,
+			Capacity:  20,
+			CreatedAt: g.academy.CreatedAt,
+		}
 		if err := g.q.InsertBatch(g, row); err != nil {
 			return err
 		}

@@ -208,22 +208,28 @@ func TestRejections(t *testing.T) {
 		body  string
 		code  string
 	}{
-		"bowled on a free hit":     {tie, 4, "cricket.ball", ball(`,"wicket":{"kind":"bowled","batter":"a2"}`), "bad_wicket"},
-		"caught on a no-ball":      {tie, 3, "cricket.ball", ball(`,"no_ball":true,"wicket":{"kind":"caught","batter":"a2"}`), "bad_wicket"},
-		"bowled on a wide":         {tie, 3, "cricket.ball", ball(`,"wide":true,"wicket":{"kind":"bowled","batter":"a2"}`), "bad_wicket"},
-		"same bowler twice":        {tie, 12, "cricket.bowler_change", `{"bowler":"b1"}`, "consecutive_overs"},
-		"ball without a bowler":    {tie, 12, "cricket.ball", `{"striker":"a3","non_striker":"a1","bowler":"b1","bat_runs":0}`, "need_bowler"},
-		"wrong striker":            {tie, 2, "cricket.ball", ball(``), "wrong_batter"},
-		"declaration not allowed":  {tie, 3, "cricket.innings_end", `{"reason":"declared"}`, "no_declaration"},
-		"unknown field":            {tie, 2, "cricket.ball", `{"speed":1}`, "bad_payload"},
-		"sent off player returns":  {"football_shootout", 7, "football.substitution", `{"team":"B","off":"u1","on":"u2"}`, "sent_off"},
-		"player off comes back":    {"football_shootout", 8, "football.substitution", `{"team":"A","off":"r4","on":"r3"}`, "no_reentry"},
-		"foul-out needs a sub":     {"basketball_overtime", 7, "basketball.shot", `{"team":"B","player":"l1","points":2,"made":true}`, "must_replace"},
-		"assist on a missed shot":  {"basketball_overtime", 12, "basketball.assist", `{"team":"A","player":"h2","shot":"e12"}`, "bad_assist"},
-		"libero block":             {"volleyball_deciding", 7, "volleyball.rally", `{"winner":"A","how":"block","player":"sl"}`, "libero_block"},
-		"libero in the front row":  {"volleyball_deciding", 6, "volleyball.libero_swap", `{"team":"A","libero":"sl","player":"s3"}`, "bad_swap"},
-		"undo something older":     {tie, 5, Void, `{"target":"e3"}`, "bad_undo"},
-		"correction breaks a ball": {tie, 5, Amend, `{"target":"e3","type":"cricket.ball","payload":{"striker":"a1","non_striker":"a2","bowler":"b1","bat_runs":2}}`, "breaks_later_event"},
+		"bowled on a free hit":    {tie, 4, "cricket.ball", ball(`,"wicket":{"kind":"bowled","batter":"a2"}`), "bad_wicket"},
+		"caught on a no-ball":     {tie, 3, "cricket.ball", ball(`,"no_ball":true,"wicket":{"kind":"caught","batter":"a2"}`), "bad_wicket"},
+		"bowled on a wide":        {tie, 3, "cricket.ball", ball(`,"wide":true,"wicket":{"kind":"bowled","batter":"a2"}`), "bad_wicket"},
+		"same bowler twice":       {tie, 12, "cricket.bowler_change", `{"bowler":"b1"}`, "consecutive_overs"},
+		"ball without a bowler":   {tie, 12, "cricket.ball", `{"striker":"a3","non_striker":"a1","bowler":"b1","bat_runs":0}`, "need_bowler"},
+		"wrong striker":           {tie, 2, "cricket.ball", ball(``), "wrong_batter"},
+		"declaration not allowed": {tie, 3, "cricket.innings_end", `{"reason":"declared"}`, "no_declaration"},
+		"unknown field":           {tie, 2, "cricket.ball", `{"speed":1}`, "bad_payload"},
+		"sent off player returns": {"football_shootout", 7, "football.substitution", `{"team":"B","off":"u1","on":"u2"}`, "sent_off"},
+		"player off comes back":   {"football_shootout", 8, "football.substitution", `{"team":"A","off":"r4","on":"r3"}`, "no_reentry"},
+		"foul-out needs a sub":    {"basketball_overtime", 7, "basketball.shot", `{"team":"B","player":"l1","points":2,"made":true}`, "must_replace"},
+		"assist on a missed shot": {"basketball_overtime", 12, "basketball.assist", `{"team":"A","player":"h2","shot":"e12"}`, "bad_assist"},
+		"libero block":            {"volleyball_deciding", 7, "volleyball.rally", `{"winner":"A","how":"block","player":"sl"}`, "libero_block"},
+		"libero in the front row": {"volleyball_deciding", 6, "volleyball.libero_swap", `{"team":"A","libero":"sl","player":"s3"}`, "bad_swap"},
+		"undo something older":    {tie, 5, Void, `{"target":"e3"}`, "bad_undo"},
+		"correction breaks a ball": {
+			tie,
+			5,
+			Amend,
+			`{"target":"e3","type":"cricket.ball","payload":{"striker":"a1","non_striker":"a2","bowler":"b1","bat_runs":2}}`,
+			"breaks_later_event",
+		},
 		"ball before the innings":  {tie, 1, "cricket.ball", ball(``), "no_innings"},
 		"second toss":              {tie, 1, "cricket.toss", `{"winner":"A","decision":"bat"}`, "toss_done"},
 		"toss without a choice":    {tie, 0, "cricket.toss", `{"winner":"A"}`, "bad_toss"},
@@ -315,7 +321,13 @@ func TestRejections(t *testing.T) {
 			g.Events = g.Events[:c.after]
 			m := play(t, g)
 			before := snapshotJSON(t, m)
-			err := m.Append(Event{ID: "new", Seq: m.Seq() + 1, Type: c.kind, Payload: json.RawMessage(c.body), OccurredAt: time.Date(2026, 1, 10, 12, 0, 0, 0, time.UTC)})
+			err := m.Append(Event{
+				ID:         "new",
+				Seq:        m.Seq() + 1,
+				Type:       c.kind,
+				Payload:    json.RawMessage(c.body),
+				OccurredAt: time.Date(2026, 1, 10, 12, 0, 0, 0, time.UTC),
+			})
 			if err == nil || ErrorCode(err) != c.code {
 				t.Fatalf("got %v (%s), want %s", err, ErrorCode(err), c.code)
 			}
@@ -328,7 +340,12 @@ func TestRejections(t *testing.T) {
 
 func TestBadSetupsAreRefused(t *testing.T) {
 	lineups := func(sport SportID, change func(l *Lineups)) Setup {
-		g := load(t, map[SportID]string{Cricket: "cricket_tie", Football: "football_red_card", Basketball: "basketball_timeout", Volleyball: "volleyball_changes"}[sport])
+		g := load(t, map[SportID]string{
+			Cricket:    "cricket_tie",
+			Football:   "football_red_card",
+			Basketball: "basketball_timeout",
+			Volleyball: "volleyball_changes",
+		}[sport])
 		change(&g.Setup.Lineups)
 		return g.Setup
 	}

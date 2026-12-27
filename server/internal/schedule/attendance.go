@@ -122,7 +122,14 @@ func (s *Service) saveRegister(c *web.Context) (any, error) {
 			if n, err := q.PersonInAcademy(c, db.PersonInAcademyParams{AcademyID: c.Academy.ID, PersonID: person}); err != nil || n == 0 {
 				return web.Invalid("not_a_student", "Someone on this list isn't in the academy.")
 			}
-			if err := q.PutAttendance(c, db.PutAttendanceParams{SessionID: session.ID, PersonID: person, AcademyID: c.Academy.ID, Status: status, RecordedBy: c.Viewer.PersonID, RecordedAt: now}); err != nil {
+			if err := q.PutAttendance(c, db.PutAttendanceParams{
+				SessionID:  session.ID,
+				PersonID:   person,
+				AcademyID:  c.Academy.ID,
+				Status:     status,
+				RecordedBy: c.Viewer.PersonID,
+				RecordedAt: now,
+			}); err != nil {
 				return err
 			}
 		}
@@ -169,7 +176,13 @@ func (s *Service) answer(c *web.Context) (any, error) {
 		if session.EndsAt <= store.Stamp(c.Now) {
 			return web.Conflict("too_late", "This session is over.")
 		}
-		return q.PutAvailability(c, db.PutAvailabilityParams{SubjectID: session.ID, PersonID: c.Viewer.PersonID, AcademyID: c.Academy.ID, Answer: in.Answer, UpdatedAt: store.Stamp(c.Now)})
+		return q.PutAvailability(c, db.PutAvailabilityParams{
+			SubjectID: session.ID,
+			PersonID:  c.Viewer.PersonID,
+			AcademyID: c.Academy.ID,
+			Answer:    in.Answer,
+			UpdatedAt: store.Stamp(c.Now),
+		})
 	})
 }
 
@@ -190,7 +203,12 @@ func (s *Service) attendanceOf(c *web.Context, person, academy string) (Attendan
 		month = time.Date(c.Now.Year(), c.Now.Month(), 1, 0, 0, 0, 0, time.UTC)
 	}
 	out := AttendanceView{}
-	out.Days, err = s.Store.Q().AttendanceOf(c, db.AttendanceOfParams{PersonID: person, AcademyID: academy, Since: store.Stamp(month), Until: store.Stamp(month.AddDate(0, 1, 0))})
+	out.Days, err = s.Store.Q().AttendanceOf(c, db.AttendanceOfParams{
+		PersonID:  person,
+		AcademyID: academy,
+		Since:     store.Stamp(month),
+		Until:     store.Stamp(month.AddDate(0, 1, 0)),
+	})
 	for _, d := range out.Days {
 		out.Total++
 		if d.Status != "absent" {

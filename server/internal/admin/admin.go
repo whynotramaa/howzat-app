@@ -168,7 +168,14 @@ func (s *Service) setSuspended(c *web.Context, at, reason, action string) (any, 
 		if n == 0 {
 			return web.NotFound()
 		}
-		return audit.Log(c, q, audit.Entry{Academy: c.Path("id"), Actor: s.actor(c), Action: action, Subject: c.Path("id"), Detail: map[string]any{"reason": reason}, At: c.Now})
+		return audit.Log(c, q, audit.Entry{
+			Academy: c.Path("id"),
+			Actor:   s.actor(c),
+			Action:  action,
+			Subject: c.Path("id"),
+			Detail:  map[string]any{"reason": reason},
+			At:      c.Now,
+		})
 	})
 }
 
@@ -208,7 +215,15 @@ func (s *Service) report(c *web.Context) (any, error) {
 		return nil, web.Invalid("name_required", "Enter your name first.")
 	}
 	return nil, s.Store.Tx(c, func(q *db.Queries) error {
-		return q.InsertProblem(c, db.InsertProblemParams{ID: uuid.NewV7().String(), PersonID: c.Viewer.PersonID, Message: in.Message, AppVersion: in.AppVersion, Device: in.Device, SyncState: in.SyncState, CreatedAt: store.Stamp(c.Now)})
+		return q.InsertProblem(c, db.InsertProblemParams{
+			ID:         uuid.NewV7().String(),
+			PersonID:   c.Viewer.PersonID,
+			Message:    in.Message,
+			AppVersion: in.AppVersion,
+			Device:     in.Device,
+			SyncState:  in.SyncState,
+			CreatedAt:  store.Stamp(c.Now),
+		})
 	})
 }
 
@@ -240,7 +255,14 @@ func (s *Service) viewAs(c *web.Context) (any, error) {
 			return err
 		}
 		out.Name = person.Name
-		if err := q.InsertSupportView(c, db.InsertSupportViewParams{ID: out.ID, AdminUser: c.Viewer.UserID, PersonID: person.ID, Reason: reason, CreatedAt: store.Stamp(c.Now), ExpiresAt: out.ExpiresAt}); err != nil {
+		if err := q.InsertSupportView(c, db.InsertSupportViewParams{
+			ID:        out.ID,
+			AdminUser: c.Viewer.UserID,
+			PersonID:  person.ID,
+			Reason:    reason,
+			CreatedAt: store.Stamp(c.Now),
+			ExpiresAt: out.ExpiresAt,
+		}); err != nil {
 			return err
 		}
 		academies, err := q.AcademiesOf(c, person.ID)
@@ -248,7 +270,14 @@ func (s *Service) viewAs(c *web.Context) (any, error) {
 			return err
 		}
 		for _, a := range append(academies, "") {
-			if err := audit.Log(c, q, audit.Entry{Academy: a, Actor: s.actor(c), Action: "admin.viewed_as", Subject: person.ID, Detail: map[string]any{"reason": reason, "until": out.ExpiresAt}, At: c.Now}); err != nil {
+			if err := audit.Log(c, q, audit.Entry{
+				Academy: a,
+				Actor:   s.actor(c),
+				Action:  "admin.viewed_as",
+				Subject: person.ID,
+				Detail:  map[string]any{"reason": reason, "until": out.ExpiresAt},
+				At:      c.Now,
+			}); err != nil {
 				return err
 			}
 		}

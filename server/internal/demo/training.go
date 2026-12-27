@@ -36,11 +36,24 @@ func (g *garden) sessions(b batch) []time.Time {
 
 func (g *garden) train() error {
 	plan := uuid.NewV7().String()
-	if err := g.q.InsertPlan(g, db.InsertPlanParams{ID: plan, AcademyID: g.academy.ID, Title: "Match week", CreatedBy: g.coaches[0], CreatedAt: g.academy.CreatedAt}); err != nil {
+	if err := g.q.InsertPlan(g, db.InsertPlanParams{
+		ID:        plan,
+		AcademyID: g.academy.ID,
+		Title:     "Match week",
+		CreatedBy: g.coaches[0],
+		CreatedAt: g.academy.CreatedAt,
+	}); err != nil {
 		return err
 	}
 	for i, d := range g.story.drills {
-		if err := g.q.InsertDrill(g, db.InsertDrillParams{PlanID: plan, Position: i, AcademyID: g.academy.ID, Title: d.title, Minutes: d.minutes, Skill: d.skill}); err != nil {
+		if err := g.q.InsertDrill(g, db.InsertDrillParams{
+			PlanID:    plan,
+			Position:  i,
+			AcademyID: g.academy.ID,
+			Title:     d.title,
+			Minutes:   d.minutes,
+			Skill:     d.skill,
+		}); err != nil {
 			return err
 		}
 	}
@@ -62,7 +75,16 @@ func (g *garden) train() error {
 
 func (g *garden) register(b batch, day time.Time, plan string, left int) error {
 	id, from, to := uuid.NewV7().String(), g.clock(day, b.start), g.clock(day, b.end)
-	if err := g.q.InsertSession(g, db.InsertSessionParams{ID: id, AcademyID: g.academy.ID, BatchID: b.id, GroundID: g.nets, PlanID: plan, Title: "Training", StartsAt: store.Stamp(from), EndsAt: store.Stamp(to)}); err != nil {
+	if err := g.q.InsertSession(g, db.InsertSessionParams{
+		ID:        id,
+		AcademyID: g.academy.ID,
+		BatchID:   b.id,
+		GroundID:  g.nets,
+		PlanID:    plan,
+		Title:     "Training",
+		StartsAt:  store.Stamp(from),
+		EndsAt:    store.Stamp(to),
+	}); err != nil {
 		return err
 	}
 	saved := store.Stamp(from.Add(10 * time.Minute))
@@ -74,7 +96,14 @@ func (g *garden) register(b batch, day time.Time, plan string, left int) error {
 		case luck < 0.14:
 			status = "late"
 		}
-		if err := g.q.PutAttendance(g, db.PutAttendanceParams{SessionID: id, PersonID: p.id, AcademyID: g.academy.ID, Status: status, RecordedBy: b.coach, RecordedAt: saved}); err != nil {
+		if err := g.q.PutAttendance(g, db.PutAttendanceParams{
+			SessionID:  id,
+			PersonID:   p.id,
+			AcademyID:  g.academy.ID,
+			Status:     status,
+			RecordedBy: b.coach,
+			RecordedAt: saved,
+		}); err != nil {
 			return err
 		}
 	}
@@ -95,7 +124,14 @@ func (g *garden) speak() error {
 				return err
 			}
 			done := store.Stamp(g.clock(day, b.end).Add(time.Hour))
-			if err := g.q.ConfirmNote(g, db.ConfirmNoteParams{Transcript: text, Skill: tag.Skill, Direction: tag.Direction, ConfirmedAt: done, ID: id, AcademyID: g.academy.ID}); err != nil {
+			if err := g.q.ConfirmNote(g, db.ConfirmNoteParams{
+				Transcript:  text,
+				Skill:       tag.Skill,
+				Direction:   tag.Direction,
+				ConfirmedAt: done,
+				ID:          id,
+				AcademyID:   g.academy.ID,
+			}); err != nil {
 				return err
 			}
 			if g.rng.Float64() < 0.6 {
@@ -120,7 +156,15 @@ func (g *garden) note(matcher *tags.Matcher, b batch, coach, person, text string
 	if found.Chosen != nil {
 		tag = *found.Chosen
 	}
-	if _, err := g.q.InsertNote(g, db.InsertNoteParams{ID: id, AcademyID: g.academy.ID, CoachID: coach, BatchID: b.id, Sport: g.academy.Sport, DurationMs: 4000 + g.rng.IntN(5000), RecordedAt: store.Stamp(at)}); err != nil {
+	if _, err := g.q.InsertNote(g, db.InsertNoteParams{
+		ID:         id,
+		AcademyID:  g.academy.ID,
+		CoachID:    coach,
+		BatchID:    b.id,
+		Sport:      g.academy.Sport,
+		DurationMs: 4000 + g.rng.IntN(5000),
+		RecordedAt: store.Stamp(at),
+	}); err != nil {
 		return id, tag, err
 	}
 	if err := g.q.AddNoteRecipient(g, db.AddNoteRecipientParams{NoteID: id, PersonID: person, AcademyID: g.academy.ID}); err != nil {
@@ -135,11 +179,26 @@ func (g *garden) note(matcher *tags.Matcher, b batch, coach, person, text string
 
 func (g *garden) collect() error {
 	plan := uuid.NewV7().String()
-	if err := g.q.InsertFeePlan(g, db.InsertFeePlanParams{ID: plan, AcademyID: g.academy.ID, Name: "Monthly coaching", Amount: monthlyFee, Currency: g.academy.Currency, Cycle: "monthly", DueDay: 5, CreatedAt: g.academy.CreatedAt}); err != nil {
+	if err := g.q.InsertFeePlan(g, db.InsertFeePlanParams{
+		ID:        plan,
+		AcademyID: g.academy.ID,
+		Name:      "Monthly coaching",
+		Amount:    monthlyFee,
+		Currency:  g.academy.Currency,
+		Cycle:     "monthly",
+		DueDay:    5,
+		CreatedAt: g.academy.CreatedAt,
+	}); err != nil {
 		return err
 	}
 	for _, b := range g.batches {
-		if err := g.q.AssignFee(g, db.AssignFeeParams{ID: uuid.NewV7().String(), AcademyID: g.academy.ID, PlanID: plan, BatchID: b.id, StartsOn: g.start.Format(time.DateOnly)}); err != nil {
+		if err := g.q.AssignFee(g, db.AssignFeeParams{
+			ID:        uuid.NewV7().String(),
+			AcademyID: g.academy.ID,
+			PlanID:    plan,
+			BatchID:   b.id,
+			StartsOn:  g.start.Format(time.DateOnly),
+		}); err != nil {
 			return err
 		}
 	}

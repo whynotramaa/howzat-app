@@ -58,7 +58,12 @@ func (g *game) openInnings(s *engine.CricketState) error {
 	}
 	g.at = g.at.Add(restFor)
 	bat := starters(s.Lineups[side])
-	return g.add(kind, engine.CricketOpen{Batting: s.Lineups[side].ID, Striker: bat[0].ID, NonStriker: bat[1].ID, Bowler: g.bowler(s, &engine.CricketInnings{Batting: side})})
+	return g.add(kind, engine.CricketOpen{
+		Batting:    s.Lineups[side].ID,
+		Striker:    bat[0].ID,
+		NonStriker: bat[1].ID,
+		Bowler:     g.bowler(s, &engine.CricketInnings{Batting: side}),
+	})
 }
 
 func (g *game) bowler(s *engine.CricketState, in *engine.CricketInnings) string {
@@ -121,7 +126,14 @@ func (g *game) ball(s *engine.CricketState, in *engine.CricketInnings) engine.Cr
 		b.LegByes = 1
 		return b
 	}
-	runs, _ := pick(g.rng, []outcome{{0, 48 - 22*bat + 10*bowl}, {1, 32}, {2, 8}, {3, 1}, {4, 5 + 12*bat}, {6, 0.5 + 5*bat*bat}}, func(o outcome) float64 { return o.weight })
+	runs, _ := pick(g.rng, []outcome{
+		{0, 48 - 22*bat + 10*bowl},
+		{1, 32},
+		{2, 8},
+		{3, 1},
+		{4, 5 + 12*bat},
+		{6, 0.5 + 5*bat*bat},
+	}, func(o outcome) float64 { return o.weight })
 	b.BatRuns, b.Boundary = runs.runs, runs.runs >= 4
 	if runs.runs > 0 {
 		b.Zone = 1 + g.rng.IntN(12)

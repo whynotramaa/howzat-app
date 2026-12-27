@@ -86,8 +86,19 @@ func TestPostponedSessionsAndMatchesAreRemindedAgain(t *testing.T) {
 func TestSessionsStayInsideTheAcademy(t *testing.T) {
 	t.Parallel()
 	c := newClub(t, "cricket")
-	other := into[db.Academy](c.send("outsider", "POST", "/academies", obj{"name": "Rivals", "city": "Pune", "sport": "cricket", "timezone": "Asia/Kolkata", "currency": "INR"})).ID
-	ground := into[db.Ground](c.send("outsider", "POST", "/academies/"+other+"/grounds", obj{"name": "Secret ground", "slots": 1, "opens": "06:00", "closes": "20:00"})).ID
+	other := into[db.Academy](c.send("outsider", "POST", "/academies", obj{
+		"name":     "Rivals",
+		"city":     "Pune",
+		"sport":    "cricket",
+		"timezone": "Asia/Kolkata",
+		"currency": "INR",
+	})).ID
+	ground := into[db.Ground](c.send("outsider", "POST", "/academies/"+other+"/grounds", obj{
+		"name":   "Secret ground",
+		"slots":  1,
+		"opens":  "06:00",
+		"closes": "20:00",
+	})).ID
 	plan := into[[]schedule.PlanView](c.send("outsider", "POST", "/academies/"+other+"/plans", obj{"title": "Secret plan", "drills": []obj{}}))[0].ID
 	at := func(extra obj) obj {
 		in := obj{"batch_id": c.batchA, "starts_at": c.now, "ends_at": c.now.Add(time.Hour)}
@@ -99,13 +110,26 @@ func TestSessionsStayInsideTheAcademy(t *testing.T) {
 	c.send("coach", "POST", c.at("/sessions"), at(obj{"ground_id": ground})).want(404)
 	c.send("coach", "POST", c.at("/sessions"), at(obj{"plan_id": plan})).want(404)
 	c.send("head", "PATCH", c.at("/batches/"+c.batchA), obj{"name": "Under 14", "ground_id": ground}).want(404)
-	c.send("head", "POST", c.at("/series"), obj{"batch_id": c.batchA, "ground_id": ground, "weekdays": []int{5}, "start_time": "06:30", "end_time": "08:00", "starts_on": "2026-12-22"}).want(404)
+	c.send("head", "POST", c.at("/series"), obj{
+		"batch_id":   c.batchA,
+		"ground_id":  ground,
+		"weekdays":   []int{5},
+		"start_time": "06:30",
+		"end_time":   "08:00",
+		"starts_on":  "2026-12-22",
+	}).want(404)
 }
 
 func TestEndingASeriesAndAHoliday(t *testing.T) {
 	t.Parallel()
 	c := newClub(t, "cricket")
-	series := into[[]db.SessionSeries](c.send("head", "POST", c.at("/series"), obj{"batch_id": c.batchA, "weekdays": []int{5}, "start_time": "06:30", "end_time": "08:00", "starts_on": "2026-12-22"}))
+	series := into[[]db.SessionSeries](c.send("head", "POST", c.at("/series"), obj{
+		"batch_id":   c.batchA,
+		"weekdays":   []int{5},
+		"start_time": "06:30",
+		"end_time":   "08:00",
+		"starts_on":  "2026-12-22",
+	}))
 	days := into[[]db.Holiday](c.send("head", "POST", c.at("/holidays"), obj{"day": "2027-01-01", "name": "New Year"}))
 	if left := into[[]db.Holiday](c.send("head", "DELETE", c.at("/holidays/"+days[0].ID), nil)); len(left) != 0 {
 		t.Fatalf("got %+v", left)

@@ -38,12 +38,20 @@ func rate(sport engine.SportID, role string, total map[string]int, played int) R
 		runs, ok := economy(total)
 		return Rating{Value: -runs, Known: ok, Fact: fmt.Sprintf("Economy %.1f and %s%s", runs, count(total["wickets"], "wicket"), last)}
 	case sport == engine.Cricket && role == "all_rounder":
-		return Rating{Value: each(total["runs"] + wicketWorth*total["wickets"]), Known: true, Fact: fmt.Sprintf("%s and %s%s", count(total["runs"], "run"), count(total["wickets"], "wicket"), last)}
+		return Rating{
+			Value: each(total["runs"] + wicketWorth*total["wickets"]),
+			Known: true,
+			Fact:  fmt.Sprintf("%s and %s%s", count(total["runs"], "run"), count(total["wickets"], "wicket"), last),
+		}
 	case sport == engine.Cricket:
 		if total["innings"] == 0 {
 			return Rating{}
 		}
-		return Rating{Value: float64(total["runs"]) / float64(max(total["dismissals"], 1)), Known: true, Fact: count(total["runs"], "run") + ", " + battingAverage(total) + last}
+		return Rating{
+			Value: float64(total["runs"]) / float64(max(total["dismissals"], 1)),
+			Known: true,
+			Fact:  count(total["runs"], "run") + ", " + battingAverage(total) + last,
+		}
 	case sport == engine.Football && (role == "defender" || role == "goalkeeper"):
 		return Rating{Value: each(total["clean_sheets"]), Known: true, Fact: count(total["clean_sheets"], "clean sheet") + last}
 	case sport == engine.Football:

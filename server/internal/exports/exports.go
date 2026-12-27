@@ -38,7 +38,14 @@ func (s *Service) export(c *web.Context) (any, error) {
 		return nil, err
 	}
 	if err := s.Store.Tx(c, func(q *db.Queries) error {
-		return audit.Log(c, q, audit.Entry{Academy: c.Academy.ID, Actor: c.Viewer.PersonID, Action: "export." + c.Path("kind"), Subject: c.Academy.ID, Detail: map[string]any{"rows": len(table.Rows)}, At: c.Now})
+		return audit.Log(c, q, audit.Entry{
+			Academy: c.Academy.ID,
+			Actor:   c.Viewer.PersonID,
+			Action:  "export." + c.Path("kind"),
+			Subject: c.Academy.ID,
+			Detail:  map[string]any{"rows": len(table.Rows)},
+			At:      c.Now,
+		})
 	}); err != nil {
 		return nil, err
 	}
@@ -49,7 +56,16 @@ func (s *Service) students(c *web.Context) (sheet.Table, error) {
 	rows, err := s.Store.Q().ExportStudents(c, db.ExportStudentsParams{Sport: c.Academy.Sport, AcademyID: c.Academy.ID})
 	out := sheet.Table{Name: "Students", Head: []string{"Name", "Date of birth", "Role", "Batches", "Status", "Joined", "Guardian", "Guardian email"}}
 	for _, r := range rows {
-		out.Rows = append(out.Rows, []any{r.Name, r.BirthDate, lineup.RoleLabels[r.Role], r.Batches, r.Status, r.JoinedAt[:len(time.DateOnly)], r.GuardianName, r.GuardianEmail})
+		out.Rows = append(out.Rows, []any{
+			r.Name,
+			r.BirthDate,
+			lineup.RoleLabels[r.Role],
+			r.Batches,
+			r.Status,
+			r.JoinedAt[:len(time.DateOnly)],
+			r.GuardianName,
+			r.GuardianEmail,
+		})
 	}
 	return out, err
 }

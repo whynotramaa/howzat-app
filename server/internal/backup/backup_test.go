@@ -96,7 +96,11 @@ func TestSeal(t *testing.T) {
 		if err := Unseal(&opened, &sealed, private); err != nil || !bytes.Equal(opened.Bytes(), plain) {
 			t.Fatalf("size %d: %v", size, err)
 		}
-		for name, bad := range map[string][]byte{"cut": whole[:len(whole)-1], "header only": whole[:36], "changed": append(slices.Clone(whole[:len(whole)-1]), whole[len(whole)-1]^1)} {
+		for name, bad := range map[string][]byte{
+			"cut":         whole[:len(whole)-1],
+			"header only": whole[:36],
+			"changed":     append(slices.Clone(whole[:len(whole)-1]), whole[len(whole)-1]^1),
+		} {
 			if err := Unseal(io.Discard, bytes.NewReader(bad), private); !errors.Is(err, ErrDamaged) {
 				t.Fatalf("size %d, %s: got %v", size, name, err)
 			}
@@ -146,7 +150,15 @@ func TestBackupAndRestore(t *testing.T) {
 	remote := &shelf{objects: map[string][]byte{}, saved: map[string]time.Time{}, now: clock}
 	server := httptest.NewServer(remote)
 	defer server.Close()
-	vars := map[string]string{"DATA_DIR": t.TempDir(), "BETTER_AUTH_SECRET": "s", "BACKUP_ENDPOINT": server.URL, "BACKUP_BUCKET": "bucket", "BACKUP_ACCESS_KEY": "access", "BACKUP_SECRET_KEY": "secret", "BACKUP_PUBLIC_KEY": public}
+	vars := map[string]string{
+		"DATA_DIR":           t.TempDir(),
+		"BETTER_AUTH_SECRET": "s",
+		"BACKUP_ENDPOINT":    server.URL,
+		"BACKUP_BUCKET":      "bucket",
+		"BACKUP_ACCESS_KEY":  "access",
+		"BACKUP_SECRET_KEY":  "secret",
+		"BACKUP_PUBLIC_KEY":  public,
+	}
 	get := func(k string) string { return vars[k] }
 	cfg, err := config.Load(get)
 	if err != nil {

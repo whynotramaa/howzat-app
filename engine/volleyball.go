@@ -88,7 +88,16 @@ func (volleyball) Init(cfg Config, lineups Lineups) (State, error) {
 			}
 		}
 	}
-	return &VolleyballState{Rules: rules, Lineups: lineups, Sets: []VolleyballSet{}, Moments: []Moment{}, Played: map[string]bool{}, Started: map[string]bool{}, Stats: counts{}, Progress: map[string][]Point{}}, nil
+	return &VolleyballState{
+		Rules:    rules,
+		Lineups:  lineups,
+		Sets:     []VolleyballSet{},
+		Moments:  []Moment{},
+		Played:   map[string]bool{},
+		Started:  map[string]bool{},
+		Stats:    counts{},
+		Progress: map[string][]Point{},
+	}, nil
 }
 
 func (v volleyball) Validate(s State, e Event) error {

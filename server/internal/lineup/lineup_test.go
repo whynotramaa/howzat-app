@@ -14,7 +14,15 @@ func squad(roles map[string]int) []Candidate {
 	var out []Candidate
 	for role, n := range roles {
 		for i := range n {
-			out = append(out, Candidate{ID: fmt.Sprintf("%s%d", role, i), Name: fmt.Sprintf("%s %d", role, i), Role: role, Matches: 5, Recent: number(float64(i)), Season: number(float64(i)), Attendance: number(50)})
+			out = append(out, Candidate{
+				ID:         fmt.Sprintf("%s%d", role, i),
+				Name:       fmt.Sprintf("%s %d", role, i),
+				Role:       role,
+				Matches:    5,
+				Recent:     number(float64(i)),
+				Season:     number(float64(i)),
+				Attendance: number(50),
+			})
 		}
 	}
 	return out

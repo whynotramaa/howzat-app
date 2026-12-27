@@ -111,7 +111,11 @@ func (n *Service) insertOnly(ctx context.Context, q *db.Queries, m Message) erro
 
 func (n *Service) insert(ctx context.Context, q *db.Queries, m Message, person string) (string, bool, error) {
 	if m.Combine != nil {
-		recent, err := q.RecentNotification(ctx, db.RecentNotificationParams{PersonID: person, Kind: string(m.Kind), CreatedAt: store.Stamp(n.now().Add(-combineFor))})
+		recent, err := q.RecentNotification(ctx, db.RecentNotificationParams{
+			PersonID:  person,
+			Kind:      string(m.Kind),
+			CreatedAt: store.Stamp(n.now().Add(-combineFor)),
+		})
 		if err == nil {
 			count := 1
 			_, _ = fmt.Sscanf(recent.Title, "%d", &count)

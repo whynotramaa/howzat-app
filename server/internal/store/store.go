@@ -219,7 +219,21 @@ func ErasePerson(ctx context.Context, tx *sql.Tx, person string) error {
 }
 
 func Forget(ctx context.Context, tx *sql.Tx, person string) error {
-	for _, table := range []string{"person_sport", "guardian_consent", "goal", "alert", "note_recipient", "availability", "push_subscription", "notification", "notification_setting", "announcement_recipient", "claim_code", "join_request", "problem_report"} {
+	for _, table := range []string{
+		"person_sport",
+		"guardian_consent",
+		"goal",
+		"alert",
+		"note_recipient",
+		"availability",
+		"push_subscription",
+		"notification",
+		"notification_setting",
+		"announcement_recipient",
+		"claim_code",
+		"join_request",
+		"problem_report",
+	} {
 		if _, err := tx.ExecContext(ctx, "DELETE FROM "+table+" WHERE person_id = ?", person); err != nil {
 			return err
 		}

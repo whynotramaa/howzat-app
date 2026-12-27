@@ -126,7 +126,16 @@ func (s *Service) addReports(c *web.Context) (any, error) {
 				return err
 			}
 			id := uuid.NewV7().String()
-			if err := q.InsertReport(c, db.InsertReportParams{ID: id, AcademyID: c.Academy.ID, PersonID: person, Sport: c.Academy.Sport, FromDay: in.FromDay, ToDay: in.ToDay, CreatedBy: c.Viewer.PersonID, CreatedAt: store.Stamp(c.Now)}); err != nil {
+			if err := q.InsertReport(c, db.InsertReportParams{
+				ID:        id,
+				AcademyID: c.Academy.ID,
+				PersonID:  person,
+				Sport:     c.Academy.Sport,
+				FromDay:   in.FromDay,
+				ToDay:     in.ToDay,
+				CreatedBy: c.Viewer.PersonID,
+				CreatedAt: store.Stamp(c.Now),
+			}); err != nil {
 				return err
 			}
 			ids = append(ids, id)
@@ -250,10 +259,24 @@ func (s *Service) publishReport(c *web.Context) (any, error) {
 		if err != nil {
 			return err
 		}
-		if err := q.InsertReportVersion(c, db.InsertReportVersionParams{ReportID: r.ID, Version: version, AcademyID: r.AcademyID, Content: raw.Of(content), PublishedBy: c.Viewer.PersonID, PublishedAt: store.Stamp(c.Now)}); err != nil {
+		if err := q.InsertReportVersion(c, db.InsertReportVersionParams{
+			ReportID:    r.ID,
+			Version:     version,
+			AcademyID:   r.AcademyID,
+			Content:     raw.Of(content),
+			PublishedBy: c.Viewer.PersonID,
+			PublishedAt: store.Stamp(c.Now),
+		}); err != nil {
 			return err
 		}
-		if err := audit.Log(c, q, audit.Entry{Academy: r.AcademyID, Actor: c.Viewer.PersonID, Action: "report.published", Subject: r.PersonID, Detail: map[string]any{"report": r.ID, "version": version}, At: c.Now}); err != nil {
+		if err := audit.Log(c, q, audit.Entry{
+			Academy: r.AcademyID,
+			Actor:   c.Viewer.PersonID,
+			Action:  "report.published",
+			Subject: r.PersonID,
+			Detail:  map[string]any{"report": r.ID, "version": version},
+			At:      c.Now,
+		}); err != nil {
 			return err
 		}
 		title := "Your report card is ready"
@@ -261,7 +284,15 @@ func (s *Service) publishReport(c *web.Context) (any, error) {
 			title = "Your report card was updated"
 		}
 		dedupe := fmt.Sprintf("report/%s/%d", r.ID, version)
-		if err := s.Notify.Send(c, q, notify.Message{Academy: c.Academy, People: []string{r.PersonID}, Kind: notify.Report, Title: title, Body: pdf.Between(r.FromDay, r.ToDay), Link: "/reports/" + r.ID, Dedupe: dedupe}); err != nil {
+		if err := s.Notify.Send(c, q, notify.Message{
+			Academy: c.Academy,
+			People:  []string{r.PersonID},
+			Kind:    notify.Report,
+			Title:   title,
+			Body:    pdf.Between(r.FromDay, r.ToDay),
+			Link:    "/reports/" + r.ID,
+			Dedupe:  dedupe,
+		}); err != nil {
 			return err
 		}
 		if c.Academy.IsDemo {
@@ -313,7 +344,16 @@ func (s *Service) emailReport(ctx context.Context, payload raw.JSON) error {
 }
 
 func (s *Service) content(ctx context.Context, q *db.Queries, r db.ReportCard) (ReportContent, error) {
-	out := ReportContent{Sport: r.Sport, FromDay: r.FromDay, ToDay: r.ToDay, Comment: r.Comment, Stats: []ReportStat{}, Tags: []TagFact{}, Goals: []Goal{}, Ratings: []Rating{}}
+	out := ReportContent{
+		Sport:   r.Sport,
+		FromDay: r.FromDay,
+		ToDay:   r.ToDay,
+		Comment: r.Comment,
+		Stats:   []ReportStat{},
+		Tags:    []TagFact{},
+		Goals:   []Goal{},
+		Ratings: []Rating{},
+	}
 	a, err := q.GetAcademy(ctx, r.AcademyID)
 	if err != nil {
 		return out, err

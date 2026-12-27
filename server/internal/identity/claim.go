@@ -89,7 +89,13 @@ func (s *Service) linkOrMerge(c *web.Context, q *db.Queries, code db.ClaimCode, 
 		return q.MarkMerged(c, db.MarkMergedParams{MergedInto: code.PersonID, ID: c.Viewer.PersonID})
 	}
 	out.Status = "merge_requested"
-	if err := q.InsertMerge(c, db.InsertMergeParams{ID: uuid.NewV7().String(), AcademyID: code.AcademyID, FromPerson: c.Viewer.PersonID, IntoPerson: code.PersonID, CreatedAt: store.Stamp(c.Now)}); err != nil {
+	if err := q.InsertMerge(c, db.InsertMergeParams{
+		ID:         uuid.NewV7().String(),
+		AcademyID:  code.AcademyID,
+		FromPerson: c.Viewer.PersonID,
+		IntoPerson: code.PersonID,
+		CreatedAt:  store.Stamp(c.Now),
+	}); err != nil {
 		return err
 	}
 	academy, err := q.GetAcademy(c, code.AcademyID)
@@ -142,7 +148,14 @@ func (s *Service) decideMerge(c *web.Context) (any, error) {
 		if err := q.DecideMerge(c, db.DecideMergeParams{Status: status, Moved: moved, DecidedAt: store.Stamp(c.Now), ID: m.ID}); err != nil {
 			return err
 		}
-		return audit.Log(c, q, audit.Entry{Academy: c.Academy.ID, Actor: c.Viewer.PersonID, Action: "merge." + status, Subject: m.IntoPerson, Detail: map[string]any{"from": m.FromPerson}, At: c.Now})
+		return audit.Log(c, q, audit.Entry{
+			Academy: c.Academy.ID,
+			Actor:   c.Viewer.PersonID,
+			Action:  "merge." + status,
+			Subject: m.IntoPerson,
+			Detail:  map[string]any{"from": m.FromPerson},
+			At:      c.Now,
+		})
 	})
 	if err != nil {
 		return nil, err

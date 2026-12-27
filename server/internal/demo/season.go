@@ -171,10 +171,26 @@ func (g *garden) deal(sides int) []tournaments.Side {
 func (g *garden) cups() error {
 	saturday := g.lastSunday().AddDate(0, 0, -7*(cupWeek-1)-1)
 	sport := engine.SportID(g.academy.Sport)
-	c := &web.Context{Context: g, Academy: g.academy, Viewer: web.Viewer{PersonID: g.academy.CreatedBy}, Roles: web.Roles{Head: true, RunsTournaments: true}, Now: g.Now()}
+	c := &web.Context{
+		Context: g,
+		Academy: g.academy,
+		Viewer:  web.Viewer{PersonID: g.academy.CreatedBy},
+		Roles:   web.Roles{Head: true, RunsTournaments: true},
+		Now:     g.Now(),
+	}
 	in := tournaments.Input{
 		Name: "Autumn Cup", Format: "groups", TeamCount: 6, SquadSize: 10,
-		Settings: tournaments.Settings{Rules: g.story.cup, Groups: 2, Advance: 2, Points: league.DefaultPoints(sport), Tiebreakers: league.DefaultTiebreakers(sport), MatchMinutes: g.story.minutes, RestMinutes: restMins, Grounds: []string{g.oval}, Method: "balance"},
+		Settings: tournaments.Settings{
+			Rules:        g.story.cup,
+			Groups:       2,
+			Advance:      2,
+			Points:       league.DefaultPoints(sport),
+			Tiebreakers:  league.DefaultTiebreakers(sport),
+			MatchMinutes: g.story.minutes,
+			RestMinutes:  restMins,
+			Grounds:      []string{g.oval},
+			Method:       "balance",
+		},
 	}
 	in.StartsOn, in.EndsOn = saturday.Format(time.DateOnly), saturday.AddDate(0, 0, 1).Format(time.DateOnly)
 	finished, err := g.tournaments.Stage(c, g.q, in, g.deal(in.TeamCount))

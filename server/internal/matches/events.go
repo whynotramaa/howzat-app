@@ -166,7 +166,12 @@ func (t *intake) accept(e engine.Event) error {
 		}
 	}
 	if e.Seq != t.game.Seq()+1 {
-		return &web.Error{Status: http.StatusConflict, Code: "seq_conflict", Message: "This phone is behind the saved score.", Details: map[string]any{"seq": t.game.Seq()}}
+		return &web.Error{
+			Status:  http.StatusConflict,
+			Code:    "seq_conflict",
+			Message: "This phone is behind the saved score.",
+			Details: map[string]any{"seq": t.game.Seq()},
+		}
 	}
 	if e.OccurredAt.IsZero() || e.OccurredAt.After(t.c.Now.Add(clockSlip)) {
 		return web.Invalid("bad_time", "Check the date and time on this phone.")
@@ -304,7 +309,13 @@ func (s *Service) resolve(c *web.Context) (any, error) {
 		if err != nil {
 			return err
 		}
-		n, err := q.ResolveMatchReview(c, db.ResolveMatchReviewParams{Resolution: resolution, ResolvedBy: c.Viewer.PersonID, ResolvedAt: store.Stamp(c.Now), ID: r.ID, MatchID: m.ID})
+		n, err := q.ResolveMatchReview(c, db.ResolveMatchReviewParams{
+			Resolution: resolution,
+			ResolvedBy: c.Viewer.PersonID,
+			ResolvedAt: store.Stamp(c.Now),
+			ID:         r.ID,
+			MatchID:    m.ID,
+		})
 		if err != nil || n == 0 {
 			return errorOr(err, web.Conflict("already_decided", "Someone has already dealt with this entry."))
 		}
@@ -392,7 +403,13 @@ func (s *Service) move(c *web.Context, q *db.Queries, m db.Match, in StatusInput
 		m.Winner, m.Summary, m.FinishedAt = "", "Abandoned, no result", store.Stamp(c.Now)
 	case Cancelled:
 		m.Summary = "Cancelled"
-		if err := s.tell(c, q, m, notify.Message{Kind: notify.Change, Urgent: true, Title: m.Title + " is cancelled", Body: in.Reason, Dedupe: "cancelled/" + m.ID}); err != nil {
+		if err := s.tell(c, q, m, notify.Message{
+			Kind:   notify.Change,
+			Urgent: true,
+			Title:  m.Title + " is cancelled",
+			Body:   in.Reason,
+			Dedupe: "cancelled/" + m.ID,
+		}); err != nil {
 			return err
 		}
 	case Live:

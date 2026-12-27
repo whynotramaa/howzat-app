@@ -101,7 +101,14 @@ func (s *Service) View(c *web.Context, sport, academy, person string) (PersonSta
 			official = append(official, l)
 		}
 		if _, inScope := slices.BinarySearch(sorted(l.scopes()), academyScope(academy, out.Scope)); inScope {
-			out.Matches = append(out.Matches, MatchLine{MatchID: l.MatchID, Title: l.Title, PlayedAt: l.PlayedAt, Kind: l.Kind, Text: describe(engine.SportID(sport), l.values), Values: l.values})
+			out.Matches = append(out.Matches, MatchLine{
+				MatchID:  l.MatchID,
+				Title:    l.Title,
+				PlayedAt: l.PlayedAt,
+				Kind:     l.Kind,
+				Text:     describe(engine.SportID(sport), l.values),
+				Values:   l.values,
+			})
 		}
 	}
 	slices.Reverse(out.Matches)

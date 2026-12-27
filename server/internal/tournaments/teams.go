@@ -103,7 +103,16 @@ func (s *Service) setTeams(c *web.Context) (any, error) {
 			if team.Captain != "" && !slices.ContainsFunc(members, func(m db.ListSquadMembersRow) bool { return m.ID == team.Captain }) {
 				return web.Invalid("bad_captain", "Choose a captain from the player list.")
 			}
-			if err := q.PutTournamentTeam(c, db.PutTournamentTeamParams{ID: team.ID, TournamentID: t.ID, AcademyID: t.AcademyID, Name: team.Name, Crest: team.Crest, Captain: team.Captain, IsGuest: team.Guest, Seed: i + 1}); err != nil {
+			if err := q.PutTournamentTeam(c, db.PutTournamentTeamParams{
+				ID:           team.ID,
+				TournamentID: t.ID,
+				AcademyID:    t.AcademyID,
+				Name:         team.Name,
+				Crest:        team.Crest,
+				Captain:      team.Captain,
+				IsGuest:      team.Guest,
+				Seed:         i + 1,
+			}); err != nil {
 				return err
 			}
 			if team.Captain != "" {
@@ -202,7 +211,15 @@ func (s *Service) addPeople(c *web.Context, q *db.Queries, t db.Tournament, peop
 			return web.Invalid("not_a_student", "Choose active players from this academy.")
 		}
 		p := students[i]
-		row := db.InsertSquadMemberParams{ID: uuid.NewV7().String(), TournamentID: t.ID, AcademyID: t.AcademyID, PersonID: &p.ID, Name: p.Name, Role: p.Role, Score: middleScore}
+		row := db.InsertSquadMemberParams{
+			ID:           uuid.NewV7().String(),
+			TournamentID: t.ID,
+			AcademyID:    t.AcademyID,
+			PersonID:     &p.ID,
+			Name:         p.Name,
+			Role:         p.Role,
+			Score:        middleScore,
+		}
 		if score, ok := scores[p.ID]; ok {
 			row.Score, row.Rated = score, true
 		}
@@ -247,7 +264,15 @@ func (s *Service) addGuests(c *web.Context, q *db.Queries, t db.Tournament, gues
 		if !slices.ContainsFunc(teams, func(o db.TournamentTeam) bool { return o.ID == g.TeamID && o.IsGuest }) {
 			return web.Invalid("bad_team", "Guests join a guest team.")
 		}
-		if err := q.InsertSquadMember(c, db.InsertSquadMemberParams{ID: uuid.NewV7().String(), TournamentID: t.ID, AcademyID: t.AcademyID, Name: g.Name, Role: g.Role, Score: middleScore, TeamID: g.TeamID}); err != nil {
+		if err := q.InsertSquadMember(c, db.InsertSquadMemberParams{
+			ID:           uuid.NewV7().String(),
+			TournamentID: t.ID,
+			AcademyID:    t.AcademyID,
+			Name:         g.Name,
+			Role:         g.Role,
+			Score:        middleScore,
+			TeamID:       g.TeamID,
+		}); err != nil {
 			return err
 		}
 	}

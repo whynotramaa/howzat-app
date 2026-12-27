@@ -67,7 +67,13 @@ func (g *game) claim(user, device string) {
 }
 
 func (g *game) ball(striker, other, bowler engine.Player, runs int) engine.Event {
-	return g.event("cricket.ball", engine.CricketBall{Striker: striker.ID, NonStriker: other.ID, Bowler: bowler.ID, BatRuns: runs, Boundary: runs == 4 || runs == 6})
+	return g.event("cricket.ball", engine.CricketBall{
+		Striker:    striker.ID,
+		NonStriker: other.ID,
+		Bowler:     bowler.ID,
+		BatRuns:    runs,
+		Boundary:   runs == 4 || runs == 6,
+	})
 }
 
 func (g *game) firstInnings(runs ...int) []engine.Event {
@@ -205,7 +211,11 @@ func TestFinishedMatchRebuildsStatsAndCanBeCorrected(t *testing.T) {
 	if runs() != "12" {
 		t.Fatalf("runs after correction %s", runs())
 	}
-	breaks := g.event(engine.Amend, obj{"target": g.events[1].ID, "type": "cricket.innings_start", "payload": engine.CricketOpen{Batting: g.home.ID, Striker: h[2].ID, NonStriker: h[1].ID, Bowler: a[0].ID}})
+	breaks := g.event(engine.Amend, obj{
+		"target":  g.events[1].ID,
+		"type":    "cricket.innings_start",
+		"payload": engine.CricketOpen{Batting: g.home.ID, Striker: h[2].ID, NonStriker: h[1].ID, Bowler: a[0].ID},
+	})
 	if out := into[matches.EventsResult](g.post("coach", "laptop", breaks)); out.Stopped == nil || out.Stopped.Code != "breaks_later_event" || out.Stopped.Breaks == "" {
 		t.Fatalf("got %+v", out.Stopped)
 	}

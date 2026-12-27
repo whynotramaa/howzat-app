@@ -82,7 +82,13 @@ func (s *Service) writePlan(c *web.Context, id string) (any, error) {
 	err := s.Store.Tx(c, func(q *db.Queries) error {
 		if id == "" {
 			id = uuid.NewV7().String()
-			if err := q.InsertPlan(c, db.InsertPlanParams{ID: id, AcademyID: c.Academy.ID, Title: in.Title, CreatedBy: c.Viewer.PersonID, CreatedAt: store.Stamp(c.Now)}); err != nil {
+			if err := q.InsertPlan(c, db.InsertPlanParams{
+				ID:        id,
+				AcademyID: c.Academy.ID,
+				Title:     in.Title,
+				CreatedBy: c.Viewer.PersonID,
+				CreatedAt: store.Stamp(c.Now),
+			}); err != nil {
 				return err
 			}
 		} else {
@@ -97,7 +103,14 @@ func (s *Service) writePlan(c *web.Context, id string) (any, error) {
 			return err
 		}
 		for i, d := range in.Drills {
-			if err := q.InsertDrill(c, db.InsertDrillParams{PlanID: id, Position: i, AcademyID: c.Academy.ID, Title: strings.TrimSpace(d.Title), Minutes: d.Minutes, Skill: d.Skill}); err != nil {
+			if err := q.InsertDrill(c, db.InsertDrillParams{
+				PlanID:    id,
+				Position:  i,
+				AcademyID: c.Academy.ID,
+				Title:     strings.TrimSpace(d.Title),
+				Minutes:   d.Minutes,
+				Skill:     d.Skill,
+			}); err != nil {
 				return err
 			}
 		}

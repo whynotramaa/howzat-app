@@ -104,7 +104,17 @@ func Settle(ctx context.Context, q *db.Queries, a db.Academy, at time.Time) erro
 			return err
 		}
 		for _, i := range installments(t.Cycle, t.DueDay, starts, joined, now.AddDate(0, 0, aheadDays)) {
-			if err := q.InsertFeeDue(ctx, db.InsertFeeDueParams{ID: uuid.NewV7().String(), AcademyID: a.ID, PlanID: t.PlanID, PersonID: t.PersonID, Period: i.period, Label: i.label, Amount: t.Amount, Currency: t.Currency, DueOn: i.dueOn}); err != nil {
+			if err := q.InsertFeeDue(ctx, db.InsertFeeDueParams{
+				ID:        uuid.NewV7().String(),
+				AcademyID: a.ID,
+				PlanID:    t.PlanID,
+				PersonID:  t.PersonID,
+				Period:    i.period,
+				Label:     i.label,
+				Amount:    t.Amount,
+				Currency:  t.Currency,
+				DueOn:     i.dueOn,
+			}); err != nil {
 				return err
 			}
 		}
@@ -140,7 +150,15 @@ func (s *Service) chase(ctx context.Context, q *db.Queries, a db.Academy) error 
 		case i.DueOn <= day(0):
 			stage = "due"
 		}
-		if err := s.Notify.Send(ctx, q, notify.Message{Academy: a, People: []string{i.PersonID}, Kind: notify.Fee, Title: title, Body: i.Plan + ", " + money.Text(i.Left, i.Currency), Link: "/fees/" + i.ID, Dedupe: "fee/" + i.ID + "/" + stage}); err != nil {
+		if err := s.Notify.Send(ctx, q, notify.Message{
+			Academy: a,
+			People:  []string{i.PersonID},
+			Kind:    notify.Fee,
+			Title:   title,
+			Body:    i.Plan + ", " + money.Text(i.Left, i.Currency),
+			Link:    "/fees/" + i.ID,
+			Dedupe:  "fee/" + i.ID + "/" + stage,
+		}); err != nil {
 			return err
 		}
 	}

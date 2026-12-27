@@ -717,7 +717,8 @@ export const t = {
     archive: "Archive player",
     restore: "Bring back",
     archiveTitle: (name: string) => `Archive ${name}?`,
-    archiveHelp: "They leave the lists. Matches, notes and fees are kept, and their batches if you bring them back.",
+    archiveHelp:
+      "They leave the lists. Matches, notes and fees are kept, and their batches if you bring them back.",
   },
   progress: {
     stats: "Stats",
@@ -953,7 +954,8 @@ export const t = {
     over: (age: number) => `Age ${age} and over`,
     remove: "Archive batch",
     removeTitle: (name: string) => `Archive ${name}?`,
-    removeHelp: "Its weekly sessions and fees stop. History stays, and its players need a new batch.",
+    removeHelp:
+      "Its weekly sessions and fees stop. History stays, and its players need a new batch.",
   },
   grounds: {
     name: "Ground name",

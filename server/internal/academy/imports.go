@@ -55,7 +55,11 @@ type ImportResult struct {
 }
 
 func (s *Service) importTemplate(c *web.Context) (any, error) {
-	return sheet.File("students-template.xlsx", sheet.Table{Name: "Students", Head: importColumns, Rows: [][]any{{"Asha Example", "2012-05-31", "", "", "Ravi Example", "guardian@example.com"}}})
+	return sheet.File("students-template.xlsx", sheet.Table{
+		Name: "Students",
+		Head: importColumns,
+		Rows: [][]any{{"Asha Example", "2012-05-31", "", "", "Ravi Example", "guardian@example.com"}},
+	})
 }
 
 func (s *Service) previewImport(c *web.Context) (any, error) {
@@ -223,10 +227,23 @@ func (s *Service) runImport(c *web.Context) (any, error) {
 		if out.Added == 0 {
 			return nil
 		}
-		if err := q.InsertImport(c, db.InsertImportParams{ID: out.ID, AcademyID: c.Academy.ID, People: raw.Of(added), CreatedBy: c.Viewer.PersonID, CreatedAt: store.Stamp(c.Now)}); err != nil {
+		if err := q.InsertImport(c, db.InsertImportParams{
+			ID:        out.ID,
+			AcademyID: c.Academy.ID,
+			People:    raw.Of(added),
+			CreatedBy: c.Viewer.PersonID,
+			CreatedAt: store.Stamp(c.Now),
+		}); err != nil {
 			return err
 		}
-		return audit.Log(c, q, audit.Entry{Academy: c.Academy.ID, Actor: c.Viewer.PersonID, Action: "students.imported", Subject: out.ID, Detail: map[string]any{"added": out.Added}, At: c.Now})
+		return audit.Log(c, q, audit.Entry{
+			Academy: c.Academy.ID,
+			Actor:   c.Viewer.PersonID,
+			Action:  "students.imported",
+			Subject: out.ID,
+			Detail:  map[string]any{"added": out.Added},
+			At:      c.Now,
+		})
 	})
 	return out, err
 }

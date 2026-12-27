@@ -90,7 +90,15 @@ func (s *Service) me(c *web.Context) (any, error) { return s.view(c) }
 
 func (s *Service) view(c *web.Context) (Me, error) {
 	q := s.Store.Q()
-	out := Me{UserID: c.Viewer.UserID, Admin: c.Viewer.Admin, ReadOnly: c.Viewer.ReadOnly, Sports: []db.PersonSport{}, Academies: []MyAcademy{}, Joining: []db.PendingJoinOfRow{}, Onboarding: raw.JSON("{}")}
+	out := Me{
+		UserID:     c.Viewer.UserID,
+		Admin:      c.Viewer.Admin,
+		ReadOnly:   c.Viewer.ReadOnly,
+		Sports:     []db.PersonSport{},
+		Academies:  []MyAcademy{},
+		Joining:    []db.PendingJoinOfRow{},
+		Onboarding: raw.JSON("{}"),
+	}
 	if c.Viewer.PersonID == "" {
 		return out, nil
 	}
@@ -171,14 +179,27 @@ func (s *Service) update(c *web.Context) (any, error) {
 		}
 		if c.Viewer.PersonID == "" {
 			person.ID = uuid.NewV7().String()
-			if err := q.InsertPerson(c, db.InsertPersonParams{ID: person.ID, Name: person.Name, BirthDate: person.BirthDate, GuardianName: person.GuardianName, GuardianEmail: person.GuardianEmail, CreatedAt: person.CreatedAt}); err != nil {
+			if err := q.InsertPerson(c, db.InsertPersonParams{
+				ID:            person.ID,
+				Name:          person.Name,
+				BirthDate:     person.BirthDate,
+				GuardianName:  person.GuardianName,
+				GuardianEmail: person.GuardianEmail,
+				CreatedAt:     person.CreatedAt,
+			}); err != nil {
 				return err
 			}
 			if err := q.InsertUserLink(c, db.InsertUserLinkParams{UserID: c.Viewer.UserID, PersonID: person.ID, Email: email, CreatedAt: person.CreatedAt}); err != nil {
 				return err
 			}
 			c.Viewer.PersonID = person.ID
-		} else if err := q.UpdatePerson(c, db.UpdatePersonParams{ID: person.ID, Name: person.Name, BirthDate: person.BirthDate, GuardianName: person.GuardianName, GuardianEmail: person.GuardianEmail}); err != nil {
+		} else if err := q.UpdatePerson(c, db.UpdatePersonParams{
+			ID:            person.ID,
+			Name:          person.Name,
+			BirthDate:     person.BirthDate,
+			GuardianName:  person.GuardianName,
+			GuardianEmail: person.GuardianEmail,
+		}); err != nil {
 			return err
 		}
 		if in.Theme != nil {

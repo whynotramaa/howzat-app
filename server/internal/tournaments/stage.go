@@ -43,7 +43,15 @@ func (s *Service) Stage(c *web.Context, q *db.Queries, in Input, sides []Side) (
 				return "", err
 			}
 		}
-		if err := q.PutTournamentTeam(c, db.PutTournamentTeamParams{ID: team, TournamentID: id, AcademyID: t.AcademyID, Name: side.Name, Crest: side.Crest, Captain: captain, Seed: i + 1}); err != nil {
+		if err := q.PutTournamentTeam(c, db.PutTournamentTeamParams{
+			ID:           team,
+			TournamentID: id,
+			AcademyID:    t.AcademyID,
+			Name:         side.Name,
+			Crest:        side.Crest,
+			Captain:      captain,
+			Seed:         i + 1,
+		}); err != nil {
 			return "", err
 		}
 	}

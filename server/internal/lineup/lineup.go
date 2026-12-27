@@ -101,9 +101,17 @@ func shapeOf(sport engine.SportID, formation string) (shape, bool) {
 			{"Midfielder", []string{"midfielder"}, middle}, {"Forward", []string{"forward"}, lines[len(lines)-1]},
 		}}, true
 	case engine.Basketball:
-		return shape{size: 5, needs: []need{{"Guard", []string{"guard"}, 1}, {"Centre or forward", []string{"centre", "forward"}, 1}}, extra: []string{"guard", "forward", "centre"}}, true
+		return shape{
+			size:  5,
+			needs: []need{{"Guard", []string{"guard"}, 1}, {"Centre or forward", []string{"centre", "forward"}, 1}},
+			extra: []string{"guard", "forward", "centre"},
+		}, true
 	case engine.Volleyball:
-		return shape{size: 7, needs: []need{{"Setter", []string{"setter"}, 1}, {"Libero", []string{"libero"}, 1}}, extra: []string{"setter", "outside", "opposite", "middle"}}, true
+		return shape{
+			size:  7,
+			needs: []need{{"Setter", []string{"setter"}, 1}, {"Libero", []string{"libero"}, 1}},
+			extra: []string{"setter", "outside", "opposite", "middle"},
+		}, true
 	}
 	return shape{}, false
 }

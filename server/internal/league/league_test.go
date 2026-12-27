@@ -106,7 +106,13 @@ func TestGroupsKeepRivalsApartInTheFirstKnockoutRound(t *testing.T) {
 
 func calendar(days, slots int) *Calendar {
 	first := time.Date(2026, 12, 26, 0, 0, 0, 0, time.UTC)
-	return &Calendar{Grounds: []Ground{{ID: "g", Name: "Main ground", Slots: slots, Opens: 9 * time.Hour, Closes: 18 * time.Hour}}, First: first, Last: first.AddDate(0, 0, days-1), Length: 2 * time.Hour, Rest: time.Hour}
+	return &Calendar{
+		Grounds: []Ground{{ID: "g", Name: "Main ground", Slots: slots, Opens: 9 * time.Hour, Closes: 18 * time.Hour}},
+		First:   first,
+		Last:    first.AddDate(0, 0, days-1),
+		Length:  2 * time.Hour,
+		Rest:    time.Hour,
+	}
 }
 
 func games(fixtures []Fixture) []Game {
@@ -168,12 +174,22 @@ func TestMovingAMatchChecksTheSameRules(t *testing.T) {
 	at := func(h int) time.Time { return day.Add(time.Duration(h) * time.Hour) }
 	c := calendar(3, 1)
 	c.People = map[string][]string{"a": {"asha"}, "x": {"asha"}}
-	c.Busy = []Booking{{ID: "1", Ground: "g", Slot: 1, From: at(9), To: at(11), Teams: []string{"a", "b"}}, {ID: "2", Ground: "other", Slot: 1, From: at(14), To: at(16), Teams: []string{"a", "c"}}}
+	c.Busy = []Booking{
+		{ID: "1", Ground: "g", Slot: 1, From: at(9), To: at(11), Teams: []string{"a", "b"}},
+		{ID: "2", Ground: "other", Slot: 1, From: at(14), To: at(16), Teams: []string{"a", "c"}},
+	}
 	for _, tc := range []struct {
 		hour  int
 		teams []string
 		want  string
-	}{{8, []string{"p", "q"}, "hours"}, {17, []string{"p", "q"}, "hours"}, {10, []string{"p", "q"}, "grounds"}, {11, []string{"b", "q"}, "rest"}, {12, []string{"b", "q"}, ""}, {14, []string{"x", "q"}, "rest"}} {
+	}{
+		{8, []string{"p", "q"}, "hours"},
+		{17, []string{"p", "q"}, "hours"},
+		{10, []string{"p", "q"}, "grounds"},
+		{11, []string{"b", "q"}, "rest"},
+		{12, []string{"b", "q"}, ""},
+		{14, []string{"x", "q"}, "rest"},
+	} {
 		_, err := c.Check(Booking{ID: "9", Ground: "g", From: at(tc.hour), Teams: tc.teams})
 		var b *Blocked
 		got := ""
@@ -226,11 +242,21 @@ func cricketResult(home, away string, winner string, h, hBalls, a, aBalls int) R
 	side := func(f, fb, g, gb int) map[string]int {
 		return map[string]int{"for": f, "balls_faced": fb, "against": g, "balls_bowled": gb, "balls_per_over": 6}
 	}
-	return Result{Home: home, Away: away, Winner: winner, Outcome: Played, Metrics: map[string]map[string]int{home: side(h, hBalls, a, aBalls), away: side(a, aBalls, h, hBalls)}}
+	return Result{
+		Home:    home,
+		Away:    away,
+		Winner:  winner,
+		Outcome: Played,
+		Metrics: map[string]map[string]int{home: side(h, hBalls, a, aBalls), away: side(a, aBalls, h, hBalls)},
+	}
 }
 
 func TestCricketNetRunRate(t *testing.T) {
-	results := []Result{cricketResult("a", "b", "a", 160, 120, 100, 120), cricketResult("c", "d", "c", 121, 60, 120, 120), {Home: "a", Away: "c", Outcome: Abandoned, Metrics: map[string]map[string]int{"a": {"for": 500, "balls_faced": 6}}}}
+	results := []Result{
+		cricketResult("a", "b", "a", 160, 120, 100, 120),
+		cricketResult("c", "d", "c", 121, 60, 120, 120),
+		{Home: "a", Away: "c", Outcome: Abandoned, Metrics: map[string]map[string]int{"a": {"for": 500, "balls_faced": 6}}},
+	}
 	rows := Table([]string{"a", "b", "c", "d"}, results, DefaultPoints(engine.Cricket), DefaultTiebreakers(engine.Cricket), nil)
 	if got := order(rows); !slices.Equal(got, []string{"c", "a", "b", "d"}) {
 		t.Fatalf("got %v", got)
@@ -258,7 +284,11 @@ func TestBasketballForfeitAndHeadToHead(t *testing.T) {
 	if rows[0].Points != 2 || rows[1].Points != 0 {
 		t.Fatalf("got %+v", rows)
 	}
-	rows = Table([]string{"a", "b", "c", "d"}, []Result{goals("a", "b", 60, 59), goals("b", "c", 90, 50), goals("d", "a", 80, 50)}, DefaultPoints(engine.Basketball), DefaultTiebreakers(engine.Basketball), nil)
+	rows = Table([]string{"a", "b", "c", "d"}, []Result{
+		goals("a", "b", 60, 59),
+		goals("b", "c", 90, 50),
+		goals("d", "a", 80, 50),
+	}, DefaultPoints(engine.Basketball), DefaultTiebreakers(engine.Basketball), nil)
 	if got := order(rows); !slices.Equal(got[:2], []string{"a", "b"}) {
 		t.Fatalf("head to head: %v", got)
 	}

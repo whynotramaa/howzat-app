@@ -29,5 +29,12 @@ func Record(ctx context.Context, q *db.Queries, m db.Match, game *engine.Match, 
 	if result.Finished {
 		status, finished = Confirmed, store.Stamp(last)
 	}
-	return q.SetMatchProgress(ctx, db.SetMatchProgressParams{Status: status, Seq: game.Seq(), Winner: result.Winner, Summary: result.Summary, FinishedAt: finished, ID: m.ID})
+	return q.SetMatchProgress(ctx, db.SetMatchProgressParams{
+		Status:     status,
+		Seq:        game.Seq(),
+		Winner:     result.Winner,
+		Summary:    result.Summary,
+		FinishedAt: finished,
+		ID:         m.ID,
+	})
 }

@@ -22,7 +22,13 @@ import (
 func (c *club) keepNote(id, coach, about, text string, private bool) string {
 	c.t.Helper()
 	if err := c.Store.Tx(c.t.Context(), func(q *db.Queries) error {
-		if _, err := q.InsertNote(c.t.Context(), db.InsertNoteParams{ID: id, AcademyID: c.id, CoachID: coach, Sport: "cricket", RecordedAt: store.Stamp(c.now)}); err != nil {
+		if _, err := q.InsertNote(c.t.Context(), db.InsertNoteParams{
+			ID:         id,
+			AcademyID:  c.id,
+			CoachID:    coach,
+			Sport:      "cricket",
+			RecordedAt: store.Stamp(c.now),
+		}); err != nil {
 			return err
 		}
 		if err := q.SetNoteAudio(c.t.Context(), db.SetNoteAudioParams{AudioType: "audio/webm", ID: id, AcademyID: c.id}); err != nil {
@@ -31,7 +37,15 @@ func (c *club) keepNote(id, coach, about, text string, private bool) string {
 		if err := q.AddNoteRecipient(c.t.Context(), db.AddNoteRecipientParams{NoteID: id, PersonID: about, AcademyID: c.id}); err != nil {
 			return err
 		}
-		return q.ConfirmNote(c.t.Context(), db.ConfirmNoteParams{Transcript: text, Skill: "footwork", Direction: "good", IsPrivate: private, ConfirmedAt: store.Stamp(c.now), ID: id, AcademyID: c.id})
+		return q.ConfirmNote(c.t.Context(), db.ConfirmNoteParams{
+			Transcript:  text,
+			Skill:       "footwork",
+			Direction:   "good",
+			IsPrivate:   private,
+			ConfirmedAt: store.Stamp(c.now),
+			ID:          id,
+			AcademyID:   c.id,
+		})
 	}); err != nil {
 		c.t.Fatal(err)
 	}

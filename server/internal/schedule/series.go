@@ -184,7 +184,11 @@ func (s *Service) addHoliday(c *web.Context) (any, error) {
 		if err := q.InsertHoliday(c, db.InsertHolidayParams{ID: uuid.NewV7().String(), AcademyID: c.Academy.ID, Day: in.Day, Name: in.Name}); err != nil {
 			return err
 		}
-		sessions, err := q.SessionsOnDay(c, db.SessionsOnDayParams{AcademyID: c.Academy.ID, StartsAt: store.Stamp(day), StartsAt_2: store.Stamp(day.AddDate(0, 0, 1))})
+		sessions, err := q.SessionsOnDay(c, db.SessionsOnDayParams{
+			AcademyID:  c.Academy.ID,
+			StartsAt:   store.Stamp(day),
+			StartsAt_2: store.Stamp(day.AddDate(0, 0, 1)),
+		})
 		if err != nil {
 			return err
 		}

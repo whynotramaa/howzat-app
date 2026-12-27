@@ -351,7 +351,15 @@ func (s *Service) setPoints(c *web.Context) (any, error) {
 			return web.Conflict("started", "Points can't change after the first match starts.")
 		}
 		set.Points, set.Tiebreakers = in.Points, in.Tiebreakers
-		return s.store(c, q, t, Input{Name: t.Name, Format: t.Format, StartsOn: t.StartsOn, EndsOn: t.EndsOn, TeamCount: t.TeamCount, SquadSize: t.SquadSize, Settings: set})
+		return s.store(c, q, t, Input{
+			Name:      t.Name,
+			Format:    t.Format,
+			StartsOn:  t.StartsOn,
+			EndsOn:    t.EndsOn,
+			TeamCount: t.TeamCount,
+			SquadSize: t.SquadSize,
+			Settings:  set,
+		})
 	})
 }
 

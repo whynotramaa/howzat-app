@@ -109,7 +109,20 @@ func today(a db.Academy, now time.Time) string {
 }
 
 func itemOf(r db.ListDuesRow, today string) Item {
-	out := Item{ID: r.ID, AcademyID: r.AcademyID, Academy: r.Academy, PersonID: r.PersonID, Name: r.Name, Plan: r.Plan, Label: r.Label, Currency: r.Currency, Amount: r.Amount, Paid: int(r.Paid), Waived: int(r.Waived), DueOn: r.DueOn}
+	out := Item{
+		ID:        r.ID,
+		AcademyID: r.AcademyID,
+		Academy:   r.Academy,
+		PersonID:  r.PersonID,
+		Name:      r.Name,
+		Plan:      r.Plan,
+		Label:     r.Label,
+		Currency:  r.Currency,
+		Amount:    r.Amount,
+		Paid:      int(r.Paid),
+		Waived:    int(r.Waived),
+		DueOn:     r.DueOn,
+	}
 	out.Left = out.Amount - out.Paid - out.Waived
 	out.Status = status(out, today)
 	return out
@@ -230,7 +243,16 @@ func (s *Service) addPlan(c *web.Context) (any, error) {
 	}
 	return s.change(c, func(q *db.Queries) error {
 		id := uuid.NewV7().String()
-		if err := q.InsertFeePlan(c, db.InsertFeePlanParams{ID: id, AcademyID: c.Academy.ID, Name: in.Name, Amount: in.Amount, Currency: c.Academy.Currency, Cycle: in.Cycle, DueDay: in.DueDay, CreatedAt: store.Stamp(c.Now)}); err != nil {
+		if err := q.InsertFeePlan(c, db.InsertFeePlanParams{
+			ID:        id,
+			AcademyID: c.Academy.ID,
+			Name:      in.Name,
+			Amount:    in.Amount,
+			Currency:  c.Academy.Currency,
+			Cycle:     in.Cycle,
+			DueDay:    in.DueDay,
+			CreatedAt: store.Stamp(c.Now),
+		}); err != nil {
 			return err
 		}
 		return s.record(c, q, "fee.plan_added", id, map[string]any{"name": in.Name, "amount": in.Amount, "cycle": in.Cycle})
@@ -294,7 +316,14 @@ func (s *Service) assign(c *web.Context) (any, error) {
 		if err != nil {
 			return err
 		}
-		if err := q.AssignFee(c, db.AssignFeeParams{ID: uuid.NewV7().String(), AcademyID: c.Academy.ID, PlanID: p.ID, BatchID: in.BatchID, PersonID: in.PersonID, StartsOn: in.StartsOn}); err != nil {
+		if err := q.AssignFee(c, db.AssignFeeParams{
+			ID:        uuid.NewV7().String(),
+			AcademyID: c.Academy.ID,
+			PlanID:    p.ID,
+			BatchID:   in.BatchID,
+			PersonID:  in.PersonID,
+			StartsOn:  in.StartsOn,
+		}); err != nil {
 			return err
 		}
 		if err := s.record(c, q, "fee.assigned", p.ID, map[string]any{"batch": in.BatchID, "person": in.PersonID, "starts_on": in.StartsOn}); err != nil {

@@ -147,7 +147,17 @@ func (s *Service) show(c *web.Context) (any, error) {
 }
 
 func (s *Service) view(ctx context.Context, q *db.Queries, t db.Tournament, public bool, a db.Academy, viewer *web.Context) (View, error) {
-	out := View{Summary: summarise(t), SquadSize: t.SquadSize, Public: t.IsPublic, BestPlayer: t.BestPlayer, Academy: a.Name, Timezone: a.Timezone, Teams: []Team{}, Players: []Player{}, Fixtures: []Fixture{}}
+	out := View{
+		Summary:    summarise(t),
+		SquadSize:  t.SquadSize,
+		Public:     t.IsPublic,
+		BestPlayer: t.BestPlayer,
+		Academy:    a.Name,
+		Timezone:   a.Timezone,
+		Teams:      []Team{},
+		Players:    []Player{},
+		Fixtures:   []Fixture{},
+	}
 	var err error
 	if out.Settings, err = settingsOf(t); err != nil {
 		return out, err
@@ -184,7 +194,13 @@ func (s *Service) view(ctx context.Context, q *db.Queries, t db.Tournament, publ
 		return out, err
 	}
 	if now := turnOf(t, teams, members); now.team != "" && !public {
-		out.Turn = &Turn{TeamID: now.team, Picks: now.picks, Since: t.TurnAt, Seconds: out.Settings.PickSeconds, Mine: captains(teams, members, now.team, viewer.Viewer.PersonID)}
+		out.Turn = &Turn{
+			TeamID:  now.team,
+			Picks:   now.picks,
+			Since:   t.TurnAt,
+			Seconds: out.Settings.PickSeconds,
+			Mine:    captains(teams, members, now.team, viewer.Viewer.PersonID),
+		}
 	}
 	return out, nil
 }

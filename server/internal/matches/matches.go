@@ -199,7 +199,12 @@ func (s *Service) manage(c *web.Context, q *db.Queries) (db.Match, error) {
 }
 
 func (s *Service) mine(c *web.Context) (any, error) {
-	return s.Store.Q().ListMyMatches(c, db.ListMyMatchesParams{PersonID: c.Viewer.PersonID, Open: open(c), Before: c.Query("before"), BeforeID: c.Query("before_id")})
+	return s.Store.Q().ListMyMatches(c, db.ListMyMatchesParams{
+		PersonID: c.Viewer.PersonID,
+		Open:     open(c),
+		Before:   c.Query("before"),
+		BeforeID: c.Query("before_id"),
+	})
 }
 
 func open(c *web.Context) int64 {
@@ -214,7 +219,13 @@ func (s *Service) academyMatches(c *web.Context) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	p := db.ListAcademyMatchesParams{AcademyID: &c.Academy.ID, PersonID: c.Viewer.PersonID, Open: open(c), Before: c.Query("before"), BeforeID: c.Query("before_id")}
+	p := db.ListAcademyMatchesParams{
+		AcademyID: &c.Academy.ID,
+		PersonID:  c.Viewer.PersonID,
+		Open:      open(c),
+		Before:    c.Query("before"),
+		BeforeID:  c.Query("before_id"),
+	}
 	if c.Roles.Head {
 		p.Everything = 1
 	}
@@ -355,11 +366,28 @@ func writeTeams(ctx context.Context, q *db.Queries, id string, in Input) (db.Mat
 	}
 	for side, t := range in.Teams {
 		team := uuid.NewV7().String()
-		if err := q.InsertMatchTeam(ctx, db.InsertMatchTeamParams{ID: team, MatchID: id, Side: side, TournamentTeamID: t.TournamentTeamID, Name: t.Name, Crest: t.Crest}); err != nil {
+		if err := q.InsertMatchTeam(ctx, db.InsertMatchTeamParams{
+			ID:               team,
+			MatchID:          id,
+			Side:             side,
+			TournamentTeamID: t.TournamentTeamID,
+			Name:             t.Name,
+			Crest:            t.Crest,
+		}); err != nil {
 			return db.Match{}, err
 		}
 		for i, p := range t.Players {
-			row := db.InsertMatchPlayerParams{ID: uuid.NewV7().String(), MatchID: id, TeamID: team, Position: i, Name: strings.TrimSpace(p.Name), Role: p.Role, Starting: p.Starting, Keeper: p.Keeper, Libero: p.Libero}
+			row := db.InsertMatchPlayerParams{
+				ID:       uuid.NewV7().String(),
+				MatchID:  id,
+				TeamID:   team,
+				Position: i,
+				Name:     strings.TrimSpace(p.Name),
+				Role:     p.Role,
+				Starting: p.Starting,
+				Keeper:   p.Keeper,
+				Libero:   p.Libero,
+			}
 			if p.PersonID != "" {
 				person, err := q.GetPerson(ctx, p.PersonID)
 				if err != nil {
@@ -389,7 +417,15 @@ func writeTeams(ctx context.Context, q *db.Queries, id string, in Input) (db.Mat
 	} else if engine.ErrorCode(err) != "bad_lineup" {
 		return m, err
 	}
-	return m, q.UpdateMatch(ctx, db.UpdateMatchParams{Title: m.Title, StartsAt: m.StartsAt, GroundID: m.GroundID, BatchID: m.BatchID, Config: m.Config, Status: m.Status, ID: m.ID})
+	return m, q.UpdateMatch(ctx, db.UpdateMatchParams{
+		Title:    m.Title,
+		StartsAt: m.StartsAt,
+		GroundID: m.GroundID,
+		BatchID:  m.BatchID,
+		Config:   m.Config,
+		Status:   m.Status,
+		ID:       m.ID,
+	})
 }
 
 func (s *Service) replace(c *web.Context) (any, error) {
@@ -421,7 +457,15 @@ func (s *Service) replace(c *web.Context) (any, error) {
 				return err
 			}
 		}
-		if err := q.UpdateMatch(c, db.UpdateMatchParams{Title: in.Title, StartsAt: in.StartsAt, GroundID: in.GroundID, BatchID: in.BatchID, Config: in.config(), Status: old.Status, ID: old.ID}); err != nil {
+		if err := q.UpdateMatch(c, db.UpdateMatchParams{
+			Title:    in.Title,
+			StartsAt: in.StartsAt,
+			GroundID: in.GroundID,
+			BatchID:  in.BatchID,
+			Config:   in.config(),
+			Status:   old.Status,
+			ID:       old.ID,
+		}); err != nil {
 			return err
 		}
 		if m, err = writeTeams(c, q, old.ID, in); err != nil {
@@ -430,7 +474,12 @@ func (s *Service) replace(c *web.Context) (any, error) {
 		if old.StartsAt == m.StartsAt {
 			return nil
 		}
-		return s.tell(c, q, m, notify.Message{Kind: notify.Change, Title: m.Title + " has moved", Body: schedule.When(m.StartsAt, c.Academy.Timezone), Dedupe: "moved/" + m.ID + "/" + store.Stamp(c.Now)})
+		return s.tell(c, q, m, notify.Message{
+			Kind:   notify.Change,
+			Title:  m.Title + " has moved",
+			Body:   schedule.When(m.StartsAt, c.Academy.Timezone),
+			Dedupe: "moved/" + m.ID + "/" + store.Stamp(c.Now),
+		})
 	})
 	if err != nil {
 		return nil, err
@@ -574,7 +623,13 @@ func (s *Service) answer(c *web.Context) (any, error) {
 		if m.Status != Draft && m.Status != Ready {
 			return web.Conflict("too_late", "This match has already started.")
 		}
-		return q.PutAvailability(c, db.PutAvailabilityParams{SubjectID: m.ID, PersonID: c.Viewer.PersonID, AcademyID: AcademyOf(m), Answer: in.Answer, UpdatedAt: store.Stamp(c.Now)})
+		return q.PutAvailability(c, db.PutAvailabilityParams{
+			SubjectID: m.ID,
+			PersonID:  c.Viewer.PersonID,
+			AcademyID: AcademyOf(m),
+			Answer:    in.Answer,
+			UpdatedAt: store.Stamp(c.Now),
+		})
 	})
 }
 

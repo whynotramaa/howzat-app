@@ -89,7 +89,14 @@ func (s *Service) updateCoach(c *web.Context) (any, error) {
 		if err := q.SetRunsTournaments(c, db.SetRunsTournamentsParams{RunsTournaments: in.RunsTournaments, AcademyID: c.Academy.ID, PersonID: id}); err != nil {
 			return err
 		}
-		return audit.Log(c, q, audit.Entry{Academy: c.Academy.ID, Actor: c.Viewer.PersonID, Action: "coach.changed", Subject: id, Detail: map[string]any{"batches": in.Batches, "runs_tournaments": in.RunsTournaments}, At: c.Now})
+		return audit.Log(c, q, audit.Entry{
+			Academy: c.Academy.ID,
+			Actor:   c.Viewer.PersonID,
+			Action:  "coach.changed",
+			Subject: id,
+			Detail:  map[string]any{"batches": in.Batches, "runs_tournaments": in.RunsTournaments},
+			At:      c.Now,
+		})
 	})
 	if err != nil {
 		return nil, err
@@ -147,7 +154,16 @@ func (s *Service) invite(c *web.Context) (any, error) {
 	token := secret.Token()
 	out := InviteLink{Link: s.Link("/invite/" + token), Emailed: in.Email != "" && s.Notify.MailReady()}
 	err := s.Store.Tx(c, func(q *db.Queries) error {
-		if err := q.InsertInvite(c, db.InsertInviteParams{ID: uuid.NewV7().String(), AcademyID: c.Academy.ID, Email: in.Email, TokenHash: secret.Hash(token), BatchIds: raw.Of(in.Batches), CreatedBy: c.Viewer.PersonID, CreatedAt: store.Stamp(c.Now), ExpiresAt: store.Stamp(c.Now.Add(inviteFor))}); err != nil {
+		if err := q.InsertInvite(c, db.InsertInviteParams{
+			ID:        uuid.NewV7().String(),
+			AcademyID: c.Academy.ID,
+			Email:     in.Email,
+			TokenHash: secret.Hash(token),
+			BatchIds:  raw.Of(in.Batches),
+			CreatedBy: c.Viewer.PersonID,
+			CreatedAt: store.Stamp(c.Now),
+			ExpiresAt: store.Stamp(c.Now.Add(inviteFor)),
+		}); err != nil {
 			return err
 		}
 		if in.Email == "" || c.Academy.IsDemo {
@@ -276,7 +292,13 @@ func (s *Service) join(c *web.Context) (any, error) {
 			return err
 		}
 		id := uuid.NewV7().String()
-		if err := q.InsertJoinRequest(c, db.InsertJoinRequestParams{ID: id, AcademyID: a.ID, PersonID: c.Viewer.PersonID, BatchID: in.BatchID, CreatedAt: store.Stamp(c.Now)}); err != nil {
+		if err := q.InsertJoinRequest(c, db.InsertJoinRequestParams{
+			ID:        id,
+			AcademyID: a.ID,
+			PersonID:  c.Viewer.PersonID,
+			BatchID:   in.BatchID,
+			CreatedAt: store.Stamp(c.Now),
+		}); err != nil {
 			return err
 		}
 		return s.tellStaff(c, q, a, in.BatchID, id)
@@ -306,7 +328,15 @@ func (s *Service) tellStaff(c *web.Context, q *db.Queries, a db.Academy, batch, 
 	if err != nil {
 		return err
 	}
-	return s.Notify.Send(c, q, notify.Message{Academy: a, People: staff, Kind: notify.Join, Title: p.Name + " wants to join", Body: a.Name, Link: "/academy/requests", Dedupe: "join/" + request})
+	return s.Notify.Send(c, q, notify.Message{
+		Academy: a,
+		People:  staff,
+		Kind:    notify.Join,
+		Title:   p.Name + " wants to join",
+		Body:    a.Name,
+		Link:    "/academy/requests",
+		Dedupe:  "join/" + request,
+	})
 }
 
 func (s *Service) joinRequests(c *web.Context) (any, error) {
@@ -349,7 +379,14 @@ func (s *Service) decideJoin(c *web.Context) (any, error) {
 				return web.Forbidden()
 			}
 		}
-		n, err := q.DecideJoinRequest(c, db.DecideJoinRequestParams{Status: status, BatchID: batch, DecidedBy: c.Viewer.PersonID, DecidedAt: store.Stamp(c.Now), ID: r.ID, AcademyID: c.Academy.ID})
+		n, err := q.DecideJoinRequest(c, db.DecideJoinRequestParams{
+			Status:    status,
+			BatchID:   batch,
+			DecidedBy: c.Viewer.PersonID,
+			DecidedAt: store.Stamp(c.Now),
+			ID:        r.ID,
+			AcademyID: c.Academy.ID,
+		})
 		if err != nil {
 			return err
 		}
@@ -363,12 +400,24 @@ func (s *Service) decideJoin(c *web.Context) (any, error) {
 				return err
 			}
 			if batch != "" {
-				if err := q.AddBatchMember(c, db.AddBatchMemberParams{PersonID: r.PersonID, JoinedAt: store.Stamp(c.Now), BatchID: batch, AcademyID: c.Academy.ID}); err != nil {
+				if err := q.AddBatchMember(c, db.AddBatchMemberParams{
+					PersonID:  r.PersonID,
+					JoinedAt:  store.Stamp(c.Now),
+					BatchID:   batch,
+					AcademyID: c.Academy.ID,
+				}); err != nil {
 					return err
 				}
 			}
 		}
-		return s.Notify.Send(c, q, notify.Message{Academy: c.Academy, People: []string{r.PersonID}, Kind: notify.Join, Title: title, Link: "/", Dedupe: "join-answer/" + r.ID})
+		return s.Notify.Send(c, q, notify.Message{
+			Academy: c.Academy,
+			People:  []string{r.PersonID},
+			Kind:    notify.Join,
+			Title:   title,
+			Link:    "/",
+			Dedupe:  "join-answer/" + r.ID,
+		})
 	})
 	if err != nil {
 		return nil, err
