@@ -156,6 +156,7 @@ test("the pad asks where each ball pitched and the commentary says it", async ()
   ]);
   expect(balls[0]?.spot_x).toBeGreaterThan(30);
   await phone.go(`/matches/${match}`);
+  await phone.sees("Sam Dsouza to Aarav Shah");
   await phone.tap("Story");
   await phone.sees("Win chance");
   await phone.tap("Commentary");
