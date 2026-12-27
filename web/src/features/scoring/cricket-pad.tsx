@@ -36,9 +36,7 @@ type Open =
   | { panel: "zone"; shot: CricketBall };
 
 const zonesKey = "howzat-zones";
-const mappedKey = "howzat-pitch";
-
-const mappedBowlers = () => JSON.parse(localStorage.getItem(mappedKey) ?? "[]") as string[];
+const pitchKey = "howzat-pitch";
 
 const panelFor: Record<string, (props: PanelProps<CricketState>) => ReactNode> = {
   toss: TossPanel,
@@ -230,15 +228,14 @@ export function CricketPad({
 }) {
   const [open, setOpen] = useState<Open>();
   const [zones, setZones] = useState(() => localStorage.getItem(zonesKey) !== "off");
-  const [mapped, setMapped] = useState(mappedBowlers);
+  const [pitches, setPitches] = useState(() => localStorage.getItem(pitchKey) !== "off");
   const [placing, setPlacing] = useState<CricketBall>();
   const [ending, setEnding] = useState(false);
   const innings = inningsOf(plain);
   const close = () => setOpen(undefined);
   const enterBall: CricketDesk["enter"] = async (type, payload, at) => {
     const shot = payload as CricketBall;
-    if (type !== "cricket.ball" || !mapped.includes(plain.face(shot.bowler)) || shot.length)
-      return plain.enter(type, payload, at);
+    if (type !== "cricket.ball" || !pitches || shot.length) return plain.enter(type, payload, at);
     setPlacing(shot);
     return undefined;
   };
@@ -248,11 +245,9 @@ export function CricketPad({
     setPlacing(undefined);
     close();
   };
-  const askPitch = (bowler: string, on: boolean) => {
-    const face = plain.face(bowler);
-    const next = on ? [...mapped, face] : mapped.filter((id) => id !== face);
-    localStorage.setItem(mappedKey, JSON.stringify(next));
-    setMapped(next);
+  const askPitch = (on: boolean) => {
+    localStorage.setItem(pitchKey, on ? "on" : "off");
+    setPitches(on);
   };
   const fixed = desk.fixing?.type.split(".")[1];
   const next = fixed ?? desk.snapshot.board.next;
@@ -333,7 +328,7 @@ export function CricketPad({
           onBack={() => setPlacing(undefined)}
           onSkip={() => void place(placing)}
           onStop={() => {
-            askPitch(placing.bowler, false);
+            askPitch(false);
             void place(placing);
           }}
         />
@@ -448,12 +443,12 @@ export function CricketPad({
               onChange={askZones}
             />
           )}
-          {next === "ball" && innings?.bowler && (
+          {next === "ball" && (
             <Switch
-              label={t.pitch.ask(plain.short(innings.bowler))}
+              label={t.pitch.ask}
               help={t.pitch.askHelp}
-              checked={mapped.includes(plain.face(innings.bowler))}
-              onChange={(on) => askPitch(innings.bowler, on)}
+              checked={pitches}
+              onChange={askPitch}
             />
           )}
         </div>

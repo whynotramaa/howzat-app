@@ -189,7 +189,21 @@ Crests follow the app badge: a solid rim, an even keyline, a flat field and one 
 - Below the minimum number of balls, stands or sessions a chart says so and gives no verdict.
 - A pitch mark is one of six lengths, one of three lines and the exact spot inside that box. A mark
   made from the keyboard has no exact spot and is drawn in the middle of its box.
-- The pitch question is off by default and is turned on for each bowler, on the scorer's phone.
+- The pitch question is on by default. One switch on the scorer's phone turns it off.
 - Nets are kept apart from match balls in every number and chart.
 - The pitch map uses a blue to red heat scale by the owner's choice. Every box also carries its
   count, so colour is never the only way to read it.
+
+## Commentary, sharing and the timetable
+
+- Commentary is built from recorded facts: length, line, zone, runs and dismissal. The shot name is
+  inferred, so a short ball hit to the leg side reads as a pull. Nothing typed by a person is used.
+- Spoken commentary uses the phone's own voice. No audio leaves or reaches the server.
+- Four, six, wicket and extras each have their own colour in the over line, with the figure or letter
+  still written on it.
+- New share links name the teams and end in a 10-character code. Only the code is read, so a renamed
+  team keeps its link. Links made earlier keep working.
+- A share link's preview picture is drawn on the server in Go from the design's own shapes and
+  letters. A private or missing match shows the plain Howzat card and says nothing else.
+- The timetable shows only the hours in use and folds longer gaps. Matches are drawn as two hours,
+  because no end time is stored.

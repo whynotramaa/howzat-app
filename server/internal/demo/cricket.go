@@ -156,7 +156,7 @@ func (g *game) ball(s *engine.CricketState, in *engine.CricketInnings) engine.Cr
 	b.Length, b.Line, b.SpotX, b.SpotY = spot.Length, spot.Line, spot.X, spot.Y
 	short := b.Length == 1 || b.Length == 6
 	if g.chance(0.05 - 0.03*bowl) {
-		b.Wide = true
+		b.Wide, b.Line = true, 1+2*g.rng.IntN(2)
 		return b
 	}
 	b.NoBall = g.chance(0.008)

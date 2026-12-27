@@ -57,9 +57,7 @@ function Past({ path }: { path: string }) {
     <Paged from={matches}>
       {(rows) =>
         rows.length === 0 ? (
-          <Empty icon="Trophy" title={t.match.nonePast}>
-            {t.match.nonePastHelp}
-          </Empty>
+          <Empty icon="Trophy" title={t.match.nonePast} />
         ) : (
           <div className="hz-col gap-4">
             {rows.map((match) => (
@@ -79,7 +77,6 @@ export function Matches() {
   return (
     <Page
       title={t.nav.matches}
-      help={side === "player" ? t.help.myMatches : t.help.matches}
       actions={
         <LinkButton to="/matches/new" kind="primary" size="sm" icon="Plus">
           {t.match.add}

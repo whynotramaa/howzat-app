@@ -25,7 +25,8 @@ const (
 type Service struct {
 	app.Deps
 	matches *matches.Service
-	stories *shelf
+	stories *shelf[engine.Story]
+	calls   *shelf[[]engine.Call]
 }
 
 type Who struct {
@@ -35,9 +36,11 @@ type Who struct {
 }
 
 func Register(r *web.Router, d app.Deps, m *matches.Service) {
-	s := &Service{Deps: d, matches: m, stories: newShelf(200)}
+	s := &Service{Deps: d, matches: m, stories: newShelf[engine.Story](200, d.Now), calls: newShelf[[]engine.Call](200, d.Now)}
 	r.Handle("GET /me/analysis/{sport}", web.Ready, s.mine)
 	r.Handle("GET /matches/{match}/story", web.Ready, s.story)
+	r.Handle("GET /matches/{match}/commentary", web.Ready, s.commentary)
+	r.Handle("GET /public/matches/{token}/commentary", web.Open, s.publicCommentary)
 	r.Handle("GET /matches/{match}/plan", web.Ready, s.plan)
 	r.Handle("GET /public/matches/{token}/story", web.Open, s.publicStory)
 	r.Academy("GET /people/{person}/analysis", web.Player, s.person)

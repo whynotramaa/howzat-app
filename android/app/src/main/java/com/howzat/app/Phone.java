@@ -15,9 +15,11 @@ import java.io.OutputStream;
 
 public final class Phone {
     private final MainActivity app;
+    private final Voice voice;
 
-    Phone(MainActivity app) {
+    Phone(MainActivity app, Voice voice) {
         this.app = app;
+        this.voice = voice;
     }
 
     @JavascriptInterface
@@ -65,6 +67,16 @@ public final class Phone {
         } catch (IllegalArgumentException unknown) {
             return;
         }
+    }
+
+    @JavascriptInterface
+    public void speak(String text) {
+        voice.say(text);
+    }
+
+    @JavascriptInterface
+    public void hush() {
+        voice.hush();
     }
 
     @JavascriptInterface

@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { lazy, type ReactNode, Suspense, useState } from "react";
 import type {
   BasketballState,
   CricketBatter,
@@ -21,8 +21,10 @@ import { Segmented } from "../../ui/controls";
 import { Icon, type IconName } from "../../ui/icon";
 import { Card, Empty, List, Row, Section } from "../../ui/layout";
 import { crestOf, StatusBadge } from "./bits";
-import { OverMarks } from "./marks";
-import { ShotMap } from "./shots";
+import { Burst } from "./burst";
+import { MarkKey, OverMarks } from "./marks";
+
+const InningsMaps = lazy(() => import("./shots").then((m) => ({ default: m.InningsMaps })));
 
 type Names = (id: string) => string;
 
@@ -64,6 +66,7 @@ export function ScoreTop({ live }: { live: LiveMatch }) {
       style={wash(crestOf(home?.crest), crestOf(away?.crest))}
       aria-label={t.match.score}
     >
+      <Burst snapshot={snapshot} />
       <div className="hz-row hz-between">
         <span className="type-callout text-muted">
           {[t.sports[live.sport], t.match.kinds[live.kind]].join(", ")}
@@ -106,12 +109,7 @@ export function ScoreTop({ live }: { live: LiveMatch }) {
 
 export function LiveBoard({ live }: { live: LiveMatch }) {
   const { snapshot } = live;
-  if (!snapshot || snapshot.seq === 0)
-    return (
-      <Empty icon="Whistle" title={t.match.notStarted}>
-        {t.match.notStartedHelp}
-      </Empty>
-    );
+  if (!snapshot || snapshot.seq === 0) return <Empty icon="Whistle" title={t.match.notStarted} />;
   const names = namesIn(snapshot.state.lineups);
   switch (snapshot.sport) {
     case "cricket":
@@ -212,7 +210,8 @@ function Innings({
       {!innings.closed && innings.this_over.length > 0 && (
         <Card>
           <div className="hz-label mb-2">{t.match.thisOver}</div>
-          <OverMarks marks={innings.this_over} balls={per} />
+          <OverMarks marks={innings.this_over} balls={per} fresh />
+          <MarkKey />
         </Card>
       )}
       <Card>
@@ -276,7 +275,14 @@ function Innings({
           />
         </Card>
       )}
-      {innings.shots.length > 0 && <ShotMap innings={innings} names={names} />}
+      <Suspense>
+        <InningsMaps
+          innings={innings}
+          names={names}
+          batting={state.lineups[innings.batting]?.name ?? ""}
+          bowling={state.lineups[1 - innings.batting]?.name ?? ""}
+        />
+      </Suspense>
     </>
   );
 }

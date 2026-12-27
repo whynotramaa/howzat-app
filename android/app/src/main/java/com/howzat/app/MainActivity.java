@@ -30,6 +30,7 @@ import java.util.concurrent.Executors;
 public final class MainActivity extends Activity {
     private final ExecutorService background = Executors.newSingleThreadExecutor();
     private Server server;
+    private Voice voice;
     private FrameLayout frame;
     private WebView view;
     private Browser browser;
@@ -38,6 +39,7 @@ public final class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         server = new Server(this);
+        voice = new Voice(this);
         frame = new FrameLayout(this);
         frame.setOnApplyWindowInsetsListener((host, insets) -> keepClear(insets));
         setContentView(frame);
@@ -59,7 +61,7 @@ public final class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setTextZoom(100);
-        view.addJavascriptInterface(new Phone(this), "howzatPhone");
+        view.addJavascriptInterface(new Phone(this, voice), "howzatPhone");
         view.setWebChromeClient(browser);
         view.setWebViewClient(client(screens));
         frame.addView(view);
@@ -228,6 +230,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         background.shutdown();
+        voice.close();
         close();
         super.onDestroy();
     }

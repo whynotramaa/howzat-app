@@ -49,6 +49,7 @@ func (s *CricketState) clone() *CricketState {
 			in.Falls = slices.Clone(in.Falls)
 			in.Partnerships = slices.Clone(in.Partnerships)
 			in.Shots = slices.Clone(in.Shots)
+			in.Pitches = slices.Clone(in.Pitches)
 		}
 	}
 	return &out
@@ -156,7 +157,7 @@ func (s *CricketState) open(e Event, super bool) error {
 	}
 	in := CricketInnings{
 		Batting: batting, SuperOver: super, Overs: s.Rules.Overs,
-		Fielders: []CricketFielder{}, ThisOver: []CricketMark{}, Falls: []CricketFall{}, Shots: []CricketShot{},
+		Fielders: []CricketFielder{}, ThisOver: []CricketMark{}, Falls: []CricketFall{}, Shots: []CricketShot{}, Pitches: []CricketPitch{},
 	}
 	if super {
 		in.Overs = 1

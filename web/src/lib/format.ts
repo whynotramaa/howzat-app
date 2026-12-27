@@ -19,6 +19,7 @@ const parse = (text: string) => new Date(text.length === 10 ? `${text}T00:00:00`
 
 export const clock = format({ hour: "2-digit", minute: "2-digit", hour12: false });
 export const shortDay = format({ weekday: "short", day: "numeric", month: "short" });
+export const dayMonth = format({ day: "numeric", month: "short" });
 export const longDay = format({ weekday: "long", day: "numeric", month: "long" });
 export const fullDate = format({ day: "numeric", month: "short", year: "numeric" });
 export const monthOf = format({ month: "long", year: "numeric" });

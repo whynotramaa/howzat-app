@@ -130,6 +130,29 @@ export interface PlayEvent {
 }
 
 //////////
+// source: commentary.go
+
+export interface Call {
+  event_id: string;
+  innings: number /* int */;
+  over: number /* int */;
+  ball: string;
+  kind: string;
+  mark: string;
+  head: string;
+  text: string;
+  extra: string;
+  end?: OverEnd;
+}
+export interface OverEnd {
+  runs: number /* int */;
+  wickets: number /* int */;
+  score: string;
+  bowler: string;
+  figures: string;
+}
+
+//////////
 // source: contest.go
 
 export type Verdict = string;
@@ -281,6 +304,16 @@ export interface CricketShot {
   zone: number /* int */;
   runs: number /* int */;
 }
+export interface CricketPitch {
+  batter: string;
+  bowler: string;
+  length: number /* int */;
+  line: number /* int */;
+  x: number /* int */;
+  y: number /* int */;
+  runs: number /* int */;
+  wicket: boolean;
+}
 export interface CricketInnings {
   batting: number /* int */;
   super_over: boolean;
@@ -304,6 +337,7 @@ export interface CricketInnings {
   falls: CricketFall[];
   partnerships: CricketPartnership[];
   shots: CricketShot[];
+  pitches: CricketPitch[];
   closed: boolean;
   reason: string;
 }

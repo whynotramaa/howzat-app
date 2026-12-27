@@ -1,4 +1,5 @@
 import type { CricketMark } from "../../data/gen/engine";
+import { t } from "../../strings.en";
 
 const looks: Record<string, string> = {
   dot: "m0",
@@ -7,6 +8,10 @@ const looks: Record<string, string> = {
   wicket: "mw",
   extra: "mx",
 };
+
+export function Mark({ kind, text, fresh }: { kind: string; text: string; fresh?: boolean }) {
+  return <span className={`hz-mark ${looks[kind] ?? ""}${fresh ? " new" : ""}`}>{text}</span>;
+}
 
 export function OverMarks({
   marks,
@@ -21,16 +26,29 @@ export function OverMarks({
   return (
     <div className="hz-over">
       {marks.map((mark, i) => (
-        <span
+        <Mark
           key={mark.event_id}
-          className={`hz-mark ${looks[mark.kind] ?? ""}${fresh && i === marks.length - 1 ? " new" : ""}`}
-        >
-          {mark.text}
-        </span>
+          kind={mark.kind}
+          text={mark.text}
+          fresh={fresh && i === marks.length - 1}
+        />
       ))}
       {Array.from({ length: left }, (_, i) => i).map((i) => (
         <span key={i} className="hz-mark e" aria-hidden="true" />
       ))}
     </div>
+  );
+}
+
+export function MarkKey() {
+  return (
+    <ul className="hz-markkey">
+      {(["four", "six", "wicket", "extra"] as const).map((kind) => (
+        <li key={kind}>
+          <i className={looks[kind]} />
+          {t.match.marks[kind]}
+        </li>
+      ))}
+    </ul>
   );
 }

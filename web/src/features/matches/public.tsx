@@ -1,16 +1,51 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useParam } from "../../app/params";
 import { PublicPage } from "../../app/public";
 import type { LiveMatch } from "../../data/gen/matches";
 import { keyOf, read } from "../../data/queries";
 import { useStream } from "../../data/stream";
 import { t } from "../../strings.en";
-import { Badge, Loaded } from "../../ui/layout";
+import { Tabs } from "../../ui/controls";
+import { Badge, Loaded, Skeleton } from "../../ui/layout";
 import { MatchTitle } from "./bits";
 import { LiveBoard, ScoreTop } from "./board";
 
+const Commentary = lazy(() => import("./commentary").then((m) => ({ default: m.Commentary })));
+const LatestCall = lazy(() => import("./commentary").then((m) => ({ default: m.LatestCall })));
 const StoryView = lazy(() => import("../analysis/story").then((m) => ({ default: m.StoryView })));
+
+const cricketOn = (live: LiveMatch) => live.sport === "cricket" && live.seq > 0;
+
+type Part = "score" | "commentary" | "story";
+
+function Parts({ path, live }: { path: string; live: LiveMatch }) {
+  const [part, setPart] = useState<Part>("score");
+  return (
+    <>
+      {live.status === "live" && (
+        <Suspense>
+          <LatestCall path={path} live={live} open />
+        </Suspense>
+      )}
+      <Tabs
+        label={t.match.parts}
+        value={part}
+        onChange={setPart}
+        options={[
+          { value: "score", label: t.match.scoreTab },
+          { value: "commentary", label: t.match.commentaryTab },
+          { value: "story", label: t.analysis.story },
+        ]}
+      />
+      {part === "score" && <LiveBoard live={live} />}
+      <Suspense fallback={<Skeleton />}>
+        {part === "commentary" && <Commentary path={path} live={live} open />}
+        {part === "story" && <StoryView path={path} live={live} open />}
+      </Suspense>
+    </>
+  );
+}
 
 export function PublicMatch() {
   const token = useParam("token");
@@ -39,12 +74,7 @@ export function PublicMatch() {
                 {t.match.reconnecting}
               </Badge>
             )}
-            <LiveBoard live={live} />
-            {live.sport === "cricket" && live.seq > 0 && (
-              <Suspense>
-                <StoryView path={path} live={live} open />
-              </Suspense>
-            )}
+            {cricketOn(live) ? <Parts path={path} live={live} /> : <LiveBoard live={live} />}
           </>
         )}
       </Loaded>

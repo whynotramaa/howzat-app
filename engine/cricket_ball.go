@@ -66,6 +66,12 @@ func (s *CricketState) ball(in *CricketInnings, e Event) error {
 	if b.Zone > 0 && !b.Wide {
 		in.Shots = append(in.Shots, CricketShot{Batter: b.Striker, Bowler: b.Bowler, Zone: b.Zone, Runs: b.BatRuns})
 	}
+	if b.Length > 0 {
+		in.Pitches = append(in.Pitches, CricketPitch{
+			Batter: b.Striker, Bowler: b.Bowler, Length: b.Length, Line: b.Line, X: b.SpotX, Y: b.SpotY, Runs: conceded,
+			Wicket: b.Wicket != nil && slices.Contains(bowlerWickets, b.Wicket.Kind),
+		})
+	}
 	in.ThisOver = append(in.ThisOver, markFor(e.ID, b, total, ran, legal))
 	in.FreeHit = s.Rules.FreeHit && (b.NoBall || (in.FreeHit && b.Wide))
 

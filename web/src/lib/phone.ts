@@ -5,6 +5,8 @@ type Phone = {
   paper(color: string): void;
   canMove(): boolean;
   move(): void;
+  speak?(text: string): void;
+  hush?(): void;
 };
 
 declare global {

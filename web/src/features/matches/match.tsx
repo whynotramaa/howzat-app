@@ -41,9 +41,11 @@ import { isOver, MatchTitle } from "./bits";
 import { Lineups, LiveBoard, ScoreTop } from "./board";
 
 const StoryView = lazy(() => import("../analysis/story").then((m) => ({ default: m.StoryView })));
+const Commentary = lazy(() => import("./commentary").then((m) => ({ default: m.Commentary })));
+const LatestCall = lazy(() => import("./commentary").then((m) => ({ default: m.LatestCall })));
 const PlanView = lazy(() => import("../analysis/plan").then((m) => ({ default: m.PlanView })));
 
-type Tab = "score" | "story" | "plan" | "lineups" | "history";
+type Tab = "score" | "commentary" | "story" | "plan" | "lineups" | "history";
 type Asking = "scorer" | "kind" | "walkover" | "abandoned" | "cancelled" | "reopen";
 
 export function MatchScreen() {
@@ -116,16 +118,22 @@ function Shown({ view, connected }: { view: View; connected: boolean }) {
       )}
       {rights.manage && live.status === "finished" && <Confirming view={view} />}
       {view.reviews > 0 && <Reviews view={view} />}
+      {cricket && live.status === "live" && (
+        <Suspense>
+          <LatestCall path={`/matches/${live.id}`} live={live} />
+        </Suspense>
+      )}
       <Tabs
         label={t.match.parts}
         value={tab}
         onChange={setTab}
         options={[
           { value: "score", label: t.match.scoreTab },
+          ...(cricket ? [{ value: "commentary" as const, label: t.match.commentaryTab }] : []),
           ...(cricket ? [{ value: "story" as const, label: t.analysis.story }] : []),
           ...(planned ? [{ value: "plan" as const, label: t.analysis.plan }] : []),
           { value: "lineups", label: t.match.lineups },
-          { value: "history", label: t.match.historyTab },
+          ...(cricket ? [] : [{ value: "history" as const, label: t.match.historyTab }]),
         ]}
       />
       {tab === "score" && <LiveBoard live={live} />}
@@ -136,6 +144,12 @@ function Shown({ view, connected }: { view: View; connected: boolean }) {
             live={live}
             face={(player) => people.get(player) || player}
           />
+        )}
+        {tab === "commentary" && (
+          <>
+            <Commentary path={`/matches/${live.id}`} live={live} />
+            <Entries match={live.id} seq={live.seq} />
+          </>
         )}
         {tab === "plan" && <PlanView match={live.id} />}
       </Suspense>
@@ -387,6 +401,20 @@ function LinkGuest({ match, player }: { match: string; player: string }) {
       </Button>
       <Sheet title={t.match.linkGuestTitle} open={open} onClose={() => setOpen(false)}>
         {open && <PersonPicker rows={people.data} onPick={(id) => link.mutate(id)} />}
+      </Sheet>
+    </>
+  );
+}
+
+function Entries({ match, seq }: { match: string; seq: number }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button full kind="quiet" icon="History" onClick={() => setOpen(true)}>
+        {t.match.allEntries}
+      </Button>
+      <Sheet title={t.match.allEntries} open={open} onClose={() => setOpen(false)}>
+        {open && <History match={match} seq={seq} />}
       </Sheet>
     </>
   );

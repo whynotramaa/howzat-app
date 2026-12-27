@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"sync"
+	"time"
 
 	"github.com/whynotramaa/howzat-app/engine"
 	"github.com/whynotramaa/howzat-app/server/internal/access"
@@ -12,28 +13,73 @@ import (
 	"github.com/whynotramaa/howzat-app/server/internal/web"
 )
 
-type shelf struct {
-	sync.Mutex
-	most int
-	kept map[string]engine.Story
+const shelfLife = time.Minute
+
+type kept[T any] struct {
+	what T
+	till time.Time
 }
 
-func newShelf(most int) *shelf { return &shelf{most: most, kept: map[string]engine.Story{}} }
+type shelf[T any] struct {
+	sync.Mutex
+	most int
+	now  func() time.Time
+	kept map[string]kept[T]
+}
 
-func (s *shelf) get(key string) (engine.Story, bool) {
+func newShelf[T any](most int, now func() time.Time) *shelf[T] {
+	return &shelf[T]{most: most, now: now, kept: map[string]kept[T]{}}
+}
+
+func (s *shelf[T]) get(key string) (T, bool) {
 	s.Lock()
 	defer s.Unlock()
 	out, ok := s.kept[key]
-	return out, ok
+	return out.what, ok && s.now().Before(out.till)
 }
 
-func (s *shelf) put(key string, story engine.Story) {
+func (s *shelf[T]) put(key string, what T) {
 	s.Lock()
 	defer s.Unlock()
 	if len(s.kept) >= s.most {
 		clear(s.kept)
 	}
-	s.kept[key] = story
+	s.kept[key] = kept[T]{what, s.now().Add(shelfLife)}
+}
+
+func (s *Service) commentary(c *web.Context) (any, error) {
+	m, _, err := s.matches.See(c)
+	if err != nil {
+		return nil, err
+	}
+	return s.call(c, m, false)
+}
+
+func (s *Service) publicCommentary(c *web.Context) (any, error) {
+	m, err := s.matches.SeePublic(c)
+	if err != nil {
+		return nil, err
+	}
+	return s.call(c, m, true)
+}
+
+func (s *Service) call(ctx context.Context, m db.Match, public bool) ([]engine.Call, error) {
+	if engine.SportID(m.Sport) != engine.Cricket || m.Seq == 0 {
+		return []engine.Call{}, nil
+	}
+	key := fmt.Sprintf("%s/%d/%d/%t", m.ID, m.Epoch, m.Seq, public)
+	if out, ok := s.calls.get(key); ok {
+		return out, nil
+	}
+	game, err := s.matches.Watch(ctx, s.Store.Q(), m, public)
+	if err != nil {
+		return nil, err
+	}
+	out, err := game.Commentary()
+	if err == nil {
+		s.calls.put(key, out)
+	}
+	return out, err
 }
 
 func (s *Service) story(c *web.Context) (any, error) {

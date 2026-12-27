@@ -118,6 +118,10 @@ Built from the same tokens, in both themes.
 | `hz-duel`, `hz-beads` | One batter against one bowler, a bead for each ball |
 | `hz-pairs` | Batting partners around a player. A thicker line means more runs a stand |
 | `hz-load`, `hz-scale`, `hz-weeks` | Balls bowled by day and by week |
+| `hz-calls`, `hz-overhead` | Ball by ball commentary, one card an over |
+| `hz-burst` | Four, six, wicket or goal on the live score. Never covers the score |
+| `hz-markkey` | What the ball colours mean |
+| `hz-grid`, `hz-month`, `hz-span`, `hz-filter` | Week and month timetable, its dates and batch filter |
 | `hz-butterfly` | Room to improve on the left, training on the right |
 | `hz-race`, `hz-turns`, `hz-swing`, `hz-toward` | Win chance, the overs that turned it and who moved it |
 | `hz-tile` | Holds the icon that starts a row or a choice. No ground of its own |

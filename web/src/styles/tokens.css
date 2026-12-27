@@ -124,6 +124,7 @@
   --duration-morph: 480ms;
   --duration-roll: 520ms;
   --duration-sky: 600ms;
+  --duration-burst: 2200ms;
   --team-wash: 0.3;
 }
 

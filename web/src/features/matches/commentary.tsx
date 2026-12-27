@@ -1,0 +1,172 @@
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import type { Call } from "../../data/gen/engine";
+import type { LiveMatch } from "../../data/gen/matches";
+import { keyOf, read } from "../../data/queries";
+import { canSpeak, hush, speak } from "../../lib/speak";
+import { t } from "../../strings.en";
+import { Button } from "../../ui/controls";
+import { Icon, type IconName } from "../../ui/icon";
+import { Card, Empty, Loaded } from "../../ui/layout";
+import { Mark } from "./marks";
+
+type Source = { path: string; live: LiveMatch; open?: boolean };
+
+const oversFirst = 4;
+const spokenAtOnce = 2;
+
+const glyphs: Record<string, IconName> = {
+  miss: "Hand",
+  bowler: "CircleDot",
+  batter: "UserPlus",
+  swap: "ArrowLeftRight",
+  start: "Play",
+  end: "Flag",
+  note: "Info",
+};
+
+function useCalls({ path, live, open = false }: Source) {
+  const at = `${path}/commentary`;
+  return useQuery({
+    ...read<Call[]>(at, open),
+    queryKey: [...keyOf(at), String(live.epoch), String(live.seq)],
+    placeholderData: (old) => old,
+  });
+}
+
+const aloud = ({ head, text, extra, end }: Call) =>
+  [
+    head && `${head}.`,
+    text,
+    extra,
+    end && t.commentary.overAloud(end.score.replace("/", t.commentary.wicketsAloud)),
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+function useListening(calls: Call[] | undefined) {
+  const [on, setOn] = useState(false);
+  const told = useRef(new Set<string>());
+  useEffect(() => {
+    if (!on || !calls) return;
+    const fresh = calls.filter((call) => !told.current.has(call.event_id));
+    for (const call of fresh) told.current.add(call.event_id);
+    for (const call of fresh.slice(-spokenAtOnce)) speak(aloud(call));
+  }, [on, calls]);
+  useEffect(() => hush, []);
+  const toggle = () => {
+    hush();
+    if (!on) {
+      const latest = calls?.at(-1);
+      for (const call of calls ?? []) told.current.add(call.event_id);
+      speak([t.commentary.on, latest && aloud(latest)].filter(Boolean).join(" "));
+    }
+    setOn(!on);
+  };
+  return { on, toggle };
+}
+
+function Line({ call }: { call: Call }) {
+  if (!call.ball)
+    return (
+      <li className="aside">
+        <Icon name={glyphs[call.kind] ?? "Info"} size={18} />
+        <span>{call.text}</span>
+      </li>
+    );
+  return (
+    <li className={call.kind}>
+      <span className="at">
+        <Mark kind={call.kind} text={call.mark} />
+        <small>{call.ball}</small>
+      </span>
+      <div>
+        <b>{call.head}</b>
+        <p>{call.text}</p>
+        {call.extra && <p className="extra">{call.extra}</p>}
+      </div>
+    </li>
+  );
+}
+
+export function LatestCall(source: Source) {
+  const { data } = useCalls(source);
+  const { on, toggle } = useListening(data);
+  const latest = data?.findLast((call) => call.ball);
+  if (!latest) return null;
+  return (
+    <Card>
+      <ol className="hz-calls" aria-live="polite">
+        <Line key={latest.event_id} call={latest} />
+      </ol>
+      {canSpeak && (
+        <Button
+          full
+          kind={on ? "primary" : "plain"}
+          icon={on ? "CircleStop" : "Volume2"}
+          aria-pressed={on}
+          onClick={toggle}
+        >
+          {on ? t.commentary.stop : t.commentary.listen}
+        </Button>
+      )}
+    </Card>
+  );
+}
+
+type Over = { key: string; innings: number; over: number; calls: Call[] };
+
+function byOver(calls: Call[]): Over[] {
+  const overs: Over[] = [];
+  for (const call of calls) {
+    const key = `${call.innings}/${call.over}`;
+    const last = overs.at(-1);
+    if (last?.key === key) last.calls.unshift(call);
+    else overs.push({ key, innings: call.innings, over: call.over, calls: [call] });
+  }
+  return overs.toReversed();
+}
+
+export function Commentary(source: Source) {
+  const calls = useCalls(source);
+  const [all, setAll] = useState(false);
+  return (
+    <Loaded from={calls}>
+      {(told) => {
+        const overs = byOver(told);
+        if (overs.length === 0) return <Empty icon="MessageSquare" title={t.commentary.none} />;
+        return (
+          <>
+            {(all ? overs : overs.slice(0, oversFirst)).map(
+              ({ key, innings, over, calls: own }) => {
+                const end = own.find((call) => call.end)?.end;
+                return (
+                  <Card key={key}>
+                    <div className="hz-overhead">
+                      <b>{t.commentary.over(over + 1)}</b>
+                      <span>
+                        {end ? t.commentary.gave(end.runs, end.wickets) : t.commentary.now}
+                      </span>
+                      <small>{end ? end.score : t.commentary.innings(innings + 1)}</small>
+                      <small>{end && t.commentary.figures(end.bowler, end.figures)}</small>
+                    </div>
+                    <ol className="hz-calls">
+                      {own.map((call) => (
+                        <Line key={call.event_id} call={call} />
+                      ))}
+                    </ol>
+                  </Card>
+                );
+              },
+            )}
+            {!all && overs.length > oversFirst && (
+              <Button full onClick={() => setAll(true)}>
+                {t.commentary.earlier(overs.length - oversFirst)}
+              </Button>
+            )}
+          </>
+        );
+      }}
+    </Loaded>
+  );
+}

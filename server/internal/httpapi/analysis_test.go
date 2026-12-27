@@ -77,6 +77,7 @@ func TestDemoAnalysisIsFullAndQuick(t *testing.T) {
 	})
 	w.send("other", "GET", "/matches/"+squad.Next[0].ID+"/plan", nil).want(403)
 	w.send("other", "GET", "/matches/"+squad.Next[0].ID+"/story", nil).want(403)
+	w.send("other", "GET", "/matches/"+squad.Next[0].ID+"/commentary", nil).want(403)
 	rows, err := w.Store.Q().AcademyBalls(t.Context(), db.AcademyBallsParams{AcademyID: &made.ID, Before: "2099", Most: 5})
 	if err != nil {
 		t.Fatal(err)
@@ -88,6 +89,15 @@ func TestDemoAnalysisIsFullAndQuick(t *testing.T) {
 				t.Errorf("got %d points, over %v, %d turns, %d movers", len(story.Points), story.Over, len(story.Turns), len(story.Movers))
 			}
 			t.Logf("%s | %+v | %+v", story.Lead, story.Turns, story.Movers)
+		})
+		timed("commentary", func() {
+			calls := into[[]engine.Call](w.send("head", "GET", "/matches/"+r.MatchID+"/commentary", nil))
+			if len(calls) < 40 {
+				t.Errorf("got %d calls", len(calls))
+			}
+			for _, call := range calls[:min(len(calls), 60)] {
+				t.Logf("%s [%s %s] %s | %s | %s | %+v", call.Ball, call.Kind, call.Mark, call.Head, call.Text, call.Extra, call.End)
+			}
 		})
 	}
 }

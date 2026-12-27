@@ -128,6 +128,17 @@ type CricketShot struct {
 	Runs   int    `json:"runs"`
 }
 
+type CricketPitch struct {
+	Batter string `json:"batter"`
+	Bowler string `json:"bowler"`
+	Length int    `json:"length"`
+	Line   int    `json:"line"`
+	X      int    `json:"x"`
+	Y      int    `json:"y"`
+	Runs   int    `json:"runs"`
+	Wicket bool   `json:"wicket"`
+}
+
 type CricketInnings struct {
 	Batting      int                  `json:"batting"`
 	SuperOver    bool                 `json:"super_over"`
@@ -151,6 +162,7 @@ type CricketInnings struct {
 	Falls        []CricketFall        `json:"falls"`
 	Partnerships []CricketPartnership `json:"partnerships"`
 	Shots        []CricketShot        `json:"shots"`
+	Pitches      []CricketPitch       `json:"pitches"`
 	Closed       bool                 `json:"closed"`
 	Reason       string               `json:"reason"`
 }
