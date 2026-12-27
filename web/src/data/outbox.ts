@@ -11,7 +11,7 @@ export type Sync = { waiting: number; stuck: number; sending: boolean };
 
 const batch = 100;
 const fastest = 2000;
-const slowest = 60_000;
+const slowest = 15_000;
 
 export const sync = createStore<Sync>({ waiting: 0, stuck: 0, sending: false });
 let wait = fastest;
