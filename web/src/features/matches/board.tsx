@@ -22,7 +22,8 @@ import { Icon, type IconName } from "../../ui/icon";
 import { Card, Empty, List, Row, Section } from "../../ui/layout";
 import { crestOf, StatusBadge } from "./bits";
 import { Burst } from "./burst";
-import { MarkKey, OverMarks } from "./marks";
+import { OverMarks } from "./marks";
+import { rate } from "./rate";
 
 const InningsMaps = lazy(() => import("./shots").then((m) => ({ default: m.InningsMaps })));
 
@@ -183,9 +184,6 @@ function howOut(batter: CricketBatter, names: Names): string {
     .join(", ");
 }
 
-const rate = (runs: number, balls: number, per: number) =>
-  balls === 0 ? t.common.unknownDash : ((runs * per) / balls).toFixed(per === 100 ? 0 : 1);
-
 function Innings({
   innings,
   state,
@@ -203,15 +201,14 @@ function Innings({
   const bowl = (id: string) => bowlers.get(id) as CricketInnings["bowlers"][number];
   const field = (id: string) =>
     innings.fielders.find((f) => f.id === id) as CricketInnings["fielders"][number];
-  const { extras } = innings;
-  const extra = Object.values(extras).reduce((sum, n) => sum + n, 0);
+  const { wides, no_balls, byes, leg_byes } = innings.extras;
+  const given = t.match.extraKinds(wides, no_balls, byes, leg_byes);
   return (
     <>
       {!innings.closed && innings.this_over.length > 0 && (
         <Card>
           <div className="hz-label mb-2">{t.match.thisOver}</div>
           <OverMarks marks={innings.this_over} balls={per} fresh />
-          <MarkKey />
         </Card>
       )}
       <Card>
@@ -228,9 +225,9 @@ function Innings({
             ["SR", t.match.strikeRate, (id) => rate(bat(id).runs, bat(id).balls, 100)],
           ]}
         />
-        <p className="text-muted type-callout mt-3 mb-0">
-          {t.match.extras(extra, extras.wides, extras.no_balls, extras.byes, extras.leg_byes)}
-        </p>
+        {given.length > 0 && (
+          <p className="text-muted type-callout mt-3 mb-0">{t.match.extras(given)}</p>
+        )}
       </Card>
       <Card>
         <Figures

@@ -173,7 +173,7 @@ func (s *Service) view(ctx context.Context, q *db.Queries, t db.Tournament, publ
 	}
 	out.Manage = !public && viewer.Roles.RunsTournaments
 	if out.Manage {
-		out.PublicToken = share.Slug(t.PublicToken, t.Name)
+		out.PublicToken = t.PublicToken
 	}
 	if err := s.fillSquads(ctx, q, &out, teams, members, public); err != nil {
 		return out, err
@@ -406,7 +406,7 @@ func (s *Service) poster(c *web.Context) (any, error) {
 	doc.Centre(t.Name, 44)
 	doc.Centre(pdf.Between(t.StartsOn, t.EndsOn), 16)
 	doc.Space(6)
-	link := s.Link("/t/" + share.Slug(t.PublicToken, t.Name))
+	link := s.Link("/t/" + t.PublicToken)
 	if err := doc.QR(link, 120); err != nil {
 		return nil, err
 	}

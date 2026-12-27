@@ -4,14 +4,12 @@ import type * as db from "./db";
 //////////
 // source: audio.go
 
-export interface Transcript {
-  text: string;
-  silent: boolean;
-}
 
 //////////
 // source: notes.go
 
+export const OpensBefore = 15;
+export const StaysAfter = 30;
 export interface Service {
   Deps: never;
 }

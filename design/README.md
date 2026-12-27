@@ -118,9 +118,12 @@ Built from the same tokens, in both themes.
 | `hz-duel`, `hz-beads` | One batter against one bowler, a bead for each ball |
 | `hz-pairs` | Batting partners around a player. A thicker line means more runs a stand |
 | `hz-load`, `hz-scale`, `hz-weeks` | Balls bowled by day and by week |
-| `hz-calls`, `hz-overhead` | Ball by ball commentary, one card an over |
+| `hz-calls`, `hz-overtold`, `hz-overline` | Ball by ball commentary, grouped by over. Each over opens with one line and a divider: number, runs, score |
+| `hz-moment`, `hz-dither` | A four, six, wicket, fifty, injury, goal or card. Dotted edge, a faded wash of its colour, and the number or letter in dither at the right. Quiet balls stay plain rows |
+| `hz-told` | Every entry of a match, newest first |
 | `hz-burst` | Four, six, wicket or goal on the live score. Never covers the score |
-| `hz-markkey` | What the ball colours mean |
+| `hz-crease` | The two batters at the wicket, one under the other. The one facing is in ink, the other is muted |
+| `aim`, `hz-shot` | A pitch or ground being touched: the line and spot follow the finger until it lifts |
 | `hz-grid`, `hz-month`, `hz-span`, `hz-filter` | Week and month timetable, its dates and batch filter |
 | `hz-butterfly` | Room to improve on the left, training on the right |
 | `hz-race`, `hz-turns`, `hz-swing`, `hz-toward` | Win chance, the overs that turned it and who moved it |

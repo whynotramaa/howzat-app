@@ -40,7 +40,7 @@ func TestDemoAcademy(t *testing.T) {
 			}
 			for what, want := range map[string][2]int{
 				"SELECT count(*) FROM batch WHERE academy_id = ?":                                                  {4, 4},
-				"SELECT count(*) FROM membership WHERE role = 'coach' AND academy_id = ?":                          {3, 3},
+				"SELECT count(*) FROM membership WHERE role = 'coach' AND academy_id = ?":                          {4, 4},
 				"SELECT count(*) FROM match WHERE status = 'confirmed' AND academy_id = ?":                         {65, 65},
 				"SELECT count(*) FROM match WHERE status = 'ready' AND academy_id = ?":                             {10, 10},
 				"SELECT count(*) FROM voice_note WHERE status = 'needs_review' AND academy_id = ?":                 {5, 5},

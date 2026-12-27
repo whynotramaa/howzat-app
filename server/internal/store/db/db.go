@@ -111,6 +111,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.batchMembersStmt, err = db.PrepareContext(ctx, batchMembers); err != nil {
 		return nil, fmt.Errorf("error preparing query BatchMembers: %w", err)
 	}
+	if q.batchTrainingStmt, err = db.PrepareContext(ctx, batchTraining); err != nil {
+		return nil, fmt.Errorf("error preparing query BatchTraining: %w", err)
+	}
 	if q.bowledDaysStmt, err = db.PrepareContext(ctx, bowledDays); err != nil {
 		return nil, fmt.Errorf("error preparing query BowledDays: %w", err)
 	}
@@ -918,6 +921,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.personMatchStatsStmt, err = db.PrepareContext(ctx, personMatchStats); err != nil {
 		return nil, fmt.Errorf("error preparing query PersonMatchStats: %w", err)
 	}
+	if q.personTrainingStmt, err = db.PrepareContext(ctx, personTraining); err != nil {
+		return nil, fmt.Errorf("error preparing query PersonTraining: %w", err)
+	}
 	if q.placeSquadMemberStmt, err = db.PrepareContext(ctx, placeSquadMember); err != nil {
 		return nil, fmt.Errorf("error preparing query PlaceSquadMember: %w", err)
 	}
@@ -1339,6 +1345,11 @@ func (q *Queries) Close() error {
 	if q.batchMembersStmt != nil {
 		if cerr := q.batchMembersStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing batchMembersStmt: %w", cerr)
+		}
+	}
+	if q.batchTrainingStmt != nil {
+		if cerr := q.batchTrainingStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing batchTrainingStmt: %w", cerr)
 		}
 	}
 	if q.bowledDaysStmt != nil {
@@ -2686,6 +2697,11 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing personMatchStatsStmt: %w", cerr)
 		}
 	}
+	if q.personTrainingStmt != nil {
+		if cerr := q.personTrainingStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing personTrainingStmt: %w", cerr)
+		}
+	}
 	if q.placeSquadMemberStmt != nil {
 		if cerr := q.placeSquadMemberStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing placeSquadMemberStmt: %w", cerr)
@@ -3209,6 +3225,7 @@ type Queries struct {
 	batchIDsOfCoachStmt          *sql.Stmt
 	batchIDsOfMemberStmt         *sql.Stmt
 	batchMembersStmt             *sql.Stmt
+	batchTrainingStmt            *sql.Stmt
 	bowledDaysStmt               *sql.Stmt
 	bumpReportStmt               *sql.Stmt
 	busyMatchesStmt              *sql.Stmt
@@ -3478,6 +3495,7 @@ type Queries struct {
 	personInAcademyStmt          *sql.Stmt
 	personInMatchStmt            *sql.Stmt
 	personMatchStatsStmt         *sql.Stmt
+	personTrainingStmt           *sql.Stmt
 	placeSquadMemberStmt         *sql.Stmt
 	playersInStmt                *sql.Stmt
 	pruneIdempotencyStmt         *sql.Stmt
@@ -3604,6 +3622,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		batchIDsOfCoachStmt:          q.batchIDsOfCoachStmt,
 		batchIDsOfMemberStmt:         q.batchIDsOfMemberStmt,
 		batchMembersStmt:             q.batchMembersStmt,
+		batchTrainingStmt:            q.batchTrainingStmt,
 		bowledDaysStmt:               q.bowledDaysStmt,
 		bumpReportStmt:               q.bumpReportStmt,
 		busyMatchesStmt:              q.busyMatchesStmt,
@@ -3873,6 +3892,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		personInAcademyStmt:          q.personInAcademyStmt,
 		personInMatchStmt:            q.personInMatchStmt,
 		personMatchStatsStmt:         q.personMatchStatsStmt,
+		personTrainingStmt:           q.personTrainingStmt,
 		placeSquadMemberStmt:         q.placeSquadMemberStmt,
 		playersInStmt:                q.playersInStmt,
 		pruneIdempotencyStmt:         q.pruneIdempotencyStmt,

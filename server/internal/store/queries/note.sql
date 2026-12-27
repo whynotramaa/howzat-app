@@ -69,3 +69,11 @@ SELECT phrase, skill FROM phrase_suggestion WHERE academy_id = ? AND sport = ? A
 -- name: ExpiredAudio :many
 SELECT v.id, v.academy_id FROM voice_note v JOIN academy ON academy.id = v.academy_id
 WHERE v.has_audio = 1 AND julianday(v.recorded_at) < julianday(CAST(@now AS TEXT)) - min(academy.audio_days, CAST(@most AS INTEGER)) LIMIT 500;
+
+-- name: BatchTraining :one
+SELECT CAST(count(*) AS INTEGER) FROM session s WHERE s.academy_id = @academy_id AND s.batch_id = @batch_id AND s.status = 'scheduled'
+AND s.starts_at <= @starts_by AND s.ends_at >= @ends_from;
+
+-- name: PersonTraining :one
+SELECT CAST(count(*) AS INTEGER) FROM session s JOIN batch_member bm ON bm.batch_id = s.batch_id AND bm.academy_id = s.academy_id AND bm.left_at = ''
+WHERE s.academy_id = @academy_id AND bm.person_id = @person_id AND s.status = 'scheduled' AND s.starts_at <= @starts_by AND s.ends_at >= @ends_from;

@@ -16,7 +16,6 @@ import (
 	"github.com/whynotramaa/howzat-app/server/internal/raw"
 	"github.com/whynotramaa/howzat-app/server/internal/schedule"
 	"github.com/whynotramaa/howzat-app/server/internal/secret"
-	"github.com/whynotramaa/howzat-app/server/internal/share"
 	"github.com/whynotramaa/howzat-app/server/internal/store"
 	"github.com/whynotramaa/howzat-app/server/internal/store/db"
 	"github.com/whynotramaa/howzat-app/server/internal/web"
@@ -560,7 +559,7 @@ func (s *Service) view(c *web.Context, m db.Match, rights Rights) (View, error) 
 			return out, err
 		}
 		out.Reviews = int(n)
-		out.PublicToken = share.Slug(m.PublicToken, out.Live.Teams[0].Name, out.Live.Teams[1].Name)
+		out.PublicToken = m.PublicToken
 	}
 	return out, nil
 }

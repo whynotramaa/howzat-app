@@ -9,7 +9,7 @@ import type { Event } from "../../data/gen/engine";
 import type { HistoryRow, LiveMatch, View } from "../../data/gen/matches";
 import { keyOf, read, send, useSave } from "../../data/queries";
 import { useStream } from "../../data/stream";
-import { clock, dateAndTime } from "../../lib/format";
+import { dateAndTime } from "../../lib/format";
 import { useOnline } from "../../lib/online";
 import { t } from "../../strings.en";
 import { Avatar } from "../../ui/brand";
@@ -39,6 +39,7 @@ import { shareLink } from "../../ui/share";
 import { lock } from "../scoring/lock";
 import { isOver, MatchTitle } from "./bits";
 import { Lineups, LiveBoard, ScoreTop } from "./board";
+import { Told } from "./history";
 
 const StoryView = lazy(() => import("../analysis/story").then((m) => ({ default: m.StoryView })));
 const Commentary = lazy(() => import("./commentary").then((m) => ({ default: m.Commentary })));
@@ -433,18 +434,15 @@ function History({ match, seq }: { match: string; seq: number }) {
         rows.length === 0 ? (
           <Empty icon="History" title={t.scoring.nothing} />
         ) : (
-          <List>
+          <ol className="hz-told">
             {rows.toReversed().map((row) => (
-              <Row
+              <Told
                 key={row.event.id}
-                lead={<span className="hz-mono text-muted">{clock(row.event.occurred_at)}</span>}
-                title={
-                  <span className={row.voided ? "line-through text-muted" : ""}>{row.text}</span>
-                }
-                sub={[row.by, row.amended && t.scoring.wasCorrected].filter(Boolean).join(", ")}
+                item={row}
+                by={rows.some((other) => other.by !== row.by) ? row.by : undefined}
               />
             ))}
-          </List>
+          </ol>
         )
       }
     </Loaded>

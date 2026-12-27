@@ -7,7 +7,8 @@ import { canSpeak, hush, speak } from "../../lib/speak";
 import { t } from "../../strings.en";
 import { Button } from "../../ui/controls";
 import { Icon, type IconName } from "../../ui/icon";
-import { Card, Empty, Loaded } from "../../ui/layout";
+import { Empty, Loaded } from "../../ui/layout";
+import { Moment } from "../../ui/moment";
 import { Mark } from "./marks";
 
 type Source = { path: string; live: LiveMatch; open?: boolean };
@@ -67,6 +68,14 @@ function useListening(calls: Call[] | undefined) {
 }
 
 function Line({ call }: { call: Call }) {
+  if (!call.ball && call.stamp)
+    return (
+      <li className="big">
+        <Moment kind={call.kind} stamp={call.stamp}>
+          <b>{call.text}</b>
+        </Moment>
+      </li>
+    );
   if (!call.ball)
     return (
       <li className="aside">
@@ -74,8 +83,21 @@ function Line({ call }: { call: Call }) {
         <span>{call.text}</span>
       </li>
     );
+  if (call.stamp)
+    return (
+      <li className="big">
+        <Moment kind={call.stamp.length > 1 ? "fifty" : call.kind} stamp={call.stamp}>
+          <small>
+            <strong>{call.ball}</strong>
+            {call.head}
+          </small>
+          <b>{call.text}</b>
+          {call.extra && <span className="extra">{call.extra}</span>}
+        </Moment>
+      </li>
+    );
   return (
-    <li className={call.kind}>
+    <li>
       <span className="at">
         <Mark kind={call.kind} text={call.mark} />
         <small>{call.ball}</small>
@@ -95,7 +117,7 @@ export function LatestCall(source: Source) {
   const latest = data?.findLast((call) => call.ball);
   if (!latest) return null;
   return (
-    <Card>
+    <div className="hz-col gap-2">
       <ol className="hz-calls" aria-live="polite">
         <Line key={latest.event_id} call={latest} />
       </ol>
@@ -110,7 +132,7 @@ export function LatestCall(source: Source) {
           {on ? t.commentary.stop : t.commentary.listen}
         </Button>
       )}
-    </Card>
+    </div>
   );
 }
 
@@ -141,21 +163,23 @@ export function Commentary(source: Source) {
               ({ key, innings, over, calls: own }) => {
                 const end = own.find((call) => call.end)?.end;
                 return (
-                  <Card key={key}>
-                    <div className="hz-overhead">
+                  <section key={key} className="hz-overtold">
+                    <div className="hz-overline">
                       <b>{t.commentary.over(over + 1)}</b>
                       <span>
-                        {end ? t.commentary.gave(end.runs, end.wickets) : t.commentary.now}
+                        {end
+                          ? t.commentary.gave(end.runs, end.wickets)
+                          : t.commentary.innings(innings + 1)}
                       </span>
-                      <small>{end ? end.score : t.commentary.innings(innings + 1)}</small>
-                      <small>{end && t.commentary.figures(end.bowler, end.figures)}</small>
+                      <hr />
+                      {end && <b>{end.score}</b>}
                     </div>
                     <ol className="hz-calls">
                       {own.map((call) => (
                         <Line key={call.event_id} call={call} />
                       ))}
                     </ol>
-                  </Card>
+                  </section>
                 );
               },
             )}

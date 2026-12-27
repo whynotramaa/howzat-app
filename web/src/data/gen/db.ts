@@ -1552,6 +1552,7 @@ export interface Match {
   finished_at: string;
   reminded_at: string;
   created_at: string;
+  old_token: string;
 }
 export interface MatchBall {
   match_id: string;
@@ -1877,6 +1878,7 @@ export interface Tournament {
   picking: boolean;
   turn_at: string;
   created_at: string;
+  old_token: string;
 }
 export interface TournamentTeam {
   id: string;
@@ -1929,6 +1931,12 @@ export interface AddNoteRecipientParams {
   note_id: string;
   person_id: string;
   academy_id: string;
+}
+export interface BatchTrainingParams {
+  academy_id: string;
+  batch_id: string;
+  starts_by: string;
+  ends_from: string;
 }
 export interface ConfirmNoteParams {
   transcript: string;
@@ -2062,6 +2070,12 @@ export interface NoteRecipientsRow {
   understood_at: string;
   name: string;
   birth_date: string;
+}
+export interface PersonTrainingParams {
+  academy_id: string;
+  person_id: string;
+  starts_by: string;
+  ends_from: string;
 }
 export interface SetNoteAudioParams {
   audio_type: string;

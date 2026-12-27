@@ -115,9 +115,11 @@ test("shots, a dropped catch and a quick wicket reach the scorecard", async () =
   const phone = await start(match, "on");
   await phone.tap("Four");
   await phone.tap("Cover");
+  await phone.tap("Scoring tools");
   await phone.tap("Misfield");
   await phone.tap("Ayaan");
-  await phone.tap("5 runs");
+  await phone.tap("Other");
+  await phone.tap("5");
   await phone.tap("Stop asking where the ball went");
   await phone.tap("Bye and runs");
   await phone.tap("2");
@@ -157,7 +159,13 @@ test("the pad asks where each ball pitched and the commentary says it", async ()
   await phone.tap("Story");
   await phone.sees("Win chance");
   await phone.tap("Commentary");
-  await phone.sees("Yorker, and Aarav is bowled!");
+  const told = await scorer.send<{ kind: string; text: string }[]>(
+    "GET",
+    `/matches/${match}/commentary`,
+  );
+  const wicket = told.find((call) => call.kind === "wicket")?.text ?? "";
+  expect(wicket).toMatch(/^Yorker\. .*Aarav.*!$/);
+  await phone.sees(wicket);
   phone.close();
 });
 

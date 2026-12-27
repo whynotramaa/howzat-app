@@ -18,7 +18,7 @@ func (s *Service) Card(ctx context.Context, slug string) (share.Card, error) {
 		return share.Card{}, err
 	}
 	out := share.Card{
-		Path: "/t/" + share.Slug(t.PublicToken, t.Name), Key: fmt.Sprintf("%s.%d", t.Status, len(teams)),
+		Path: "/t/" + t.PublicToken, Key: fmt.Sprintf("%s.%d", t.Status, len(teams)),
 		Title: t.Name, Over: a.Name, Line: pdf.Between(t.StartsOn, t.EndsOn),
 	}
 	switch t.Status {

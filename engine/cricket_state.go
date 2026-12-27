@@ -125,6 +125,8 @@ type CricketShot struct {
 	Batter string `json:"batter"`
 	Bowler string `json:"bowler"`
 	Zone   int    `json:"zone"`
+	X      int    `json:"x"`
+	Y      int    `json:"y"`
 	Runs   int    `json:"runs"`
 }
 
@@ -189,6 +191,8 @@ type CricketBall struct {
 	Line       int            `json:"line,omitempty"`
 	SpotX      int            `json:"spot_x,omitempty"`
 	SpotY      int            `json:"spot_y,omitempty"`
+	ReachX     int            `json:"reach_x,omitempty"`
+	ReachY     int            `json:"reach_y,omitempty"`
 	SwapStrike *bool          `json:"swap_strike,omitempty"`
 }
 

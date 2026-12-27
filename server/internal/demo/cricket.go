@@ -116,6 +116,15 @@ func (g *game) nextBall(s *engine.CricketState, in *engine.CricketInnings) error
 	return g.miss(b)
 }
 
+func (g *game) reach(zone, runs int) (x, y int) {
+	angle := (float64(zone-1) + 0.1 + 0.8*g.rng.Float64()) * 2 * math.Pi / float64(len(engine.CricketZones))
+	far := 47.0
+	if runs < 4 {
+		far = 14 + float64(runs)*7 + 8*g.rng.Float64()
+	}
+	return int(50 + far*math.Sin(angle)), int(50 - far*math.Cos(angle))
+}
+
 func (g *game) zone(batter, bowler string) int {
 	likes := func(id string, spread int) int { return int(id[len(id)-1]) * spread % len(engine.CricketZones) }
 	favourite, weak := likes(batter, 3), likes(bowler, 5)
@@ -179,6 +188,7 @@ func (g *game) ball(s *engine.CricketState, in *engine.CricketInnings) engine.Cr
 	b.BatRuns, b.Boundary = runs.runs, runs.runs >= 4
 	if runs.runs > 0 {
 		b.Zone = g.zone(in.Striker, in.Bowler)
+		b.ReachX, b.ReachY = g.reach(b.Zone, b.BatRuns)
 	}
 	return b
 }

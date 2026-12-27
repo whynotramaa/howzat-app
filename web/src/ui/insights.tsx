@@ -37,14 +37,18 @@ const slice = (radius: number, from: number, to: number) => {
   return `M${centre.x} ${centre.y}L${a} ${b}A${radius} ${radius} 0 0 1 ${c} ${d}Z`;
 };
 
+export type Ray = { x: number; y: number; runs: number };
+
 export function Ground({
   parts,
   label,
   against,
+  rays = [],
 }: {
   parts: ChartPart[];
   label: string;
   against?: boolean;
+  rays?: Ray[];
 }) {
   const [chosen, setChosen] = useState<number>();
   const most = Math.max(...parts.map((p) => p.value), 1);
@@ -105,6 +109,16 @@ export function Ground({
             </g>
           );
         })}
+        {rays.map((ray, i) => (
+          <line
+            key={`${i}/${ray.x}/${ray.y}`}
+            className={`ray r${ray.runs}`}
+            x1={centre.x}
+            y1={centre.y}
+            x2={centre.x + ((ray.x - 50) / 47) * edge}
+            y2={centre.y + ((ray.y - 50) / 47) * edge}
+          />
+        ))}
         <circle className="ring" cx={centre.x} cy={centre.y} r={edge * 0.46} />
         <rect className="strip" x={centre.x - 5} y={centre.y - 17} width="10" height="34" rx="2" />
       </svg>

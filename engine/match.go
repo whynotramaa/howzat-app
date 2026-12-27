@@ -61,6 +61,11 @@ type Snapshot struct {
 
 type HistoryItem struct {
 	Event   Event  `json:"event"`
+	Kind    string `json:"kind"`
+	Stamp   string `json:"stamp"`
+	Ball    string `json:"ball"`
+	Head    string `json:"head"`
+	Line    string `json:"line"`
 	Text    string `json:"text"`
 	Voided  bool   `json:"voided"`
 	Amended bool   `json:"amended"`
@@ -219,9 +224,13 @@ func (m *Match) History() []HistoryItem {
 		}
 	}
 	items := make([]HistoryItem, 0, len(m.log))
+	var talk voice
+	balls := m.numbered()
 	for _, e := range m.log {
+		kind, stamp := momentOf(e)
+		head, line := m.retell(&talk, e)
 		items = append(items, HistoryItem{
-			Event: e, Text: m.Describe(e),
+			Event: e, Kind: kind, Stamp: stamp, Ball: balls[e.ID], Head: head, Line: line, Text: m.Describe(e),
 			Voided: e.Type != Void && !live[e.ID], Amended: amended[e.ID],
 		})
 	}

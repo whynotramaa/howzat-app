@@ -45,7 +45,11 @@ test("a shared scorecard shows, colours and speaks each big ball", async () => {
   await viewer.until("the four on the scorecard", () =>
     viewer.view.evaluate<boolean>('Boolean(document.querySelector(".hz-burst.four"))'),
   );
-  const line = "Short down leg, and Aarav pulls it through midwicket for four!";
+  const told: { kind: string; text: string }[] = await (
+    await fetch(`${stand.url}/api/v1/public/matches/${public_token}/commentary`)
+  ).json();
+  const line = told.findLast((call) => call.kind === "four")?.text ?? "";
+  expect(line).toContain("Aarav pulls it through midwicket");
   await viewer.sees(line);
   await viewer.until("the four spoken", () =>
     viewer.view.evaluate<boolean>(
@@ -53,12 +57,16 @@ test("a shared scorecard shows, colours and speaks each big ball", async () => {
     ),
   );
   expect(
-    await viewer.view.evaluate<number>('document.querySelectorAll(".hz-mark.m4").length'),
+    await viewer.view.evaluate<number>(
+      'document.querySelectorAll(".hz-mark.m4, .hz-moment.four").length',
+    ),
   ).toBe(2);
 
   await pad.tap("Undo");
   await viewer.until("the four taken back", () =>
-    viewer.view.evaluate<boolean>('!document.querySelector(".hz-mark.m4, .hz-burst")'),
+    viewer.view.evaluate<boolean>(
+      '!document.querySelector(".hz-mark.m4, .hz-moment.four, .hz-burst")',
+    ),
   );
   await viewer.tap("Stop commentary");
   viewer.close();

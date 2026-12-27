@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { useVoice } from "../../app/info";
 import { useAcademy } from "../../app/session";
 import type { ListAlertsRow } from "../../data/gen/db";
 import type { AlertDetail } from "../../data/gen/progress";
@@ -11,6 +10,7 @@ import { Avatar } from "../../ui/brand";
 import { Button, LinkButton } from "../../ui/controls";
 import { Card, List, Row, Section } from "../../ui/layout";
 import { Sheet } from "../../ui/overlay";
+import { useCanTalkTo } from "../record/use-coaching";
 
 const detailOf = (alert: ListAlertsRow) => (alert.detail ?? { text: "" }) as AlertDetail;
 
@@ -57,7 +57,7 @@ export function Alerts() {
   const alerts = useQuery(read<ListAlertsRow[]>(`${path}/alerts`));
   const [open, setOpen] = useState("");
   const [all, setAll] = useState(false);
-  const voice = useVoice();
+  const talk = useCanTalkTo(open);
   const people = byPerson(alerts.data ?? []);
   if (people.length === 0) return null;
   const shown = people.find(([first]) => first?.person_id === open) ?? [];
@@ -90,7 +90,7 @@ export function Alerts() {
             <Reason key={alert.id} alert={alert} onDone={() => shown.length < 2 && setOpen("")} />
           ))}
           <div className="hz-actions">
-            {voice && (
+            {talk && (
               <LinkButton to={`/record?person=${open}`} icon="Mic">
                 {t.nav.record}
               </LinkButton>

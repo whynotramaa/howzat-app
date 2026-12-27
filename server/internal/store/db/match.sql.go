@@ -53,7 +53,7 @@ func (q *Queries) EventOwner(ctx context.Context, id string) (string, error) {
 }
 
 const getMatch = `-- name: GetMatch :one
-SELECT id, academy_id, batch_id, tournament_id, created_by, sport, kind, status, title, config, ground_id, starts_at, epoch, scorer, scorer_device, handover_hash, handover_expires, public_token, is_public, winner, summary, seq, finished_at, reminded_at, created_at FROM match WHERE id = ?
+SELECT id, academy_id, batch_id, tournament_id, created_by, sport, kind, status, title, config, ground_id, starts_at, epoch, scorer, scorer_device, handover_hash, handover_expires, public_token, is_public, winner, summary, seq, finished_at, reminded_at, created_at, old_token FROM match WHERE id = ?
 `
 
 func (q *Queries) GetMatch(ctx context.Context, id string) (Match, error) {
@@ -85,16 +85,17 @@ func (q *Queries) GetMatch(ctx context.Context, id string) (Match, error) {
 		&i.FinishedAt,
 		&i.RemindedAt,
 		&i.CreatedAt,
+		&i.OldToken,
 	)
 	return i, err
 }
 
 const getMatchByToken = `-- name: GetMatchByToken :one
-SELECT id, academy_id, batch_id, tournament_id, created_by, sport, kind, status, title, config, ground_id, starts_at, epoch, scorer, scorer_device, handover_hash, handover_expires, public_token, is_public, winner, summary, seq, finished_at, reminded_at, created_at FROM match WHERE public_token = ? AND is_public = 1
+SELECT id, academy_id, batch_id, tournament_id, created_by, sport, kind, status, title, config, ground_id, starts_at, epoch, scorer, scorer_device, handover_hash, handover_expires, public_token, is_public, winner, summary, seq, finished_at, reminded_at, created_at, old_token FROM match WHERE (public_token = ?1 OR (old_token = ?1 AND old_token != '')) AND is_public = 1
 `
 
-func (q *Queries) GetMatchByToken(ctx context.Context, publicToken string) (Match, error) {
-	row := q.queryRow(ctx, q.getMatchByTokenStmt, getMatchByToken, publicToken)
+func (q *Queries) GetMatchByToken(ctx context.Context, token string) (Match, error) {
+	row := q.queryRow(ctx, q.getMatchByTokenStmt, getMatchByToken, token)
 	var i Match
 	err := row.Scan(
 		&i.ID,
@@ -122,6 +123,7 @@ func (q *Queries) GetMatchByToken(ctx context.Context, publicToken string) (Matc
 		&i.FinishedAt,
 		&i.RemindedAt,
 		&i.CreatedAt,
+		&i.OldToken,
 	)
 	return i, err
 }
@@ -878,7 +880,7 @@ func (q *Queries) MatchPeople(ctx context.Context, matchID string) ([]string, er
 }
 
 const matchesToRemind = `-- name: MatchesToRemind :many
-SELECT id, academy_id, batch_id, tournament_id, created_by, sport, kind, status, title, config, ground_id, starts_at, epoch, scorer, scorer_device, handover_hash, handover_expires, public_token, is_public, winner, summary, seq, finished_at, reminded_at, created_at FROM match WHERE academy_id IS NOT NULL AND status IN ('draft', 'ready') AND reminded_at = '' AND starts_at <= ?1 ORDER BY starts_at
+SELECT id, academy_id, batch_id, tournament_id, created_by, sport, kind, status, title, config, ground_id, starts_at, epoch, scorer, scorer_device, handover_hash, handover_expires, public_token, is_public, winner, summary, seq, finished_at, reminded_at, created_at, old_token FROM match WHERE academy_id IS NOT NULL AND status IN ('draft', 'ready') AND reminded_at = '' AND starts_at <= ?1 ORDER BY starts_at
 `
 
 func (q *Queries) MatchesToRemind(ctx context.Context, until string) ([]Match, error) {
@@ -916,6 +918,7 @@ func (q *Queries) MatchesToRemind(ctx context.Context, until string) ([]Match, e
 			&i.FinishedAt,
 			&i.RemindedAt,
 			&i.CreatedAt,
+			&i.OldToken,
 		); err != nil {
 			return nil, err
 		}

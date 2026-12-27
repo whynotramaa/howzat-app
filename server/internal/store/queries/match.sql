@@ -6,7 +6,7 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 SELECT * FROM match WHERE id = ?;
 
 -- name: GetMatchByToken :one
-SELECT * FROM match WHERE public_token = ? AND is_public = 1;
+SELECT * FROM match WHERE (public_token = @token OR (old_token = @token AND old_token != '')) AND is_public = 1;
 
 -- name: UpdateMatch :exec
 UPDATE match SET title = @title, reminded_at = CASE starts_at WHEN @starts_at THEN reminded_at ELSE '' END, starts_at = @starts_at, ground_id = @ground_id, batch_id = @batch_id, config = @config, status = @status WHERE id = @id;

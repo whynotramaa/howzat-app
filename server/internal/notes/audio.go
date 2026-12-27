@@ -26,11 +26,6 @@ type transcribePayload struct {
 	Note string `json:"note"`
 }
 
-type Transcript struct {
-	Text   string `json:"text"`
-	Silent bool   `json:"silent"`
-}
-
 func Path(dataDir, academy, note string) string {
 	return filepath.Join(dataDir, "audio", academy, note)
 }
@@ -180,26 +175,6 @@ func (s *Service) giveUp(ctx context.Context, payload raw.JSON, _ error) error {
 	}
 	_, err := s.mark(ctx, job.Note, "transcription_failed", noModel)
 	return err
-}
-
-func (s *Service) transcribeNow(c *web.Context) (any, error) {
-	if err := s.recording(); err != nil {
-		return nil, err
-	}
-	clip, _, err := readClip(c)
-	if err != nil {
-		return nil, err
-	}
-	heard, err := s.Speech.Transcribe(c, clip)
-	if err != nil {
-		s.Log.Error("comment transcription failed", "error", err)
-		return nil, &web.Error{
-			Status:  http.StatusServiceUnavailable,
-			Code:    "speech_unavailable",
-			Message: "Voice typing isn't available right now. Type the comment instead.",
-		}
-	}
-	return Transcript(heard), nil
 }
 
 func (s *Service) audio(c *web.Context) (any, error) {

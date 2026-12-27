@@ -53,11 +53,18 @@ describe.skipIf(!model)("voice notes", () => {
         timezone: "Asia/Kolkata",
       })
     ).id;
-    const squad = await coach.send<{ id: string; name: string }[]>(
+    const now = Date.now();
+    const [from, to] = [-1, 1].map((day) => new Date(now + day * 86_400_000).toISOString());
+    const sessions = await coach.send<{ batch_id: string; title: string }[]>(
+      "GET",
+      `/academies/${academy}/sessions?from=${from}&to=${to}`,
+    );
+    const batch = sessions.find((session) => session.title === "Extra nets")?.batch_id ?? "";
+    const squad = await coach.send<{ id: string; name: string; batches: string[] }[]>(
       "GET",
       `/academies/${academy}/people?role=player`,
     );
-    person = squad[0] ?? { id: "", name: "" };
+    person = squad.find((p) => p.batches.includes(batch)) ?? { id: "", name: "" };
     const { code } = await coach.send<{ code: string }>(
       "POST",
       `/academies/${academy}/people/${person.id}/claim-code`,

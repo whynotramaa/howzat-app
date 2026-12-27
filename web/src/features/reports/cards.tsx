@@ -1,13 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { useVoice } from "../../app/info";
 import { useAsk, useParam } from "../../app/params";
 import { useAcademy } from "../../app/session";
 import { download } from "../../data/client";
 import type { StudentRow } from "../../data/gen/academy";
 import type { ListReportsRow } from "../../data/gen/db";
-import type { Transcript } from "../../data/gen/notes";
 import type { Rating as RatingOf, Report, ReportsInput } from "../../data/gen/progress";
 import { read, send, useSave } from "../../data/queries";
 import { addDays, fullDate, isoDay } from "../../lib/format";
@@ -27,7 +25,6 @@ import { useForm } from "../../ui/form";
 import { Badge, Banner, Card, Empty, List, Loaded, Page, Row, Section } from "../../ui/layout";
 import { Confirm, Sheet } from "../../ui/overlay";
 import { useSkills } from "../notes/note-card";
-import { Talk } from "../record/talk";
 import { pickFrom, useBatches } from "../schedule/session-form";
 import { ReportBody } from "./content";
 
@@ -166,19 +163,11 @@ function Editor({ report, onSaved }: { report: Report; onSaved: () => void }) {
   const skills = useSkills(sport);
   const [ratings, setRatings] = useState<RatingOf[]>(report.content.ratings);
   const [comment, setComment] = useState(report.content.comment);
-  const [talking, setTalking] = useState(false);
-  const voice = useVoice();
   const at = `${path}/reports/${report.id}`;
   const save = useSave(() => send("PUT", at, { ratings, comment }), {
     refresh: [at],
     done: t.common.saved,
     after: onSaved,
-  });
-  const hear = useSave((blob: Blob) => send<Transcript>("POST", `${path}/transcriptions`, blob), {
-    after: ({ text }) => {
-      setComment([comment, text].filter(Boolean).join(" "));
-      setTalking(false);
-    },
   });
   const spare = skills.data?.filter((s) => !ratings.some((r) => r.skill === s.key)) ?? [];
   return (
@@ -223,24 +212,9 @@ function Editor({ report, onSaved }: { report: Report; onSaved: () => void }) {
         value={comment}
         onChange={setComment}
       />
-      {voice && (
-        <Button icon="Mic" onClick={() => setTalking(true)}>
-          {t.reports.speak}
-        </Button>
-      )}
       <Button kind="primary" full busy={save.isPending} onClick={() => save.mutate()}>
         {t.reports.saveDraft}
       </Button>
-      <Sheet title={t.reports.speak} open={talking} onClose={() => setTalking(false)}>
-        {hear.isPending ? (
-          <p className="hz-row gap-2 justify-center" role="status">
-            <span className="hz-spin" />
-            {t.review.working.transcribing}
-          </p>
-        ) : (
-          <Talk onClip={({ blob }) => hear.mutate(blob)} />
-        )}
-      </Sheet>
     </>
   );
 }

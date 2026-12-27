@@ -21,6 +21,7 @@ import { GoalsView } from "../progress/goals-view";
 import { StatsView } from "../progress/stats-view";
 import { type Subject, student } from "../progress/subject";
 import { TrendView } from "../progress/trend-view";
+import { useCanTalkTo } from "../record/use-coaching";
 
 const AnalysisView = lazy(() =>
   import("../analysis/person-view").then((m) => ({ default: m.AnalysisView })),
@@ -242,6 +243,7 @@ export function Person() {
   const path = `${academy}/people/${id}`;
   const person = useQuery(read<StudentView>(path));
   const voice = useVoice();
+  const talk = useCanTalkTo(id);
   const [tab, setTab] = useState<Tab>(useAsk("tab") === "analysis" ? "analysis" : "stats");
   const [sheet, setSheet] = useState<"" | "claim" | "consent" | "archive">("");
   const close = () => setSheet("");
@@ -317,7 +319,7 @@ export function Person() {
                 {t.person.noConsent}
               </Banner>
             )}
-            {voice && (
+            {talk && (
               <LinkButton to={`/record?person=${id}`} kind="primary" icon="Mic" full>
                 {t.nav.record}
               </LinkButton>

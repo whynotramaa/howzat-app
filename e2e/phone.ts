@@ -73,7 +73,7 @@ export class Phone {
       const found = await check();
       if (found) return found;
       if (Date.now() > end) {
-        const text = await this.view.evaluate<string>("document.body.innerText");
+        const text = await this.view.evaluate<string>("document.body?.innerText");
         throw new Error(`Never saw ${what}. The screen says:\n${text}`);
       }
       await Bun.sleep(50);
@@ -136,7 +136,7 @@ export class Phone {
 
   sees = (text: string) =>
     this.until(`"${text}"`, () =>
-      this.view.evaluate<boolean>(`document.body.innerText.includes(${JSON.stringify(text)})`),
+      this.view.evaluate<boolean>(`document.body?.innerText.includes(${JSON.stringify(text)})`),
     );
 
   installed = () =>

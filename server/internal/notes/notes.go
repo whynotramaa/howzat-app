@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"fmt"
+	"net/http"
 	"slices"
 	"strings"
 	"time"
@@ -31,6 +32,11 @@ const (
 	clockSlip     = 24 * time.Hour
 	transcribeJob = "note.transcribe"
 	tries         = 3
+)
+
+const (
+	OpensBefore = 15
+	StaysAfter  = 30
 )
 
 type Service struct {
@@ -94,7 +100,6 @@ func Register(r *web.Router, d app.Deps) *Service {
 	r.Academy("POST /notes/{note}/retry", web.Coach, s.retry)
 	r.Academy("POST /notes/{note}/confirm", web.Coach, s.confirm)
 	r.Academy("DELETE /notes/{note}", web.Coach, s.remove)
-	r.Academy("POST /transcriptions", web.Coach, s.transcribeNow)
 	r.Academy("GET /people/{person}/notes", web.Coach, s.ofPerson)
 	r.Academy("GET /people/{person}/tags", web.Player, s.trend)
 	d.Jobs.On(transcribeJob, tries, s.transcribe, s.giveUp)
@@ -113,15 +118,44 @@ func (s *Service) skills(c *web.Context) (any, error) {
 	return m.Skills, nil
 }
 
-func (s *Service) recording() error {
-	if s.Config.Voice {
-		return nil
+func (s *Service) recording(c *web.Context) error {
+	if !s.Config.Voice {
+		return web.Conflict("voice_off", "Voice notes aren't available yet.")
 	}
-	return web.Conflict("voice_off", "Voice notes aren't available yet.")
+	if !c.Roles.Coach {
+		return &web.Error{Status: http.StatusForbidden, Code: "coaches_only", Message: "Only coaches can record voice notes."}
+	}
+	return nil
+}
+
+func training(c *web.Context, q *db.Queries, in Input) error {
+	at, err := store.ParseStamp(in.RecordedAt)
+	if err != nil {
+		return err
+	}
+	startsBy, endsFrom := store.Stamp(at.Add(OpensBefore*time.Minute)), store.Stamp(at.Add(-StaysAfter*time.Minute))
+	closed := web.Invalid("not_training", "Voice notes work only while a session is on.")
+	if in.BatchID != "" {
+		n, err := q.BatchTraining(c, db.BatchTrainingParams{AcademyID: c.Academy.ID, BatchID: in.BatchID, StartsBy: startsBy, EndsFrom: endsFrom})
+		if err == nil && n == 0 {
+			err = closed
+		}
+		return err
+	}
+	for _, id := range in.People {
+		n, err := q.PersonTraining(c, db.PersonTrainingParams{AcademyID: c.Academy.ID, PersonID: id, StartsBy: startsBy, EndsFrom: endsFrom})
+		if err != nil {
+			return err
+		}
+		if n == 0 {
+			return closed
+		}
+	}
+	return nil
 }
 
 func (s *Service) create(c *web.Context) (any, error) {
-	if err := s.recording(); err != nil {
+	if err := s.recording(c); err != nil {
 		return nil, err
 	}
 	var in Input
@@ -132,6 +166,7 @@ func (s *Service) create(c *web.Context) (any, error) {
 		return nil, err
 	}
 	var out View
+	asked := in
 	err := s.Store.Tx(c, func(q *db.Queries) error {
 		if in.BatchID != "" {
 			if err := access.Batch(c, q, in.BatchID); err != nil {
@@ -156,6 +191,9 @@ func (s *Service) create(c *web.Context) (any, error) {
 		var skipped []string
 		if n == 1 {
 			skipped, err = s.address(c, q, in)
+			if err == nil {
+				err = training(c, q, asked)
+			}
 		} else {
 			err = s.sentBefore(c, q, in.ID)
 		}
