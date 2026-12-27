@@ -168,6 +168,7 @@ export function startSync() {
     return { stuck, waiting: all.length - stuck };
   }).subscribe((count) => {
     const now = sync.get();
+    if (count.waiting > 0 && now.waiting === 0) void navigator.storage?.persist?.();
     if (now.waiting !== count.waiting || now.stuck !== count.stuck) sync.set({ ...now, ...count });
   });
   window.addEventListener("online", () => {
