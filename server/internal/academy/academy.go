@@ -20,8 +20,9 @@ import (
 )
 
 const (
-	joinCodeLength = 6
-	maxLogo        = 1 << 20
+	joinCodeLength   = 6
+	inviteCodeLength = 8
+	maxLogo          = 1 << 20
 )
 
 type Service struct {

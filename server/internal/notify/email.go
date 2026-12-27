@@ -5,8 +5,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"html"
+	"html/template"
 	"net/http"
+	"strings"
 	"time"
 	"uuid"
 
@@ -35,6 +36,7 @@ type Email struct {
 	To       string
 	Subject  string
 	Body     string
+	Code     string
 	Link     string
 }
 
@@ -53,7 +55,7 @@ func (n *Service) QueueEmail(ctx context.Context, q *db.Queries, e Email) error 
 	now := store.Stamp(n.now())
 	if err := q.QueueEmail(ctx, db.QueueEmailParams{
 		ID: uuid.NewV7().String(), AcademyID: e.Academy, Priority: int(e.Priority), Recipient: e.To,
-		Subject: e.Subject, Body: e.Body, Link: e.Link, DueAt: now, CreatedAt: now,
+		Subject: e.Subject, Body: e.Body, Code: e.Code, Link: e.Link, DueAt: now, CreatedAt: now,
 	}); err != nil {
 		return err
 	}
@@ -100,12 +102,29 @@ func (n *Service) sendEmails(ctx context.Context) error {
 	return nil
 }
 
+var letter = template.Must(template.New("letter").Parse(`<div style="max-width:440px;margin:0 auto;padding:32px 20px;font:16px/24px system-ui,sans-serif;color:#14181f">
+<p style="margin:0 0 24px;font-weight:700">howzat</p>
+<p style="margin:0 0 24px">{{.Body}}</p>
+{{if .Code}}<p style="margin:0 0 24px;padding:20px;border-radius:16px;background:#f2f4f6;text-align:center;font:700 32px/40px ui-monospace,monospace;letter-spacing:6px">{{.Code}}</p>{{end}}
+{{if .Link}}<p style="margin:0"><a href="{{.Link}}" style="color:#14181f">Open in a browser</a></p>{{end}}
+</div>`))
+
+func compose(e db.EmailQueue) (text, page string, err error) {
+	text = e.Body
+	for _, extra := range []string{e.Code, e.Link} {
+		if extra != "" {
+			text += "\n\n" + extra
+		}
+	}
+	var out strings.Builder
+	err = letter.Execute(&out, e)
+	return text, out.String(), err
+}
+
 func (m *Mailer) send(ctx context.Context, e db.EmailQueue) error {
-	text := e.Body
-	page := "<p>" + html.EscapeString(e.Body) + "</p>"
-	if e.Link != "" {
-		text += "\n\n" + e.Link
-		page += `<p><a href="` + html.EscapeString(e.Link) + `">` + html.EscapeString(e.Link) + "</a></p>"
+	text, page, err := compose(e)
+	if err != nil {
+		return err
 	}
 	body, err := json.Marshal(map[string]any{"from": m.from, "to": []string{e.Recipient}, "subject": e.Subject, "text": text, "html": page})
 	if err != nil {

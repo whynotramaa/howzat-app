@@ -53,7 +53,7 @@ function SignOut() {
   const leave = useSave(async () => {
     await signOut();
     choosePlace("");
-    await navigate({ to: "/sign-in" });
+    await navigate({ to: "/start" });
   });
   return (
     <>
@@ -332,7 +332,7 @@ export function Report() {
 export function About() {
   return (
     <Page title={t.settings.about} back="/settings">
-      <Logo size={56} name="beside" />
+      <Logo size={32} named />
       <p className="m-0 type-figure-sm text-muted">{t.settings.version(__APP_VERSION__)}</p>
       <List>
         <Row title={t.settings.voxnexus} sub={t.settings.voxnexusHelp} />

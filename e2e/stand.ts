@@ -1,3 +1,4 @@
+import { Database } from "bun:sqlite";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -23,6 +24,12 @@ async function answers(url: string) {
   throw new Error(`${url} never answered`);
 }
 
+const posted = {
+  RESEND_API_KEY: "none",
+  EMAIL_FROM: "Howzat <codes@example.com>",
+  HTTPS_PROXY: "http://127.0.0.1:9",
+};
+
 export class Stand {
   readonly url: string;
   private api?: Subprocess;
@@ -32,12 +39,18 @@ export class Stand {
     readonly dir: string,
     private readonly port: number,
     private readonly authPort: number,
+    private readonly mail: Record<string, string>,
   ) {
     this.url = `http://localhost:${port}`;
   }
 
-  static async open(): Promise<Stand> {
-    const stand = new Stand(await mkdtemp(join(tmpdir(), "howzat-")), freePort(), freePort());
+  static async open({ mail = false } = {}): Promise<Stand> {
+    const stand = new Stand(
+      await mkdtemp(join(tmpdir(), "howzat-")),
+      freePort(),
+      freePort(),
+      mail ? posted : {},
+    );
     stand.auth = stand.run(["bun", "auth/src/index.ts"]);
     await answers(`http://127.0.0.1:${stand.authPort}/healthz`);
     await stand.wake();
@@ -61,6 +74,7 @@ export class Stand {
         DATA_DIR: this.dir,
         WEB_DIR: "web/dist",
         ENABLED_SPORTS: "cricket,football",
+        ...this.mail,
       },
     });
   }
@@ -80,6 +94,16 @@ export class Stand {
     this.auth?.kill();
     await this.auth?.exited;
     await rm(this.dir, { recursive: true, force: true });
+  }
+
+  code(to: string): string {
+    const file = new Database(join(this.dir, "app.db"), { readonly: true });
+    const row = file
+      .query("SELECT code FROM email_queue WHERE recipient = ? ORDER BY created_at DESC, id DESC")
+      .get(to) as { code: string } | null;
+    file.close();
+    if (!row?.code) throw new Error(`no code was sent to ${to}`);
+    return row.code;
   }
 
   member = (email: string, name: string) => Member.join(this.url, email, name);

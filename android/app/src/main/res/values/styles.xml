@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ground">#0B1F17</color>
-    <color name="mark">#EFEBDD</color>
+    <color name="ground">#16CE6E</color>
+    <color name="mark">#06140D</color>
     <style name="Base" parent="@android:style/Theme.DeviceDefault.DayNight">
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>

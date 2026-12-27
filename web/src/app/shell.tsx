@@ -7,7 +7,7 @@ import { t } from "../strings.en";
 import { Crest } from "../ui/brand";
 import { Glide } from "../ui/glide";
 import { Icon, type IconName } from "../ui/icon";
-import { type Side, useMe, usePlace, useTheme } from "./session";
+import { type Side, savedTheme, useMe, usePlace, useTheme } from "./session";
 import { stopViewing, viewing } from "./viewing";
 
 type Tab = { to: string; icon: IconName; label: string; unread?: boolean };
@@ -161,11 +161,12 @@ const waiting = (me: Me) => me.minor && me.consent !== "granted";
 export function Shell({ bare = false }: { bare?: boolean }) {
   const me = useMe();
   const { side, academy } = usePlace();
-  useTheme(me.theme || (side === "player" ? "dark" : "light"), academy?.accent);
   const { pathname } = useLocation();
-  if ((!me.onboarded && !me.read_only) || waiting(me)) {
-    if (pathname !== "/welcome") return <Navigate to="/welcome" replace />;
-  }
+  const usual = side === "player" ? "dark" : "light";
+  const arriving = (!me.onboarded && !me.read_only) || waiting(me);
+  useTheme(me.theme || (arriving ? savedTheme() : usual), arriving ? "" : academy?.accent);
+  if (arriving && pathname !== "/welcome") return <Navigate to="/welcome" replace />;
+  if (arriving && !bare) return null;
   return (
     <>
       <Notices me={me} demo={Boolean(academy?.is_demo)} />

@@ -71,6 +71,21 @@ export class Phone {
     await this.view.click(at.x, at.y);
   }
 
+  async type(label: string, text: string) {
+    const at = await this.until(`a field called "${label}"`, () =>
+      this.view.evaluate<{ x: number; y: number } | null>(`(() => {
+        const field = [...document.querySelectorAll("input, select, textarea")].find((node) =>
+          (node.getAttribute("aria-label") ?? node.labels?.[0]?.innerText) === ${JSON.stringify(label)});
+        if (!field || document.getAnimations().some((a) => a.playState === "running" && a.effect?.getComputedTiming().iterations !== Infinity)) return null;
+        field.scrollIntoView({ block: "center" });
+        const box = field.getBoundingClientRect();
+        return { x: box.x + 24, y: box.y + box.height / 2 };
+      })()`),
+    );
+    await this.view.click(at.x, at.y);
+    await this.view.type(text);
+  }
+
   sees = (text: string) =>
     this.until(`"${text}"`, () =>
       this.view.evaluate<boolean>(`document.body.innerText.includes(${JSON.stringify(text)})`),

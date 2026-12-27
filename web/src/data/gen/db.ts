@@ -752,6 +752,7 @@ export interface InsertConsentParams {
   method: string;
   status: string;
   token_hash: string;
+  code_hash: string;
   guardian_name: string;
   signed_on: string;
   recorded_by: string;
@@ -1266,6 +1267,7 @@ export interface EmailQueue {
   sent_at: string;
   problem: string;
   created_at: string;
+  code: string;
 }
 export interface FeeAssignment {
   id: string;
@@ -1368,6 +1370,8 @@ export interface GuardianConsent {
   recorded_by: string;
   created_at: string;
   decided_at: string;
+  code_hash: string;
+  code_tries: number /* int */;
 }
 export interface Holiday {
   id: string;
@@ -2020,6 +2024,7 @@ export interface QueueEmailParams {
   recipient: string;
   subject: string;
   body: string;
+  code: string;
   link: string;
   due_at: string;
   created_at: string;

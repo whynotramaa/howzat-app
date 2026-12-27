@@ -226,7 +226,7 @@ func (q *Queries) GetClaimCode(ctx context.Context, codeHash string) (ClaimCode,
 }
 
 const getConsentByToken = `-- name: GetConsentByToken :one
-SELECT id, person_id, academy_id, method, status, token_hash, guardian_name, signed_on, recorded_by, created_at, decided_at FROM guardian_consent WHERE token_hash = ? AND token_hash != ''
+SELECT id, person_id, academy_id, method, status, token_hash, guardian_name, signed_on, recorded_by, created_at, decided_at, code_hash, code_tries FROM guardian_consent WHERE token_hash = ? AND token_hash != ''
 `
 
 func (q *Queries) GetConsentByToken(ctx context.Context, tokenHash string) (GuardianConsent, error) {
@@ -244,6 +244,8 @@ func (q *Queries) GetConsentByToken(ctx context.Context, tokenHash string) (Guar
 		&i.RecordedBy,
 		&i.CreatedAt,
 		&i.DecidedAt,
+		&i.CodeHash,
+		&i.CodeTries,
 	)
 	return i, err
 }
@@ -398,8 +400,8 @@ func (q *Queries) InsertClaimCode(ctx context.Context, arg InsertClaimCodeParams
 }
 
 const insertConsent = `-- name: InsertConsent :exec
-INSERT INTO guardian_consent (id, person_id, academy_id, method, status, token_hash, guardian_name, signed_on, recorded_by, created_at, decided_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO guardian_consent (id, person_id, academy_id, method, status, token_hash, code_hash, guardian_name, signed_on, recorded_by, created_at, decided_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `
 
 type InsertConsentParams struct {
@@ -409,6 +411,7 @@ type InsertConsentParams struct {
 	Method       string `json:"method"`
 	Status       string `json:"status"`
 	TokenHash    string `json:"token_hash"`
+	CodeHash     string `json:"code_hash"`
 	GuardianName string `json:"guardian_name"`
 	SignedOn     string `json:"signed_on"`
 	RecordedBy   string `json:"recorded_by"`
@@ -424,6 +427,7 @@ func (q *Queries) InsertConsent(ctx context.Context, arg InsertConsentParams) er
 		arg.Method,
 		arg.Status,
 		arg.TokenHash,
+		arg.CodeHash,
 		arg.GuardianName,
 		arg.SignedOn,
 		arg.RecordedBy,
@@ -503,7 +507,7 @@ func (q *Queries) InsertUserLink(ctx context.Context, arg InsertUserLinkParams) 
 }
 
 const latestConsent = `-- name: LatestConsent :one
-SELECT id, person_id, academy_id, method, status, token_hash, guardian_name, signed_on, recorded_by, created_at, decided_at FROM guardian_consent WHERE person_id = ? ORDER BY created_at DESC, id DESC LIMIT 1
+SELECT id, person_id, academy_id, method, status, token_hash, guardian_name, signed_on, recorded_by, created_at, decided_at, code_hash, code_tries FROM guardian_consent WHERE person_id = ? ORDER BY created_at DESC, id DESC LIMIT 1
 `
 
 func (q *Queries) LatestConsent(ctx context.Context, personID string) (GuardianConsent, error) {
@@ -521,6 +525,8 @@ func (q *Queries) LatestConsent(ctx context.Context, personID string) (GuardianC
 		&i.RecordedBy,
 		&i.CreatedAt,
 		&i.DecidedAt,
+		&i.CodeHash,
+		&i.CodeTries,
 	)
 	return i, err
 }
@@ -906,6 +912,15 @@ type SetThemeParams struct {
 
 func (q *Queries) SetTheme(ctx context.Context, arg SetThemeParams) error {
 	_, err := q.exec(ctx, q.setThemeStmt, setTheme, arg.Theme, arg.UserID)
+	return err
+}
+
+const tryConsentCode = `-- name: TryConsentCode :exec
+UPDATE guardian_consent SET code_tries = code_tries + 1 WHERE id = ?
+`
+
+func (q *Queries) TryConsentCode(ctx context.Context, id string) error {
+	_, err := q.exec(ctx, q.tryConsentCodeStmt, tryConsentCode, id)
 	return err
 }
 

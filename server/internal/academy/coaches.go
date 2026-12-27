@@ -39,6 +39,7 @@ type InviteInput struct {
 }
 
 type InviteLink struct {
+	Code    string `json:"code"`
 	Link    string `json:"link"`
 	Emailed bool   `json:"emailed"`
 }
@@ -151,14 +152,14 @@ func (s *Service) invite(c *web.Context) (any, error) {
 	if in.Batches == nil {
 		in.Batches = []string{}
 	}
-	token := secret.Token()
-	out := InviteLink{Link: s.Link("/invite/" + token), Emailed: in.Email != "" && s.Notify.MailReady()}
+	code := secret.Code(inviteCodeLength)
+	out := InviteLink{Code: code, Link: s.Link("/invite/" + code), Emailed: in.Email != "" && s.Notify.MailReady()}
 	err := s.Store.Tx(c, func(q *db.Queries) error {
 		if err := q.InsertInvite(c, db.InsertInviteParams{
 			ID:        uuid.NewV7().String(),
 			AcademyID: c.Academy.ID,
 			Email:     in.Email,
-			TokenHash: secret.Hash(token),
+			TokenHash: secret.Hash(code),
 			BatchIds:  raw.Of(in.Batches),
 			CreatedBy: c.Viewer.PersonID,
 			CreatedAt: store.Stamp(c.Now),
@@ -171,7 +172,7 @@ func (s *Service) invite(c *web.Context) (any, error) {
 		}
 		return s.Notify.QueueEmail(c, q, notify.Email{
 			Academy: c.Academy.ID, Priority: notify.Invite, To: in.Email, Subject: "Coach at " + c.Academy.Name,
-			Body: c.Academy.Name + " has invited you to coach on " + s.Config.AppName + ". The link works once and expires in 7 days.", Link: out.Link,
+			Body: c.Academy.Name + " has invited you to coach on " + s.Config.AppName + ". In the app, choose I coach, then type this code. It works once, for 7 days.", Code: code, Link: out.Link,
 		})
 	})
 	if err != nil {
@@ -192,7 +193,7 @@ func (s *Service) cancelInvite(c *web.Context) (any, error) {
 }
 
 func (s *Service) showInvite(c *web.Context) (any, error) {
-	inv, err := s.Store.Q().GetInvite(c, secret.Hash(c.Path("token")))
+	inv, err := s.Store.Q().GetInvite(c, secret.Hash(secret.Clean(c.Path("token"))))
 	if err != nil {
 		return nil, err
 	}
@@ -202,7 +203,7 @@ func (s *Service) showInvite(c *web.Context) (any, error) {
 func (s *Service) acceptInvite(c *web.Context) (any, error) {
 	var academy string
 	err := s.Store.Tx(c, func(q *db.Queries) error {
-		inv, err := q.GetInvite(c, secret.Hash(c.Path("token")))
+		inv, err := q.GetInvite(c, secret.Hash(secret.Clean(c.Path("token"))))
 		if err != nil {
 			return err
 		}

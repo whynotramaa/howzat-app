@@ -62,13 +62,13 @@ Howzat is where a sports academy keeps score: of matches, of attendance, and of 
 
 ## Logo
 
-- **Lead with the crest.** An H fills it, its feet follow the curve of the shield, and its crossbar is a Z. It holds no ball, bat or goal, so it belongs to every sport.
-- The name is drawn from Matter, set close, with the w and z joined. Use the drawn shape and never type it.
-- Three ways to set it: the crest alone where space is tight, the name beside it for headers and PDFs, the name under it for the way in.
-- The name is half the crest's height beside it, and a quarter under it. At the 28px header size the name is 14px.
-- One ink: `paper` on dark, `ink` on light, `brand-mark` on `brand-ground`. Never outline it, tilt it, or fill the H.
-- The app icon is the crest on `brand-ground` with `brand-dither` rising from the bottom. The crest is half the icon's height at most, so there is room on every side.
-- The opening plays once each time the app starts, never on a shared link. The crest settles, the dither rises, the name writes itself, and the whole screen lifts away in 480ms.
+- **The badge** is a solid band over a ring, an H with a Z cut through its bar, and the name in the opening of the band. It holds no ball, bat or goal, so it belongs to every sport.
+- The name is always lower case, drawn from Matter. Use the drawn shape and never type it.
+- Three ways to set it: the badge at 96px and larger, the H beside the name for headers and PDFs (28px H, 14px name), the H alone where space is tight.
+- **Clear space:** a quarter of the badge's width on every side, and more is better. On the app icon the badge is 62% of the width, centred, which leaves 19% on all four sides.
+- One flat ground and one ink. `brand-mark` on `brand-ground` for the icon, the opening and the first screen. Inside the app it takes the text colour. Never outline it, tilt it or shade it.
+- The gaps between the name and both rings are equal. If the name is redrawn, measure them again.
+- The opening plays once each time the app starts, never on a shared link. The H settles, the band swings into place, the name follows, and it clears into the first screen in 280ms.
 - The bowler is a cricket picture for posters and wins. It is never the logo, never an icon, and never on a football screen.
 
 ## Words
@@ -104,6 +104,9 @@ Built from the same tokens, in both themes.
 | `hz-who`, `hz-hoops`, `hz-order` | Player keys, shot keys and a numbered order in scoring |
 | `hz-squad`, `hz-token` | A team and its players, which can be dragged between teams |
 | `hz-lot`, `hz-lot big` | Auction control, and the same lot on a projector |
+| `hz-way`, `hz-steps`, `hz-lead` | One question at a time: a progress bar, a title, one line saying why we ask. Going on slides in from the right, going back from the left |
+| `hz-start` | The first screen, on `brand-ground` |
+| `hz-tile` | The square behind an icon that starts a row or a choice |
 | `hz-actions` | Two or more actions on one item. They sit under its text in two equal columns, full size, and an odd last one fills its row. Never beside the text |
 | `hz-lcard` | The player card: a landscape ID card, small avatar left, name, role and four stats right. Never a large avatar |
 | `hz-stats`, `hz-scroll`, `hz-fold` | A grid of numbers, sideways overflow, and a section that opens |

@@ -84,6 +84,7 @@ export interface InviteInput {
   batches: string[];
 }
 export interface InviteLink {
+  code: string;
   link: string;
   emailed: boolean;
 }

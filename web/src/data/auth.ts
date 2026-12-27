@@ -29,15 +29,16 @@ type SignedUp = { token: string | null };
 const place = (path: string) => new URL(path, window.location.origin).href;
 
 export const signIn = (email: string, password: string) =>
-  ask("/sign-in/email", { email, password, callbackURL: place("/") });
+  ask("/sign-in/email", { email, password });
 
 export const signUp = (email: string, password: string) =>
-  ask<SignedUp>("/sign-up/email", {
-    email,
-    password,
-    name: email.split("@")[0],
-    callbackURL: place("/"),
-  });
+  ask<SignedUp>("/sign-up/email", { email, password, name: email.split("@")[0] });
+
+export const sendCode = (email: string) =>
+  ask("/email-otp/send-verification-otp", { email, type: "email-verification" });
+
+export const confirmEmail = (email: string, otp: string) =>
+  ask("/email-otp/verify-email", { email, otp });
 
 export async function signInWithGoogle(next: string) {
   const { url } = await ask<{ url: string }>("/sign-in/social", {
@@ -48,11 +49,13 @@ export async function signInWithGoogle(next: string) {
   window.location.assign(url);
 }
 
-export const askReset = (email: string) =>
-  ask("/request-password-reset", { email, redirectTo: place("/reset") });
+export const askReset = (email: string) => ask("/email-otp/request-password-reset", { email });
 
-export const resetPassword = (token: string, newPassword: string) =>
-  ask("/reset-password", { token, newPassword });
+export const checkReset = (email: string, otp: string) =>
+  ask("/email-otp/check-verification-otp", { email, otp, type: "forget-password" });
+
+export const resetPassword = (email: string, otp: string, password: string) =>
+  ask("/email-otp/reset-password", { email, otp, password });
 
 export const markSignedIn = () => keep("signed-in", true);
 export const wasSignedIn = () => recall<boolean>("signed-in");

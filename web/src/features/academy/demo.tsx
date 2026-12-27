@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { choosePlace } from "../../app/session";
 import type { Made } from "../../data/gen/demo";
 import { refresh, send, useSave } from "../../data/queries";
+import { zoneHere } from "../../lib/zones";
 import { t } from "../../strings.en";
 import { Icon } from "../../ui/icon";
 
@@ -11,7 +12,7 @@ export function TryDemo({ sport }: { sport: string }) {
     async () => {
       const made = await send<Made>("POST", "/demo", {
         sport,
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        timezone: zoneHere(),
       });
       await send("PATCH", "/me", { onboarded: true });
       return made;
@@ -31,7 +32,9 @@ export function TryDemo({ sport }: { sport: string }) {
       disabled={make.isPending}
       onClick={() => make.mutate()}
     >
-      {make.isPending ? <span className="hz-spin" /> : <Icon name="Sparkles" />}
+      <span className="hz-tile">
+        {make.isPending ? <span className="hz-spin" /> : <Icon name="Sparkles" />}
+      </span>
       <span className="hz-grow" role="status">
         <span className="type-label block">
           {make.isPending ? t.onboarding.demoMaking : t.onboarding.demo}

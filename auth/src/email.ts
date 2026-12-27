@@ -1,6 +1,6 @@
 import { config } from "./config";
 
-type Email = { to: string; subject: string; body: string; link: string };
+type Email = { to: string; subject: string; body: string; code?: string };
 
 export async function sendEmail(email: Email): Promise<void> {
   const res = await fetch(`${config.apiUrl}/internal/email`, {

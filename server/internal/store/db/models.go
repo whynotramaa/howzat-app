@@ -170,6 +170,7 @@ type EmailQueue struct {
 	SentAt    string `json:"sent_at"`
 	Problem   string `json:"problem"`
 	CreatedAt string `json:"created_at"`
+	Code      string `json:"code"`
 }
 
 type FeeAssignment struct {
@@ -280,6 +281,8 @@ type GuardianConsent struct {
 	RecordedBy   string `json:"recorded_by"`
 	CreatedAt    string `json:"created_at"`
 	DecidedAt    string `json:"decided_at"`
+	CodeHash     string `json:"code_hash"`
+	CodeTries    int    `json:"code_tries"`
 }
 
 type Holiday struct {

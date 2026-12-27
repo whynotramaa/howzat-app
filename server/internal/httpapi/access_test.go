@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/whynotramaa/howzat-app/server/internal/academy"
 	"github.com/whynotramaa/howzat-app/server/internal/identity"
@@ -102,6 +103,35 @@ func TestGuardianApprovesByEmailedLink(t *testing.T) {
 	w.send("kid", "PATCH", "/me", obj{"birth_date": "1990-01-01"}).wantCode(422, "birth_date_locked")
 	w.send("", "POST", "/consents/"+token, obj{"approve": false, "guardian": "Gita Young"}).want(200)
 	w.send("kid", "POST", "/join", obj{"code": "ABCDEF"}).wantCode(403, "consent_required")
+}
+
+func TestGuardianCodeApprovesOnThePlayersPhone(t *testing.T) {
+	t.Parallel()
+	w := newWorld(t)
+	w.send("kid", "PATCH", "/me", obj{
+		"name": "Kit Young", "birth_date": "2014-01-01", "guardian_name": "Gita Young", "guardian_email": "gita@example.com",
+	}).want(200)
+	send := func() string {
+		w.now = w.now.Add(time.Minute)
+		w.send("kid", "POST", "/me/consent", obj{}).want(200)
+		mail, err := w.Store.Q().NextEmails(t.Context(), emailsDue(w))
+		if err != nil || len(mail) == 0 {
+			t.Fatalf("got %+v %v", mail, err)
+		}
+		return mail[len(mail)-1].Code
+	}
+	try := func(code string) reply { return w.send("kid", "POST", "/me/consent/code", obj{"code": code}) }
+	old := send()
+	for range 5 {
+		try("nope").wantCode(422, "bad_code")
+	}
+	try(old).wantCode(422, "code_expired")
+	fresh := send()
+	try(old).wantCode(422, "bad_code")
+	if me := into[identity.Me](try(fresh)); me.Consent != "granted" {
+		t.Fatalf("consent is %q", me.Consent)
+	}
+	try(fresh).wantCode(422, "code_expired")
 }
 
 func TestSuspendedAcademyIsClosed(t *testing.T) {

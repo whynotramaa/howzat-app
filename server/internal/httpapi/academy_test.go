@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -94,8 +95,8 @@ func TestInviteWorksOnceAndExpires(t *testing.T) {
 	t.Parallel()
 	c := newClub(t, "cricket")
 	token := func() string {
-		link := into[academy.InviteLink](c.send("head", "POST", c.at("/invites"), obj{"batches": []string{c.batchA}})).Link
-		return link[len(link)-32:]
+		code := into[academy.InviteLink](c.send("head", "POST", c.at("/invites"), obj{"batches": []string{c.batchA}})).Code
+		return strings.ToLower(code[:4] + "-" + code[4:])
 	}
 	once := token()
 	c.send("outsider", "POST", "/invites/"+once, nil).want(200)

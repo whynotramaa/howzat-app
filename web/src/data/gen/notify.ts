@@ -15,6 +15,7 @@ export interface Email {
   To: string;
   Subject: string;
   Body: string;
+  Code: string;
   Link: string;
 }
 export interface Mailer {

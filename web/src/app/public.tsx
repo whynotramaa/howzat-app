@@ -25,7 +25,7 @@ export function PublicPage({
         wide={wide}
         heading={
           <div className="hz-row hz-between mb-5">
-            <Logo name="beside" />
+            <Logo named />
             <LinkButton to="/" size="sm">
               {t.match.openApp}
             </LinkButton>

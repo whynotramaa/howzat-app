@@ -7,5 +7,5 @@ export interface AccountEmail {
   to: string;
   subject: string;
   body: string;
-  link: string;
+  code: string;
 }

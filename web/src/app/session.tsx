@@ -98,12 +98,14 @@ export function useTheme(theme: string, accent = "") {
 
 export const savedTheme = () => localStorage.getItem(themeKey) ?? "";
 
+const outside = new Set(["/start", "/sign-in"]);
+
 export function SignedIn({ children = <Outlet /> }: { children?: ReactNode }) {
   const me = useQuery(read<Me>("/me"));
   const { href, pathname } = useLocation();
-  if (pathname === "/sign-in") return null;
+  if (outside.has(pathname)) return null;
   if (signedOut(me.error) && !me.isFetching)
-    return <Navigate to="/sign-in" search={{ next: href }} replace />;
+    return <Navigate to="/start" search={href === "/" ? {} : { next: href }} replace />;
   if (!me.data)
     return (
       <main className="p-4">

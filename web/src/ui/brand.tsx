@@ -6,11 +6,10 @@ import {
   crestPatterns,
   crestShapes,
   dotGlyphs,
-  markPath,
   metals,
   sportGlyphs,
-  wordPath,
 } from "./drawings";
+import { badgeArch, badgeName, badgeRings, markPath, wordPath } from "./logo";
 
 const faces = new Map<string, string>();
 
@@ -157,27 +156,36 @@ function Drawing({ html, fill, ground }: { html: string; fill: string; ground?: 
   );
 }
 
-type Name = "beside" | "under";
-
-const lockups = {
-  alone: { width: 200, height: 236, name: "" },
-  beside: { width: 624, height: 236, name: "translate(244 75) scale(.59)" },
-  under: { width: 200, height: 300, name: "translate(1.5 256) scale(.307)" },
-};
-
-export function Logo({ size = 28, name }: { size?: number; name?: Name }) {
-  const lockup = lockups[name ?? "alone"];
+export function Badge({ size }: { size: number }) {
   return (
     <svg
       role="img"
       aria-label="Howzat"
-      viewBox={`0 0 ${lockup.width} ${lockup.height}`}
-      height={(size * lockup.height) / 236}
+      viewBox="0 0 240 240"
+      width={size}
+      height={size}
+      fill="currentColor"
+      fillRule="evenodd"
+    >
+      <path d={badgeArch} />
+      <path d={badgeRings} />
+      <path d={badgeName} />
+    </svg>
+  );
+}
+
+export function Logo({ size = 28, named }: { size?: number; named?: boolean }) {
+  return (
+    <svg
+      role="img"
+      aria-label="Howzat"
+      viewBox={`0 0 ${named ? 437 : 82} 100`}
+      height={size}
       fill="currentColor"
       fillRule="evenodd"
     >
       <path d={markPath} />
-      {name && <path transform={lockup.name} d={wordPath} />}
+      {named && <path transform="translate(110 74.3) scale(.964)" d={wordPath} />}
     </svg>
   );
 }

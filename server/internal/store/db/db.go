@@ -1107,6 +1107,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.tournamentOfStmt, err = db.PrepareContext(ctx, tournamentOf); err != nil {
 		return nil, fmt.Errorf("error preparing query TournamentOf: %w", err)
 	}
+	if q.tryConsentCodeStmt, err = db.PrepareContext(ctx, tryConsentCode); err != nil {
+		return nil, fmt.Errorf("error preparing query TryConsentCode: %w", err)
+	}
 	if q.undoImportStmt, err = db.PrepareContext(ctx, undoImport); err != nil {
 		return nil, fmt.Errorf("error preparing query UndoImport: %w", err)
 	}
@@ -2959,6 +2962,11 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing tournamentOfStmt: %w", cerr)
 		}
 	}
+	if q.tryConsentCodeStmt != nil {
+		if cerr := q.tryConsentCodeStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing tryConsentCodeStmt: %w", cerr)
+		}
+	}
 	if q.undoImportStmt != nil {
 		if cerr := q.undoImportStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing undoImportStmt: %w", cerr)
@@ -3429,6 +3437,7 @@ type Queries struct {
 	tournamentLinesStmt          *sql.Stmt
 	tournamentNamesStmt          *sql.Stmt
 	tournamentOfStmt             *sql.Stmt
+	tryConsentCodeStmt           *sql.Stmt
 	undoImportStmt               *sql.Stmt
 	unmuteStmt                   *sql.Stmt
 	upcomingMatchesStmt          *sql.Stmt
@@ -3810,6 +3819,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		tournamentLinesStmt:          q.tournamentLinesStmt,
 		tournamentNamesStmt:          q.tournamentNamesStmt,
 		tournamentOfStmt:             q.tournamentOfStmt,
+		tryConsentCodeStmt:           q.tryConsentCodeStmt,
 		undoImportStmt:               q.undoImportStmt,
 		unmuteStmt:                   q.unmuteStmt,
 		upcomingMatchesStmt:          q.upcomingMatchesStmt,

@@ -78,6 +78,7 @@ func Register(r *web.Router, d app.Deps, users Directory) *Service {
 	r.Handle("PATCH /me", web.SignedIn, s.update)
 	r.Handle("PUT /me/sports/{sport}", web.SignedIn, s.putSport)
 	r.Strict("POST /me/consent", web.SignedIn, s.askConsent)
+	r.Strict("POST /me/consent/code", web.SignedIn, s.useConsentCode)
 	r.Strict("GET /consents/{token}", web.Open, s.showConsent)
 	r.Strict("POST /consents/{token}", web.Open, s.decideConsent)
 	r.Strict("POST /claims", web.SignedIn, s.claim)

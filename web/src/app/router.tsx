@@ -58,7 +58,10 @@ const linked = under(signedIn);
 const tabbed = under(inside);
 const alone = under(focus);
 
-const entry = () => import("../features/entry/sign-in");
+const start = () => import("../features/entry/start");
+const signIn = () => import("../features/entry/sign-in");
+const signUp = () => import("../features/entry/sign-up");
+const forgot = () => import("../features/entry/forgot");
 const links = () => import("../features/entry/links");
 const legal = () => import("../features/entry/legal");
 const welcome = () => import("../features/onboarding/welcome");
@@ -103,10 +106,10 @@ const timetable = () => import("../features/academy/timetable");
 const office = () => import("../features/academy/office");
 
 const routes = root.addChildren([
-  open("/sign-in", entry, "SignIn"),
-  open("/sign-up", entry, "SignUp"),
-  open("/forgot", entry, "Forgot"),
-  open("/reset", entry, "Reset"),
+  open("/start", start, "Start"),
+  open("/sign-in", signIn, "SignIn"),
+  open("/sign-up", signUp, "SignUp"),
+  open("/forgot", forgot, "Forgot"),
   open("/consent/$token", links, "Consent"),
   open("/privacy", legal, "Privacy"),
   open("/terms", legal, "Terms"),

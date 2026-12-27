@@ -46,7 +46,7 @@ INSERT INTO notification_setting (person_id, kind) VALUES (?, ?) ON CONFLICT DO 
 DELETE FROM notification_setting WHERE person_id = ? AND kind = ?;
 
 -- name: QueueEmail :exec
-INSERT INTO email_queue (id, academy_id, priority, recipient, subject, body, link, due_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+INSERT INTO email_queue (id, academy_id, priority, recipient, subject, body, code, link, due_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 -- name: NextEmails :many
 SELECT * FROM email_queue WHERE status = 'queued' AND due_at <= ? ORDER BY priority, created_at LIMIT ?;
@@ -61,7 +61,7 @@ SELECT count(*) FROM email_queue WHERE status = 'sent' AND sent_at >= ?;
 SELECT count(*) FROM email_queue WHERE academy_id = ? AND status = 'queued';
 
 -- name: ForgetEmails :exec
-UPDATE email_queue SET recipient = '', subject = '', body = '', link = '' WHERE status != 'queued' AND created_at < ?;
+UPDATE email_queue SET recipient = '', subject = '', body = '', code = '', link = '' WHERE status != 'queued' AND created_at < ?;
 
 -- name: DropPushSubscription :exec
 DELETE FROM push_subscription WHERE endpoint = ? AND person_id = ?;

@@ -21,6 +21,9 @@ export interface ConsentRequest {
   guardian: string;
   status: string;
 }
+export interface ConsentCode {
+  code: string;
+}
 export interface ConsentDecision {
   approve: boolean;
   guardian: string;

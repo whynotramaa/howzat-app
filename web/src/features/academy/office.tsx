@@ -7,9 +7,18 @@ import type { AcademyChange, AnnouncementInput } from "../../data/gen/academy";
 import type { Academy, ListAuditRow } from "../../data/gen/db";
 import { pages, read, send, useSave } from "../../data/queries";
 import { addDays, dateAndTime, isoDay } from "../../lib/format";
+import { zoneChoices } from "../../lib/zones";
 import { t } from "../../strings.en";
 import { contrast, crestColors } from "../../ui/brand";
-import { Button, ManyChips, Stepper, Switch, TextArea, TextField } from "../../ui/controls";
+import {
+  Button,
+  ManyChips,
+  SelectField,
+  Stepper,
+  Switch,
+  TextArea,
+  TextField,
+} from "../../ui/controls";
 import { FileDrop } from "../../ui/file";
 import { useForm } from "../../ui/form";
 import { Empty, List, Loaded, Page, Paged, Row, Section } from "../../ui/layout";
@@ -49,7 +58,11 @@ function BrandForm({ academy }: { academy: Academy }) {
     >
       <TextField label={t.onboarding.academyName} required maxLength={60} {...bind("name")} />
       <TextField label={t.onboarding.city} required maxLength={60} {...bind("city")} />
-      <TextField label={t.branding.timezone} required {...bind("timezone")} />
+      <SelectField
+        label={t.branding.timezone}
+        options={zoneChoices(values.timezone)}
+        {...bind("timezone")}
+      />
       <CrestMaker
         name={values.name}
         crest={values.crest}

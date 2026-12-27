@@ -106,7 +106,9 @@ Choices made where `BRIEF.md` is silent, and questions still open.
 - **Unsent work:** the first time something waits to be sent, the app asks the browser to protect its storage from being cleared.
 
 - **Android app:** the owner asked for an installable app, which `BRIEF.md` lists as not in this build. `/android` is a small shell in plain Java with no libraries. It serves the web screens from inside the app and sends only `/api` to the server, so there is one set of screens. Phone sharing, saving, screen wake and the back button go through `web/src/lib/phone.ts`. Google sign-in and push do not work inside it: Google refuses embedded browsers, and push would need Firebase.
-- **Logo:** the owner replaced the H and ball with a crest and a name drawn from Matter, on dark green with dither. It opens the app once per start.
+- **Logo:** the owner chose a round badge from drafts based on their references: a solid band, an H with a Z cut through it, and the name in lower-case Matter, black on bright green.
+- **Codes, not links:** the owner does not want anyone sent out of the app to finish a step. Sign-up and password reset use a six-digit code by email. `BRIEF.md` section 7 describes links for guardians and coaches. Those still work, and each now comes with a code that can be typed in the app. A guardian's code approves the account on the player's phone, for 7 days and five tries.
+- **Type sizes:** the owner found the text too large, so each size in `/design` dropped one step. Text a person types into stays at 16px so phones do not zoom.
 - **Keeping a free server awake:** health calls run in the daytime only. Calling all night would make Instabox rest the server for longer.
 
 ## Open

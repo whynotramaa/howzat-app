@@ -63,14 +63,17 @@ SELECT * FROM person_sport WHERE person_id = ? AND sport = ?;
 DELETE FROM person_sport WHERE person_id = ?;
 
 -- name: InsertConsent :exec
-INSERT INTO guardian_consent (id, person_id, academy_id, method, status, token_hash, guardian_name, signed_on, recorded_by, created_at, decided_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+INSERT INTO guardian_consent (id, person_id, academy_id, method, status, token_hash, code_hash, guardian_name, signed_on, recorded_by, created_at, decided_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 -- name: LatestConsent :one
 SELECT * FROM guardian_consent WHERE person_id = ? ORDER BY created_at DESC, id DESC LIMIT 1;
 
 -- name: GetConsentByToken :one
 SELECT * FROM guardian_consent WHERE token_hash = ? AND token_hash != '';
+
+-- name: TryConsentCode :exec
+UPDATE guardian_consent SET code_tries = code_tries + 1 WHERE id = ?;
 
 -- name: DecideConsent :exec
 UPDATE guardian_consent SET status = ?, guardian_name = ?, decided_at = ? WHERE id = ?;

@@ -126,7 +126,6 @@
   --color-sky-muted: var(--sky-muted);
   --color-lc-top: var(--lc-top);
   --color-brand-ground: var(--brand-ground);
-  --color-brand-dither: var(--brand-dither);
   --color-brand-mark: var(--brand-mark);
 }
 
@@ -211,9 +210,8 @@
   --lc-end: #5A1C08;
   --sky-muted: #3F4956;
   --lc-top: #CC420C;
-  --brand-ground: #0B1F17;
-  --brand-dither: #1F6B45;
-  --brand-mark: #EFEBDD;
+  --brand-ground: #16CE6E;
+  --brand-mark: #06140D;
   --shadow-float: 0 8px 24px rgba(20,24,31,0.1);
 }
 
@@ -275,16 +273,15 @@
   --lc-end: #160705;
   --sky-muted: #DCDDE1;
   --lc-top: #922700;
-  --brand-ground: #0B1F17;
-  --brand-dither: #1F6B45;
-  --brand-mark: #EFEBDD;
+  --brand-ground: #16CE6E;
+  --brand-mark: #06140D;
   --shadow-float: 0 8px 24px rgba(0,0,0,0.4);
 }
 
 @utility type-score-hero {
   font-family: var(--font-display);
-  font-size: 84px;
-  line-height: 84px;
+  font-size: 72px;
+  line-height: 72px;
   font-weight: 600;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
@@ -292,8 +289,8 @@
 
 @utility type-score {
   font-family: var(--font-display);
-  font-size: 56px;
-  line-height: 56px;
+  font-size: 48px;
+  line-height: 48px;
   font-weight: 600;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
@@ -301,8 +298,8 @@
 
 @utility type-score-sm {
   font-family: var(--font-display);
-  font-size: 32px;
-  line-height: 32px;
+  font-size: 26px;
+  line-height: 28px;
   font-weight: 600;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
@@ -310,8 +307,8 @@
 
 @utility type-title-xl {
   font-family: var(--font-display);
-  font-size: 40px;
-  line-height: 44px;
+  font-size: 28px;
+  line-height: 34px;
   font-weight: 600;
   letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
@@ -319,8 +316,8 @@
 
 @utility type-title-lg {
   font-family: var(--font-display);
-  font-size: 28px;
-  line-height: 32px;
+  font-size: 22px;
+  line-height: 28px;
   font-weight: 600;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
@@ -328,8 +325,8 @@
 
 @utility type-title {
   font-family: var(--font-display);
-  font-size: 20px;
-  line-height: 25px;
+  font-size: 17px;
+  line-height: 22px;
   font-weight: 600;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
@@ -337,23 +334,23 @@
 
 @utility type-body-lg {
   font-family: var(--font-sans);
-  font-size: 19px;
-  line-height: 28px;
+  font-size: 17px;
+  line-height: 25px;
   font-weight: 400;
   letter-spacing: 0;
 }
 
 @utility type-body {
   font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 15px;
+  line-height: 22px;
   font-weight: 400;
   letter-spacing: 0;
 }
 
 @utility type-label {
   font-family: var(--font-sans);
-  font-size: 16px;
+  font-size: 15px;
   line-height: 20px;
   font-weight: 600;
   letter-spacing: 0;
@@ -361,23 +358,23 @@
 
 @utility type-callout {
   font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 500;
-  letter-spacing: 0;
-}
-
-@utility type-caption {
-  font-family: var(--font-sans);
   font-size: 13px;
   line-height: 18px;
   font-weight: 500;
   letter-spacing: 0;
 }
 
-@utility type-tab {
+@utility type-caption {
   font-family: var(--font-sans);
   font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+@utility type-tab {
+  font-family: var(--font-sans);
+  font-size: 11px;
   line-height: 14px;
   font-weight: 600;
   letter-spacing: 0;
@@ -385,8 +382,8 @@
 
 @utility type-figure-lg {
   font-family: var(--font-mono);
-  font-size: 22px;
-  line-height: 26px;
+  font-size: 19px;
+  line-height: 24px;
   font-weight: 600;
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
@@ -394,8 +391,8 @@
 
 @utility type-figure {
   font-family: var(--font-mono);
-  font-size: 16px;
-  line-height: 22px;
+  font-size: 15px;
+  line-height: 20px;
   font-weight: 500;
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
@@ -403,8 +400,8 @@
 
 @utility type-figure-sm {
   font-family: var(--font-mono);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 13px;
+  line-height: 18px;
   font-weight: 500;
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;

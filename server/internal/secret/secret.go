@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
+	"math/big"
 	"strings"
 )
 
@@ -15,6 +16,15 @@ func Code(n int) string {
 	_, _ = rand.Read(raw)
 	for i, b := range raw {
 		raw[i] = alphabet[int(b)%len(alphabet)]
+	}
+	return string(raw)
+}
+
+func Digits(n int) string {
+	raw := make([]byte, n)
+	for i := range raw {
+		d, _ := rand.Int(rand.Reader, big.NewInt(10))
+		raw[i] = '0' + byte(d.Int64())
 	}
 	return string(raw)
 }

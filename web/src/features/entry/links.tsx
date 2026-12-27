@@ -8,9 +8,10 @@ import type { ClaimResult, ConsentRequest } from "../../data/gen/identity";
 import { read, refresh, send, useSave } from "../../data/queries";
 import { t } from "../../strings.en";
 import { Button, CodeField, SelectField, TextField } from "../../ui/controls";
-import { Badge, Card, Empty, Loaded, Page } from "../../ui/layout";
+import { Badge, Banner, Card, Empty, Loaded, Page, Skeleton } from "../../ui/layout";
 
 const codeLength = 6;
+const inviteLength = 8;
 
 export function Consent() {
   useTheme(savedTheme());
@@ -28,7 +29,7 @@ export function Consent() {
         <Loaded from={request}>
           {({ player, guardian, status }) => (
             <>
-              <h1 className="hz-h type-title-xl pt-8">{t.entry.consentTitle(player)}</h1>
+              <h1 className="hz-h type-title-xl pt-4">{t.entry.consentTitle(player)}</h1>
               {status === "granted" && (
                 <Badge tone="good" icon="Check">
                   {t.entry.consentGranted(player)}
@@ -115,6 +116,51 @@ export function Invite() {
   );
 }
 
+export function InviteCode({ onDone }: { onDone: () => void }) {
+  const [code, setCode] = useState("");
+  const full = code.length === inviteLength;
+  const invite = useQuery({ ...read<InviteInfo>(`/invites/${code}`, true), enabled: full });
+  const accept = useSave(() => send("POST", `/invites/${code}`), {
+    refresh: ["/me"],
+    after: onDone,
+  });
+  return (
+    <div className="hz-col gap-4">
+      <CodeField
+        label={t.entry.inviteCode}
+        length={inviteLength}
+        bad={invite.isError || invite.data?.valid === false}
+        value={code}
+        onChange={setCode}
+      />
+      {!full && <p className="type-callout text-muted m-0">{t.entry.inviteCodeHelp}</p>}
+      {full && invite.isPending && <Skeleton rows={1} />}
+      {full && (invite.isError || invite.data?.valid === false) && (
+        <Banner tone="bad" icon="CircleAlert">
+          {invite.data ? t.entry.inviteOldHelp : t.entry.inviteWrong}
+        </Banner>
+      )}
+      {full && invite.data?.valid && (
+        <>
+          <Card>
+            <b>{invite.data.academy}</b>
+            <div className="text-muted type-callout">{t.entry.inviteHelp}</div>
+          </Card>
+          <Button
+            kind="primary"
+            size="lg"
+            full
+            busy={accept.isPending}
+            onClick={() => accept.mutate()}
+          >
+            {t.entry.inviteAccept}
+          </Button>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function JoinForm({ initial = "", onSent }: { initial?: string; onSent: () => void }) {
   const [code, setCode] = useState(initial.toUpperCase());
   const [batch, setBatch] = useState("");
@@ -127,7 +173,7 @@ export function JoinForm({ initial = "", onSent }: { initial?: string; onSent: (
   return (
     <div className="hz-col gap-4">
       <CodeField label={t.entry.joinCode} value={code} onChange={setCode} />
-      <p className="type-callout text-muted m-0">{t.entry.joinHelp}</p>
+      {!full && <p className="type-callout text-muted m-0">{t.entry.joinHelp}</p>}
       {full && (
         <Loaded from={info} rows={1}>
           {({ academy, city, sport, batches }) => (

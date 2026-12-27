@@ -45,14 +45,15 @@ export function Button({ kind, size, full, icon, busy, children, ...rest }: Butt
 
 export function LinkButton({
   to,
+  search,
   kind,
   size,
   full,
   icon,
   children,
-}: Look & { to: string; children: ReactNode }) {
+}: Look & { to: string; search?: Record<string, string>; children: ReactNode }) {
   return (
-    <Link to={to} className={look({ kind, size, full })}>
+    <Link to={to} search={search ?? {}} className={look({ kind, size, full })}>
       {icon && <Icon name={icon} />}
       {children}
     </Link>
@@ -575,27 +576,33 @@ export function Rating({
 export function CodeField({
   label,
   length = 6,
+  digits,
+  bad,
   value,
   onChange,
 }: {
   label: string;
   length?: number;
+  digits?: boolean;
+  bad?: boolean;
   value: string;
   onChange: (value: string) => void;
 }) {
   return (
-    <div className={`hz-otp${value.length === length ? " ok" : ""}`}>
+    <div className={`hz-otp${bad ? " bad" : ""}`}>
       <input
         aria-label={label}
         autoCapitalize="characters"
-        autoComplete="one-time-code"
+        autoComplete={digits ? "one-time-code" : "off"}
+        inputMode={digits ? "numeric" : "text"}
+        aria-invalid={bad}
         spellCheck={false}
         value={value}
         onChange={(event) =>
           onChange(
             event.target.value
               .toUpperCase()
-              .replace(/[^A-Z0-9]/g, "")
+              .replace(digits ? /\D/g : /[^A-Z0-9]/g, "")
               .slice(0, length),
           )
         }

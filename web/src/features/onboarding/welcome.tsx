@@ -1,25 +1,28 @@
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { choosePlace, useMe } from "../../app/session";
 import { signOut } from "../../data/auth";
 import type { Academy } from "../../data/gen/db";
 import type { Me, ProfileChange } from "../../data/gen/identity";
-import { queryClient, send, useSave } from "../../data/queries";
+import { queryClient, read, refresh, send, useSave } from "../../data/queries";
+import { clock } from "../../lib/format";
+import { currencyChoices, currencyHere, zoneChoices, zoneHere } from "../../lib/zones";
 import { t } from "../../strings.en";
-import { autoCrest, initialsOf } from "../../ui/brand";
+import { autoCrest, Crest, initialsOf } from "../../ui/brand";
 import { Button, Check, Chips, LinkButton, SelectField, TextField } from "../../ui/controls";
 import { useForm } from "../../ui/form";
 import { Icon, type IconName } from "../../ui/icon";
-import { Banner, Page } from "../../ui/layout";
+import { Banner, Fold, List, Row } from "../../ui/layout";
+import { Way } from "../../ui/way";
 import { CrestMaker } from "../academy/crest-maker";
 import { TryDemo } from "../academy/demo";
-import { ClaimForm, JoinForm } from "../entry/links";
-import { useAppInfo } from "../entry/sign-in";
+import { ClaimForm, InviteCode, JoinForm } from "../entry/links";
+import { CodeEntry, useAppInfo } from "../entry/parts";
 import { roles } from "./roles";
 
 type Step =
   | "name"
-  | "sport"
   | "side"
   | "details"
   | "guardian"
@@ -33,69 +36,49 @@ type Step =
 
 type Draft = { step?: Step; sport?: string; academy?: string };
 
-const sportIcons: Record<string, IconName> = {
-  cricket: "Ball",
-  football: "Football",
-  basketball: "Basketball",
-  volleyball: "Volleyball",
-};
-
-const currencies = ["INR", "USD", "GBP", "EUR", "AED", "AUD", "ZAR", "LKR", "BDT", "PKR", "NPR"];
-
 export const pick = (values: string[], words: Record<string, string>) =>
   values.map((value) => ({ value, label: words[value] ?? value }));
+
+const needsGuardian = (me: Me) => me.minor && me.consent !== "granted";
 
 function firstStep(me: Me): Step {
   const { step } = me.onboarding as Draft;
   if (!me.person?.birth_date) return "name";
-  if (me.minor && me.consent !== "granted" && (me.onboarded || me.read_only || step === "wait"))
-    return "wait";
-  return step ?? "sport";
+  if (needsGuardian(me) && (me.onboarded || me.read_only || step === "wait")) return "wait";
+  return step && step in steps ? step : "side";
 }
 
-const progress: Partial<Record<Step, number>> = {
-  name: 1,
-  sport: 2,
-  side: 3,
-  details: 4,
-  coach: 4,
-  guardian: 5,
-  academy: 5,
-  join: 6,
-  batch: 6,
-};
-
-function Dots({ step }: { step: Step }) {
-  const at = progress[step];
-  if (!at) return null;
-  return (
-    <div className="hz-steps" aria-hidden="true">
-      {[1, 2, 3, 4, 5, 6].map((i) => (
-        <i key={i} className={i <= at ? "on" : ""} />
-      ))}
-    </div>
-  );
+function pathOf(me: Me, step: Step): Step[] {
+  if (step === "academy" || step === "batch") return ["name", "side", "academy", "batch"];
+  if (step === "coach") return ["name", "side", "coach"];
+  if (me.minor) return ["name", "side", "details", "guardian", "join"];
+  return ["name", "side", "details", "join"];
 }
+
+const standsFor: Partial<Record<Step, Step>> = { wait: "guardian", claim: "join" };
 
 function Choice({
   icon,
   title,
   help,
-  disabled,
   onPick,
 }: {
   icon: IconName;
   title: string;
-  help?: string;
-  disabled?: boolean;
+  help: string;
   onPick: () => void;
 }) {
   return (
-    <button type="button" className="hz-choice" disabled={disabled} onClick={onPick}>
-      <Icon name={icon} />
+    <button type="button" className="hz-choice" onClick={onPick}>
+      <span className="hz-tile">
+        <Icon name={icon} />
+      </span>
       <span className="hz-grow">
         <span className="type-label block">{title}</span>
-        {help && <span className="type-callout text-muted block">{help}</span>}
+        <span className="type-callout text-muted block">{help}</span>
+      </span>
+      <span className="hz-faint">
+        <Icon name="ChevronRight" />
       </span>
     </button>
   );
@@ -143,9 +126,10 @@ function NameStep({ me, go, busy }: StepProps) {
     birth_date: me.person?.birth_date ?? "",
   });
   return (
-    <Form busy={busy} onSave={() => void go("sport", values)}>
+    <Form busy={busy} onSave={() => void go("side", values)}>
       <TextField
         label={t.onboarding.name}
+        help={t.onboarding.nameHelp}
         autoComplete="name"
         required
         maxLength={80}
@@ -155,6 +139,8 @@ function NameStep({ me, go, busy }: StepProps) {
         label={t.onboarding.born}
         help={t.onboarding.bornHelp}
         type="date"
+        autoComplete="bday"
+        max={new Date().toISOString().slice(0, 10)}
         required
         {...bind("birth_date")}
       />
@@ -162,39 +148,43 @@ function NameStep({ me, go, busy }: StepProps) {
   );
 }
 
-function SportStep({ go }: StepProps) {
+function SideStep({ draft, go }: StepProps) {
   const info = useAppInfo();
+  const open = info.data?.sports.filter((s) => s.enabled).map((s) => s.id) ?? [];
+  const [chosen, setChosen] = useState(draft.sport);
+  const sport = chosen ?? open[0] ?? "cricket";
   return (
     <>
-      {info.data?.sports.map(({ id, enabled }) => (
-        <Choice
-          key={id}
-          icon={sportIcons[id] ?? "Ball"}
-          title={t.sports[id] ?? id}
-          help={enabled ? undefined : t.onboarding.soon}
-          disabled={!enabled}
-          onPick={() => void go("side", { sport: id })}
+      <div>
+        <div className="hz-label mb-2">{t.onboarding.sport}</div>
+        <Chips
+          label={t.onboarding.sport}
+          options={pick(open, t.sports)}
+          value={sport}
+          onChange={setChosen}
         />
-      ))}
-    </>
-  );
-}
-
-function SideStep({ go }: StepProps) {
-  return (
-    <>
-      <Choice
-        icon="Jersey"
-        title={t.onboarding.play}
-        help={t.onboarding.playHelp}
-        onPick={() => void go("details")}
-      />
-      <Choice
-        icon="Whistle"
-        title={t.onboarding.coach}
-        help={t.onboarding.coachHelp}
-        onPick={() => void go("coach")}
-      />
+      </div>
+      <div className="hz-col gap-3">
+        <div className="hz-label">{t.onboarding.side}</div>
+        <Choice
+          icon="Shield"
+          title={t.onboarding.run}
+          help={t.onboarding.runHelp}
+          onPick={() => void go("academy", { sport })}
+        />
+        <Choice
+          icon="Whistle"
+          title={t.onboarding.coach}
+          help={t.onboarding.coachHelp}
+          onPick={() => void go("coach", { sport })}
+        />
+        <Choice
+          icon="Jersey"
+          title={t.onboarding.play}
+          help={t.onboarding.playHelp}
+          onPick={() => void go("details", { sport })}
+        />
+      </div>
     </>
   );
 }
@@ -229,7 +219,12 @@ export function PlayerDetails({
     </div>
   );
   return (
-    <Form busy={busy} disabled={!main} label={label} onSave={() => onSave(main, extra)}>
+    <Form
+      busy={busy}
+      disabled={!main}
+      label={main ? label : t.onboarding.pickRole}
+      onSave={() => onSave(main, extra)}
+    >
       {field(
         t.onboarding.role,
         <Chips label={t.onboarding.role} options={choices} value={main} onChange={setMain} />,
@@ -297,7 +292,7 @@ function DetailsStep({ me, draft, go, busy }: StepProps) {
   const save = useSave(
     (input: { role: string; attributes: Record<string, string> }) =>
       send("PUT", `/me/sports/${sport}`, input),
-    { after: () => void go(me.minor && me.consent !== "granted" ? "guardian" : "join") },
+    { after: () => void go(needsGuardian(me) ? "guardian" : "join") },
   );
   return (
     <PlayerDetails
@@ -321,12 +316,16 @@ function GuardianStep({ me, go, busy }: StepProps) {
     await go("wait");
   });
   return (
-    <Form busy={busy || ask.isPending} onSave={() => ask.mutate()}>
-      <p className="m-0">{t.onboarding.guardianHelp}</p>
+    <Form
+      busy={busy || ask.isPending}
+      label={t.onboarding.guardianSend}
+      onSave={() => ask.mutate()}
+    >
       <TextField label={t.onboarding.guardianName} required {...bind("guardian_name")} />
       <TextField
         label={t.onboarding.guardianEmail}
         type="email"
+        help={t.onboarding.guardianEmailHelp}
         required
         {...bind("guardian_email")}
       />
@@ -335,31 +334,37 @@ function GuardianStep({ me, go, busy }: StepProps) {
 }
 
 function WaitStep({ me, go }: StepProps) {
-  const resend = useSave(() => send("POST", "/me/consent"), {
-    done: t.onboarding.resent,
-    refresh: ["/me"],
-  });
-  const check = useSave(async () => undefined, { refresh: ["/me"] });
+  const email = me.person?.guardian_email ?? "";
   if (me.consent === "granted")
     return (
-      <Button kind="primary" size="lg" full onClick={() => void go("join")}>
-        {t.common.next}
-      </Button>
+      <>
+        <Banner tone="good" icon="CircleCheck">
+          {t.onboarding.waitYes(me.person?.guardian_name ?? "")}
+        </Banner>
+        <Button kind="primary" size="lg" full onClick={() => void go("join")}>
+          {t.common.next}
+        </Button>
+      </>
     );
   return (
     <>
-      <p className="type-body-lg m-0">{t.onboarding.waitHelp(me.person?.guardian_email ?? "")}</p>
       {me.consent === "withdrawn" && (
         <Banner tone="warn" icon="CircleAlert">
           {t.onboarding.waitNo}
         </Banner>
       )}
-      <Button kind="primary" size="lg" full icon="RefreshCw" onClick={() => check.mutate()}>
-        {t.onboarding.check}
-      </Button>
-      <Button size="lg" full icon="Send" busy={resend.isPending} onClick={() => resend.mutate()}>
-        {t.onboarding.resend}
-      </Button>
+      <CodeEntry
+        email={email}
+        check={async (code) => {
+          await send("POST", "/me/consent/code", { code });
+          await go("join");
+        }}
+        resend={async () => {
+          await send("POST", "/me/consent");
+          await refresh("/me");
+        }}
+        help={t.onboarding.waitElse}
+      />
       <Button kind="quiet" full onClick={() => void go("guardian")}>
         {t.onboarding.fixGuardian}
       </Button>
@@ -371,24 +376,23 @@ function WaitStep({ me, go }: StepProps) {
 }
 
 function JoinStep({ go }: StepProps) {
-  const [joining, setJoining] = useState(false);
   const finish = () => void go("ready", { onboarded: true });
-  if (joining) return <JoinForm onSent={finish} />;
   return (
     <>
-      <Choice
-        icon="Qr"
-        title={t.entry.joinTitle}
-        help={t.entry.joinHelp}
-        onPick={() => setJoining(true)}
-      />
+      <JoinForm onSent={finish} />
+      <span className="hz-orline">{t.onboarding.orElse}</span>
       <Choice
         icon="Tag"
         title={t.entry.claimTitle}
         help={t.entry.claimHelp}
         onPick={() => void go("claim")}
       />
-      <Choice icon="Trophy" title={t.onboarding.solo} onPick={finish} />
+      <Choice
+        icon="Trophy"
+        title={t.onboarding.solo}
+        help={t.onboarding.soloHelp}
+        onPick={finish}
+      />
     </>
   );
 }
@@ -397,41 +401,30 @@ const ClaimStep = ({ go }: StepProps) => (
   <ClaimForm onDone={() => void go("ready", { onboarded: true })} />
 );
 
-function CoachStep({ draft, go }: StepProps) {
-  return (
-    <>
-      <Choice
-        icon="Shield"
-        title={t.onboarding.createAcademy}
-        help={t.onboarding.createHelp}
-        onPick={() => void go("academy")}
-      />
-      <TryDemo sport={draft.sport ?? "cricket"} />
-      <div className="hz-choice">
-        <Icon name="Mail" />
-        <span className="hz-grow">
-          <span className="type-label block">{t.onboarding.joinCoach}</span>
-          <span className="type-callout text-muted block">{t.onboarding.joinCoachHelp}</span>
-        </span>
-      </div>
-    </>
-  );
-}
+const CoachStep = ({ draft, go }: StepProps) => (
+  <>
+    <InviteCode onDone={() => void go("ready", { onboarded: true })} />
+    <span className="hz-orline">{t.onboarding.noInvite}</span>
+    <Choice
+      icon="Shield"
+      title={t.onboarding.run}
+      help={t.onboarding.runHelp}
+      onPick={() => void go("academy")}
+    />
+    <TryDemo sport={draft.sport ?? "cricket"} />
+  </>
+);
 
 function AcademyStep({ draft, go, busy }: StepProps) {
   const { values, set, bind } = useForm({
     name: "",
     city: "",
-    currency: "INR",
+    currency: currencyHere(),
+    timezone: zoneHere(),
     crest: autoCrest("Howzat"),
   });
   const save = useSave(
-    () =>
-      send<Academy>("POST", "/academies", {
-        ...values,
-        sport: draft.sport ?? "cricket",
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      }),
+    () => send<Academy>("POST", "/academies", { ...values, sport: draft.sport ?? "cricket" }),
     {
       after: (academy) => {
         choosePlace(`${academy.id}/head`);
@@ -445,22 +438,50 @@ function AcademyStep({ draft, go, busy }: StepProps) {
       crest: { ...values.crest, text: values.crest.motif === "none" ? initialsOf(name) : "" },
     });
   return (
-    <Form busy={busy || save.isPending} onSave={() => save.mutate()}>
-      <TextField
-        label={t.onboarding.academyName}
-        required
-        maxLength={60}
-        value={values.name}
-        onChange={rename}
-      />
-      <TextField label={t.onboarding.city} {...bind("city")} />
-      <SelectField
-        label={t.onboarding.currency}
-        options={currencies.map((value) => ({ value, label: value }))}
-        {...bind("currency")}
-      />
-      <CrestMaker name={values.name} {...bind("crest")} crest={values.crest} />
-    </Form>
+    <>
+      <Form
+        busy={busy || save.isPending}
+        label={t.onboarding.createAcademy}
+        onSave={() => save.mutate()}
+      >
+        <TextField
+          label={t.onboarding.academyName}
+          help={t.onboarding.academyNameHelp}
+          required
+          maxLength={60}
+          value={values.name}
+          onChange={rename}
+        />
+        <TextField label={t.onboarding.city} required maxLength={60} {...bind("city")} />
+        <SelectField
+          label={t.onboarding.timezone}
+          help={t.onboarding.timezoneHelp(clock(new Date().toISOString(), values.timezone))}
+          options={zoneChoices(values.timezone)}
+          {...bind("timezone")}
+        />
+        <SelectField
+          label={t.onboarding.currency}
+          help={t.onboarding.currencyHelp}
+          options={currencyChoices()}
+          {...bind("currency")}
+        />
+        <Fold
+          title={
+            <span className="hz-row">
+              <Crest name={values.name} crest={values.crest} size="md" />
+              <span>
+                <span className="type-label block">{t.crest.title}</span>
+                <span className="type-callout text-muted block">{t.onboarding.crestHelp}</span>
+              </span>
+            </span>
+          }
+        >
+          <CrestMaker name={values.name} {...bind("crest")} crest={values.crest} />
+        </Fold>
+      </Form>
+      <span className="hz-orline">{t.onboarding.justLooking}</span>
+      <TryDemo sport={draft.sport ?? "cricket"} />
+    </>
   );
 }
 
@@ -471,61 +492,124 @@ function BatchStep({ draft, go, busy }: StepProps) {
     after: finish,
   });
   return (
-    <Form busy={busy || save.isPending} onSave={() => save.mutate()}>
-      <TextField
-        label={t.onboarding.batchName}
-        placeholder={t.onboarding.batchExample}
-        required
-        value={name}
-        onChange={setName}
-      />
-      <Button kind="quiet" onClick={finish}>
-        {t.common.skip}
+    <div className="hz-col gap-3">
+      <Form
+        busy={busy || save.isPending}
+        label={t.onboarding.batchAdd}
+        disabled={!name.trim()}
+        onSave={() => save.mutate()}
+      >
+        <TextField
+          label={t.onboarding.batchName}
+          placeholder={t.onboarding.batchExample}
+          required
+          value={name}
+          onChange={setName}
+        />
+      </Form>
+      <Button kind="quiet" full onClick={finish}>
+        {t.onboarding.batchLater}
       </Button>
-    </Form>
+    </div>
   );
 }
 
-function ReadyStep({ draft }: StepProps) {
-  return (
-    <>
-      {draft.academy && (
-        <>
-          <LinkButton to="/academy/coaches" size="lg" full icon="UserPlus">
-            {t.onboarding.inviteCoaches}
-          </LinkButton>
-          <LinkButton to="/academy/students" size="lg" full icon="Users">
-            {t.onboarding.addStudents}
-          </LinkButton>
-        </>
-      )}
-      <LinkButton to="/" kind="primary" size="lg" full>
-        {t.onboarding.toToday}
-      </LinkButton>
-    </>
-  );
-}
+const nextUp = [
+  { to: "/academy/students", icon: "Users", ...t.onboarding.nextStudents },
+  { to: "/academy/coaches", icon: "Whistle", ...t.onboarding.nextCoaches },
+  { to: "/academy/timetable", icon: "Calendar", ...t.onboarding.nextTimetable },
+] satisfies { to: string; icon: IconName; title: string; help: string }[];
 
-const steps: Record<Step, { title: string; view: (props: StepProps) => ReactNode; from?: Step }> = {
-  name: { title: t.onboarding.nameTitle, view: NameStep },
-  sport: { title: t.onboarding.sportTitle, view: SportStep, from: "name" },
-  side: { title: t.onboarding.sideTitle, view: SideStep, from: "sport" },
-  details: { title: t.onboarding.detailsTitle, view: DetailsStep, from: "side" },
-  guardian: { title: t.onboarding.guardianTitle, view: GuardianStep, from: "details" },
-  wait: { title: t.onboarding.waitTitle, view: WaitStep },
-  join: { title: t.onboarding.joinTitle, view: JoinStep, from: "details" },
-  claim: { title: t.entry.claimTitle, view: ClaimStep, from: "join" },
-  coach: { title: t.onboarding.coachTitle, view: CoachStep, from: "side" },
-  academy: { title: t.onboarding.academyTitle, view: AcademyStep, from: "coach" },
-  batch: { title: t.onboarding.batchTitle, view: BatchStep },
-  ready: { title: t.onboarding.readyTitle, view: ReadyStep },
+const ReadyStep = () => (
+  <>
+    <List>
+      {nextUp.map(({ to, icon, title, help }) => (
+        <Row
+          key={to}
+          to={to}
+          lead={
+            <span className="hz-tile">
+              <Icon name={icon} />
+            </span>
+          }
+          title={title}
+          sub={help}
+        />
+      ))}
+    </List>
+    <LinkButton to="/" kind="primary" size="lg" full>
+      {t.onboarding.toToday}
+    </LinkButton>
+  </>
+);
+
+type Words = string | ((me: Me) => string);
+
+const steps: Record<
+  Step,
+  { title: Words; help: Words; view: (props: StepProps) => ReactNode; from?: Step }
+> = {
+  name: { title: t.onboarding.nameTitle, help: t.onboarding.nameLead, view: NameStep },
+  side: {
+    title: (me) => t.onboarding.sideTitle(me.person?.name.split(" ")[0] ?? ""),
+    help: t.onboarding.sideLead,
+    view: SideStep,
+    from: "name",
+  },
+  details: {
+    title: t.onboarding.detailsTitle,
+    help: t.onboarding.detailsLead,
+    view: DetailsStep,
+    from: "side",
+  },
+  guardian: {
+    title: t.onboarding.guardianTitle,
+    help: t.onboarding.guardianHelp,
+    view: GuardianStep,
+    from: "details",
+  },
+  wait: {
+    title: t.onboarding.waitTitle,
+    help: (me) =>
+      t.onboarding.waitHelp(me.person?.guardian_name ?? "", me.person?.guardian_email ?? ""),
+    view: WaitStep,
+  },
+  join: {
+    title: t.onboarding.joinTitle,
+    help: t.onboarding.joinLead,
+    view: JoinStep,
+    from: "details",
+  },
+  claim: {
+    title: t.onboarding.claimTitle,
+    help: t.onboarding.claimLead,
+    view: ClaimStep,
+    from: "join",
+  },
+  coach: {
+    title: t.onboarding.coachTitle,
+    help: t.onboarding.coachLead,
+    view: CoachStep,
+    from: "side",
+  },
+  academy: {
+    title: t.onboarding.academyTitle,
+    help: t.onboarding.academyLead,
+    view: AcademyStep,
+    from: "side",
+  },
+  batch: { title: t.onboarding.batchTitle, help: t.onboarding.batchLead, view: BatchStep },
+  ready: { title: t.onboarding.readyTitle, help: t.onboarding.readyLead, view: ReadyStep },
 };
+
+const wording = (words: Words, me: Me) => (typeof words === "string" ? words : words(me));
 
 export function Welcome() {
   const me = useMe();
   const draft = me.onboarding as Draft;
   const step = firstStep(me);
   const navigate = useNavigate();
+  useQuery({ ...read<Me>("/me"), refetchInterval: step === "wait" ? 10_000 : false });
   const save = useSave((change: ProfileChange) => send<Me>("PATCH", "/me", change));
   const go = async (next: Step, change: ProfileChange & Draft = {}) => {
     const { step: _, sport, academy, ...profile } = change;
@@ -538,35 +622,30 @@ export function Welcome() {
     queryClient.setQueryData(["me"], await save.mutateAsync({ ...profile, onboarding }));
     if (next === "ready" && !onboarding.academy) await navigate({ to: "/" });
   };
-  const { title, view: View, from } = steps[step];
+  const { title, help, view: View, from } = steps[step];
+  const path = pathOf(me, step);
+  const at = path.indexOf(standsFor[step] ?? step) + 1;
   return (
-    <Page
-      title={title}
-      sky="ocean"
-      heading={
-        <div className="hz-col gap-5 mb-6">
-          <div className="hz-row hz-between min-h-12">
-            {from ? (
-              <Button size="sm" icon="ChevronLeft" onClick={() => void go(from)}>
-                {t.common.back}
-              </Button>
-            ) : (
-              <span />
-            )}
-            <Button
-              size="sm"
-              kind="quiet"
-              onClick={() => void signOut().then(() => navigate({ to: "/sign-in" }))}
-            >
-              {t.onboarding.signOut}
-            </Button>
-          </div>
-          <Dots step={step} />
-          <h1 className="hz-h type-title-xl">{title}</h1>
-        </div>
+    <Way
+      id={step}
+      title={wording(title, me)}
+      help={wording(help, me)}
+      at={at || undefined}
+      of={path.length}
+      onBack={from && (() => void go(from))}
+      end={
+        step !== "ready" && (
+          <Button
+            size="sm"
+            kind="quiet"
+            onClick={() => void signOut().then(() => navigate({ to: "/start" }))}
+          >
+            {t.onboarding.signOut}
+          </Button>
+        )
       }
     >
-      <View key={step} me={me} draft={draft} go={go} busy={save.isPending} />
-    </Page>
+      <View me={me} draft={draft} go={go} busy={save.isPending} />
+    </Way>
   );
 }

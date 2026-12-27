@@ -1,0 +1,3 @@
+ALTER TABLE email_queue ADD COLUMN code TEXT NOT NULL DEFAULT '';
+ALTER TABLE guardian_consent ADD COLUMN code_hash TEXT NOT NULL DEFAULT '';
+ALTER TABLE guardian_consent ADD COLUMN code_tries INTEGER NOT NULL DEFAULT 0;

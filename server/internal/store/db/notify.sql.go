@@ -75,7 +75,7 @@ func (q *Queries) DropPushSubscription(ctx context.Context, arg DropPushSubscrip
 }
 
 const forgetEmails = `-- name: ForgetEmails :exec
-UPDATE email_queue SET recipient = '', subject = '', body = '', link = '' WHERE status != 'queued' AND created_at < ?
+UPDATE email_queue SET recipient = '', subject = '', body = '', code = '', link = '' WHERE status != 'queued' AND created_at < ?
 `
 
 func (q *Queries) ForgetEmails(ctx context.Context, createdAt string) error {
@@ -259,7 +259,7 @@ func (q *Queries) Mute(ctx context.Context, arg MuteParams) error {
 }
 
 const nextEmails = `-- name: NextEmails :many
-SELECT id, academy_id, priority, recipient, subject, body, link, status, attempts, due_at, sent_at, problem, created_at FROM email_queue WHERE status = 'queued' AND due_at <= ? ORDER BY priority, created_at LIMIT ?
+SELECT id, academy_id, priority, recipient, subject, body, link, status, attempts, due_at, sent_at, problem, created_at, code FROM email_queue WHERE status = 'queued' AND due_at <= ? ORDER BY priority, created_at LIMIT ?
 `
 
 type NextEmailsParams struct {
@@ -290,6 +290,7 @@ func (q *Queries) NextEmails(ctx context.Context, arg NextEmailsParams) ([]Email
 			&i.SentAt,
 			&i.Problem,
 			&i.CreatedAt,
+			&i.Code,
 		); err != nil {
 			return nil, err
 		}
@@ -329,7 +330,7 @@ func (q *Queries) PutPushSubscription(ctx context.Context, arg PutPushSubscripti
 }
 
 const queueEmail = `-- name: QueueEmail :exec
-INSERT INTO email_queue (id, academy_id, priority, recipient, subject, body, link, due_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO email_queue (id, academy_id, priority, recipient, subject, body, code, link, due_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `
 
 type QueueEmailParams struct {
@@ -339,6 +340,7 @@ type QueueEmailParams struct {
 	Recipient string `json:"recipient"`
 	Subject   string `json:"subject"`
 	Body      string `json:"body"`
+	Code      string `json:"code"`
 	Link      string `json:"link"`
 	DueAt     string `json:"due_at"`
 	CreatedAt string `json:"created_at"`
@@ -352,6 +354,7 @@ func (q *Queries) QueueEmail(ctx context.Context, arg QueueEmailParams) error {
 		arg.Recipient,
 		arg.Subject,
 		arg.Body,
+		arg.Code,
 		arg.Link,
 		arg.DueAt,
 		arg.CreatedAt,

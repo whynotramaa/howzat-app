@@ -23,7 +23,7 @@ type AccountEmail struct {
 	To      string `json:"to"`
 	Subject string `json:"subject"`
 	Body    string `json:"body"`
-	Link    string `json:"link"`
+	Code    string `json:"code"`
 }
 
 func Register(mux *http.ServeMux, d app.Deps) {
@@ -68,6 +68,6 @@ func queueEmail(r *http.Request, d app.Deps) error {
 		return err
 	}
 	return d.Store.Tx(r.Context(), func(q *db.Queries) error {
-		return d.Notify.QueueEmail(r.Context(), q, notify.Email{Priority: notify.Security, To: in.To, Subject: in.Subject, Body: in.Body, Link: in.Link})
+		return d.Notify.QueueEmail(r.Context(), q, notify.Email{Priority: notify.Security, To: in.To, Subject: in.Subject, Body: in.Body, Code: in.Code})
 	})
 }

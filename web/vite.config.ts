@@ -2,13 +2,17 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
-import { markPath, wordPath } from "./src/ui/drawings";
+import { badgeArch, badgeName, badgeRings } from "./src/ui/logo";
 
 export default defineConfig({
   plugins: [
     {
       name: "opening",
-      transformIndexHtml: (page) => page.replace("%CREST%", markPath).replace("%NAME%", wordPath),
+      transformIndexHtml: (page) =>
+        page
+          .replace("%ARCH%", badgeArch)
+          .replace("%RINGS%", badgeRings)
+          .replace("%NAME%", badgeName),
     },
     react(),
     tailwindcss(),
@@ -31,7 +35,7 @@ export default defineConfig({
         scope: "/",
         display: "standalone",
         orientation: "portrait",
-        background_color: "#0B1F17",
+        background_color: "#16CE6E",
         theme_color: "#FFFFFF",
         categories: ["sports"],
         icons: [
