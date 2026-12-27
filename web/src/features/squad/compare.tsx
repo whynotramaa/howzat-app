@@ -32,7 +32,7 @@ export function Compare() {
   if (!one || !two) return null;
   return (
     <Page title={t.squad.compare} help={t.help.compare} back="/squad">
-      <div className="hz-who">
+      <div className="hz-duo">
         {people.map((p, i) => (
           <div key={ids[i]}>
             <Avatar id={ids[i] ?? ""} />

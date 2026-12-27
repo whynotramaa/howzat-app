@@ -102,6 +102,7 @@ Built from the same tokens, in both themes.
 | `hz-host`, `hz-toaster` | Top layer for sheets and dialogs, and for toasts |
 | `hz-desk` | Scoring screen, one column with its own sky |
 | `hz-who`, `hz-hoops`, `hz-order` | Player keys, shot keys and a numbered order in scoring |
+| `hz-duo` | Two people side by side at the top of a comparison |
 | `hz-squad`, `hz-token` | A team and its players, which can be dragged between teams |
 | `hz-lot`, `hz-lot big` | Auction control, and the same lot on a projector |
 | `hz-way`, `hz-steps`, `hz-lead` | One question at a time: a progress bar, a title, one line saying why we ask. Going on slides in from the right, going back from the left |

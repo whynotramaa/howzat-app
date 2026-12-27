@@ -70,6 +70,26 @@ test("five overs scored offline survive a restart and arrive once", async () => 
   phone.close();
 });
 
+test("players to choose from sit four to a row, face above name", async () => {
+  const match = await scorer.match(2);
+  const phone = await Phone.open(stand.url, stand.dir, scorer);
+  await phone.go(`/matches/${match}/score`);
+  await phone.tap("Tigers won the toss");
+  await phone.tap("Bat first");
+  await phone.sees("Aarav");
+  const laid = await phone.view.evaluate<{ across: number; stacked: boolean }>(`(() => {
+    const picker = document.querySelector("fieldset.hz-who");
+    const key = picker.querySelector("button:last-child");
+    const [face, name] = [...key.children].map((node) => node.getBoundingClientRect());
+    return {
+      across: Math.floor(picker.clientWidth / key.clientWidth),
+      stacked: face.bottom <= name.top,
+    };
+  })()`);
+  expect(laid).toEqual({ across: 4, stacked: true });
+  phone.close();
+});
+
 test("a takeover while the first phone is offline keeps its entries for review", async () => {
   const match = await scorer.match(2);
   const phone = await start(match);
