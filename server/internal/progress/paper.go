@@ -41,7 +41,7 @@ func (s *Service) paper(a db.Academy, r Report) (web.File, error) {
 	}
 	in := r.Content
 	d := pdf.New(brand, in.Player)
-	d.Quiet("Report card, " + between(in.FromDay, in.ToDay))
+	d.Quiet("Report card, " + pdf.Between(in.FromDay, in.ToDay))
 	if r.PublishedAt == "" {
 		d.Quiet("Draft. Not published yet.")
 	}

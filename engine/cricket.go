@@ -1012,7 +1012,7 @@ func (s *CricketState) Board() Board {
 func (s *CricketState) chase(in *CricketInnings) string {
 	left := in.Overs*s.Rules.BallsPerOver - in.Balls
 	if in.Target > 0 {
-		return fmt.Sprintf("need %d from %d", in.Target-in.Runs, left)
+		return fmt.Sprintf("Need %d from %d", in.Target-in.Runs, left)
 	}
 	if in.Balls == 0 {
 		return "First innings"

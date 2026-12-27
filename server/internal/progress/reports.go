@@ -13,6 +13,7 @@ import (
 	"github.com/whynotramaa/howzat-app/server/internal/access"
 	"github.com/whynotramaa/howzat-app/server/internal/audit"
 	"github.com/whynotramaa/howzat-app/server/internal/notify"
+	"github.com/whynotramaa/howzat-app/server/internal/pdf"
 	"github.com/whynotramaa/howzat-app/server/internal/raw"
 	"github.com/whynotramaa/howzat-app/server/internal/store"
 	"github.com/whynotramaa/howzat-app/server/internal/store/db"
@@ -260,7 +261,7 @@ func (s *Service) publishReport(c *web.Context) (any, error) {
 			title = "Your report card was updated"
 		}
 		dedupe := fmt.Sprintf("report/%s/%d", r.ID, version)
-		if err := s.Notify.Send(c, q, notify.Message{Academy: c.Academy, People: []string{r.PersonID}, Kind: notify.Report, Title: title, Body: between(r.FromDay, r.ToDay), Link: "/reports/" + r.ID, Dedupe: dedupe}); err != nil {
+		if err := s.Notify.Send(c, q, notify.Message{Academy: c.Academy, People: []string{r.PersonID}, Kind: notify.Report, Title: title, Body: pdf.Between(r.FromDay, r.ToDay), Link: "/reports/" + r.ID, Dedupe: dedupe}); err != nil {
 			return err
 		}
 		if c.Academy.IsDemo {
@@ -435,15 +436,6 @@ func times(n int64) string {
 		return "twice"
 	}
 	return fmt.Sprintf("%d times", n)
-}
-
-func between(from, to string) string {
-	a, errA := time.Parse(time.DateOnly, from)
-	b, errB := time.Parse(time.DateOnly, to)
-	if errA != nil || errB != nil {
-		return ""
-	}
-	return a.Format("2 Jan 2006") + " to " + b.Format("2 Jan 2006")
 }
 
 func (s *Service) myReports(c *web.Context) (any, error) {

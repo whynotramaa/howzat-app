@@ -384,13 +384,18 @@ func (s *Service) poster(c *web.Context) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	doc := pdf.New(brand, t.Name)
-	doc.Text(t.StartsOn + " to " + t.EndsOn)
-	doc.Text("Scan for fixtures, live scores and standings. No sign-in needed.")
+	doc := pdf.Blank(brand, t.Name)
+	doc.Space(12)
+	doc.Centre(t.Name, 44)
+	doc.Centre(pdf.Between(t.StartsOn, t.EndsOn), 16)
+	doc.Space(6)
 	link := s.Link("/t/" + t.PublicToken)
 	if err := doc.QR(link, 120); err != nil {
 		return nil, err
 	}
-	doc.Centre(link, 10)
+	doc.Centre("Scan for fixtures, live scores and the table", 18)
+	doc.Centre("No sign-in needed", 12)
+	doc.Space(4)
+	doc.Centre(link, 9)
 	return doc.File("poster.pdf")
 }

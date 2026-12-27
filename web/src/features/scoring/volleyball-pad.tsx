@@ -83,8 +83,8 @@ function SetPanel({ desk }: { desk: VolleyballDesk }) {
           <>
             <ol className="hz-order">
               {(orders[side.id] ?? []).map((id) => (
-                <li key={id} className="hz-trunc">
-                  {desk.short(id)}
+                <li key={id}>
+                  <span className="block hz-trunc">{desk.short(id)}</span>
                 </li>
               ))}
             </ol>

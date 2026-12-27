@@ -169,7 +169,9 @@ function Board({ view, at }: { view: View; at: string }) {
   return (
     <Section title={t.cup.squads}>
       <p className="text-muted type-callout mt-0">{t.cup.dragHelp}</p>
-      <div className="grid gap-3 grid-cols-1 md:grid-cols-2">{[undefined, ...view.teams].map(side)}</div>
+      <div className="grid gap-3 grid-cols-1 md:grid-cols-2">
+        {[undefined, ...view.teams].map(side)}
+      </div>
       <Sheet title={picked?.name ?? ""} open={Boolean(picked)} onClose={() => setPicked(undefined)}>
         {picked && <MoveSheet view={view} player={picked} busy={change.isPending} onMove={place} />}
       </Sheet>

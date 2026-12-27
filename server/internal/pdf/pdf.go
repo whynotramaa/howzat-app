@@ -5,6 +5,7 @@ import (
 	_ "embed"
 	"strconv"
 	"strings"
+	"time"
 
 	"codeberg.org/go-pdf/fpdf"
 	"rsc.io/qr"
@@ -39,6 +40,14 @@ type Doc struct {
 }
 
 func New(b Brand, title string) *Doc {
+	d := Blank(b, title)
+	d.font("B", 20)
+	d.f.MultiCell(0, 9, title, "", "L", false)
+	d.f.Ln(2)
+	return d
+}
+
+func Blank(b Brand, title string) *Doc {
 	f := fpdf.New("P", "mm", "A4", "")
 	f.AddUTF8FontFromBytes(family, "", regular)
 	f.AddUTF8FontFromBytes(family, "B", bold)
@@ -49,11 +58,11 @@ func New(b Brand, title string) *Doc {
 	f.AddPage()
 	w, _ := f.GetPageSize()
 	d := &Doc{f: f, width: w - 2*margin}
-	d.header(b, title)
+	d.header(b)
 	return d
 }
 
-func (d *Doc) header(b Brand, title string) {
+func (d *Doc) header(b Brand) {
 	f := d.f
 	left := margin
 	if kind, ok := strings.CutPrefix(b.LogoType, "image/"); ok && len(b.Logo) > 0 {
@@ -76,9 +85,6 @@ func (d *Doc) header(b Brand, title string) {
 	f.SetLineWidth(0.8)
 	f.Line(margin, f.GetY(), margin+d.width, f.GetY())
 	f.SetY(f.GetY() + 6)
-	d.font("B", 20)
-	f.MultiCell(0, 9, title, "", "L", false)
-	f.Ln(2)
 }
 
 func (d *Doc) font(style string, size float64) {
@@ -87,6 +93,8 @@ func (d *Doc) font(style string, size float64) {
 }
 
 func (d *Doc) muted() { d.f.SetTextColor(85, 96, 112) }
+
+func (d *Doc) Space(height float64) { d.f.Ln(height) }
 
 func (d *Doc) Heading(text string) {
 	if _, height := d.f.GetPageSize(); d.f.GetY() > height-margin-25 {
@@ -165,6 +173,15 @@ func (d *Doc) QR(text string, size float64) error {
 func (d *Doc) Centre(text string, size float64) {
 	d.font("B", size)
 	d.f.MultiCell(0, size/2, text, "", "C", false)
+}
+
+func Between(from, to string) string {
+	a, errA := time.Parse(time.DateOnly, from)
+	b, errB := time.Parse(time.DateOnly, to)
+	if errA != nil || errB != nil {
+		return ""
+	}
+	return a.Format("2 Jan 2006") + " to " + b.Format("2 Jan 2006")
 }
 
 func (d *Doc) File(name string) (web.File, error) {
