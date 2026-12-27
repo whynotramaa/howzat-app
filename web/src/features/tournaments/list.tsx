@@ -21,13 +21,7 @@ export function Tournaments() {
     </LinkButton>
   );
   return (
-    <Page
-      title={t.nav.tournaments}
-      help={t.help.cups}
-      sky="pitch"
-      back="/matches"
-      actions={runs && add}
-    >
+    <Page title={t.nav.tournaments} sky="pitch" back="/matches" actions={runs && add}>
       {academy ? (
         <Loaded from={tournaments}>
           {(rows) =>

@@ -85,7 +85,7 @@ function NextUp() {
           )
         }
       >
-        {academy ? t.home.nothingHelp : t.home.soloHelp}
+        {!academy && t.home.soloHelp}
       </Empty>
     </Card>
   );

@@ -66,7 +66,6 @@ export function Squad() {
   return (
     <Page
       title={t.nav.squad}
-      help={t.help.squad}
       wide
       actions={
         side === "head" && (

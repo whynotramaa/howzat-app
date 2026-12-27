@@ -12,12 +12,7 @@ export function TrendView({ path, sport }: { path: string; sport: string }) {
     <Section title={t.trend.title}>
       <Loaded from={tags} rows={2}>
         {(rows) => {
-          if (rows.length === 0)
-            return (
-              <Empty icon="Tag" title={t.trend.empty}>
-                {t.trend.emptyHelp}
-              </Empty>
-            );
+          if (rows.length === 0) return <Empty icon="Tag" title={t.trend.empty} />;
           const skills = Map.groupBy(rows, (row) => row.skill);
           const order = [...skills].sort(([, a], [, b]) => b.length - a.length);
           return (

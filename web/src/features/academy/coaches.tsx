@@ -144,7 +144,6 @@ export function Coaches() {
   return (
     <Page
       title={t.academy.coaches}
-      help={t.help.coaches}
       back="/academy"
       actions={
         <Button kind="primary" size="sm" icon="UserPlus" onClick={() => setInviting(true)}>

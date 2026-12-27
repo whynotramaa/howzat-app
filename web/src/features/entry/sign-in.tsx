@@ -49,7 +49,6 @@ export function SignIn() {
       <Way
         id="sign-in"
         title={t.entry.backTitle}
-        help={t.entry.backHelp}
         onBack={() => void navigate({ to: "/start", search })}
         lead={
           <div className="mb-5">

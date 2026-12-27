@@ -64,11 +64,11 @@ export function Inbox() {
     return () => clearTimeout(timer);
   }, [newest, unread, markRead]);
   return (
-    <Page title={t.nav.inbox} help={t.help.inbox}>
+    <Page title={t.nav.inbox}>
       <Paged from={inbox}>
         {(items) =>
           items.length === 0 ? (
-            <Empty title={t.inbox.empty}>{t.inbox.emptyHelp}</Empty>
+            <Empty title={t.inbox.empty} />
           ) : (
             <List>
               {items.map((note) => (
@@ -95,7 +95,6 @@ export function Announcements() {
   return (
     <Page
       title={t.news.title}
-      help={t.help.news}
       back
       actions={
         staff && (
@@ -109,7 +108,7 @@ export function Announcements() {
         {(rows) =>
           rows.length === 0 ? (
             <Empty icon="Send" title={t.news.empty}>
-              {staff ? t.news.emptyStaff : t.news.emptyPlayer}
+              {!staff && t.news.emptyPlayer}
             </Empty>
           ) : (
             rows.map((item) => (

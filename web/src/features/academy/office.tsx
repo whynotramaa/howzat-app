@@ -131,7 +131,7 @@ export function Branding() {
   const { path } = useAcademy();
   const academy = useQuery(read<Academy>(path));
   return (
-    <Page title={t.academy.branding} help={t.help.branding} back="/academy">
+    <Page title={t.academy.branding} back="/academy">
       <Loaded from={academy}>{(a) => <BrandForm key={a.id} academy={a} />}</Loaded>
     </Page>
   );
@@ -149,7 +149,7 @@ export function Exports() {
     }),
   );
   return (
-    <Page title={t.academy.exports} help={t.help.exports} back="/academy">
+    <Page title={t.academy.exports} back="/academy">
       <div className="hz-grid2">
         <TextField label={t.reports.from} type="date" {...bind("from")} />
         <TextField label={t.reports.to} type="date" {...bind("to")} />
@@ -175,13 +175,11 @@ export function Audit() {
     pages<ListAuditRow>(`${path}/audit`, (last) => ({ before: last.id })),
   );
   return (
-    <Page title={t.academy.audit} help={t.help.audit} back="/academy">
+    <Page title={t.academy.audit} back="/academy">
       <Paged from={log}>
         {(rows) =>
           rows.length === 0 ? (
-            <Empty icon="History" title={t.audit.empty}>
-              {t.audit.emptyHelp}
-            </Empty>
+            <Empty icon="History" title={t.audit.empty} />
           ) : (
             <List>
               {rows.map((row) => (
@@ -220,7 +218,7 @@ export function Announce() {
     },
   );
   return (
-    <Page title={t.announce.title} help={t.help.announce} back="/announcements">
+    <Page title={t.announce.title} back="/announcements">
       <form
         className="hz-col gap-4"
         onSubmit={(event) => {

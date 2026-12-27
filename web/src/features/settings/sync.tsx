@@ -83,9 +83,7 @@ export function SyncScreen() {
       }
     >
       {stuck.length + waiting.length + plays === 0 && (
-        <Empty icon="CircleCheck" title={t.sync.saved}>
-          {t.settings.syncHelp}
-        </Empty>
+        <Empty icon="CircleCheck" title={t.sync.saved} />
       )}
       {stuck.map((problem) => (
         <Card key={problem.id}>

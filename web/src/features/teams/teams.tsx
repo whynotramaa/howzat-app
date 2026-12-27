@@ -33,7 +33,7 @@ export function Teams() {
   return (
     <Page
       title={t.teams.title}
-      help={staff ? t.help.best : t.help.myBest}
+      help={staff ? t.help.best : undefined}
       back
       actions={
         staff && (
@@ -57,7 +57,7 @@ export function Teams() {
                 )
               }
             >
-              {staff ? t.teams.emptyStaff : t.teams.emptyPlayer}
+              {staff && t.teams.emptyStaff}
             </Empty>
           ) : (
             <List>

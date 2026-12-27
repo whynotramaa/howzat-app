@@ -13,7 +13,7 @@ import { ReportBody } from "./content";
 export function MyReports() {
   const reports = useQuery(read<ListPersonReportsRow[]>("/me/reports"));
   return (
-    <Page title={t.reports.title} help={t.help.myCards} back="/progress">
+    <Page title={t.reports.title} back="/progress">
       <Loaded from={reports}>
         {(rows) =>
           rows.length === 0 ? (

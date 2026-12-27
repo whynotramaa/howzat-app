@@ -67,12 +67,7 @@ export function Fixtures({ view, teams, at }: { view: View; teams: Teams; at?: s
   const played = view.fixtures
     .filter((f) => f.outcome !== "bye")
     .toSorted((a, b) => a.starts_at.localeCompare(b.starts_at));
-  if (played.length === 0)
-    return (
-      <Empty icon="Calendar" title={t.cup.noFixtures}>
-        {t.cup.noFixturesHelp}
-      </Empty>
-    );
+  if (played.length === 0) return <Empty icon="Calendar" title={t.cup.noFixtures} />;
   const days = Object.entries(
     Object.groupBy(played, (f) => (f.starts_at ? isoDay(new Date(f.starts_at), zone) : "")),
   ) as [string, Fixture[]][];

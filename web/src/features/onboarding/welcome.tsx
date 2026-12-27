@@ -544,7 +544,7 @@ type Words = string | ((me: Me) => string);
 
 const steps: Record<
   Step,
-  { title: Words; help: Words; view: (props: StepProps) => ReactNode; from?: Step }
+  { title: Words; help?: Words; view: (props: StepProps) => ReactNode; from?: Step }
 > = {
   name: { title: t.onboarding.nameTitle, help: t.onboarding.nameLead, view: NameStep },
   side: {
@@ -555,7 +555,6 @@ const steps: Record<
   },
   details: {
     title: t.onboarding.detailsTitle,
-    help: t.onboarding.detailsLead,
     view: DetailsStep,
     from: "side",
   },
@@ -626,7 +625,7 @@ export function Welcome() {
     <Way
       id={step}
       title={wording(title, me)}
-      help={wording(help, me)}
+      help={help && wording(help, me)}
       at={at || undefined}
       of={path.length}
       onBack={from && (() => void go(from))}

@@ -205,7 +205,7 @@ export function Profile() {
     { refresh: ["/me"], done: t.common.saved, after: () => setSport(undefined) },
   );
   return (
-    <Page title={t.settings.profile} help={t.help.profile} back="/settings">
+    <Page title={t.settings.profile} back="/settings">
       <form
         className="hz-col gap-4"
         onSubmit={(event) => {
@@ -376,7 +376,7 @@ export function Report() {
     after: () => void navigate({ to: "/settings" }),
   });
   return (
-    <Page title={t.settings.report} help={t.help.problem} back="/settings">
+    <Page title={t.settings.report} back="/settings">
       <TextArea
         label={t.settings.reportLabel}
         maxLength={2000}

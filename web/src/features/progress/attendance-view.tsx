@@ -42,12 +42,7 @@ export function AttendanceView({ path }: { path: string }) {
       </div>
       <Loaded from={view}>
         {(v) => {
-          if (v.total === 0)
-            return (
-              <Empty icon="Calendar" title={t.attendance.empty}>
-                {t.attendance.emptyHelp}
-              </Empty>
-            );
+          if (v.total === 0) return <Empty icon="Calendar" title={t.attendance.empty} />;
           const days = v.days.toReversed();
           const picked = days.find((d) => d.session_id === on) ?? days.at(-1);
           return (

@@ -93,7 +93,6 @@ export function Invite() {
             valid ? (
               <>
                 <h1 className="hz-h type-title-xl">{t.entry.inviteTitle(academy)}</h1>
-                <p>{t.entry.inviteHelp}</p>
                 <Button
                   kind="primary"
                   size="lg"
@@ -144,7 +143,6 @@ export function InviteCode({ onDone }: { onDone: () => void }) {
         <>
           <Card>
             <b>{invite.data.academy}</b>
-            <div className="text-muted type-callout">{t.entry.inviteHelp}</div>
           </Card>
           <Button
             kind="primary"

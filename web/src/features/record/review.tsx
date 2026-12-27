@@ -268,9 +268,7 @@ export function ReviewNotes() {
       <Loaded from={notes}>
         {(rows) =>
           rows.length === 0 ? (
-            <Empty icon="CircleCheck" title={t.review.empty}>
-              {t.review.emptyHelp}
-            </Empty>
+            <Empty icon="CircleCheck" title={t.review.empty} />
           ) : (
             rows.map((note) => <ReviewCard key={note.id} note={note} />)
           )

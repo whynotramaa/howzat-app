@@ -40,7 +40,7 @@ export function Progress() {
     { value: "attendance", label: t.attendance.title },
   ];
   return (
-    <Page title={t.nav.progress} help={t.help.progress} sky="pitch">
+    <Page title={t.nav.progress} sky="pitch">
       {!academy && me.sports.length > 1 && (
         <Segmented
           label={t.progress.sport}

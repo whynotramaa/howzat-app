@@ -231,9 +231,7 @@ function Preparing({ view, at }: { view: View; at: string }) {
   return view.teams.some((team) => team.size > 0) ? (
     <Squads view={view} />
   ) : (
-    <Empty icon="Podium" title={t.cup.beingMade}>
-      {t.cup.beingMadeHelp}
-    </Empty>
+    <Empty icon="Podium" title={t.cup.beingMade} />
   );
 }
 

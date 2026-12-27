@@ -46,7 +46,6 @@ export function Students() {
   return (
     <Page
       title={t.students.title}
-      help={t.help.students}
       back="/academy"
       actions={
         <LinkButton to="/academy/students/new" kind="primary" size="sm" icon="Plus">

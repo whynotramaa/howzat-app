@@ -14,9 +14,7 @@ export function MyFees() {
       <Loaded from={fees}>
         {(items) =>
           items.length === 0 ? (
-            <Empty icon="Receipt" title={t.fees.empty}>
-              {t.fees.emptyMine}
-            </Empty>
+            <Empty icon="Receipt" title={t.fees.empty} />
           ) : (
             <List>
               {items.map((item) => (

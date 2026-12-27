@@ -31,7 +31,7 @@ export function Compare() {
   const [one, two] = stats;
   if (!one || !two) return null;
   return (
-    <Page title={t.squad.compare} help={t.help.compare} back="/squad">
+    <Page title={t.squad.compare} back="/squad">
       <div className="hz-duo">
         {people.map((p, i) => (
           <div key={ids[i]}>

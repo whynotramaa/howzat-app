@@ -37,7 +37,6 @@ export function Fees() {
   return (
     <Page
       title={t.fees.title}
-      help={t.help.fees}
       back={person ? true : "/academy"}
       wide
       actions={

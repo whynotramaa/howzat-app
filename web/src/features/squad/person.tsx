@@ -34,9 +34,7 @@ function StaffNotes({ path }: { path: string }) {
     <Paged from={notes}>
       {(rows) =>
         rows.length === 0 ? (
-          <Empty icon="Mic" title={t.notes.empty}>
-            {t.person.notesHelp}
-          </Empty>
+          <Empty icon="Mic" title={t.notes.empty} />
         ) : (
           rows.map((note) => (
             <Card key={note.id}>
