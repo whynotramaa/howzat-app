@@ -10,7 +10,7 @@ import { IconLink, LinkButton } from "../../ui/controls";
 import { Icon } from "../../ui/icon";
 import { Empty, List, Loaded, Page, Row } from "../../ui/layout";
 import { Week } from "../../ui/week";
-import { MatchCard, type MatchRow } from "../matches/bits";
+import { comingMatches, MatchCard, type MatchRow } from "../matches/bits";
 import { SessionRow } from "../schedule/session-row";
 import { useSessions } from "../schedule/use-sessions";
 import { SyncBadge } from "../settings/sync";
@@ -52,7 +52,7 @@ export function Today() {
   const today = isoDay(new Date(), timezone);
   const [day, setDay] = useState(today);
   const sessions = useSessions(id, timezone, today, 14);
-  const matches = useQuery(read<MatchRow[]>(`${path}/matches`));
+  const matches = useQuery(comingMatches(`${path}/matches`));
   const days = useDayOf(sessions.data, matches.data, timezone);
   const live = matches.data?.filter((m) => m.status === "live" || m.status === "paused") ?? [];
   const events = (days.get(day) ?? []).filter((e) => !e.match || !live.includes(e.match));

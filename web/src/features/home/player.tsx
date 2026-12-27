@@ -10,7 +10,7 @@ import { t } from "../../strings.en";
 import { IconLink, LinkButton } from "../../ui/controls";
 import { Icon } from "../../ui/icon";
 import { Banner, Card, Empty, Loaded, More, Page, Section, Skeleton } from "../../ui/layout";
-import { isOver, type MatchRow, MatchTicket } from "../matches/bits";
+import { comingMatches, isOver, MatchTicket, playing } from "../matches/bits";
 import { NoteCard } from "../notes/note-card";
 import { FormLine } from "../progress/form-line";
 import { LivingCard } from "../progress/living-card";
@@ -57,10 +57,10 @@ const soon = (at: string) => new Date(at).getTime() > Date.now() - 60 * 60 * 100
 function NextUp() {
   const { academy } = usePlace();
   const zone = academy?.timezone ?? "";
-  const matches = useQuery(read<MatchRow[]>("/matches"));
+  const matches = useQuery(comingMatches("/matches"));
   const sessions = useSessions(academy?.id, zone, isoDay(new Date(), zone), 14);
   if (matches.isPending || (academy && sessions.isPending)) return <Skeleton rows={2} />;
-  const live = matches.data?.find((m) => m.status === "live" || m.status === "paused");
+  const live = matches.data?.findLast(playing);
   if (live) return <MatchTicket match={live} />;
   const match = matches.data?.find((m) => !isOver(m.status) && m.starts_at && soon(m.starts_at));
   const session = sessions.data?.find((s) => s.status !== "cancelled" && soon(s.starts_at));

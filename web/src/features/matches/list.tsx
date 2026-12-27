@@ -2,16 +2,16 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { usePlace } from "../../app/session";
 import { answerMatch } from "../../data/answers";
-import { pages, read } from "../../data/queries";
+import { pages } from "../../data/queries";
 import { t } from "../../strings.en";
 import { LinkButton, Segmented } from "../../ui/controls";
 import { Icon } from "../../ui/icon";
 import { Empty, List, Loaded, Page, Paged, Row } from "../../ui/layout";
 import { AnswerButtons } from "../schedule/answer";
-import { MatchCard, type MatchRow, MatchTicket } from "./bits";
+import { comingMatches, MatchCard, type MatchRow, MatchTicket } from "./bits";
 
 function Coming({ path, mine }: { path: string; mine: boolean }) {
-  const matches = useQuery(read<MatchRow[]>(path));
+  const matches = useQuery(comingMatches(path));
   return (
     <Loaded from={matches}>
       {(rows) =>

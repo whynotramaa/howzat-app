@@ -1,7 +1,9 @@
+import { queryOptions } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import type { Crest as CrestSpec } from "../../data/gen/api";
 import type { ListAcademyMatchesRow, ListMyMatchesRow } from "../../data/gen/db";
+import { read } from "../../data/queries";
 import { clock, shortDay } from "../../lib/format";
 import { wash } from "../../lib/tint";
 import { t } from "../../strings.en";
@@ -39,6 +41,7 @@ export function TeamFace({
   );
 }
 
+const refreshEvery = 10_000;
 const over = ["finished", "confirmed", "abandoned", "walkover", "cancelled"];
 export const isOver = (status: string) => over.includes(status);
 
@@ -75,6 +78,35 @@ export function MatchCard({ match }: { match: MatchRow }) {
   );
 }
 
+export const playing = (match: MatchRow) => match.status === "live" || match.status === "paused";
+
+export const comingMatches = (path: string) =>
+  queryOptions({
+    ...read<MatchRow[]>(path),
+    refetchInterval: (query) => query.state.data?.some(playing) && refreshEvery,
+  });
+
+function LiveScore({ match }: { match: MatchRow }) {
+  return (
+    <div className="hz-col gap-2 items-center">
+      <StatusBadge status={match.status} />
+      <span className="type-score-sm hz-num">{match.home_score || t.common.unknownDash}</span>
+      <span className="type-score-sm hz-num">{match.away_score || t.common.unknownDash}</span>
+      <span className="type-callout text-muted">{match.live_status}</span>
+    </div>
+  );
+}
+
+function StartTime({ match }: { match: MatchRow }) {
+  return (
+    <div className="type-callout text-muted">
+      {match.starts_at ? shortDay(match.starts_at) : t.match.noDate}
+      {match.starts_at && <b className="block type-score-sm text-ink">{clock(match.starts_at)}</b>}
+      {t.sports[match.sport]}
+    </div>
+  );
+}
+
 export function MatchTicket({ match, children }: { match: MatchRow; children?: ReactNode }) {
   return (
     <div className="hz-ticket">
@@ -88,13 +120,7 @@ export function MatchTicket({ match, children }: { match: MatchRow; children?: R
             <Crest name={match.home} crest={crestOf(match.home_crest)} size="lg" />
             <span className="hz-trunc max-w-full">{match.home}</span>
           </div>
-          <div className="type-callout text-muted">
-            {match.starts_at ? shortDay(match.starts_at) : t.match.noDate}
-            {match.starts_at && (
-              <b className="block type-score-sm text-ink">{clock(match.starts_at)}</b>
-            )}
-            {t.sports[match.sport]}
-          </div>
+          {playing(match) ? <LiveScore match={match} /> : <StartTime match={match} />}
           <div className="team">
             <Crest name={match.away} crest={crestOf(match.away_crest)} size="lg" />
             <span className="hz-trunc max-w-full">{match.away}</span>
