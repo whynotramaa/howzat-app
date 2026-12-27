@@ -2,12 +2,16 @@
 <resources>
     <color name="ground">#16CE6E</color>
     <color name="mark">#06140D</color>
+    <color name="paper">#FBFAF7</color>
+    <color name="ink">#1B1A17</color>
     <style name="Base" parent="@android:style/Theme.DeviceDefault.DayNight">
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
-        <item name="android:windowBackground">@color/ground</item>
-        <item name="android:statusBarColor">@color/ground</item>
-        <item name="android:navigationBarColor">@color/ground</item>
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:statusBarColor">@color/paper</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:navigationBarColor">@color/paper</item>
     </style>
     <style name="Howzat" parent="Base" />
 </resources>

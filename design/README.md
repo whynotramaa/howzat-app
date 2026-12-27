@@ -1,4 +1,4 @@
-Howzat is where a sports academy keeps score: of matches, of attendance, and of how each player is coming along. It should feel like a well-kept scorebook under floodlights. Big honest numbers, very little decoration, and light only where the game is.
+Howzat is where a sports academy keeps score: of matches, of attendance, and of how each player is coming along. It should feel like a well-kept paper scorebook. Big honest numbers, very little decoration, and light only where the game is.
 
 ## Five ideas that make it Howzat
 
@@ -10,10 +10,11 @@ Howzat is where a sports academy keeps score: of matches, of attendance, and of 
 
 ## Choosing a theme
 
-- **Floodlight** (dark) is for players, live pages, awards and the auction.
-- **Daylight** (light) is for work outdoors: attendance, notes and scoring. It is the default for coaches and scorers.
-- The role sets the first theme: Daylight for coaches, scorers and admins, Floodlight for players and public pages. Anyone can switch, and the choice is remembered on that phone.
-- The auction board is always Floodlight.
+- **Paper** (light) is one sheet of warm white with a faint grain and black ink. It is the default for coaches and scorers, and it is always used for the opening, the first screen, sign-in and onboarding, which stay monochrome.
+- **Graphite** (dark) is a soft grey, never black, so it is easy on the eyes at night. It is the default for players, public pages, awards and the auction.
+- Anyone can switch, and the choice is remembered on that phone.
+- The auction board is always dark.
+- The glow in either theme is only a tint. If you notice the colour before the content, it is too strong.
 
 ## Colour
 
@@ -27,13 +28,9 @@ Howzat is where a sports academy keeps score: of matches, of attendance, and of 
 
 ## Type
 
-| Face | Job | Never |
-|---|---|---|
-| Stack Sans Headline | Titles, big scores, stats, dates | Paragraphs |
-| DM Sans | Everything people read or press | Numbers that move or line up |
-| Geist Mono | Overs, clocks, money, tables, codes | Sentences |
+Everything is set in **Matter**. One family, so size and weight do the work.
 
-- Stack Sans Headline has a flat-footed 1 and fixed-width figures, so a rolling score does not wobble. DM Sans has no fixed-width figures. That is why moving numbers never use it.
+- Figures that move or line up (scores, overs, clocks, money, tables, codes) use fixed-width digits: `hz-num`, `hz-mono` or a `type-figure` size.
 - One `score-hero` per screen. Then drop at least two sizes, so the eye knows where to land.
 - Tighten large sizes, leave reading sizes alone. Nothing under 13px except tab labels.
 - Weights are 400, 500 and 600. Bold 700 is only for figures struck into badges and crests.
@@ -56,7 +53,7 @@ Howzat is where a sports academy keeps score: of matches, of attendance, and of 
 
 - Rune Icons, outline, 2px. `SportIcons` fills the gaps Rune has, drawn on the same grid.
 - Selected icons get a light fill. The shape does not change.
-- People are Inkfolk portraits seeded by person ID. Never initials, never a photo of a child.
+- People are Inkfolk portraits seeded by person ID, masculine ones only for now. Never initials, never a photo of a child.
 - Teams and academies get a crest from `CrestMaker`. The sample teams here are invented.
 - No emoji anywhere.
 
@@ -66,7 +63,7 @@ Howzat is where a sports academy keeps score: of matches, of attendance, and of 
 - The name is always lower case, drawn from Matter. Use the drawn shape and never type it.
 - Three ways to set it: the badge at 96px and larger, the H beside the name for headers and PDFs (28px H, 14px name), the H alone where space is tight.
 - **Clear space:** a quarter of the badge's width on every side, and more is better. On the app icon the badge is 62% of the width, centred, which leaves 19% on all four sides.
-- One flat ground and one ink. `brand-mark` on `brand-ground` for the icon, the opening and the first screen. Inside the app it takes the text colour. Never outline it, tilt it or shade it.
+- One flat ground and one ink. `brand-mark` on `brand-ground` for the app icon, `brand-ink` on `brand-paper` for the opening. Inside the app it takes the text colour. Never outline it, tilt it or shade it.
 - The gaps between the name and both rings are equal. If the name is redrawn, measure them again.
 - The opening plays once each time the app starts, never on a shared link. The H settles, the band swings into place, the name follows, and it clears into the first screen in 280ms.
 - The bowler is a cricket picture for posters and wins. It is never the logo, never an icon, and never on a football screen.
@@ -106,7 +103,7 @@ Built from the same tokens, in both themes.
 | `hz-squad`, `hz-token` | A team and its players, which can be dragged between teams |
 | `hz-lot`, `hz-lot big` | Auction control, and the same lot on a projector |
 | `hz-way`, `hz-steps`, `hz-lead` | One question at a time: a progress bar, a title, one line saying why we ask. Going on slides in from the right, going back from the left |
-| `hz-start` | The first screen, on `brand-ground` |
+| `hz-start` | The first screen, black on paper |
 | `hz-tile` | The square behind an icon that starts a row or a choice |
 | `hz-actions` | Two or more actions on one item. They sit under its text in two equal columns, full size, and an odd last one fills its row. Never beside the text |
 | `hz-lcard` | The player card: a landscape ID card, small avatar left, name, role and four stats right. Never a large avatar |

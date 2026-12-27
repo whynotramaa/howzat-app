@@ -6,11 +6,29 @@ import { dotGlyphs, metals, sportGlyphs } from "./drawings";
 import { badgeArch, badgeName, badgeRings, markPath, wordPath } from "./logo";
 
 const faces = new Map<string, string>();
+const cuts = ["crop", "curls", "coils", "spiky", "afro", "mohawk", "beanie", "bald"] as const;
+
+function traitsOf(seed: string) {
+  let hash = 0;
+  for (const letter of seed) hash = (hash * 31 + letter.charCodeAt(0)) >>> 0;
+  return {
+    gender: "masculine",
+    hair: cuts[hash % cuts.length] ?? "crop",
+    extra: hash % 7 === 0 ? "headphones" : "none",
+  } as const;
+}
 
 export function faceOf(seed: string): string {
   let face = faces.get(seed);
   if (!face) {
-    face = createAvatarDataUri({ style: "folk", seed, size: 96, shape: "circle", motion: false });
+    face = createAvatarDataUri({
+      style: "folk",
+      seed,
+      size: 96,
+      shape: "circle",
+      motion: false,
+      traits: traitsOf(seed),
+    });
     faces.set(seed, face);
   }
   return face;

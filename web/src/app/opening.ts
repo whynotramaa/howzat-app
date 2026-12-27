@@ -10,7 +10,7 @@ export const opened = new Promise<void>((resolve) => {
 });
 
 if ("opening" in root.dataset)
-  paintBars(getComputedStyle(root).getPropertyValue("--brand-ground").trim());
+  paintBars(getComputedStyle(root).getPropertyValue("--brand-paper").trim());
 
 export async function finishOpening() {
   const layer = document.getElementById("opening");

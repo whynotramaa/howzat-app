@@ -39,7 +39,7 @@ export function Way({
     document.title = `${title} · Howzat`;
   }, [title]);
   return (
-    <main className={`hz-sky ${at ? "ocean" : "none"}`}>
+    <main className="hz-sky none">
       <div className={`hz-way${seen.current.back ? " back" : ""}`}>
         <div className="top">
           {onBack && (

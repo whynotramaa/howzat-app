@@ -41,7 +41,7 @@ public final class MainActivity extends Activity {
         frame = new FrameLayout(this);
         frame.setOnApplyWindowInsetsListener((host, insets) -> keepClear(insets));
         setContentView(frame);
-        paint(getColor(R.color.ground));
+        paint(getColor(R.color.paper));
         if (server.origin().isEmpty()) askServer();
         else show(state);
     }

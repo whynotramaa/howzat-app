@@ -13,14 +13,14 @@ import (
 	"github.com/whynotramaa/howzat-app/server/internal/web"
 )
 
-//go:embed fonts/DMSans-Regular.ttf
+//go:embed fonts/Matter-Regular.ttf
 var regular []byte
 
-//go:embed fonts/DMSans-Bold.ttf
+//go:embed fonts/Matter-Bold.ttf
 var bold []byte
 
 const (
-	family = "DM Sans"
+	family = "Matter"
 	margin = 18.0
 	line   = 6.0
 	logo   = 18.0
