@@ -21,6 +21,7 @@ final class Screens {
             "wasm", "application/wasm",
             "svg", "image/svg+xml",
             "png", "image/png",
+            "webp", "image/webp",
             "woff2", "font/woff2");
 
     private static final Map<String, String> HEADERS = Map.of(
