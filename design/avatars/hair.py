@@ -84,8 +84,23 @@ def swept(art):
     line = hairline(art)
     lean = spec.get("lean", 0.12)
     top = outline(art, spec.get("height", 34), spec.get("wide", 1), spec.get("lump", 4), lean * 4)
+    if spec.get("knot"):
+        knot(art, spec["height"])
     paint(art, top + line[::-1], [guides(line, top, lean)], 1, spec.get("gloss", 1))
     edges(art, line, top, 0.1 if lean > 0 else -0.1)
+
+
+def knot(art, height):
+    color, dark, mid, bright = art.shades
+    middle = height - 6
+    shape = [(200 + 25 * math.cos(k * math.pi / 6), middle + 17 * math.sin(k * math.pi / 6)) for k in range(12)]
+    art.fill(shape, color)
+    art.clip("knot", shape)
+    lanes = [[(176, middle + 8), (184, middle - 12 + k * 5), (212, middle - 12 + k * 6), (225, middle + 6)] for k in range(5)]
+    art.flow(lanes, 34, dark, 2, 0.9, 0, 1, 1.5, "knot")
+    art.flow(lanes, 18, mid, 1.4, 0.85, 0.1, 0.9, 1.5, "knot")
+    art.flow(lanes, 6, bright, 1, 0.7, 0.2, 0.6, 1.5, "knot")
+    art.fringe(shape, lambda x, y: ((x - 200) / 30, (y - middle) / 24), 40, 4, 0.8, color)
 
 
 def parted(art):
@@ -253,6 +268,10 @@ def shaved(art):
     art.soft(both([(200, 30), (150, 42), (114, 90), (106, 140), (108, 172), (124, 170), (127, 130), (138, 98), (164, 78), (200, 74)]), art.shades[0], art.spec.get("gloss", 0.28), 8, "face")
     art.glow(184, 82, (40, 24), art.tone[3], 0.75, "face")
     art.oval(178, 72, 15, 5, "#FFFFFF", 0.26, "face", 3)
+    if art.spec.get("tuft"):
+        shape = [(160, 84), (176, 72), (200, 68), (224, 72), (240, 84), (234, 98), (218, 109), (200, 115), (182, 109), (166, 98)]
+        art.soft(shape, art.shades[0], 0.85, 2, "face")
+        art.fringe(shape, lambda x, y: (0, 0.8), 160, 4, 1, art.shades[0], "face")
 
 
 STYLES = {
@@ -321,10 +340,17 @@ def headwear(art):
     wear = art.spec["wear"]
     if not wear:
         return
-    if wear == "patka":
+    if wear == "guard":
+        guard(art)
+    elif wear == "flat-cap":
+        flat_cap(art)
+    elif wear == "tie":
+        for color, width, opacity in (("#15161A", 5, 1), ("#FFFFFF", 1.2, 0.25)):
+            art.ink([(114, 118), (140, 92), (170, 80), (200, 77), (230, 80), (260, 92), (286, 118)], width, color, 0.1, 0.1, None, opacity)
+    elif wear == "patka":
         wrap(art, ("#23262E", "#101217"), 34)
     elif wear.startswith("band"):
-        color = {"band-red": ("#C93A35", "#8E1F1E"), "band-blue": ("#2F6FD6", "#1B468F")}[wear]
+        color = {"band-white": ("#F6F6F2", "#CDD1D6"), "band-red": ("#C93A35", "#8E1F1E"), "band-blue": ("#2F6FD6", "#1B468F")}[wear]
         shape = [(113, 116), (134, 104), (166, 97), (200, 95), (234, 97), (266, 104), (287, 116), (286, 134), (264, 122), (234, 115), (200, 113), (166, 115), (136, 122), (114, 134)]
         art.linear("bandfill", [(0, color[0]), (1, color[1])], 1, 0)
         art.fill(shape, "url(#bandfill)")
@@ -352,3 +378,34 @@ def wrap(art, colors, height):
     art.oval(200, height + 1, 19, 15, colors[0])
     art.oval(195, height - 5, 9, 4, "#FFFFFF", 0.22, None, 2)
     art.glaze([(182, height + 11), (200, height + 15), (218, height + 11)], "#000", 3, 0.5, 1, "wrap")
+
+
+def guard(art):
+    outer = both([(200, 34), (158, 40), (126, 62), (110, 98), (106, 140), (110, 176), (120, 186)])
+    inner = [(280, 186, 1), (276, 150), (268, 124), (240, 112), (200, 108), (160, 112), (132, 124), (124, 150), (120, 186, 1)]
+    shape = outer[:7][::-1] + mirror(outer[:6]) + inner[:-1]
+    art.linear("guardfill", [(0, "#3A3D46"), (1, "#15171C")], 0.6, 1)
+    art.fill(shape, "url(#guardfill)")
+    art.clip("guard", shape)
+    art.soft([(140, 70), (170, 50), (196, 46), (176, 72), (150, 98), (134, 104)], "#FFF", 0.2, 5, "guard")
+    for turn in (list, mirror):
+        art.glaze(turn([(178, 36), (164, 70), (160, 112)]), "#000", 3, 0.6, 1, "guard")
+        art.glaze(turn([(112, 128), (136, 104), (160, 98)]), "#000", 3, 0.6, 1, "guard")
+        art.glaze(turn([(118, 180), (124, 148), (134, 126), (164, 115), (200, 111)]), "#8A909C", 2, 0.7, 1, "guard")
+        for x, y in ((144, 82), (122, 116), (178, 88)):
+            art.oval(*turn([(x, y)])[0], 6, 4, "#08090C", 0.85, "guard")
+
+
+def flat_cap(art):
+    dome = [(108, 116), (98, 92), (110, 62), (146, 40), (200, 33), (254, 40), (290, 62), (302, 92), (292, 116), (262, 108), (200, 103), (138, 108)]
+    art.linear("flatfill", [(0, "#4A4D55"), (1, "#1E2026")], 0.5, 1)
+    art.fill(dome, "url(#flatfill)")
+    art.clip("flat", dome)
+    art.soft([(130, 76), (164, 54), (210, 50), (180, 72), (140, 92)], "#FFF", 0.16, 8, "flat")
+    for turn in (list, mirror):
+        art.glaze(turn([(104, 100), (130, 80), (170, 66)]), "#000", 4, 0.4, 3, "flat")
+    art.soft([(118, 128), (200, 120), (282, 128), (278, 154), (200, 146), (122, 154)], art.tone[2], 0.6, 5, "face")
+    peak = [(110, 112, 1), (150, 102), (200, 99), (250, 102), (290, 112, 1), (284, 130), (244, 126), (200, 124), (156, 126), (116, 130)]
+    art.fill(peak, "#1A1C21")
+    art.clip("flatpeak", peak)
+    art.glaze([(118, 113), (160, 106), (200, 104), (240, 106), (282, 113)], "#FFF", 3, 0.3, 2, "flatpeak")

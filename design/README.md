@@ -133,7 +133,7 @@ Built from the same tokens, in both themes.
 
 ## Avatars
 
-- `avatars/players.py` describes each face. `face.py`, `hair.py`, `brush.py` and `palette.py` draw it. `art/` holds the finished pictures the app loads.
+- `avatars/cricket.py` and `avatars/football.py` describe each face. `face.py`, `hair.py`, `brush.py` and `palette.py` draw it. `art/` holds the finished pictures the app loads.
 - After a change, run `bun web/scripts/faces.ts`. It needs Python 3 and Chrome.
 - Big head, facing forward, soft shading, no outlines, dark blue ground. No logos, sponsors or badges.
 - Add new faces at the end of a role. Adding or removing one changes who gets which face.

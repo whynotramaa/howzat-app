@@ -13,7 +13,7 @@ DEFAULTS = dict(
 class Portrait(Brush):
     def __init__(self, seed, spec):
         super().__init__(seed)
-        unknown = set(spec) - set(DEFAULTS) - {"name", "line", "height", "lean", "part", "lump", "wide", "back", "ragged", "gloss", "role"}
+        unknown = set(spec) - set(DEFAULTS) - {"name", "line", "height", "lean", "part", "lump", "wide", "back", "ragged", "gloss", "knot", "tuft"}
         if unknown:
             raise ValueError(f"{spec.get('name')}: {unknown}")
         self.spec = {**DEFAULTS, **spec}
@@ -72,18 +72,26 @@ class Portrait(Brush):
     def shirt(self):
         kit = KIT[self.spec["kit"]]
         shape = [(-10, 430, 1), (0, 372), (34, 346), (92, 328), (141, 303, 1), (168, 341), (200, 366, 1), (232, 341), (259, 303, 1), (308, 328), (366, 346), (400, 372), (410, 430, 1)]
+        if kit["neck"] == "crew":
+            shape[4:9] = [(141, 303, 1), (162, 327), (200, 341), (238, 327), (259, 303, 1)]
         self.linear("shirt", [(0, kit["shirt"][0]), (1, kit["shirt"][1])], 0.6, 1)
         self.fill(shape, "url(#shirt)")
         self.clip("shirtclip", shape)
         if "sleeve" in kit:
             for side, turn in self.sides():
                 self.fill(turn([(-10, 300, 1), (128, 300, 1), (104, 336), (92, 372), (86, 440, 1), (-10, 440, 1)]), kit["sleeve"][side], 1, "shirtclip")
+        self.pattern(kit)
         self.soft([(60, 336), (92, 330), (84, 372), (66, 430), (36, 430)], "#000", 0.16, 5, "shirtclip")
         self.soft([(340, 336), (308, 330), (316, 372), (334, 430), (364, 430)], "#000", 0.24, 5, "shirtclip")
-        self.soft([(140, 308), (200, 366), (260, 308), (270, 330), (200, 392), (130, 330)], "#000", 0.28, 5, "shirtclip")
+        if kit["neck"] == "crew":
+            self.soft([(138, 306), (164, 336), (200, 350), (236, 336), (262, 306), (270, 322), (242, 352), (200, 366), (158, 352), (130, 322)], "#000", 0.24, 5, "shirtclip")
+        else:
+            self.soft([(140, 308), (200, 366), (260, 308), (270, 330), (200, 392), (130, 330)], "#000", 0.28, 5, "shirtclip")
         self.soft([(20, 356), (60, 342), (120, 328), (100, 344), (50, 356), (20, 372)], "#fff", 0.22, 3, "shirtclip")
         if kit["neck"] == "v":
             self.v_neck(kit["trim"])
+        elif kit["neck"] == "crew":
+            self.crew_neck(kit["trim"])
         else:
             self.polo(kit["collar"], kit["edge"])
 
@@ -97,6 +105,30 @@ class Portrait(Brush):
                     (166, 341 + outer), (200, 362 + outer * 1.25, 1), (200, 362 + inner * 1.25, 1), (170, 337 + inner),
                 ]), color)
                 inner = outer
+
+    def pattern(self, kit):
+        if "stripes" in kit:
+            for i in range(-4, 5):
+                x = 200 + i * 48
+                self.fill([(x - 12, 290, 1), (x + 12, 290, 1), (x + 12 + i, 440, 1), (x - 12 + i, 440, 1)], kit["stripes"], 1, "shirtclip")
+        if "checks" in kit:
+            for row in range(6):
+                for column in range(-8, 9):
+                    if (row + column) % 2 == 0:
+                        x, y = 200 + column * 26, 292 + row * 26
+                        self.fill([(x - 13, y, 1), (x + 13, y, 1), (x + 13, y + 26, 1), (x - 13, y + 26, 1)], kit["checks"], 1, "shirtclip")
+
+    def crew_neck(self, trim):
+        def curve(depth):
+            return [(143 - depth * 0.72, 301 + depth * 0.55), (161 - depth * 0.45, 326 + depth * 0.85), (200, 340 + depth), (239 + depth * 0.45, 326 + depth * 0.85), (257 + depth * 0.72, 301 + depth * 0.55)]
+
+        size = 10 / len(trim)
+        for i, color in enumerate(trim):
+            inner, outer = curve(i * size), curve((i + 1) * size + 0.4)
+            band = [inner[0] + (1,)] + inner[1:-1] + [inner[-1] + (1,), outer[-1] + (1,)] + outer[1:-1][::-1] + [outer[0] + (1,)]
+            self.fill(band, color)
+        self.ink(curve(10), 1.2, "#000", 0.2, 0.2, None, 0.25)
+        self.ink(curve(0), 1.6, "#000", 0.2, 0.2, None, 0.3)
 
     def polo(self, colors, edge):
         for side, turn in self.sides():
