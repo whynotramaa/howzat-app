@@ -102,6 +102,7 @@ Built from the same tokens, in both themes.
 | `hz-who`, `hz-hoops`, `hz-order` | Player keys, shot keys and a numbered order in scoring |
 | `hz-squad`, `hz-token` | A team and its players, which can be dragged between teams |
 | `hz-lot`, `hz-lot big` | Auction control, and the same lot on a projector |
+| `hz-lcard` | The player card: a landscape ID card, small avatar left, name, role and four stats right. Never a large avatar |
 | `hz-stats`, `hz-scroll`, `hz-fold` | A grid of numbers, sideways overflow, and a section that opens |
 | `hz-code`, `hz-qr`, `hz-meter` | Join codes, QR codes and the microphone level |
 | `hz-count`, `hz-demo`, `hz-link`, `hz-prose` | Unread count, demo and view-as strip, text link, legal text |

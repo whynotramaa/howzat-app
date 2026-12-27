@@ -1,7 +1,6 @@
 import { type PointerEvent, useRef, useState } from "react";
 import type { Crest as CrestSpec } from "../../data/gen/api";
 import type { Card } from "../../data/gen/stats";
-import { firstName } from "../../lib/format";
 import { t } from "../../strings.en";
 import { Avatar, Crest } from "../../ui/brand";
 import { Button } from "../../ui/controls";
@@ -64,7 +63,7 @@ export function LivingCard({ holder, card }: { holder: Holder; card: Card }) {
   const left = card.needed - card.matches;
   const changed = card.stats.filter((stat) => stat.before && stat.before !== stat.text);
   return (
-    <div className="hz-col items-center">
+    <div className="hz-col items-center gap-3">
       <div
         ref={face}
         className="hz-lcard"
@@ -73,24 +72,25 @@ export function LivingCard({ holder, card }: { holder: Holder; card: Card }) {
         onPointerCancel={settle}
       >
         <span className="hz-grain rings" />
-        <Avatar id={holder.id} size="xl" />
-        {holder.crest && (
-          <span className="cr">
-            <Crest name={holder.academy ?? ""} crest={holder.crest} />
-          </span>
+        {holder.academy && (
+          <div className="top">
+            {holder.crest && <Crest name={holder.academy} crest={holder.crest} />}
+            <span className="type-callout hz-trunc">{holder.academy}</span>
+          </div>
         )}
-        <div className="foot">
-          <b className="hz-h type-title-lg block hz-trunc">{firstName(holder.name)}</b>
-          <span className="type-callout hz-trunc block">
-            {[t.roles[holder.role], holder.academy].filter(Boolean).join(", ")}
-          </span>
-          <div className="sts">
-            {card.stats.map((stat) => (
-              <div key={stat.key}>
-                {stat.text || t.common.unknownDash}
-                <small className="hz-trunc">{t.card.short[stat.key] ?? stat.label}</small>
-              </div>
-            ))}
+        <div className="bd">
+          <Avatar id={holder.id} size="lg" />
+          <div className="min-w-0">
+            <b className="hz-h type-title-lg block hz-trunc">{holder.name}</b>
+            <span className="type-callout hz-trunc block">{t.roles[holder.role]}</span>
+            <div className="sts">
+              {card.stats.map((stat) => (
+                <div key={stat.key}>
+                  {stat.text || t.common.unknownDash}
+                  <small className="hz-trunc">{t.card.short[stat.key] ?? stat.label}</small>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>

@@ -75,6 +75,7 @@ Choices made where `BRIEF.md` is silent, and questions still open.
 | Moved more than once | Every move is announced | Only the latest time is useful |
 | Matches read for form | The latest 60 for each player, and a year's worth for Best XI | Form uses at most 25, and older ones only slow the squad list |
 | Archiving a batch | Ends its weekly sessions, planned sessions and unpaid future fees. Its players stay in the academy without a batch | Nobody should be reminded of, or billed for, a batch that has closed |
+| Player card | Landscape, like an ID card, with a small avatar at the left and stats at the right | The numbers are the point of the card, not the drawing |
 | Match lists | Upcoming soonest first, past latest first | The next match is the one people look for |
 
 ### Where `/design` changes section 23
