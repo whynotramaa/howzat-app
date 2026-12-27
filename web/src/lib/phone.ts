@@ -16,6 +16,11 @@ declare global {
 
 export const phone = window.howzatPhone;
 
+export function paintBars(color: string) {
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
+  phone?.paper(color);
+}
+
 window.howzatBack = () => {
   const top = [...document.querySelectorAll("dialog[open]")].at(-1);
   top?.dispatchEvent(new Event("cancel", { cancelable: true }));

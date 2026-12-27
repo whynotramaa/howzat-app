@@ -269,6 +269,17 @@ func TestImportantEmailsGoFirstAndTheRestWaitForTomorrow(t *testing.T) {
 	o.after(13*time.Hour, perDay+1)
 }
 
+func TestEmailLeavesAtOnce(t *testing.T) {
+	t.Parallel()
+	o := newOutside(t)
+	for sent, subject := range []string{"Confirm", "Reset"} {
+		o.tx(func(q *db.Queries) error {
+			return o.QueueEmail(t.Context(), q, Email{Priority: Security, To: "a@example.com", Subject: subject})
+		})
+		o.after(time.Second, sent+1)
+	}
+}
+
 func TestFailedEmailIsTriedAgainThenGivenUp(t *testing.T) {
 	t.Parallel()
 	o := newOutside(t)

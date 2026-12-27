@@ -40,10 +40,10 @@ function Gate({ title, children }: { title: string; children: ReactNode }) {
     <div className="hz-shell bare">
       <Page
         title={title}
-        sky="ember"
+        sky="pitch"
         heading={
           <div className="hz-col items-center text-center gap-5 pt-12 pb-6">
-            <Logo size={56} />
+            <Logo size={60} name="under" />
             <h1 className="hz-h type-title-xl max-w-[14ch]">{title}</h1>
           </div>
         }

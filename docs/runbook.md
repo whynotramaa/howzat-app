@@ -77,6 +77,8 @@ instabox port publish howzat 8080
 
 Set `APP_URL` to the printed address, and `TRUST_PROXY=true`. The proxy replaces any `X-Forwarded-For` a caller sends.
 
+Keep API keys as Instabox Secrets, each with its own host: `instabox secrets set RESEND_API_KEY --host api.resend.com`, then `instabox secrets select howzat --secrets RESEND_API_KEY`. `howzat.env` holds only the placeholder that `echo $RESEND_API_KEY` prints in a login shell. A new key keeps the same placeholder.
+
 On the free plan a run ends after at most 480 minutes and then rests for 5 to 20 minutes. A second full run in a row rests for about an hour, and later ones for two. Going idle overnight clears the count, which is why the health calls stop in the evening. A visit still wakes the server at night.
 
 ## Android app

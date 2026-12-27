@@ -32,7 +32,6 @@ Howzat is where a sports academy keeps score: of matches, of attendance, and of 
 | Stack Sans Headline | Titles, big scores, stats, dates | Paragraphs |
 | DM Sans | Everything people read or press | Numbers that move or line up |
 | Geist Mono | Overs, clocks, money, tables, codes | Sentences |
-| Stack Sans Notch | The wordmark | Anything else |
 
 - Stack Sans Headline has a flat-footed 1 and fixed-width figures, so a rolling score does not wobble. DM Sans has no fixed-width figures. That is why moving numbers never use it.
 - One `score-hero` per screen. Then drop at least two sizes, so the eye knows where to land.
@@ -63,11 +62,14 @@ Howzat is where a sports academy keeps score: of matches, of attendance, and of 
 
 ## Logo
 
-- **Lead with the H.** Two posts, a crossbar and a ball. It reads as stumps, a goal or a player with arms up, so it belongs to every sport.
-- Use the H for the app icon, loading and headers. Use H with name for web, email and PDFs. Use the crest for shirts, certificates and trophies.
-- Use the name alone only where the H is already on screen.
+- **Lead with the crest.** An H fills it, its feet follow the curve of the shield, and its crossbar is a Z. It holds no ball, bat or goal, so it belongs to every sport.
+- The name is drawn from Matter, set close, with the w and z joined. Use the drawn shape and never type it.
+- Three ways to set it: the crest alone where space is tight, the name beside it for headers and PDFs, the name under it for the way in.
+- The name is half the crest's height beside it, and a quarter under it. At the 28px header size the name is 14px.
+- One ink: `paper` on dark, `ink` on light, `brand-mark` on `brand-ground`. Never outline it, tilt it, or fill the H.
+- The app icon is the crest on `brand-ground` with `brand-dither` rising from the bottom. The crest is half the icon's height at most, so there is room on every side.
+- The opening plays once each time the app starts, never on a shared link. The crest settles, the dither rises, the name writes itself, and the whole screen lifts away in 480ms.
 - The bowler is a cricket picture for posters and wins. It is never the logo, never an icon, and never on a football screen.
-- One ink: `paper` on dark, `ink` on light. The app icon is white on ember. Never outline it, tilt it, or colour the ball.
 
 ## Words
 

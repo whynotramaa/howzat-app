@@ -3,6 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { finishOpening } from "./app/opening";
 import { router } from "./app/router";
 import { startWorker } from "./app/worker";
 import { startSync } from "./data/outbox";
@@ -19,3 +20,4 @@ createRoot(document.getElementById("root") as HTMLElement).render(
     </QueryClientProvider>
   </StrictMode>,
 );
+void finishOpening();

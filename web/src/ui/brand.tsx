@@ -157,18 +157,27 @@ function Drawing({ html, fill, ground }: { html: string; fill: string; ground?: 
   );
 }
 
-export function Logo({ size = 32, word = false }: { size?: number; word?: boolean }) {
+type Name = "beside" | "under";
+
+const lockups = {
+  alone: { width: 200, height: 236, name: "" },
+  beside: { width: 624, height: 236, name: "translate(244 75) scale(.59)" },
+  under: { width: 200, height: 300, name: "translate(1.5 256) scale(.307)" },
+};
+
+export function Logo({ size = 28, name }: { size?: number; name?: Name }) {
+  const lockup = lockups[name ?? "alone"];
   return (
     <svg
       role="img"
       aria-label="Howzat"
-      viewBox={word ? "0 0 227 64" : "0 0 64 64"}
-      height={size}
+      viewBox={`0 0 ${lockup.width} ${lockup.height}`}
+      height={(size * lockup.height) / 236}
       fill="currentColor"
+      fillRule="evenodd"
     >
       <path d={markPath} />
-      <circle cx="32" cy="16" r="8" />
-      {word && <path d={wordPath} />}
+      {name && <path transform={lockup.name} d={wordPath} />}
     </svg>
   );
 }

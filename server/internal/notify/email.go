@@ -51,10 +51,13 @@ func NewMailer(key, from string) *Mailer {
 
 func (n *Service) QueueEmail(ctx context.Context, q *db.Queries, e Email) error {
 	now := store.Stamp(n.now())
-	return q.QueueEmail(ctx, db.QueueEmailParams{
+	if err := q.QueueEmail(ctx, db.QueueEmailParams{
 		ID: uuid.NewV7().String(), AcademyID: e.Academy, Priority: int(e.Priority), Recipient: e.To,
 		Subject: e.Subject, Body: e.Body, Link: e.Link, DueAt: now, CreatedAt: now,
-	})
+	}); err != nil {
+		return err
+	}
+	return n.jobs.Add(ctx, q, "email", "waiting", struct{}{}, n.now())
 }
 
 func (n *Service) MailReady() bool { return n.mail != nil }

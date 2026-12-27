@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="paper">#FFFFFF</color>
-    <style name="Howzat" parent="@android:style/Theme.DeviceDefault.DayNight">
+    <color name="ground">#0B1F17</color>
+    <color name="mark">#EFEBDD</color>
+    <style name="Base" parent="@android:style/Theme.DeviceDefault.DayNight">
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
-        <item name="android:windowBackground">@color/paper</item>
-        <item name="android:statusBarColor">@color/paper</item>
-        <item name="android:navigationBarColor">@color/paper</item>
+        <item name="android:windowBackground">@color/ground</item>
+        <item name="android:statusBarColor">@color/ground</item>
+        <item name="android:navigationBarColor">@color/ground</item>
     </style>
+    <style name="Howzat" parent="Base" />
 </resources>

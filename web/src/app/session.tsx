@@ -4,10 +4,11 @@ import { createContext, type ReactNode, useContext, useEffect } from "react";
 import type { Me, MyAcademy } from "../data/gen/identity";
 import { signedOut } from "../data/problems";
 import { read } from "../data/queries";
-import { phone } from "../lib/phone";
+import { paintBars } from "../lib/phone";
 import { createStore, useStore } from "../lib/store";
 import { contrast, inkOn } from "../ui/brand";
 import { Loaded } from "../ui/layout";
+import { opened } from "./opening";
 
 export type Side = "player" | "coach" | "head";
 export type Place = { key: string; side: Side; academy?: MyAcademy };
@@ -91,8 +92,7 @@ export function useTheme(theme: string, accent = "") {
       if (value) root.style.setProperty(name, value);
       else root.style.removeProperty(name);
     const paper = getComputedStyle(root).getPropertyValue("--paper").trim();
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", paper);
-    phone?.paper(paper);
+    void opened.then(() => paintBars(paper));
   }, [theme, accent]);
 }
 

@@ -84,7 +84,7 @@ Choices made where `BRIEF.md` is silent, and questions still open.
 | Topic | `BRIEF.md` | `/design` |
 |---|---|---|
 | Default theme | Light for everyone | Light for coaches, scorers and admins. Dark for players and public pages |
-| Fonts | DM Sans and Geist Mono | Adds Stack Sans Headline for titles and big scores, Stack Sans Notch for the wordmark |
+| Fonts | DM Sans and Geist Mono | Adds Stack Sans Headline for titles and big scores. The wordmark is drawn from Matter |
 | Big scores | Geist Mono | Stack Sans Headline. Geist Mono keeps overs, clocks, money and tables |
 | Main button | `accent` | `ink`. `accent` only means selected, focused or adjustable |
 | Radius | 8 px controls, 12 px panels | Pill buttons, 16 px fields and scoring keys, 20 px cards, 28 px sheets |
@@ -106,6 +106,7 @@ Choices made where `BRIEF.md` is silent, and questions still open.
 - **Unsent work:** the first time something waits to be sent, the app asks the browser to protect its storage from being cleared.
 
 - **Android app:** the owner asked for an installable app, which `BRIEF.md` lists as not in this build. `/android` is a small shell in plain Java with no libraries. It serves the web screens from inside the app and sends only `/api` to the server, so there is one set of screens. Phone sharing, saving, screen wake and the back button go through `web/src/lib/phone.ts`. Google sign-in and push do not work inside it: Google refuses embedded browsers, and push would need Firebase.
+- **Logo:** the owner replaced the H and ball with a crest and a name drawn from Matter, on dark green with dither. It opens the app once per start.
 - **Keeping a free server awake:** health calls run in the daytime only. Calling all night would make Instabox rest the server for longer.
 
 ## Open

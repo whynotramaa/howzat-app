@@ -168,6 +168,18 @@ button,input,textarea,select{font:inherit;color:inherit}button{background:none;b
 .hz-lcard .hz-grain{--g:#fff}.hz-lcard .hz-grain::before{opacity:.13}.hz-lcard .hz-grain.rings{--pat:repeating-radial-gradient(circle at 52px 96px,transparent 0 17px,var(--g) 17px 18px)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}.hz-spin{opacity:.6}}
 
+/* opening */
+.hz-opening{display:none}
+[data-opening] .hz-opening{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;overflow:hidden;background:var(--brand-ground);color:var(--brand-mark);fill:currentColor;pointer-events:none}
+.hz-opening::after{content:"";position:absolute;inset:auto 0 0;height:min(288px,34dvh);background:url(/icons/dither.svg) 0 0/18px 288px repeat-x;image-rendering:pixelated;animation:hz-open-rise var(--duration-sky) var(--ease-out) backwards}
+.hz-opening>svg{position:relative;z-index:1}
+.hz-opening>.crest{height:104px;animation:hz-open-crest var(--duration-roll) var(--ease-out) backwards}
+.hz-opening>.name{height:24px;animation:hz-open-name var(--duration-morph) var(--ease-out) var(--duration-move) backwards}
+[data-opening="leaving"] .hz-opening{transform:translateY(-100%);transition:transform var(--duration-morph) var(--ease-in-out)}[data-opening="leaving"] .hz-opening>svg{opacity:0;transition:opacity var(--duration-fast) var(--ease-out)}
+@keyframes hz-open-rise{from{opacity:0;transform:translateY(96px)}}
+@keyframes hz-open-crest{from{opacity:0;transform:translateY(12px) scale(.95)}}
+@keyframes hz-open-name{from{opacity:0;transform:translateY(8px);clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+
 /* app shell */
 .hz-ic>svg{width:100%;height:100%;display:block}
 .hz-shell{min-height:100dvh;display:flex;flex-direction:column}.hz-shell>main{flex:1;min-width:0;--w:640px;padding:max(16px,env(safe-area-inset-top)) max(16px,calc((100% - var(--w))/2)) calc(112px + env(safe-area-inset-bottom))}.hz-shell>main.wide{--w:1120px}.hz-shell.bare>main{--side:0px;padding-bottom:calc(32px + env(safe-area-inset-bottom))}.hz-shell>.hz-side{display:none}
