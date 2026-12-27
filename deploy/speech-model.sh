@@ -19,5 +19,6 @@ for part in encoder decoder joiner; do
 done
 "$howzat" phrases >hotwords.txt
 sha256sum encoder.int8.weights ./*.onnx tokens.txt bpe.vocab hotwords.txt | sed 's# \./# #' >SHA256SUMS
+chmod 644 encoder.int8.weights ./*.onnx tokens.txt bpe.vocab hotwords.txt SHA256SUMS
 mv -f "$work/$name"/{encoder.int8.weights,*.onnx,tokens.txt,bpe.vocab,hotwords.txt,SHA256SUMS} "$into/"
 echo "Speech model ready in $into"
