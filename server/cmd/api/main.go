@@ -10,6 +10,7 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+	_ "time/tzdata"
 
 	"github.com/whynotramaa/howzat-app/server/internal/access"
 	"github.com/whynotramaa/howzat-app/server/internal/accounts"
