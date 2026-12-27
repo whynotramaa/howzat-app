@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useAsk } from "../../app/params";
 import { useAcademy } from "../../app/session";
 import type { BatchView } from "../../data/gen/academy";
 import type { Ground, Session } from "../../data/gen/db";
@@ -9,6 +10,10 @@ import { t } from "../../strings.en";
 import { Button, LinkButton, SelectField, TextField } from "../../ui/controls";
 import { useForm } from "../../ui/form";
 import { Empty, Loaded } from "../../ui/layout";
+import { hourName, minutes } from "../../ui/week-grid";
+
+export const laterBy = (time: string, by: number) =>
+  hourName(Math.min(minutes(time) + by, 23 * 60 + 59));
 
 export const pickFrom = (rows: { id: string; name: string }[] = [], none?: string) => [
   ...(none === undefined ? [] : [{ value: "", label: none }]),
@@ -27,12 +32,14 @@ export function SessionForm({
   const { path, timezone } = useAcademy();
   const grounds = useQuery(read<Ground[]>(`${path}/grounds`));
   const plans = useQuery(read<PlanView[]>(`${path}/plans`));
+  const from = useAsk("from") || "17:00";
+  const day = useAsk("day") || isoDay(new Date(), timezone);
   const { values, bind } = useForm({
     batch_id: session?.batch_id ?? batches[0]?.id ?? "",
     title: session?.title ?? "",
-    day: isoDay(session ? new Date(session.starts_at) : new Date(), timezone),
-    from: session ? clock(session.starts_at, timezone) : "17:00",
-    to: session ? clock(session.ends_at, timezone) : "18:30",
+    day: session ? isoDay(new Date(session.starts_at), timezone) : day,
+    from: session ? clock(session.starts_at, timezone) : from,
+    to: session ? clock(session.ends_at, timezone) : laterBy(from, 90),
     ground_id: session?.ground_id ?? "",
     plan_id: session?.plan_id ?? "",
   });

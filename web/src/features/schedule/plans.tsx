@@ -139,7 +139,7 @@ export function Plans() {
     </Button>
   );
   return (
-    <Page title={t.plans.title} help={t.help.plans} back="/schedule" actions={add}>
+    <Page title={t.plans.title} back="/schedule" actions={add}>
       <Loaded from={plans}>
         {(rows) =>
           rows.length === 0 ? (

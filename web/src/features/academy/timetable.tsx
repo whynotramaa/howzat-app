@@ -9,15 +9,26 @@ import { addDays, fullDate, isoDay, weekday } from "../../lib/format";
 import { t } from "../../strings.en";
 import { Button, IconButton, ManyChips, SelectField, TextField } from "../../ui/controls";
 import { useForm } from "../../ui/form";
-import { Empty, List, Loaded, Page, Row, Section } from "../../ui/layout";
+import { Card, Empty, List, Loaded, Page, Row, Section } from "../../ui/layout";
 import { Confirm, Sheet } from "../../ui/overlay";
-import { pickFrom, useBatches } from "../schedule/session-form";
+import { Filter, hourName, minutes, shortLabels, WeekGrid } from "../../ui/week-grid";
+import { laterBy, pickFrom, useBatches } from "../schedule/session-form";
 
 const aSunday = "2023-01-01";
 const dayName = (day: number) => weekday(addDays(aSunday, day));
 const week = [1, 2, 3, 4, 5, 6, 0].map((day) => ({ value: String(day), label: dayName(day) }));
 
-function SeriesForm({ batches, onDone }: { batches: BatchView[]; onDone: () => void }) {
+type Start = { weekday: string; time: string };
+
+function SeriesForm({
+  batches,
+  start,
+  onDone,
+}: {
+  batches: BatchView[];
+  start?: Start;
+  onDone: () => void;
+}) {
   const { path, timezone } = useAcademy();
   const grounds = useQuery(read<Ground[]>(`${path}/grounds`));
   const today = isoDay(new Date(), timezone);
@@ -25,9 +36,9 @@ function SeriesForm({ batches, onDone }: { batches: BatchView[]; onDone: () => v
     batch_id: batches[0]?.id ?? "",
     ground_id: "",
     title: "",
-    weekdays: [] as string[],
-    start_time: "17:00",
-    end_time: "18:30",
+    weekdays: start ? [start.weekday] : [],
+    start_time: start?.time ?? "17:00",
+    end_time: laterBy(start?.time ?? "17:00", 90),
     starts_on: today,
     ends_on: "",
   });
@@ -136,21 +147,88 @@ function Holidays() {
   );
 }
 
+function Weekly({
+  rows,
+  grounds,
+  batches,
+  onEnd,
+  onAdd,
+}: {
+  rows: SessionSeries[];
+  grounds: Ground[];
+  batches: BatchView[];
+  onEnd: (series: SessionSeries) => void;
+  onAdd: (start: Start) => void;
+}) {
+  const [picked, setPicked] = useState("");
+  const [only, setOnly] = useState("");
+  const names = batches.map((b) => b.name);
+  const short = shortLabels(names);
+  const nameOf = (id: string) => batches.find((b) => b.id === id)?.name ?? "";
+  const placeOf = (id: string | null) => grounds.find((g) => g.id === id)?.name ?? "";
+  const when = (s: SessionSeries) =>
+    t.timetable.when(dayName(s.weekday), s.start_time.slice(0, 5), s.end_time.slice(0, 5));
+  const chosen = rows.find((s) => s.id === picked);
+  return (
+    <>
+      <Card>
+        <WeekGrid
+          label={t.academy.timetable}
+          heads={week.map(({ value, label }) => ({
+            key: value,
+            name: label.slice(0, 3),
+            add: t.schedule.addOn(label),
+          }))}
+          onAdd={(day, minute) =>
+            onAdd({ weekday: week[day]?.value ?? "1", time: hourName(minute) })
+          }
+          value={picked}
+          onPick={(id) => setPicked(id === picked ? "" : id)}
+          blocks={rows.map((s) => ({
+            id: s.id,
+            day: (s.weekday + 6) % 7,
+            from: minutes(s.start_time),
+            to: minutes(s.end_time),
+            label: short.get(nameOf(s.batch_id)) ?? "",
+            spoken: [nameOf(s.batch_id), when(s)].join(", "),
+            hue: names.indexOf(nameOf(s.batch_id)),
+            dim: Boolean(only) && nameOf(s.batch_id) !== only,
+          }))}
+        />
+        <Filter label={t.schedule.filter} names={names} value={only} onChange={setOnly} />
+      </Card>
+      {chosen && (
+        <List>
+          <Row
+            title={nameOf(chosen.batch_id)}
+            sub={[when(chosen), chosen.title, placeOf(chosen.ground_id)].filter(Boolean).join(", ")}
+            end={<IconButton icon="Trash2" label={t.timetable.end} onClick={() => onEnd(chosen)} />}
+          />
+        </List>
+      )}
+    </>
+  );
+}
+
 export function Timetable() {
   const { path } = useAcademy();
   const batches = useBatches();
+  const grounds = useQuery(read<Ground[]>(`${path}/grounds`));
   const series = useQuery(read<SessionSeries[]>(`${path}/series`));
   const [adding, setAdding] = useState(false);
+  const [start, setStart] = useState<Start>();
+  const open = (from?: Start) => {
+    setStart(from);
+    setAdding(true);
+  };
   const [ending, setEnding] = useState<SessionSeries>();
   const end = useSave((id: string) => send("DELETE", `${path}/series/${id}`), {
     refresh: [`${path}/series`, `${path}/sessions`],
     after: () => setEnding(undefined),
   });
-  const batchName = (id: string) => batches.data?.find((b) => b.id === id)?.name ?? "";
   return (
     <Page
       title={t.academy.timetable}
-      help={t.help.timetable}
       back="/academy"
       actions={
         <Button
@@ -158,7 +236,7 @@ export function Timetable() {
           size="sm"
           icon="Plus"
           disabled={!batches.data?.length}
-          onClick={() => setAdding(true)}
+          onClick={() => open()}
         >
           {t.timetable.add}
         </Button>
@@ -171,28 +249,21 @@ export function Timetable() {
               {batches.data?.length ? t.timetable.emptyHelp : t.schedule.noBatchesHelp}
             </Empty>
           ) : (
-            <List>
-              {rows.map((s) => (
-                <Row
-                  key={s.id}
-                  title={`${dayName(s.weekday)} ${s.start_time} to ${s.end_time}`}
-                  sub={[batchName(s.batch_id), s.title].filter(Boolean).join(", ")}
-                  end={
-                    <IconButton
-                      icon="Trash2"
-                      label={t.timetable.end}
-                      onClick={() => setEnding(s)}
-                    />
-                  }
-                />
-              ))}
-            </List>
+            <Weekly
+              rows={rows}
+              grounds={grounds.data ?? []}
+              batches={(batches.data ?? []).filter((b) => rows.some((r) => r.batch_id === b.id))}
+              onEnd={setEnding}
+              onAdd={open}
+            />
           )
         }
       </Loaded>
       <Holidays />
       <Sheet title={t.timetable.add} open={adding} onClose={() => setAdding(false)}>
-        {batches.data && <SeriesForm batches={batches.data} onDone={() => setAdding(false)} />}
+        {batches.data && (
+          <SeriesForm batches={batches.data} start={start} onDone={() => setAdding(false)} />
+        )}
       </Sheet>
       <Confirm
         open={Boolean(ending)}
