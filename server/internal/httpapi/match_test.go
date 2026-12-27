@@ -13,6 +13,7 @@ import (
 	"github.com/whynotramaa/howzat-app/engine"
 	"github.com/whynotramaa/howzat-app/server/internal/matches"
 	"github.com/whynotramaa/howzat-app/server/internal/stats"
+	"github.com/whynotramaa/howzat-app/server/internal/store"
 	"github.com/whynotramaa/howzat-app/server/internal/store/db"
 )
 
@@ -336,5 +337,42 @@ func TestWalkoverAndResultNotice(t *testing.T) {
 	c.send("coach", "POST", "/matches/"+g.id+"/status", obj{"status": "live"}).want(200)
 	if v := g.show("coach"); v.Live.Status != matches.Ready || v.Live.Winner != "" {
 		t.Fatalf("got %+v", v.Live)
+	}
+}
+
+func TestMatchListsShowTheNearestAndPageThroughTies(t *testing.T) {
+	t.Parallel()
+	c := newClub(t, "cricket")
+	today := c.now
+	for i := range 52 {
+		c.now = today.AddDate(0, 0, 52-i/2)
+		c.cricketMatch("official", c.asha)
+	}
+	at := "/academies/" + c.id + "/matches"
+	coming := into[[]db.ListAcademyMatchesRow](c.send("head", "GET", at, nil))
+	if len(coming) != 50 || coming[0].StartsAt != store.Stamp(today.AddDate(0, 0, 27)) {
+		t.Fatalf("%d matches from %s", len(coming), coming[0].StartsAt)
+	}
+	if err := c.Store.Exec(t.Context(), "UPDATE match SET status = 'finished'"); err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]bool{}
+	query := "?past=1"
+	for pages := range 3 {
+		page := into[[]db.ListAcademyMatchesRow](c.send("head", "GET", at+query, nil))
+		for _, m := range page {
+			seen[m.ID] = true
+		}
+		if len(page) < 50 {
+			break
+		}
+		if pages == 0 {
+			page = page[:49]
+		}
+		last := page[len(page)-1]
+		query = "?past=1&before=" + last.StartsAt + "&before_id=" + last.ID
+	}
+	if len(seen) != 52 {
+		t.Fatalf("paging showed %d of 52 matches", len(seen))
 	}
 }

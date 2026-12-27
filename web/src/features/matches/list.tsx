@@ -32,7 +32,7 @@ function Coming({ path, mine }: { path: string; mine: boolean }) {
           </Empty>
         ) : (
           <div className="hz-col gap-4">
-            {rows.toReversed().map((match) =>
+            {rows.map((match) =>
               mine && match.academy_id && ["draft", "ready"].includes(match.status) ? (
                 <MatchTicket key={match.id} match={match}>
                   <AnswerButtons
@@ -52,13 +52,15 @@ function Coming({ path, mine }: { path: string; mine: boolean }) {
 }
 
 function Past({ path }: { path: string }) {
-  const past = `${path}?past=1`;
   const matches = useInfiniteQuery({
     queryKey: [...keyOf(path), "past"],
     queryFn: ({ pageParam }) =>
-      request<MatchRow[]>(`${past}${pageParam && `&before=${encodeURIComponent(pageParam)}`}`),
-    initialPageParam: "",
-    getNextPageParam: (last) => (last.length < pageSize ? undefined : last.at(-1)?.starts_at),
+      request<MatchRow[]>(`${path}?${new URLSearchParams({ past: "1", ...pageParam })}`),
+    initialPageParam: {},
+    getNextPageParam: (last) => {
+      const oldest = last[pageSize - 1];
+      return oldest && { before: oldest.starts_at, before_id: oldest.id };
+    },
   });
   if (matches.isPending) return <Skeleton rows={4} />;
   const rows = matches.data?.pages.flat() ?? [];

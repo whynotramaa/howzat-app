@@ -48,7 +48,8 @@ export function AttendanceView({ path }: { path: string }) {
                 {t.attendance.emptyHelp}
               </Empty>
             );
-          const picked = v.days.find((d) => d.session_id === on) ?? v.days.at(-1);
+          const days = v.days.toReversed();
+          const picked = days.find((d) => d.session_id === on) ?? days.at(-1);
           return (
             <Card>
               <Stat
@@ -57,7 +58,7 @@ export function AttendanceView({ path }: { path: string }) {
                 unit="%"
               />
               <div className="hz-sess">
-                {v.days.map((day) => {
+                {days.map((day) => {
                   const look = looks[day.status];
                   return (
                     <button

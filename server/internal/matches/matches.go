@@ -199,7 +199,7 @@ func (s *Service) manage(c *web.Context, q *db.Queries) (db.Match, error) {
 }
 
 func (s *Service) mine(c *web.Context) (any, error) {
-	return s.Store.Q().ListMyMatches(c, db.ListMyMatchesParams{PersonID: c.Viewer.PersonID, Open: open(c), Before: c.Query("before")})
+	return s.Store.Q().ListMyMatches(c, db.ListMyMatchesParams{PersonID: c.Viewer.PersonID, Open: open(c), Before: c.Query("before"), BeforeID: c.Query("before_id")})
 }
 
 func open(c *web.Context) int64 {
@@ -214,7 +214,7 @@ func (s *Service) academyMatches(c *web.Context) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	p := db.ListAcademyMatchesParams{AcademyID: &c.Academy.ID, PersonID: c.Viewer.PersonID, Open: open(c), Before: c.Query("before")}
+	p := db.ListAcademyMatchesParams{AcademyID: &c.Academy.ID, PersonID: c.Viewer.PersonID, Open: open(c), Before: c.Query("before"), BeforeID: c.Query("before_id")}
 	if c.Roles.Head {
 		p.Everything = 1
 	}

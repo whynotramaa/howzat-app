@@ -409,10 +409,10 @@ SELECT m.id, m.academy_id, m.batch_id, m.tournament_id, m.sport, m.kind, m.statu
   CAST(coalesce((SELECT answer FROM availability v WHERE v.subject_id = m.id AND v.person_id = ?1), '') AS TEXT) AS answer
 FROM match m JOIN match_team h ON h.match_id = m.id AND h.side = 0 JOIN match_team a ON a.match_id = m.id AND a.side = 1 LEFT JOIN match_snapshot s ON s.match_id = m.id
 WHERE m.academy_id = ?2 AND (m.status IN ('draft', 'ready', 'live', 'paused')) = CAST(?3 AS INTEGER)
-  AND (CAST(?4 AS TEXT) = '' OR m.starts_at < ?4)
-  AND (CAST(?5 AS INTEGER) = 1 OR m.created_by = ?1 OR m.scorer = ?1 OR m.batch_id IN (/*SLICE:batches*/?)
+  AND (CAST(?4 AS TEXT) = '' OR (m.starts_at, m.id) < (?4, CAST(?5 AS TEXT)))
+  AND (CAST(?6 AS INTEGER) = 1 OR m.created_by = ?1 OR m.scorer = ?1 OR m.batch_id IN (/*SLICE:batches*/?)
     OR EXISTS (SELECT 1 FROM match_player p WHERE p.match_id = m.id AND p.person_id = ?1))
-ORDER BY m.starts_at DESC, m.id DESC LIMIT 50
+ORDER BY CASE WHEN m.status IN ('draft', 'ready', 'live', 'paused') THEN m.starts_at END, m.starts_at DESC, m.id DESC LIMIT 50
 `
 
 type ListAcademyMatchesParams struct {
@@ -420,6 +420,7 @@ type ListAcademyMatchesParams struct {
 	AcademyID  *string  `json:"academy_id"`
 	Open       int64    `json:"open"`
 	Before     string   `json:"before"`
+	BeforeID   string   `json:"before_id"`
 	Everything int64    `json:"everything"`
 	Batches    []string `json:"batches"`
 }
@@ -456,6 +457,7 @@ func (q *Queries) ListAcademyMatches(ctx context.Context, arg ListAcademyMatches
 	queryParams = append(queryParams, arg.AcademyID)
 	queryParams = append(queryParams, arg.Open)
 	queryParams = append(queryParams, arg.Before)
+	queryParams = append(queryParams, arg.BeforeID)
 	queryParams = append(queryParams, arg.Everything)
 	if len(arg.Batches) > 0 {
 		for _, v := range arg.Batches {
@@ -734,16 +736,17 @@ SELECT m.id, m.academy_id, m.batch_id, m.tournament_id, m.sport, m.kind, m.statu
   CAST(coalesce(json_extract(s.body, '$.board.status'), '') AS TEXT) AS live_status,
   CAST(coalesce((SELECT answer FROM availability v WHERE v.subject_id = m.id AND v.person_id = ?1), '') AS TEXT) AS answer
 FROM match m JOIN match_team h ON h.match_id = m.id AND h.side = 0 JOIN match_team a ON a.match_id = m.id AND a.side = 1 LEFT JOIN match_snapshot s ON s.match_id = m.id
-WHERE (m.status IN ('draft', 'ready', 'live', 'paused')) = CAST(?2 AS INTEGER) AND (CAST(?3 AS TEXT) = '' OR m.starts_at < ?3)
+WHERE (m.status IN ('draft', 'ready', 'live', 'paused')) = CAST(?2 AS INTEGER) AND (CAST(?3 AS TEXT) = '' OR (m.starts_at, m.id) < (?3, CAST(?4 AS TEXT)))
   AND (m.created_by = ?1 OR m.scorer = ?1 OR EXISTS (SELECT 1 FROM match_player p WHERE p.match_id = m.id AND p.person_id = ?1)
     OR m.batch_id IN (SELECT bm.batch_id FROM batch_member bm WHERE bm.person_id = ?1 AND bm.left_at = ''))
-ORDER BY m.starts_at DESC, m.id DESC LIMIT 50
+ORDER BY CASE WHEN m.status IN ('draft', 'ready', 'live', 'paused') THEN m.starts_at END, m.starts_at DESC, m.id DESC LIMIT 50
 `
 
 type ListMyMatchesParams struct {
 	PersonID string `json:"person_id"`
 	Open     int64  `json:"open"`
 	Before   string `json:"before"`
+	BeforeID string `json:"before_id"`
 }
 
 type ListMyMatchesRow struct {
@@ -772,7 +775,12 @@ type ListMyMatchesRow struct {
 }
 
 func (q *Queries) ListMyMatches(ctx context.Context, arg ListMyMatchesParams) ([]ListMyMatchesRow, error) {
-	rows, err := q.query(ctx, q.listMyMatchesStmt, listMyMatches, arg.PersonID, arg.Open, arg.Before)
+	rows, err := q.query(ctx, q.listMyMatchesStmt, listMyMatches,
+		arg.PersonID,
+		arg.Open,
+		arg.Before,
+		arg.BeforeID,
+	)
 	if err != nil {
 		return nil, err
 	}

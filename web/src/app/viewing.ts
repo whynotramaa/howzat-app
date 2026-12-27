@@ -9,7 +9,7 @@ export function startViewing(ticket: ViewTicket) {
   pauseCache();
   setViewAs(ticket.id);
   viewing.set(ticket);
-  queryClient.clear();
+  void queryClient.resetQueries();
 }
 
 export async function stopViewing() {

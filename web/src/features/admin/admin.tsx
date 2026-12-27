@@ -271,8 +271,7 @@ function ViewAsSheet({ person, onClose }: { person?: AdminPeopleRow; onClose: ()
       send<ViewTicket>("POST", "/admin/views", { person_id: person?.id ?? "", reason }),
     {
       after: (ticket) => {
-        startViewing(ticket);
-        void navigate({ to: "/" });
+        void navigate({ to: "/" }).then(() => startViewing(ticket));
       },
     },
   );

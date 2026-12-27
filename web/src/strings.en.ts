@@ -1,5 +1,6 @@
 const plural = (count: number, one: string, many = `${one}s`) =>
   `${count.toLocaleString("en-IN")} ${count === 1 ? one : many}`;
+const singular = (count: number, many: string) => (count === 1 ? many.replace(/s$/, "") : many);
 
 export const t = {
   common: {
@@ -737,8 +738,8 @@ export const t = {
     emptyHelp: "After your first match, race against your own best here.",
     first: "Nothing to race yet. Your next match gets a ghost.",
     level: "Level with your ghost",
-    ahead: (n: number, what: string) => `${n} ${what} ahead of your ghost`,
-    behind: (n: number, what: string) => `${n} ${what} behind your ghost`,
+    ahead: (n: number, what: string) => `${n} ${singular(n, what)} ahead of your ghost`,
+    behind: (n: number, what: string) => `${n} ${singular(n, what)} behind your ghost`,
     axes: (up: string, across: string) => `${up} by ${across}`,
     chart: (up: string, now: number, past?: number) =>
       past === undefined ? `${up}: ${now}` : `${up}: ${now} now, ${past} for the ghost`,

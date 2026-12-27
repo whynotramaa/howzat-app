@@ -100,10 +100,10 @@ SELECT m.id, m.academy_id, m.batch_id, m.tournament_id, m.sport, m.kind, m.statu
   CAST(coalesce((SELECT answer FROM availability v WHERE v.subject_id = m.id AND v.person_id = @person_id), '') AS TEXT) AS answer
 FROM match m JOIN match_team h ON h.match_id = m.id AND h.side = 0 JOIN match_team a ON a.match_id = m.id AND a.side = 1 LEFT JOIN match_snapshot s ON s.match_id = m.id
 WHERE m.academy_id = @academy_id AND (m.status IN ('draft', 'ready', 'live', 'paused')) = CAST(@open AS INTEGER)
-  AND (CAST(@before AS TEXT) = '' OR m.starts_at < @before)
+  AND (CAST(@before AS TEXT) = '' OR (m.starts_at, m.id) < (@before, CAST(@before_id AS TEXT)))
   AND (CAST(@everything AS INTEGER) = 1 OR m.created_by = @person_id OR m.scorer = @person_id OR m.batch_id IN (sqlc.slice('batches'))
     OR EXISTS (SELECT 1 FROM match_player p WHERE p.match_id = m.id AND p.person_id = @person_id))
-ORDER BY m.starts_at DESC, m.id DESC LIMIT 50;
+ORDER BY CASE WHEN m.status IN ('draft', 'ready', 'live', 'paused') THEN m.starts_at END, m.starts_at DESC, m.id DESC LIMIT 50;
 
 -- name: ListMyMatches :many
 SELECT m.id, m.academy_id, m.batch_id, m.tournament_id, m.sport, m.kind, m.status, m.title, m.starts_at, m.scorer, m.winner, m.summary,
@@ -112,10 +112,10 @@ SELECT m.id, m.academy_id, m.batch_id, m.tournament_id, m.sport, m.kind, m.statu
   CAST(coalesce(json_extract(s.body, '$.board.status'), '') AS TEXT) AS live_status,
   CAST(coalesce((SELECT answer FROM availability v WHERE v.subject_id = m.id AND v.person_id = @person_id), '') AS TEXT) AS answer
 FROM match m JOIN match_team h ON h.match_id = m.id AND h.side = 0 JOIN match_team a ON a.match_id = m.id AND a.side = 1 LEFT JOIN match_snapshot s ON s.match_id = m.id
-WHERE (m.status IN ('draft', 'ready', 'live', 'paused')) = CAST(@open AS INTEGER) AND (CAST(@before AS TEXT) = '' OR m.starts_at < @before)
+WHERE (m.status IN ('draft', 'ready', 'live', 'paused')) = CAST(@open AS INTEGER) AND (CAST(@before AS TEXT) = '' OR (m.starts_at, m.id) < (@before, CAST(@before_id AS TEXT)))
   AND (m.created_by = @person_id OR m.scorer = @person_id OR EXISTS (SELECT 1 FROM match_player p WHERE p.match_id = m.id AND p.person_id = @person_id)
     OR m.batch_id IN (SELECT bm.batch_id FROM batch_member bm WHERE bm.person_id = @person_id AND bm.left_at = ''))
-ORDER BY m.starts_at DESC, m.id DESC LIMIT 50;
+ORDER BY CASE WHEN m.status IN ('draft', 'ready', 'live', 'paused') THEN m.starts_at END, m.starts_at DESC, m.id DESC LIMIT 50;
 
 -- name: MatchesToRemind :many
 SELECT * FROM match WHERE academy_id IS NOT NULL AND status IN ('draft', 'ready') AND reminded_at = '' AND starts_at <= @until ORDER BY starts_at;
