@@ -35,6 +35,7 @@ func workbook(t *testing.T, rows ...[]any) []byte {
 }
 
 func TestImportIsSafeToRepeatAndUndo(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	file := workbook(t,
 		[]any{"Dev Rao", "2012-03-04", "Bowler", "under 14", "Ravi Rao", "ravi@example.com"},
@@ -65,6 +66,7 @@ func TestImportIsSafeToRepeatAndUndo(t *testing.T) {
 }
 
 func TestJoinByCode(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	code := into[db.Academy](c.send("head", "GET", c.at(""), nil)).JoinCode
 	if a := into[db.Academy](c.send("coach", "GET", c.at(""), nil)); a.JoinCode != "" {
@@ -89,6 +91,7 @@ func TestJoinByCode(t *testing.T) {
 }
 
 func TestInviteWorksOnceAndExpires(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	token := func() string {
 		link := into[academy.InviteLink](c.send("head", "POST", c.at("/invites"), obj{"batches": []string{c.batchA}})).Link
@@ -103,6 +106,7 @@ func TestInviteWorksOnceAndExpires(t *testing.T) {
 }
 
 func TestSeriesSkipsHolidaysAndKeepsLocalTime(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	c.send("head", "POST", c.at("/holidays"), obj{"day": "2026-12-25", "name": "Christmas"}).want(200)
 	c.send("head", "POST", c.at("/series"), obj{"batch_id": c.batchA, "weekdays": []int{5}, "start_time": "06:30", "end_time": "08:00", "starts_on": "2026-12-22"}).want(200)
@@ -128,6 +132,7 @@ func (c *club) session(batch string, start time.Time) string {
 }
 
 func TestAttendanceWindow(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	id := c.session(c.batchA, c.now)
 	path := c.at("/sessions/" + id + "/attendance")
@@ -147,6 +152,7 @@ func TestAttendanceWindow(t *testing.T) {
 }
 
 func TestRemindersGoOutOnceAndNeverLate(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	soon := c.session(c.batchB, c.now.Add(3*time.Hour))
 	tick := func() { c.Jobs.RunDue(t.Context()) }
@@ -182,6 +188,7 @@ func TestRemindersGoOutOnceAndNeverLate(t *testing.T) {
 }
 
 func TestMergeKeepsHistoryAndCanBeUndone(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	solo := c.join("solo", "Sam Solo", "1999-01-01")
 	code := into[db.Academy](c.send("head", "GET", c.at(""), nil)).JoinCode
@@ -210,6 +217,7 @@ func TestMergeKeepsHistoryAndCanBeUndone(t *testing.T) {
 }
 
 func TestIdempotencyKeyReturnsTheFirstResult(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	send := func(name string) reply {
 		return c.send("head", "POST", c.at("/batches"), obj{"name": name}, "Idempotency-Key", "k1")
@@ -222,6 +230,7 @@ func TestIdempotencyKeyReturnsTheFirstResult(t *testing.T) {
 }
 
 func TestLogsAreAppendOnly(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	for _, stmt := range []string{"UPDATE audit_log SET actor = 'x'", "DELETE FROM audit_log"} {
 		if err := c.Store.Exec(t.Context(), stmt); err == nil {

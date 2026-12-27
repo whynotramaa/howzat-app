@@ -1,5 +1,8 @@
 {
   "extends": "../auth/tsconfig.json",
-  "compilerOptions": { "typeRoots": ["../auth/node_modules/@types"], "lib": ["ESNext", "DOM"] },
-  "include": ["."]
+  "compilerOptions": {
+    "typeRoots": ["../auth/node_modules/@types"],
+    "lib": ["ESNext", "DOM"]
+  },
+  "include": [".", "../deploy"]
 }

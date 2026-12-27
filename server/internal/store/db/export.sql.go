@@ -32,7 +32,7 @@ type ExportAttendanceRow struct {
 }
 
 func (q *Queries) ExportAttendance(ctx context.Context, arg ExportAttendanceParams) ([]ExportAttendanceRow, error) {
-	rows, err := q.db.QueryContext(ctx, exportAttendance, arg.AcademyID, arg.StartsAt, arg.StartsAt_2)
+	rows, err := q.query(ctx, q.exportAttendanceStmt, exportAttendance, arg.AcademyID, arg.StartsAt, arg.StartsAt_2)
 	if err != nil {
 		return nil, err
 	}
@@ -85,7 +85,7 @@ type ExportStudentsRow struct {
 }
 
 func (q *Queries) ExportStudents(ctx context.Context, arg ExportStudentsParams) ([]ExportStudentsRow, error) {
-	rows, err := q.db.QueryContext(ctx, exportStudents, arg.Sport, arg.AcademyID)
+	rows, err := q.query(ctx, q.exportStudentsStmt, exportStudents, arg.Sport, arg.AcademyID)
 	if err != nil {
 		return nil, err
 	}
@@ -134,7 +134,7 @@ type ExportTotalsRow struct {
 }
 
 func (q *Queries) ExportTotals(ctx context.Context, arg ExportTotalsParams) ([]ExportTotalsRow, error) {
-	rows, err := q.db.QueryContext(ctx, exportTotals, arg.Sport, arg.Scope)
+	rows, err := q.query(ctx, q.exportTotalsStmt, exportTotals, arg.Sport, arg.Scope)
 	if err != nil {
 		return nil, err
 	}

@@ -14,6 +14,7 @@ import (
 var placeholder = regexp.MustCompile(`\{[a-z]+\}`)
 
 func TestAcademyRoutesRejectOutsidersAndLowerRoles(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	c.consent(c.asha)
 	for _, r := range c.Routes {
@@ -41,6 +42,7 @@ func TestAcademyRoutesRejectOutsidersAndLowerRoles(t *testing.T) {
 }
 
 func TestCoachesSeeTheirOwnBatchesOnly(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	if rows := into[[]academy.StudentRow](c.send("coach", "GET", c.at("/people"), nil)); len(rows) != 1 || rows[0].ID != c.asha {
 		t.Fatalf("coach sees %+v", rows)
@@ -59,12 +61,14 @@ func TestCoachesSeeTheirOwnBatchesOnly(t *testing.T) {
 }
 
 func TestRemovedCoachLosesAccessAtOnce(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	c.send("head", "DELETE", c.at("/coaches/"+c.coach), nil).want(204)
 	c.send("coach", "GET", c.at("/people"), nil).want(403)
 }
 
 func TestMinorWaitsForConsent(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	c.send("asha", "GET", c.at("/batches"), nil).wantCode(403, "consent_required")
 	c.consent(c.asha)
@@ -74,6 +78,7 @@ func TestMinorWaitsForConsent(t *testing.T) {
 }
 
 func TestGuardianApprovesByEmailedLink(t *testing.T) {
+	t.Parallel()
 	w := newWorld(t)
 	w.send("kid", "PATCH", "/me", obj{"name": "Kit Young", "birth_date": "2014-01-01", "guardian_name": "Gita Young", "guardian_email": "gita@example.com"}).want(200)
 	w.send("kid", "POST", "/me/consent", obj{}).want(200)
@@ -95,6 +100,7 @@ func TestGuardianApprovesByEmailedLink(t *testing.T) {
 }
 
 func TestSuspendedAcademyIsClosed(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	if err := c.Store.Exec(t.Context(), "UPDATE academy SET suspended_at = 'now', suspended_reason = 'Checks.' WHERE id = ?", c.id); err != nil {
 		t.Fatal(err)
@@ -103,6 +109,7 @@ func TestSuspendedAcademyIsClosed(t *testing.T) {
 }
 
 func TestRequestLimits(t *testing.T) {
+	t.Parallel()
 	w := newWorld(t)
 	last := 0
 	for range 31 {

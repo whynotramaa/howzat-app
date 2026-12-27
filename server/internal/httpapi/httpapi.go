@@ -3,6 +3,7 @@ package httpapi
 import (
 	"context"
 	"log/slog"
+	"mime"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
@@ -98,29 +99,61 @@ func authProxy(target *url.URL, log *slog.Logger) http.Handler {
 	}
 }
 
+var packed = []struct{ encoding, ending string }{{"br", ".br"}, {"gzip", ".gz"}}
+
 func static(dir string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Security-Policy", contentPolicy)
-		w.Header().Set("X-Content-Type-Options", "nosniff")
-		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		h := w.Header()
+		h.Set("Content-Security-Policy", contentPolicy)
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		h.Set("Cache-Control", "no-cache")
 		name := path.Clean("/" + r.URL.Path)
-		file := filepath.Join(dir, filepath.FromSlash(name))
-		if info, err := os.Stat(file); err == nil && !info.IsDir() {
-			if strings.HasPrefix(name, "/assets/") {
-				w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-			} else {
-				w.Header().Set("Cache-Control", "no-cache")
+		if !isFile(dir, name) {
+			if path.Ext(name) != "" {
+				http.NotFound(w, r)
+				return
 			}
-			http.ServeFile(w, r, file)
-			return
+			name = "/index.html"
 		}
-		if path.Ext(name) != "" {
-			http.NotFound(w, r)
-			return
+		if strings.HasPrefix(name, "/assets/") {
+			h.Set("Cache-Control", "public, max-age=31536000, immutable")
 		}
-		w.Header().Set("Cache-Control", "no-cache")
-		http.ServeFile(w, r, filepath.Join(dir, "index.html"))
+		if name == "/manifest.webmanifest" {
+			h.Set("Content-Type", "application/manifest+json")
+		} else if kind := mime.TypeByExtension(path.Ext(name)); kind != "" {
+			h.Set("Content-Type", kind)
+		}
+		h.Add("Vary", "Accept-Encoding")
+		for _, p := range packed {
+			if strings.Contains(r.Header.Get("Accept-Encoding"), p.encoding) && isFile(dir, name+p.ending) {
+				h.Set("Content-Encoding", p.encoding)
+				name += p.ending
+				break
+			}
+		}
+		serve(w, r, filepath.Join(dir, filepath.FromSlash(name)))
 	}
+}
+
+func isFile(dir, name string) bool {
+	info, err := os.Stat(filepath.Join(dir, filepath.FromSlash(name)))
+	return err == nil && !info.IsDir()
+}
+
+func serve(w http.ResponseWriter, r *http.Request, file string) {
+	f, err := os.Open(file)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	defer f.Close()
+	info, err := f.Stat()
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	http.ServeContent(w, r, "", info.ModTime(), f)
 }
 
 func writeError(w http.ResponseWriter, status int, code, message string) {

@@ -20,7 +20,7 @@ type ArchiveFeePlanParams struct {
 }
 
 func (q *Queries) ArchiveFeePlan(ctx context.Context, arg ArchiveFeePlanParams) error {
-	_, err := q.db.ExecContext(ctx, archiveFeePlan, arg.ArchivedAt, arg.ID, arg.AcademyID)
+	_, err := q.exec(ctx, q.archiveFeePlanStmt, archiveFeePlan, arg.ArchivedAt, arg.ID, arg.AcademyID)
 	return err
 }
 
@@ -39,7 +39,7 @@ type AssignFeeParams struct {
 }
 
 func (q *Queries) AssignFee(ctx context.Context, arg AssignFeeParams) error {
-	_, err := q.db.ExecContext(ctx, assignFee,
+	_, err := q.exec(ctx, q.assignFeeStmt, assignFee,
 		arg.ID,
 		arg.AcademyID,
 		arg.PlanID,
@@ -63,7 +63,7 @@ type DropFutureDuesParams struct {
 }
 
 func (q *Queries) DropFutureDues(ctx context.Context, arg DropFutureDuesParams) error {
-	_, err := q.db.ExecContext(ctx, dropFutureDues, arg.PlanID, arg.AcademyID, arg.Today)
+	_, err := q.exec(ctx, q.dropFutureDuesStmt, dropFutureDues, arg.PlanID, arg.AcademyID, arg.Today)
 	return err
 }
 
@@ -78,7 +78,7 @@ type EndFeeAssignmentParams struct {
 }
 
 func (q *Queries) EndFeeAssignment(ctx context.Context, arg EndFeeAssignmentParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, endFeeAssignment, arg.EndsOn, arg.ID, arg.AcademyID)
+	result, err := q.exec(ctx, q.endFeeAssignmentStmt, endFeeAssignment, arg.EndsOn, arg.ID, arg.AcademyID)
 	if err != nil {
 		return 0, err
 	}
@@ -96,7 +96,7 @@ type EndPlanAssignmentsParams struct {
 }
 
 func (q *Queries) EndPlanAssignments(ctx context.Context, arg EndPlanAssignmentsParams) error {
-	_, err := q.db.ExecContext(ctx, endPlanAssignments, arg.EndsOn, arg.PlanID, arg.AcademyID)
+	_, err := q.exec(ctx, q.endPlanAssignmentsStmt, endPlanAssignments, arg.EndsOn, arg.PlanID, arg.AcademyID)
 	return err
 }
 
@@ -122,7 +122,7 @@ type FeeTargetsRow struct {
 }
 
 func (q *Queries) FeeTargets(ctx context.Context, academyID string) ([]FeeTargetsRow, error) {
-	rows, err := q.db.QueryContext(ctx, feeTargets, academyID)
+	rows, err := q.query(ctx, q.feeTargetsStmt, feeTargets, academyID)
 	if err != nil {
 		return nil, err
 	}
@@ -164,7 +164,7 @@ type GetEntryParams struct {
 }
 
 func (q *Queries) GetEntry(ctx context.Context, arg GetEntryParams) (FeeEntry, error) {
-	row := q.db.QueryRowContext(ctx, getEntry, arg.ID, arg.AcademyID)
+	row := q.queryRow(ctx, q.getEntryStmt, getEntry, arg.ID, arg.AcademyID)
 	var i FeeEntry
 	err := row.Scan(
 		&i.ID,
@@ -192,7 +192,7 @@ type GetFeePlanParams struct {
 }
 
 func (q *Queries) GetFeePlan(ctx context.Context, arg GetFeePlanParams) (FeePlan, error) {
-	row := q.db.QueryRowContext(ctx, getFeePlan, arg.ID, arg.AcademyID)
+	row := q.queryRow(ctx, q.getFeePlanStmt, getFeePlan, arg.ID, arg.AcademyID)
 	var i FeePlan
 	err := row.Scan(
 		&i.ID,
@@ -233,7 +233,7 @@ type GetReceiptRow struct {
 }
 
 func (q *Queries) GetReceipt(ctx context.Context, id string) (GetReceiptRow, error) {
-	row := q.db.QueryRowContext(ctx, getReceipt, id)
+	row := q.queryRow(ctx, q.getReceiptStmt, getReceipt, id)
 	var i GetReceiptRow
 	err := row.Scan(
 		&i.ID,
@@ -273,7 +273,7 @@ type InsertEntryParams struct {
 }
 
 func (q *Queries) InsertEntry(ctx context.Context, arg InsertEntryParams) error {
-	_, err := q.db.ExecContext(ctx, insertEntry,
+	_, err := q.exec(ctx, q.insertEntryStmt, insertEntry,
 		arg.ID,
 		arg.AcademyID,
 		arg.DueID,
@@ -306,7 +306,7 @@ type InsertFeeDueParams struct {
 }
 
 func (q *Queries) InsertFeeDue(ctx context.Context, arg InsertFeeDueParams) error {
-	_, err := q.db.ExecContext(ctx, insertFeeDue,
+	_, err := q.exec(ctx, q.insertFeeDueStmt, insertFeeDue,
 		arg.ID,
 		arg.AcademyID,
 		arg.PlanID,
@@ -336,7 +336,7 @@ type InsertFeePlanParams struct {
 }
 
 func (q *Queries) InsertFeePlan(ctx context.Context, arg InsertFeePlanParams) error {
-	_, err := q.db.ExecContext(ctx, insertFeePlan,
+	_, err := q.exec(ctx, q.insertFeePlanStmt, insertFeePlan,
 		arg.ID,
 		arg.AcademyID,
 		arg.Name,
@@ -362,7 +362,7 @@ type InsertReceiptParams struct {
 }
 
 func (q *Queries) InsertReceipt(ctx context.Context, arg InsertReceiptParams) error {
-	_, err := q.db.ExecContext(ctx, insertReceipt,
+	_, err := q.exec(ctx, q.insertReceiptStmt, insertReceipt,
 		arg.ID,
 		arg.AcademyID,
 		arg.EntryID,
@@ -407,7 +407,7 @@ type ListDuesRow struct {
 }
 
 func (q *Queries) ListDues(ctx context.Context, arg ListDuesParams) ([]ListDuesRow, error) {
-	rows, err := q.db.QueryContext(ctx, listDues,
+	rows, err := q.query(ctx, q.listDuesStmt, listDues,
 		arg.AcademyID,
 		arg.PersonID,
 		arg.ID,
@@ -481,7 +481,7 @@ type ListEntriesRow struct {
 }
 
 func (q *Queries) ListEntries(ctx context.Context, arg ListEntriesParams) ([]ListEntriesRow, error) {
-	rows, err := q.db.QueryContext(ctx, listEntries, arg.DueID, arg.AcademyID)
+	rows, err := q.query(ctx, q.listEntriesStmt, listEntries, arg.DueID, arg.AcademyID)
 	if err != nil {
 		return nil, err
 	}
@@ -524,7 +524,7 @@ SELECT id, academy_id, plan_id, batch_id, person_id, starts_on, ends_on FROM fee
 `
 
 func (q *Queries) ListFeeAssignments(ctx context.Context, academyID string) ([]FeeAssignment, error) {
-	rows, err := q.db.QueryContext(ctx, listFeeAssignments, academyID)
+	rows, err := q.query(ctx, q.listFeeAssignmentsStmt, listFeeAssignments, academyID)
 	if err != nil {
 		return nil, err
 	}
@@ -559,7 +559,7 @@ SELECT id, academy_id, name, amount, currency, cycle, due_day, created_at, archi
 `
 
 func (q *Queries) ListFeePlans(ctx context.Context, academyID string) ([]FeePlan, error) {
-	rows, err := q.db.QueryContext(ctx, listFeePlans, academyID)
+	rows, err := q.query(ctx, q.listFeePlansStmt, listFeePlans, academyID)
 	if err != nil {
 		return nil, err
 	}

@@ -46,6 +46,7 @@ func (c *club) keepNote(id, coach, about, text string, private bool) string {
 }
 
 func TestExportOwnData(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	c.keepNote("n1", c.coachB, c.bo, "Good footwork", false)
 	c.keepNote("n2", c.coachB, c.bo, "Worried about attitude", true)
@@ -72,6 +73,7 @@ func TestExportOwnData(t *testing.T) {
 }
 
 func TestDeleteAccount(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	g := c.cricketMatch("official", c.bo)
 	about := c.keepNote("n1", c.coachB, c.bo, "Good footwork", false)
@@ -126,6 +128,7 @@ func TestDeleteAccount(t *testing.T) {
 }
 
 func TestAdminPanel(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	c.keepNote("n1", c.coachB, c.bo, "Good footwork", false)
 	c.join("root", "Rhea Root", "1980-01-01")

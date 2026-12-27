@@ -84,7 +84,18 @@ func New(d app.Deps, tokens access.Verifier, accounts Accounts) *Server {
 	admin.Register(r, d)
 	system.Register(mux, d)
 	shell(mux, d.Config, d.Log)
-	return &Server{Deps: d, Handler: realIP(d.Config.TrustProxy, mux), Routes: r.Routes, Stats: figures, Demo: samples}
+	return &Server{Deps: d, Handler: realIP(d.Config.TrustProxy, squeezeAPI(mux)), Routes: r.Routes, Stats: figures, Demo: samples}
+}
+
+func squeezeAPI(next http.Handler) http.Handler {
+	squeeze := web.Squeeze(next)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/api/v1/") {
+			squeeze.ServeHTTP(w, r)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 func realIP(trust bool, next http.Handler) http.Handler {

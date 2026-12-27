@@ -107,6 +107,7 @@ func (g *game) play(user string, first, second []int) {
 }
 
 func TestScoringStoresGoodEventsAndExplainsTheFirstBadOne(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	g := c.cricketMatch("official", c.asha)
 	events := g.firstInnings(4, 0)
@@ -130,6 +131,7 @@ func TestScoringStoresGoodEventsAndExplainsTheFirstBadOne(t *testing.T) {
 }
 
 func TestHandoverTakeoverAndLateEvents(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	g := c.cricketMatch("official", c.asha)
 	lock := "/matches/" + g.id + "/lock"
@@ -168,6 +170,7 @@ func TestHandoverTakeoverAndLateEvents(t *testing.T) {
 }
 
 func TestFinishedMatchRebuildsStatsAndCanBeCorrected(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	c.consent(c.asha)
 	g := c.cricketMatch("official", c.asha)
@@ -224,6 +227,7 @@ func TestFinishedMatchRebuildsStatsAndCanBeCorrected(t *testing.T) {
 }
 
 func TestPracticeStaysSeparateUntilTheTypeChanges(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	c.consent(c.asha)
 	g := c.cricketMatch("practice", c.asha)
@@ -240,6 +244,7 @@ func TestPracticeStaysSeparateUntilTheTypeChanges(t *testing.T) {
 }
 
 func TestGuestCanBeLinkedLater(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	g := c.cricketMatch("official", c.asha)
 	g.play("coach", []int{4, 4, 0, 0, 2, 0}, []int{6, 6})
@@ -254,6 +259,7 @@ func TestGuestCanBeLinkedLater(t *testing.T) {
 }
 
 func TestPublicPageHidesChildrensNamesAndStreams(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	g := c.cricketMatch("official", c.asha)
 	g.claim("coach", "d")
@@ -301,6 +307,7 @@ func TestPublicPageHidesChildrensNamesAndStreams(t *testing.T) {
 }
 
 func TestSoloPlayerScoresTheirOwnMatch(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	body := func(second string) obj {
 		return obj{"kind": "official", "sport": "cricket", "starts_at": c.now, "teams": []obj{
@@ -318,6 +325,7 @@ func TestSoloPlayerScoresTheirOwnMatch(t *testing.T) {
 }
 
 func TestWalkoverAndResultNotice(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	g := c.cricketMatch("official", c.asha)
 	c.send("coach", "POST", "/matches/"+g.id+"/status", obj{"status": "walkover"}).wantCode(422, "no_winner")

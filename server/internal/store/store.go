@@ -22,9 +22,10 @@ const (
 )
 
 type Store struct {
-	read  *sql.DB
-	write *sql.DB
-	q     *db.Queries
+	read    *sql.DB
+	write   *sql.DB
+	queries *db.Queries
+	changes *db.Queries
 }
 
 func Open(ctx context.Context, dir string) (*Store, error) {
@@ -33,22 +34,36 @@ func Open(ctx context.Context, dir string) (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
-	write.SetMaxOpenConns(1)
-	if err := migrate(ctx, write); err != nil {
-		return nil, errors.Join(err, write.Close())
-	}
 	read, err := sql.Open("sqlite", dsn+"&_pragma=query_only(1)")
 	if err != nil {
 		return nil, errors.Join(err, write.Close())
 	}
+	write.SetMaxOpenConns(1)
 	read.SetMaxOpenConns(8)
 	read.SetMaxIdleConns(8)
-	return &Store{read: read, write: write, q: db.New(read)}, nil
+	s := &Store{read: read, write: write}
+	if err := s.prepare(ctx); err != nil {
+		return nil, errors.Join(err, read.Close(), write.Close())
+	}
+	return s, nil
 }
 
-func (s *Store) Close() error { return errors.Join(s.read.Close(), s.write.Close()) }
+func (s *Store) prepare(ctx context.Context) (err error) {
+	if err := migrate(ctx, s.write); err != nil {
+		return err
+	}
+	if s.changes, err = db.Prepare(ctx, s.write); err != nil {
+		return err
+	}
+	s.queries, err = db.Prepare(ctx, s.read)
+	return err
+}
 
-func (s *Store) Q() *db.Queries { return s.q }
+func (s *Store) Close() error {
+	return errors.Join(s.queries.Close(), s.changes.Close(), s.read.Close(), s.write.Close())
+}
+
+func (s *Store) Q() *db.Queries { return s.queries }
 
 func (s *Store) Tx(ctx context.Context, fn func(q *db.Queries) error) error {
 	return s.TxSQL(ctx, func(_ *sql.Tx, q *db.Queries) error { return fn(q) })
@@ -59,7 +74,7 @@ func (s *Store) TxSQL(ctx context.Context, fn func(tx *sql.Tx, q *db.Queries) er
 	if err != nil {
 		return err
 	}
-	if err := fn(tx, db.New(tx)); err != nil {
+	if err := fn(tx, s.changes.WithTx(tx)); err != nil {
 		return errors.Join(err, tx.Rollback())
 	}
 	return tx.Commit()

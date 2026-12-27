@@ -22,7 +22,7 @@ type AddNoteRecipientParams struct {
 }
 
 func (q *Queries) AddNoteRecipient(ctx context.Context, arg AddNoteRecipientParams) error {
-	_, err := q.db.ExecContext(ctx, addNoteRecipient, arg.NoteID, arg.PersonID, arg.AcademyID)
+	_, err := q.exec(ctx, q.addNoteRecipientStmt, addNoteRecipient, arg.NoteID, arg.PersonID, arg.AcademyID)
 	return err
 }
 
@@ -41,7 +41,7 @@ type ConfirmNoteParams struct {
 }
 
 func (q *Queries) ConfirmNote(ctx context.Context, arg ConfirmNoteParams) error {
-	_, err := q.db.ExecContext(ctx, confirmNote,
+	_, err := q.exec(ctx, q.confirmNoteStmt, confirmNote,
 		arg.Transcript,
 		arg.Skill,
 		arg.Direction,
@@ -64,7 +64,7 @@ type DeleteNoteParams struct {
 }
 
 func (q *Queries) DeleteNote(ctx context.Context, arg DeleteNoteParams) error {
-	_, err := q.db.ExecContext(ctx, deleteNote, arg.DeletedAt, arg.ID, arg.AcademyID)
+	_, err := q.exec(ctx, q.deleteNoteStmt, deleteNote, arg.DeletedAt, arg.ID, arg.AcademyID)
 	return err
 }
 
@@ -73,7 +73,7 @@ UPDATE voice_note SET has_audio = 0 WHERE id = ?
 `
 
 func (q *Queries) DropNoteAudio(ctx context.Context, id string) error {
-	_, err := q.db.ExecContext(ctx, dropNoteAudio, id)
+	_, err := q.exec(ctx, q.dropNoteAudioStmt, dropNoteAudio, id)
 	return err
 }
 
@@ -88,7 +88,7 @@ type DropNoteRecipientParams struct {
 }
 
 func (q *Queries) DropNoteRecipient(ctx context.Context, arg DropNoteRecipientParams) error {
-	_, err := q.db.ExecContext(ctx, dropNoteRecipient, arg.NoteID, arg.PersonID, arg.AcademyID)
+	_, err := q.exec(ctx, q.dropNoteRecipientStmt, dropNoteRecipient, arg.NoteID, arg.PersonID, arg.AcademyID)
 	return err
 }
 
@@ -108,7 +108,7 @@ type ExpiredAudioRow struct {
 }
 
 func (q *Queries) ExpiredAudio(ctx context.Context, arg ExpiredAudioParams) ([]ExpiredAudioRow, error) {
-	rows, err := q.db.QueryContext(ctx, expiredAudio, arg.Now, arg.Most)
+	rows, err := q.query(ctx, q.expiredAudioStmt, expiredAudio, arg.Now, arg.Most)
 	if err != nil {
 		return nil, err
 	}
@@ -135,7 +135,7 @@ SELECT id, academy_id, coach_id, batch_id, sport, status, is_private, has_audio,
 `
 
 func (q *Queries) GetAnyNote(ctx context.Context, id string) (VoiceNote, error) {
-	row := q.db.QueryRowContext(ctx, getAnyNote, id)
+	row := q.queryRow(ctx, q.getAnyNoteStmt, getAnyNote, id)
 	var i VoiceNote
 	err := row.Scan(
 		&i.ID,
@@ -171,7 +171,7 @@ type GetNoteParams struct {
 }
 
 func (q *Queries) GetNote(ctx context.Context, arg GetNoteParams) (VoiceNote, error) {
-	row := q.db.QueryRowContext(ctx, getNote, arg.ID, arg.AcademyID)
+	row := q.queryRow(ctx, q.getNoteStmt, getNote, arg.ID, arg.AcademyID)
 	var i VoiceNote
 	err := row.Scan(
 		&i.ID,
@@ -214,7 +214,7 @@ type InsertNoteParams struct {
 }
 
 func (q *Queries) InsertNote(ctx context.Context, arg InsertNoteParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, insertNote,
+	result, err := q.exec(ctx, q.insertNoteStmt, insertNote,
 		arg.ID,
 		arg.AcademyID,
 		arg.CoachID,
@@ -240,7 +240,7 @@ type IsRecipientParams struct {
 }
 
 func (q *Queries) IsRecipient(ctx context.Context, arg IsRecipientParams) (int64, error) {
-	row := q.db.QueryRowContext(ctx, isRecipient, arg.NoteID, arg.PersonID)
+	row := q.queryRow(ctx, q.isRecipientStmt, isRecipient, arg.NoteID, arg.PersonID)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -259,7 +259,7 @@ type LearnPhraseParams struct {
 }
 
 func (q *Queries) LearnPhrase(ctx context.Context, arg LearnPhraseParams) error {
-	_, err := q.db.ExecContext(ctx, learnPhrase,
+	_, err := q.exec(ctx, q.learnPhraseStmt, learnPhrase,
 		arg.AcademyID,
 		arg.Sport,
 		arg.Phrase,
@@ -284,7 +284,7 @@ type LearnedPhrasesRow struct {
 }
 
 func (q *Queries) LearnedPhrases(ctx context.Context, arg LearnedPhrasesParams) ([]LearnedPhrasesRow, error) {
-	rows, err := q.db.QueryContext(ctx, learnedPhrases, arg.AcademyID, arg.Sport, arg.Hits)
+	rows, err := q.query(ctx, q.learnedPhrasesStmt, learnedPhrases, arg.AcademyID, arg.Sport, arg.Hits)
 	if err != nil {
 		return nil, err
 	}
@@ -347,7 +347,7 @@ type ListPersonNotesRow struct {
 }
 
 func (q *Queries) ListPersonNotes(ctx context.Context, arg ListPersonNotesParams) ([]ListPersonNotesRow, error) {
-	rows, err := q.db.QueryContext(ctx, listPersonNotes,
+	rows, err := q.query(ctx, q.listPersonNotesStmt, listPersonNotes,
 		arg.PersonID,
 		arg.AcademyID,
 		arg.Staff,
@@ -433,7 +433,7 @@ type ListReviewNotesRow struct {
 }
 
 func (q *Queries) ListReviewNotes(ctx context.Context, arg ListReviewNotesParams) ([]ListReviewNotesRow, error) {
-	rows, err := q.db.QueryContext(ctx, listReviewNotes, arg.AcademyID, arg.CoachID)
+	rows, err := q.query(ctx, q.listReviewNotesStmt, listReviewNotes, arg.AcademyID, arg.CoachID)
 	if err != nil {
 		return nil, err
 	}
@@ -488,7 +488,7 @@ type MarkUnderstoodParams struct {
 }
 
 func (q *Queries) MarkUnderstood(ctx context.Context, arg MarkUnderstoodParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, markUnderstood, arg.UnderstoodAt, arg.NoteID, arg.PersonID)
+	result, err := q.exec(ctx, q.markUnderstoodStmt, markUnderstood, arg.UnderstoodAt, arg.NoteID, arg.PersonID)
 	if err != nil {
 		return 0, err
 	}
@@ -513,7 +513,7 @@ type NoteRecipientsRow struct {
 }
 
 func (q *Queries) NoteRecipients(ctx context.Context, arg NoteRecipientsParams) ([]NoteRecipientsRow, error) {
-	rows, err := q.db.QueryContext(ctx, noteRecipients, arg.NoteID, arg.AcademyID)
+	rows, err := q.query(ctx, q.noteRecipientsStmt, noteRecipients, arg.NoteID, arg.AcademyID)
 	if err != nil {
 		return nil, err
 	}
@@ -551,7 +551,7 @@ type SetNoteAudioParams struct {
 }
 
 func (q *Queries) SetNoteAudio(ctx context.Context, arg SetNoteAudioParams) error {
-	_, err := q.db.ExecContext(ctx, setNoteAudio, arg.AudioType, arg.ID, arg.AcademyID)
+	_, err := q.exec(ctx, q.setNoteAudioStmt, setNoteAudio, arg.AudioType, arg.ID, arg.AcademyID)
 	return err
 }
 
@@ -566,7 +566,7 @@ type SetNoteStatusParams struct {
 }
 
 func (q *Queries) SetNoteStatus(ctx context.Context, arg SetNoteStatusParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, setNoteStatus, arg.Status, arg.Problem, arg.ID)
+	result, err := q.exec(ctx, q.setNoteStatusStmt, setNoteStatus, arg.Status, arg.Problem, arg.ID)
 	if err != nil {
 		return 0, err
 	}
@@ -586,7 +586,7 @@ type SetNoteTextParams struct {
 }
 
 func (q *Queries) SetNoteText(ctx context.Context, arg SetNoteTextParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, setNoteText,
+	result, err := q.exec(ctx, q.setNoteTextStmt, setNoteText,
 		arg.Transcript,
 		arg.Transcript,
 		arg.Skill,
@@ -621,7 +621,7 @@ type TagTrendRow struct {
 }
 
 func (q *Queries) TagTrend(ctx context.Context, arg TagTrendParams) ([]TagTrendRow, error) {
-	rows, err := q.db.QueryContext(ctx, tagTrend,
+	rows, err := q.query(ctx, q.tagTrendStmt, tagTrend,
 		arg.PersonID,
 		arg.AcademyID,
 		arg.RecordedAt,

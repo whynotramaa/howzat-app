@@ -45,6 +45,7 @@ func (c *club) sharedWith(user string) []notes.Shared {
 }
 
 func TestNoteReachesThePlayerOnlyAfterConfirming(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	*c.hearing = ears{heard: app.Heard{Text: "late on the front foot"}}
 	c.send("coach", "POST", c.at("/notes"), obj{"id": uuid.NewV7().String(), "people": []string{c.asha}, "recorded_at": c.now}).wantCode(422, "consent_missing")
@@ -86,6 +87,7 @@ func TestNoteReachesThePlayerOnlyAfterConfirming(t *testing.T) {
 }
 
 func TestPrivateNoteStaysWithTheCoaches(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	*c.hearing = ears{heard: app.Heard{Text: "attitude was poor"}}
 	c.consent(c.asha)
@@ -106,6 +108,7 @@ func TestPrivateNoteStaysWithTheCoaches(t *testing.T) {
 }
 
 func TestBatchNoteSkipsChildrenWithoutConsent(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	*c.hearing = ears{heard: app.Heard{Text: "really good catching"}}
 	zed := c.student("zed", "Zed Khan", "2001-01-01", c.batchA)
@@ -120,6 +123,7 @@ func TestBatchNoteSkipsChildrenWithoutConsent(t *testing.T) {
 }
 
 func TestClipSurvivesFailedTranscription(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "football")
 	c.consent(c.asha)
 	*c.hearing = ears{err: errors.New("speech is down")}
@@ -151,6 +155,7 @@ func TestClipSurvivesFailedTranscription(t *testing.T) {
 }
 
 func TestThreeCorrectionsTeachAPhrase(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	c.consent(c.asha)
 	*c.hearing = ears{heard: app.Heard{Text: "the gate is wide open today"}}
@@ -168,6 +173,7 @@ func TestThreeCorrectionsTeachAPhrase(t *testing.T) {
 }
 
 func TestBadClipsAreRefused(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	c.consent(c.asha)
 	id := uuid.NewV7().String()

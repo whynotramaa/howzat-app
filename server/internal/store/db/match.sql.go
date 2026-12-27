@@ -17,7 +17,7 @@ DELETE FROM match_player WHERE match_id = ?
 `
 
 func (q *Queries) ClearMatchPlayers(ctx context.Context, matchID string) error {
-	_, err := q.db.ExecContext(ctx, clearMatchPlayers, matchID)
+	_, err := q.exec(ctx, q.clearMatchPlayersStmt, clearMatchPlayers, matchID)
 	return err
 }
 
@@ -26,7 +26,7 @@ DELETE FROM match_team WHERE match_id = ?
 `
 
 func (q *Queries) ClearMatchTeams(ctx context.Context, matchID string) error {
-	_, err := q.db.ExecContext(ctx, clearMatchTeams, matchID)
+	_, err := q.exec(ctx, q.clearMatchTeamsStmt, clearMatchTeams, matchID)
 	return err
 }
 
@@ -35,7 +35,7 @@ SELECT count(*) FROM match_event_review WHERE match_id = ? AND resolution = ''
 `
 
 func (q *Queries) CountMatchReviews(ctx context.Context, matchID string) (int64, error) {
-	row := q.db.QueryRowContext(ctx, countMatchReviews, matchID)
+	row := q.queryRow(ctx, q.countMatchReviewsStmt, countMatchReviews, matchID)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -46,7 +46,7 @@ SELECT match_id FROM match_event WHERE id = ?
 `
 
 func (q *Queries) EventOwner(ctx context.Context, id string) (string, error) {
-	row := q.db.QueryRowContext(ctx, eventOwner, id)
+	row := q.queryRow(ctx, q.eventOwnerStmt, eventOwner, id)
 	var match_id string
 	err := row.Scan(&match_id)
 	return match_id, err
@@ -57,7 +57,7 @@ SELECT id, academy_id, batch_id, tournament_id, created_by, sport, kind, status,
 `
 
 func (q *Queries) GetMatch(ctx context.Context, id string) (Match, error) {
-	row := q.db.QueryRowContext(ctx, getMatch, id)
+	row := q.queryRow(ctx, q.getMatchStmt, getMatch, id)
 	var i Match
 	err := row.Scan(
 		&i.ID,
@@ -94,7 +94,7 @@ SELECT id, academy_id, batch_id, tournament_id, created_by, sport, kind, status,
 `
 
 func (q *Queries) GetMatchByToken(ctx context.Context, publicToken string) (Match, error) {
-	row := q.db.QueryRowContext(ctx, getMatchByToken, publicToken)
+	row := q.queryRow(ctx, q.getMatchByTokenStmt, getMatchByToken, publicToken)
 	var i Match
 	err := row.Scan(
 		&i.ID,
@@ -136,7 +136,7 @@ type GetMatchReviewParams struct {
 }
 
 func (q *Queries) GetMatchReview(ctx context.Context, arg GetMatchReviewParams) (MatchEventReview, error) {
-	row := q.db.QueryRowContext(ctx, getMatchReview, arg.ID, arg.MatchID)
+	row := q.queryRow(ctx, q.getMatchReviewStmt, getMatchReview, arg.ID, arg.MatchID)
 	var i MatchEventReview
 	err := row.Scan(
 		&i.ID,
@@ -159,7 +159,7 @@ SELECT match_id, seq, body FROM match_snapshot WHERE match_id = ?
 `
 
 func (q *Queries) GetMatchSnapshot(ctx context.Context, matchID string) (MatchSnapshot, error) {
-	row := q.db.QueryRowContext(ctx, getMatchSnapshot, matchID)
+	row := q.queryRow(ctx, q.getMatchSnapshotStmt, getMatchSnapshot, matchID)
 	var i MatchSnapshot
 	err := row.Scan(&i.MatchID, &i.Seq, &i.Body)
 	return i, err
@@ -176,7 +176,7 @@ type HeldLockParams struct {
 }
 
 func (q *Queries) HeldLock(ctx context.Context, arg HeldLockParams) (int64, error) {
-	row := q.db.QueryRowContext(ctx, heldLock, arg.MatchID, arg.PersonID, arg.DeviceID)
+	row := q.queryRow(ctx, q.heldLockStmt, heldLock, arg.MatchID, arg.PersonID, arg.DeviceID)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -206,7 +206,7 @@ type InsertMatchParams struct {
 }
 
 func (q *Queries) InsertMatch(ctx context.Context, arg InsertMatchParams) error {
-	_, err := q.db.ExecContext(ctx, insertMatch,
+	_, err := q.exec(ctx, q.insertMatchStmt, insertMatch,
 		arg.ID,
 		arg.AcademyID,
 		arg.BatchID,
@@ -247,7 +247,7 @@ type InsertMatchEventParams struct {
 }
 
 func (q *Queries) InsertMatchEvent(ctx context.Context, arg InsertMatchEventParams) error {
-	_, err := q.db.ExecContext(ctx, insertMatchEvent,
+	_, err := q.exec(ctx, q.insertMatchEventStmt, insertMatchEvent,
 		arg.ID,
 		arg.MatchID,
 		arg.AcademyID,
@@ -277,7 +277,7 @@ type InsertMatchLockParams struct {
 }
 
 func (q *Queries) InsertMatchLock(ctx context.Context, arg InsertMatchLockParams) error {
-	_, err := q.db.ExecContext(ctx, insertMatchLock,
+	_, err := q.exec(ctx, q.insertMatchLockStmt, insertMatchLock,
 		arg.MatchID,
 		arg.Epoch,
 		arg.PersonID,
@@ -305,7 +305,7 @@ type InsertMatchPlayerParams struct {
 }
 
 func (q *Queries) InsertMatchPlayer(ctx context.Context, arg InsertMatchPlayerParams) error {
-	_, err := q.db.ExecContext(ctx, insertMatchPlayer,
+	_, err := q.exec(ctx, q.insertMatchPlayerStmt, insertMatchPlayer,
 		arg.ID,
 		arg.MatchID,
 		arg.TeamID,
@@ -336,7 +336,7 @@ type InsertMatchReviewParams struct {
 }
 
 func (q *Queries) InsertMatchReview(ctx context.Context, arg InsertMatchReviewParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, insertMatchReview,
+	result, err := q.exec(ctx, q.insertMatchReviewStmt, insertMatchReview,
 		arg.ID,
 		arg.MatchID,
 		arg.AcademyID,
@@ -366,7 +366,7 @@ type InsertMatchTeamParams struct {
 }
 
 func (q *Queries) InsertMatchTeam(ctx context.Context, arg InsertMatchTeamParams) error {
-	_, err := q.db.ExecContext(ctx, insertMatchTeam,
+	_, err := q.exec(ctx, q.insertMatchTeamStmt, insertMatchTeam,
 		arg.ID,
 		arg.MatchID,
 		arg.Side,
@@ -389,7 +389,7 @@ type LinkMatchPlayerParams struct {
 }
 
 func (q *Queries) LinkMatchPlayer(ctx context.Context, arg LinkMatchPlayerParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, linkMatchPlayer,
+	result, err := q.exec(ctx, q.linkMatchPlayerStmt, linkMatchPlayer,
 		arg.PersonID,
 		arg.Name,
 		arg.ID,
@@ -465,7 +465,7 @@ func (q *Queries) ListAcademyMatches(ctx context.Context, arg ListAcademyMatches
 	} else {
 		query = strings.Replace(query, "/*SLICE:batches*/?", "NULL", 1)
 	}
-	rows, err := q.db.QueryContext(ctx, query, queryParams...)
+	rows, err := q.query(ctx, nil, query, queryParams...)
 	if err != nil {
 		return nil, err
 	}
@@ -521,7 +521,7 @@ type ListEventAuthorsRow struct {
 }
 
 func (q *Queries) ListEventAuthors(ctx context.Context, matchID string) ([]ListEventAuthorsRow, error) {
-	rows, err := q.db.QueryContext(ctx, listEventAuthors, matchID)
+	rows, err := q.query(ctx, q.listEventAuthorsStmt, listEventAuthors, matchID)
 	if err != nil {
 		return nil, err
 	}
@@ -548,7 +548,7 @@ SELECT id, match_id, academy_id, seq, epoch, type, version, payload, occurred_at
 `
 
 func (q *Queries) ListMatchEvents(ctx context.Context, matchID string) ([]MatchEvent, error) {
-	rows, err := q.db.QueryContext(ctx, listMatchEvents, matchID)
+	rows, err := q.query(ctx, q.listMatchEventsStmt, listMatchEvents, matchID)
 	if err != nil {
 		return nil, err
 	}
@@ -603,7 +603,7 @@ type ListMatchPlayersRow struct {
 }
 
 func (q *Queries) ListMatchPlayers(ctx context.Context, matchID string) ([]ListMatchPlayersRow, error) {
-	rows, err := q.db.QueryContext(ctx, listMatchPlayers, matchID)
+	rows, err := q.query(ctx, q.listMatchPlayersStmt, listMatchPlayers, matchID)
 	if err != nil {
 		return nil, err
 	}
@@ -658,7 +658,7 @@ type ListMatchReviewsRow struct {
 }
 
 func (q *Queries) ListMatchReviews(ctx context.Context, matchID string) ([]ListMatchReviewsRow, error) {
-	rows, err := q.db.QueryContext(ctx, listMatchReviews, matchID)
+	rows, err := q.query(ctx, q.listMatchReviewsStmt, listMatchReviews, matchID)
 	if err != nil {
 		return nil, err
 	}
@@ -698,7 +698,7 @@ SELECT id, match_id, side, tournament_team_id, name, crest FROM match_team WHERE
 `
 
 func (q *Queries) ListMatchTeams(ctx context.Context, matchID string) ([]MatchTeam, error) {
-	rows, err := q.db.QueryContext(ctx, listMatchTeams, matchID)
+	rows, err := q.query(ctx, q.listMatchTeamsStmt, listMatchTeams, matchID)
 	if err != nil {
 		return nil, err
 	}
@@ -772,7 +772,7 @@ type ListMyMatchesRow struct {
 }
 
 func (q *Queries) ListMyMatches(ctx context.Context, arg ListMyMatchesParams) ([]ListMyMatchesRow, error) {
-	rows, err := q.db.QueryContext(ctx, listMyMatches, arg.PersonID, arg.Open, arg.Before)
+	rows, err := q.query(ctx, q.listMyMatchesStmt, listMyMatches, arg.PersonID, arg.Open, arg.Before)
 	if err != nil {
 		return nil, err
 	}
@@ -827,7 +827,7 @@ type MarkMatchRemindedParams struct {
 }
 
 func (q *Queries) MarkMatchReminded(ctx context.Context, arg MarkMatchRemindedParams) error {
-	_, err := q.db.ExecContext(ctx, markMatchReminded, arg.RemindedAt, arg.ID)
+	_, err := q.exec(ctx, q.markMatchRemindedStmt, markMatchReminded, arg.RemindedAt, arg.ID)
 	return err
 }
 
@@ -836,7 +836,7 @@ SELECT DISTINCT CAST(person_id AS TEXT) FROM match_player WHERE match_id = ? AND
 `
 
 func (q *Queries) MatchPeople(ctx context.Context, matchID string) ([]string, error) {
-	rows, err := q.db.QueryContext(ctx, matchPeople, matchID)
+	rows, err := q.query(ctx, q.matchPeopleStmt, matchPeople, matchID)
 	if err != nil {
 		return nil, err
 	}
@@ -863,7 +863,7 @@ SELECT id, academy_id, batch_id, tournament_id, created_by, sport, kind, status,
 `
 
 func (q *Queries) MatchesToRemind(ctx context.Context, until string) ([]Match, error) {
-	rows, err := q.db.QueryContext(ctx, matchesToRemind, until)
+	rows, err := q.query(ctx, q.matchesToRemindStmt, matchesToRemind, until)
 	if err != nil {
 		return nil, err
 	}
@@ -922,7 +922,7 @@ type OfferHandoverParams struct {
 }
 
 func (q *Queries) OfferHandover(ctx context.Context, arg OfferHandoverParams) error {
-	_, err := q.db.ExecContext(ctx, offerHandover, arg.HandoverHash, arg.HandoverExpires, arg.ID)
+	_, err := q.exec(ctx, q.offerHandoverStmt, offerHandover, arg.HandoverHash, arg.HandoverExpires, arg.ID)
 	return err
 }
 
@@ -936,7 +936,7 @@ type PersonInMatchParams struct {
 }
 
 func (q *Queries) PersonInMatch(ctx context.Context, arg PersonInMatchParams) (int64, error) {
-	row := q.db.QueryRowContext(ctx, personInMatch, arg.MatchID, arg.PersonID)
+	row := q.queryRow(ctx, q.personInMatchStmt, personInMatch, arg.MatchID, arg.PersonID)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -953,7 +953,7 @@ type PutMatchSnapshotParams struct {
 }
 
 func (q *Queries) PutMatchSnapshot(ctx context.Context, arg PutMatchSnapshotParams) error {
-	_, err := q.db.ExecContext(ctx, putMatchSnapshot, arg.MatchID, arg.Seq, arg.Body)
+	_, err := q.exec(ctx, q.putMatchSnapshotStmt, putMatchSnapshot, arg.MatchID, arg.Seq, arg.Body)
 	return err
 }
 
@@ -970,7 +970,7 @@ type ResolveMatchReviewParams struct {
 }
 
 func (q *Queries) ResolveMatchReview(ctx context.Context, arg ResolveMatchReviewParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, resolveMatchReview,
+	result, err := q.exec(ctx, q.resolveMatchReviewStmt, resolveMatchReview,
 		arg.Resolution,
 		arg.ResolvedBy,
 		arg.ResolvedAt,
@@ -993,7 +993,7 @@ type SetMatchKindParams struct {
 }
 
 func (q *Queries) SetMatchKind(ctx context.Context, arg SetMatchKindParams) error {
-	_, err := q.db.ExecContext(ctx, setMatchKind, arg.Kind, arg.ID)
+	_, err := q.exec(ctx, q.setMatchKindStmt, setMatchKind, arg.Kind, arg.ID)
 	return err
 }
 
@@ -1009,7 +1009,7 @@ type SetMatchLockParams struct {
 }
 
 func (q *Queries) SetMatchLock(ctx context.Context, arg SetMatchLockParams) error {
-	_, err := q.db.ExecContext(ctx, setMatchLock,
+	_, err := q.exec(ctx, q.setMatchLockStmt, setMatchLock,
 		arg.Epoch,
 		arg.Scorer,
 		arg.ScorerDevice,
@@ -1032,7 +1032,7 @@ type SetMatchProgressParams struct {
 }
 
 func (q *Queries) SetMatchProgress(ctx context.Context, arg SetMatchProgressParams) error {
-	_, err := q.db.ExecContext(ctx, setMatchProgress,
+	_, err := q.exec(ctx, q.setMatchProgressStmt, setMatchProgress,
 		arg.Status,
 		arg.Seq,
 		arg.Winner,
@@ -1053,7 +1053,7 @@ type SetMatchPublicParams struct {
 }
 
 func (q *Queries) SetMatchPublic(ctx context.Context, arg SetMatchPublicParams) error {
-	_, err := q.db.ExecContext(ctx, setMatchPublic, arg.IsPublic, arg.ID)
+	_, err := q.exec(ctx, q.setMatchPublicStmt, setMatchPublic, arg.IsPublic, arg.ID)
 	return err
 }
 
@@ -1072,7 +1072,7 @@ type UpdateMatchParams struct {
 }
 
 func (q *Queries) UpdateMatch(ctx context.Context, arg UpdateMatchParams) error {
-	_, err := q.db.ExecContext(ctx, updateMatch,
+	_, err := q.exec(ctx, q.updateMatchStmt, updateMatch,
 		arg.Title,
 		arg.StartsAt,
 		arg.GroundID,

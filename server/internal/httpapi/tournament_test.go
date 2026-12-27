@@ -92,6 +92,7 @@ func fixture(v tournaments.View, stage string, round, position int) tournaments.
 }
 
 func TestLeagueRunsFromSquadsToAwards(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	k := c.cup(cupPlan{format: "league", teams: 3, size: 4, days: 2, method: "balance"})
 	c.send("coach", "PUT", k.path("/teams"), obj{"teams": []obj{}}).want(403)
@@ -143,6 +144,7 @@ func TestLeagueRunsFromSquadsToAwards(t *testing.T) {
 }
 
 func TestLevelTeamsNeedADrawOfLots(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	k := c.cup(cupPlan{format: "league", teams: 3, size: 3, days: 2, method: "balance"})
 	k.balanced(9)
@@ -163,6 +165,7 @@ func TestLevelTeamsNeedADrawOfLots(t *testing.T) {
 }
 
 func TestKnockoutAdvancesAndCorrectsWinners(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	k := c.cup(cupPlan{format: "knockout", teams: 3, size: 3, days: 2, method: "manual"})
 	k.balanced(9)
@@ -190,6 +193,7 @@ func TestKnockoutAdvancesAndCorrectsWinners(t *testing.T) {
 }
 
 func TestChangedResultReplacesTheNextMatch(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	k := c.cup(cupPlan{format: "knockout", teams: 3, size: 3, days: 2, method: "manual"})
 	k.balanced(9)
@@ -214,6 +218,7 @@ func TestChangedResultReplacesTheNextMatch(t *testing.T) {
 }
 
 func TestGroupsFeedTheKnockout(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	k := c.cup(cupPlan{format: "groups", teams: 4, size: 3, days: 2, groups: 2, method: "manual"})
 	k.balanced(12)
@@ -231,6 +236,7 @@ func TestGroupsFeedTheKnockout(t *testing.T) {
 }
 
 func TestMovingAFixtureChecksClashesAndTellsBothTeams(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	k := c.cup(cupPlan{format: "league", teams: 3, size: 4, days: 2, method: "manual"})
 	k.balanced(8)
@@ -258,6 +264,7 @@ func TestMovingAFixtureChecksClashesAndTellsBothTeams(t *testing.T) {
 }
 
 func TestScheduleSaysWhatBlocksIt(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	k := c.cup(cupPlan{format: "league", teams: 6, size: 3, days: 1, method: "manual"})
 	k.balanced(18)
@@ -268,6 +275,7 @@ func TestScheduleSaysWhatBlocksIt(t *testing.T) {
 }
 
 func TestCaptainsPickInSnakeOrder(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	k := c.cup(cupPlan{format: "league", teams: 2, size: 3, days: 1, method: "captains"})
 	k.enrol(5)
@@ -303,6 +311,7 @@ func TestCaptainsPickInSnakeOrder(t *testing.T) {
 }
 
 func TestAuctionMovesSquadsIntoTheTournament(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	k := c.cup(cupPlan{format: "league", teams: 2, size: 3, days: 1, method: "auction"})
 	k.enrol(6)
@@ -354,6 +363,7 @@ func TestAuctionMovesSquadsIntoTheTournament(t *testing.T) {
 }
 
 func TestOnlyTheAuctioneerControlsTheAuction(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	k := c.cup(cupPlan{format: "league", teams: 2, size: 3, days: 1, method: "auction"})
 	k.enrol(6)

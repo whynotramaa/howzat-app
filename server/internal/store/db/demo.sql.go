@@ -21,7 +21,7 @@ type DemoMembersRow struct {
 }
 
 func (q *Queries) DemoMembers(ctx context.Context, academyID string) ([]DemoMembersRow, error) {
-	rows, err := q.db.QueryContext(ctx, demoMembers, academyID)
+	rows, err := q.query(ctx, q.demoMembersStmt, demoMembers, academyID)
 	if err != nil {
 		return nil, err
 	}
@@ -53,7 +53,7 @@ type DemoOfParams struct {
 }
 
 func (q *Queries) DemoOf(ctx context.Context, arg DemoOfParams) (string, error) {
-	row := q.db.QueryRowContext(ctx, demoOf, arg.CreatedBy, arg.Sport)
+	row := q.queryRow(ctx, q.demoOfStmt, demoOf, arg.CreatedBy, arg.Sport)
 	var id string
 	err := row.Scan(&id)
 	return id, err
@@ -69,6 +69,6 @@ type HearNoteParams struct {
 }
 
 func (q *Queries) HearNote(ctx context.Context, arg HearNoteParams) error {
-	_, err := q.db.ExecContext(ctx, hearNote, arg.ID, arg.AcademyID)
+	_, err := q.exec(ctx, q.hearNoteStmt, hearNote, arg.ID, arg.AcademyID)
 	return err
 }

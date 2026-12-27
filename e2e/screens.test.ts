@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { type Fault, faults } from "./faults";
+import type { Member } from "./member";
 import { Phone } from "./phone";
-import { type Member, Stand } from "./stand";
+import { Stand } from "./stand";
 
 setDefaultTimeout(120_000);
 
@@ -60,6 +61,17 @@ async function inspect(large: boolean): Promise<Record<string, Fault[]>> {
   }
   return found;
 }
+
+test("the first visit loads under 250 KB of script", async () => {
+  await phone.go("/");
+  await phone.settled();
+  const size = await phone.view.evaluate<number>(
+    'performance.getEntriesByType("resource").filter((r) => r.name.endsWith(".js")).reduce((sum, r) => sum + r.encodedBodySize, 0)',
+  );
+  console.log(`first visit loads ${Math.round(size / 1024)} KB of script`);
+  expect(size).toBeGreaterThan(0);
+  expect(size).toBeLessThan(250 * 1024);
+});
 
 describe("every main screen", () => {
   for (const theme of ["light", "dark"])

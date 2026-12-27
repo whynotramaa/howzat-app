@@ -20,6 +20,7 @@ func (w *world) count(query string, args ...any) int {
 }
 
 func TestDemoAcademy(t *testing.T) {
+	t.Parallel()
 	for _, sport := range []string{"cricket", "football"} {
 		t.Run(sport, func(t *testing.T) {
 			w := newWorld(t)
@@ -103,6 +104,7 @@ func TestDemoAcademy(t *testing.T) {
 }
 
 func TestDemoIsRepeatable(t *testing.T) {
+	t.Parallel()
 	results := func() string {
 		w := newWorld(t)
 		w.join("head", "Hari Head", "1980-01-01")
@@ -120,6 +122,7 @@ func TestDemoIsRepeatable(t *testing.T) {
 }
 
 func TestOnlyDemosReset(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	c.send("head", "POST", c.at("/demo/reset"), nil).want(403)
 	c.send("head", "DELETE", c.at("/demo"), nil).want(403)

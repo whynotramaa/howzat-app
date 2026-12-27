@@ -4,6 +4,7 @@
     "includes": [
       "web/**",
       "e2e/**",
+      "deploy/**",
       "auth/**",
       "!**/node_modules",
       "!**/dist",

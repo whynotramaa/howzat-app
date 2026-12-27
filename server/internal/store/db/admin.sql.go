@@ -14,7 +14,7 @@ SELECT DISTINCT academy_id FROM membership WHERE person_id = ?
 `
 
 func (q *Queries) AcademiesOf(ctx context.Context, personID string) ([]string, error) {
-	rows, err := q.db.QueryContext(ctx, academiesOf, personID)
+	rows, err := q.query(ctx, q.academiesOfStmt, academiesOf, personID)
 	if err != nil {
 		return nil, err
 	}
@@ -65,7 +65,7 @@ type AdminAcademiesRow struct {
 }
 
 func (q *Queries) AdminAcademies(ctx context.Context, since string) ([]AdminAcademiesRow, error) {
-	rows, err := q.db.QueryContext(ctx, adminAcademies, since)
+	rows, err := q.query(ctx, q.adminAcademiesStmt, adminAcademies, since)
 	if err != nil {
 		return nil, err
 	}
@@ -113,7 +113,7 @@ type AdminPeopleRow struct {
 }
 
 func (q *Queries) AdminPeople(ctx context.Context, academyID string) ([]AdminPeopleRow, error) {
-	rows, err := q.db.QueryContext(ctx, adminPeople, academyID)
+	rows, err := q.query(ctx, q.adminPeopleStmt, adminPeople, academyID)
 	if err != nil {
 		return nil, err
 	}
@@ -145,7 +145,7 @@ type CloseProblemParams struct {
 }
 
 func (q *Queries) CloseProblem(ctx context.Context, arg CloseProblemParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, closeProblem, arg.ClosedAt, arg.ID)
+	result, err := q.exec(ctx, q.closeProblemStmt, closeProblem, arg.ClosedAt, arg.ID)
 	if err != nil {
 		return 0, err
 	}
@@ -163,7 +163,7 @@ type EndSupportViewsParams struct {
 }
 
 func (q *Queries) EndSupportViews(ctx context.Context, arg EndSupportViewsParams) error {
-	_, err := q.db.ExecContext(ctx, endSupportViews, arg.ExpiresAt, arg.AdminUser, arg.ExpiresAt_2)
+	_, err := q.exec(ctx, q.endSupportViewsStmt, endSupportViews, arg.ExpiresAt, arg.AdminUser, arg.ExpiresAt_2)
 	return err
 }
 
@@ -182,7 +182,7 @@ type InsertProblemParams struct {
 }
 
 func (q *Queries) InsertProblem(ctx context.Context, arg InsertProblemParams) error {
-	_, err := q.db.ExecContext(ctx, insertProblem,
+	_, err := q.exec(ctx, q.insertProblemStmt, insertProblem,
 		arg.ID,
 		arg.PersonID,
 		arg.Message,
@@ -208,7 +208,7 @@ type InsertSupportViewParams struct {
 }
 
 func (q *Queries) InsertSupportView(ctx context.Context, arg InsertSupportViewParams) error {
-	_, err := q.db.ExecContext(ctx, insertSupportView,
+	_, err := q.exec(ctx, q.insertSupportViewStmt, insertSupportView,
 		arg.ID,
 		arg.AdminUser,
 		arg.PersonID,
@@ -236,7 +236,7 @@ type ListProblemsRow struct {
 }
 
 func (q *Queries) ListProblems(ctx context.Context) ([]ListProblemsRow, error) {
-	rows, err := q.db.QueryContext(ctx, listProblems)
+	rows, err := q.query(ctx, q.listProblemsStmt, listProblems)
 	if err != nil {
 		return nil, err
 	}
@@ -279,7 +279,7 @@ type SuspendAcademyParams struct {
 }
 
 func (q *Queries) SuspendAcademy(ctx context.Context, arg SuspendAcademyParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, suspendAcademy, arg.SuspendedAt, arg.SuspendedReason, arg.ID)
+	result, err := q.exec(ctx, q.suspendAcademyStmt, suspendAcademy, arg.SuspendedAt, arg.SuspendedReason, arg.ID)
 	if err != nil {
 		return 0, err
 	}

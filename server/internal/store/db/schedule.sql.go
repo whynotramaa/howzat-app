@@ -20,7 +20,7 @@ type AllSeriesParams struct {
 }
 
 func (q *Queries) AllSeries(ctx context.Context, arg AllSeriesParams) ([]SessionSeries, error) {
-	rows, err := q.db.QueryContext(ctx, allSeries, arg.AcademyID, arg.Today)
+	rows, err := q.query(ctx, q.allSeriesStmt, allSeries, arg.AcademyID, arg.Today)
 	if err != nil {
 		return nil, err
 	}
@@ -64,7 +64,7 @@ type ArchivePlanParams struct {
 }
 
 func (q *Queries) ArchivePlan(ctx context.Context, arg ArchivePlanParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, archivePlan, arg.ArchivedAt, arg.ID, arg.AcademyID)
+	result, err := q.exec(ctx, q.archivePlanStmt, archivePlan, arg.ArchivedAt, arg.ID, arg.AcademyID)
 	if err != nil {
 		return 0, err
 	}
@@ -93,7 +93,7 @@ type AttendanceOfRow struct {
 }
 
 func (q *Queries) AttendanceOf(ctx context.Context, arg AttendanceOfParams) ([]AttendanceOfRow, error) {
-	rows, err := q.db.QueryContext(ctx, attendanceOf,
+	rows, err := q.query(ctx, q.attendanceOfStmt, attendanceOf,
 		arg.PersonID,
 		arg.AcademyID,
 		arg.Since,
@@ -137,7 +137,7 @@ type CancelSessionParams struct {
 }
 
 func (q *Queries) CancelSession(ctx context.Context, arg CancelSessionParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, cancelSession, arg.CancelReason, arg.ID, arg.AcademyID)
+	result, err := q.exec(ctx, q.cancelSessionStmt, cancelSession, arg.CancelReason, arg.ID, arg.AcademyID)
 	if err != nil {
 		return 0, err
 	}
@@ -154,7 +154,7 @@ type ClearDrillsParams struct {
 }
 
 func (q *Queries) ClearDrills(ctx context.Context, arg ClearDrillsParams) error {
-	_, err := q.db.ExecContext(ctx, clearDrills, arg.PlanID, arg.AcademyID)
+	_, err := q.exec(ctx, q.clearDrillsStmt, clearDrills, arg.PlanID, arg.AcademyID)
 	return err
 }
 
@@ -168,7 +168,7 @@ type DeleteHolidayParams struct {
 }
 
 func (q *Queries) DeleteHoliday(ctx context.Context, arg DeleteHolidayParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, deleteHoliday, arg.ID, arg.AcademyID)
+	result, err := q.exec(ctx, q.deleteHolidayStmt, deleteHoliday, arg.ID, arg.AcademyID)
 	if err != nil {
 		return 0, err
 	}
@@ -187,7 +187,7 @@ type DropFutureSessionsParams struct {
 }
 
 func (q *Queries) DropFutureSessions(ctx context.Context, arg DropFutureSessionsParams) error {
-	_, err := q.db.ExecContext(ctx, dropFutureSessions, arg.SeriesID, arg.AcademyID, arg.StartsAt)
+	_, err := q.exec(ctx, q.dropFutureSessionsStmt, dropFutureSessions, arg.SeriesID, arg.AcademyID, arg.StartsAt)
 	return err
 }
 
@@ -202,7 +202,7 @@ type EndSeriesParams struct {
 }
 
 func (q *Queries) EndSeries(ctx context.Context, arg EndSeriesParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, endSeries, arg.EndsOn, arg.ID, arg.AcademyID)
+	result, err := q.exec(ctx, q.endSeriesStmt, endSeries, arg.EndsOn, arg.ID, arg.AcademyID)
 	if err != nil {
 		return 0, err
 	}
@@ -219,7 +219,7 @@ type GetPlanParams struct {
 }
 
 func (q *Queries) GetPlan(ctx context.Context, arg GetPlanParams) (SessionPlan, error) {
-	row := q.db.QueryRowContext(ctx, getPlan, arg.ID, arg.AcademyID)
+	row := q.queryRow(ctx, q.getPlanStmt, getPlan, arg.ID, arg.AcademyID)
 	var i SessionPlan
 	err := row.Scan(
 		&i.ID,
@@ -242,7 +242,7 @@ type GetSessionParams struct {
 }
 
 func (q *Queries) GetSession(ctx context.Context, arg GetSessionParams) (Session, error) {
-	row := q.db.QueryRowContext(ctx, getSession, arg.ID, arg.AcademyID)
+	row := q.queryRow(ctx, q.getSessionStmt, getSession, arg.ID, arg.AcademyID)
 	var i Session
 	err := row.Scan(
 		&i.ID,
@@ -277,7 +277,7 @@ type InsertDrillParams struct {
 }
 
 func (q *Queries) InsertDrill(ctx context.Context, arg InsertDrillParams) error {
-	_, err := q.db.ExecContext(ctx, insertDrill,
+	_, err := q.exec(ctx, q.insertDrillStmt, insertDrill,
 		arg.PlanID,
 		arg.Position,
 		arg.AcademyID,
@@ -300,7 +300,7 @@ type InsertHolidayParams struct {
 }
 
 func (q *Queries) InsertHoliday(ctx context.Context, arg InsertHolidayParams) error {
-	_, err := q.db.ExecContext(ctx, insertHoliday,
+	_, err := q.exec(ctx, q.insertHolidayStmt, insertHoliday,
 		arg.ID,
 		arg.AcademyID,
 		arg.Day,
@@ -322,7 +322,7 @@ type InsertPlanParams struct {
 }
 
 func (q *Queries) InsertPlan(ctx context.Context, arg InsertPlanParams) error {
-	_, err := q.db.ExecContext(ctx, insertPlan,
+	_, err := q.exec(ctx, q.insertPlanStmt, insertPlan,
 		arg.ID,
 		arg.AcademyID,
 		arg.Title,
@@ -350,7 +350,7 @@ type InsertSeriesParams struct {
 }
 
 func (q *Queries) InsertSeries(ctx context.Context, arg InsertSeriesParams) error {
-	_, err := q.db.ExecContext(ctx, insertSeries,
+	_, err := q.exec(ctx, q.insertSeriesStmt, insertSeries,
 		arg.ID,
 		arg.AcademyID,
 		arg.BatchID,
@@ -384,7 +384,7 @@ type InsertSessionParams struct {
 }
 
 func (q *Queries) InsertSession(ctx context.Context, arg InsertSessionParams) error {
-	_, err := q.db.ExecContext(ctx, insertSession,
+	_, err := q.exec(ctx, q.insertSessionStmt, insertSession,
 		arg.ID,
 		arg.AcademyID,
 		arg.BatchID,
@@ -409,7 +409,7 @@ type ListAttendanceParams struct {
 }
 
 func (q *Queries) ListAttendance(ctx context.Context, arg ListAttendanceParams) ([]Attendance, error) {
-	rows, err := q.db.QueryContext(ctx, listAttendance, arg.SessionID, arg.AcademyID)
+	rows, err := q.query(ctx, q.listAttendanceStmt, listAttendance, arg.SessionID, arg.AcademyID)
 	if err != nil {
 		return nil, err
 	}
@@ -443,7 +443,7 @@ SELECT subject_id, person_id, academy_id, answer, updated_at FROM availability W
 `
 
 func (q *Queries) ListAvailability(ctx context.Context, subjectID string) ([]Availability, error) {
-	rows, err := q.db.QueryContext(ctx, listAvailability, subjectID)
+	rows, err := q.query(ctx, q.listAvailabilityStmt, listAvailability, subjectID)
 	if err != nil {
 		return nil, err
 	}
@@ -476,7 +476,7 @@ SELECT plan_id, position, academy_id, title, minutes, skill FROM plan_drill WHER
 `
 
 func (q *Queries) ListDrills(ctx context.Context, academyID string) ([]PlanDrill, error) {
-	rows, err := q.db.QueryContext(ctx, listDrills, academyID)
+	rows, err := q.query(ctx, q.listDrillsStmt, listDrills, academyID)
 	if err != nil {
 		return nil, err
 	}
@@ -510,7 +510,7 @@ SELECT id, academy_id, day, name FROM holiday WHERE academy_id = ? ORDER BY day
 `
 
 func (q *Queries) ListHolidays(ctx context.Context, academyID string) ([]Holiday, error) {
-	rows, err := q.db.QueryContext(ctx, listHolidays, academyID)
+	rows, err := q.query(ctx, q.listHolidaysStmt, listHolidays, academyID)
 	if err != nil {
 		return nil, err
 	}
@@ -542,7 +542,7 @@ SELECT id, academy_id, title, created_by, created_at, archived_at FROM session_p
 `
 
 func (q *Queries) ListPlans(ctx context.Context, academyID string) ([]SessionPlan, error) {
-	rows, err := q.db.QueryContext(ctx, listPlans, academyID)
+	rows, err := q.query(ctx, q.listPlansStmt, listPlans, academyID)
 	if err != nil {
 		return nil, err
 	}
@@ -581,7 +581,7 @@ type ListSeriesParams struct {
 }
 
 func (q *Queries) ListSeries(ctx context.Context, arg ListSeriesParams) ([]SessionSeries, error) {
-	rows, err := q.db.QueryContext(ctx, listSeries, arg.AcademyID, arg.Today)
+	rows, err := q.query(ctx, q.listSeriesStmt, listSeries, arg.AcademyID, arg.Today)
 	if err != nil {
 		return nil, err
 	}
@@ -625,7 +625,7 @@ type MarkAttendanceSavedParams struct {
 }
 
 func (q *Queries) MarkAttendanceSaved(ctx context.Context, arg MarkAttendanceSavedParams) error {
-	_, err := q.db.ExecContext(ctx, markAttendanceSaved, arg.AttendanceAt, arg.ID, arg.AcademyID)
+	_, err := q.exec(ctx, q.markAttendanceSavedStmt, markAttendanceSaved, arg.AttendanceAt, arg.ID, arg.AcademyID)
 	return err
 }
 
@@ -640,7 +640,7 @@ type MarkSessionRemindedParams struct {
 }
 
 func (q *Queries) MarkSessionReminded(ctx context.Context, arg MarkSessionRemindedParams) error {
-	_, err := q.db.ExecContext(ctx, markSessionReminded, arg.RemindedAt, arg.ID, arg.AcademyID)
+	_, err := q.exec(ctx, q.markSessionRemindedStmt, markSessionReminded, arg.RemindedAt, arg.ID, arg.AcademyID)
 	return err
 }
 
@@ -665,7 +665,7 @@ func (q *Queries) MyAvailability(ctx context.Context, arg MyAvailabilityParams) 
 	} else {
 		query = strings.Replace(query, "/*SLICE:subjects*/?", "NULL", 1)
 	}
-	rows, err := q.db.QueryContext(ctx, query, queryParams...)
+	rows, err := q.query(ctx, nil, query, queryParams...)
 	if err != nil {
 		return nil, err
 	}
@@ -708,7 +708,7 @@ type PutAttendanceParams struct {
 }
 
 func (q *Queries) PutAttendance(ctx context.Context, arg PutAttendanceParams) error {
-	_, err := q.db.ExecContext(ctx, putAttendance,
+	_, err := q.exec(ctx, q.putAttendanceStmt, putAttendance,
 		arg.SessionID,
 		arg.PersonID,
 		arg.AcademyID,
@@ -733,7 +733,7 @@ type PutAvailabilityParams struct {
 }
 
 func (q *Queries) PutAvailability(ctx context.Context, arg PutAvailabilityParams) error {
-	_, err := q.db.ExecContext(ctx, putAvailability,
+	_, err := q.exec(ctx, q.putAvailabilityStmt, putAvailability,
 		arg.SubjectID,
 		arg.PersonID,
 		arg.AcademyID,
@@ -754,7 +754,7 @@ type RenamePlanParams struct {
 }
 
 func (q *Queries) RenamePlan(ctx context.Context, arg RenamePlanParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, renamePlan, arg.Title, arg.ID, arg.AcademyID)
+	result, err := q.exec(ctx, q.renamePlanStmt, renamePlan, arg.Title, arg.ID, arg.AcademyID)
 	if err != nil {
 		return 0, err
 	}
@@ -773,7 +773,7 @@ type SessionPeopleParams struct {
 }
 
 func (q *Queries) SessionPeople(ctx context.Context, arg SessionPeopleParams) ([]string, error) {
-	rows, err := q.db.QueryContext(ctx, sessionPeople, arg.AcademyID, arg.BatchID)
+	rows, err := q.query(ctx, q.sessionPeopleStmt, sessionPeople, arg.AcademyID, arg.BatchID)
 	if err != nil {
 		return nil, err
 	}
@@ -849,7 +849,7 @@ func (q *Queries) SessionsBetween(ctx context.Context, arg SessionsBetweenParams
 	} else {
 		query = strings.Replace(query, "/*SLICE:batches*/?", "NULL", 1)
 	}
-	rows, err := q.db.QueryContext(ctx, query, queryParams...)
+	rows, err := q.query(ctx, nil, query, queryParams...)
 	if err != nil {
 		return nil, err
 	}
@@ -902,7 +902,7 @@ type SessionsOnDayParams struct {
 }
 
 func (q *Queries) SessionsOnDay(ctx context.Context, arg SessionsOnDayParams) ([]Session, error) {
-	rows, err := q.db.QueryContext(ctx, sessionsOnDay, arg.AcademyID, arg.StartsAt, arg.StartsAt_2)
+	rows, err := q.query(ctx, q.sessionsOnDayStmt, sessionsOnDay, arg.AcademyID, arg.StartsAt, arg.StartsAt_2)
 	if err != nil {
 		return nil, err
 	}
@@ -944,7 +944,7 @@ SELECT id, academy_id, batch_id, series_id, series_day, ground_id, plan_id, titl
 `
 
 func (q *Queries) SessionsToRemind(ctx context.Context, until string) ([]Session, error) {
-	rows, err := q.db.QueryContext(ctx, sessionsToRemind, until)
+	rows, err := q.query(ctx, q.sessionsToRemindStmt, sessionsToRemind, until)
 	if err != nil {
 		return nil, err
 	}
@@ -996,7 +996,7 @@ type UpdateSessionParams struct {
 }
 
 func (q *Queries) UpdateSession(ctx context.Context, arg UpdateSessionParams) error {
-	_, err := q.db.ExecContext(ctx, updateSession,
+	_, err := q.exec(ctx, q.updateSessionStmt, updateSession,
 		arg.Title,
 		arg.StartsAt,
 		arg.EndsAt,

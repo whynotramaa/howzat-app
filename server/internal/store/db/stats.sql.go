@@ -17,7 +17,7 @@ WHERE player_match_stats.player_id IN (SELECT mp.id FROM match_player mp WHERE m
 `
 
 func (q *Queries) AlignMatchStats(ctx context.Context, personID *string) error {
-	_, err := q.db.ExecContext(ctx, alignMatchStats, personID)
+	_, err := q.exec(ctx, q.alignMatchStatsStmt, alignMatchStats, personID)
 	return err
 }
 
@@ -31,7 +31,7 @@ type DropBadgesParams struct {
 }
 
 func (q *Queries) DropBadges(ctx context.Context, arg DropBadgesParams) error {
-	_, err := q.db.ExecContext(ctx, dropBadges, arg.PersonID, arg.Sport)
+	_, err := q.exec(ctx, q.dropBadgesStmt, dropBadges, arg.PersonID, arg.Sport)
 	return err
 }
 
@@ -45,7 +45,7 @@ type DropBestsParams struct {
 }
 
 func (q *Queries) DropBests(ctx context.Context, arg DropBestsParams) error {
-	_, err := q.db.ExecContext(ctx, dropBests, arg.PersonID, arg.Sport)
+	_, err := q.exec(ctx, q.dropBestsStmt, dropBests, arg.PersonID, arg.Sport)
 	return err
 }
 
@@ -54,7 +54,7 @@ DELETE FROM player_match_stats WHERE match_id = ? RETURNING person_id
 `
 
 func (q *Queries) DropMatchStats(ctx context.Context, matchID string) ([]*string, error) {
-	rows, err := q.db.QueryContext(ctx, dropMatchStats, matchID)
+	rows, err := q.query(ctx, q.dropMatchStatsStmt, dropMatchStats, matchID)
 	if err != nil {
 		return nil, err
 	}
@@ -86,7 +86,7 @@ type DropTotalsParams struct {
 }
 
 func (q *Queries) DropTotals(ctx context.Context, arg DropTotalsParams) error {
-	_, err := q.db.ExecContext(ctx, dropTotals, arg.PersonID, arg.Sport)
+	_, err := q.exec(ctx, q.dropTotalsStmt, dropTotals, arg.PersonID, arg.Sport)
 	return err
 }
 
@@ -105,7 +105,7 @@ type DumpStatsRow struct {
 }
 
 func (q *Queries) DumpStats(ctx context.Context) ([]DumpStatsRow, error) {
-	rows, err := q.db.QueryContext(ctx, dumpStats)
+	rows, err := q.query(ctx, q.dumpStatsStmt, dumpStats)
 	if err != nil {
 		return nil, err
 	}
@@ -132,7 +132,7 @@ SELECT id FROM match ORDER BY starts_at, id
 `
 
 func (q *Queries) EveryMatch(ctx context.Context) ([]string, error) {
-	rows, err := q.db.QueryContext(ctx, everyMatch)
+	rows, err := q.query(ctx, q.everyMatchStmt, everyMatch)
 	if err != nil {
 		return nil, err
 	}
@@ -167,7 +167,7 @@ type InsertBadgeParams struct {
 }
 
 func (q *Queries) InsertBadge(ctx context.Context, arg InsertBadgeParams) error {
-	_, err := q.db.ExecContext(ctx, insertBadge,
+	_, err := q.exec(ctx, q.insertBadgeStmt, insertBadge,
 		arg.PersonID,
 		arg.Sport,
 		arg.Kind,
@@ -191,7 +191,7 @@ type InsertBestParams struct {
 }
 
 func (q *Queries) InsertBest(ctx context.Context, arg InsertBestParams) error {
-	_, err := q.db.ExecContext(ctx, insertBest,
+	_, err := q.exec(ctx, q.insertBestStmt, insertBest,
 		arg.PersonID,
 		arg.Sport,
 		arg.Key,
@@ -221,7 +221,7 @@ type InsertMatchStatsParams struct {
 }
 
 func (q *Queries) InsertMatchStats(ctx context.Context, arg InsertMatchStatsParams) error {
-	_, err := q.db.ExecContext(ctx, insertMatchStats,
+	_, err := q.exec(ctx, q.insertMatchStatsStmt, insertMatchStats,
 		arg.MatchID,
 		arg.PlayerID,
 		arg.PersonID,
@@ -251,7 +251,7 @@ type InsertTotalsParams struct {
 }
 
 func (q *Queries) InsertTotals(ctx context.Context, arg InsertTotalsParams) error {
-	_, err := q.db.ExecContext(ctx, insertTotals,
+	_, err := q.exec(ctx, q.insertTotalsStmt, insertTotals,
 		arg.PersonID,
 		arg.Sport,
 		arg.Scope,
@@ -283,7 +283,7 @@ type ListBadgesRow struct {
 }
 
 func (q *Queries) ListBadges(ctx context.Context, arg ListBadgesParams) ([]ListBadgesRow, error) {
-	rows, err := q.db.QueryContext(ctx, listBadges, arg.PersonID, arg.Sport, arg.AcademyID)
+	rows, err := q.query(ctx, q.listBadgesStmt, listBadges, arg.PersonID, arg.Sport, arg.AcademyID)
 	if err != nil {
 		return nil, err
 	}
@@ -334,7 +334,7 @@ type ListBestsRow struct {
 }
 
 func (q *Queries) ListBests(ctx context.Context, arg ListBestsParams) ([]ListBestsRow, error) {
-	rows, err := q.db.QueryContext(ctx, listBests, arg.PersonID, arg.Sport, arg.AcademyID)
+	rows, err := q.query(ctx, q.listBestsStmt, listBests, arg.PersonID, arg.Sport, arg.AcademyID)
 	if err != nil {
 		return nil, err
 	}
@@ -374,7 +374,7 @@ type ListTotalsParams struct {
 }
 
 func (q *Queries) ListTotals(ctx context.Context, arg ListTotalsParams) ([]PlayerTotal, error) {
-	rows, err := q.db.QueryContext(ctx, listTotals, arg.PersonID, arg.Sport)
+	rows, err := q.query(ctx, q.listTotalsStmt, listTotals, arg.PersonID, arg.Sport)
 	if err != nil {
 		return nil, err
 	}
@@ -432,7 +432,7 @@ type PersonMatchStatsRow struct {
 }
 
 func (q *Queries) PersonMatchStats(ctx context.Context, arg PersonMatchStatsParams) ([]PersonMatchStatsRow, error) {
-	rows, err := q.db.QueryContext(ctx, personMatchStats, arg.PersonID, arg.Sport, arg.AcademyID)
+	rows, err := q.query(ctx, q.personMatchStatsStmt, personMatchStats, arg.PersonID, arg.Sport, arg.AcademyID)
 	if err != nil {
 		return nil, err
 	}
@@ -478,7 +478,7 @@ type TournamentNamesRow struct {
 }
 
 func (q *Queries) TournamentNames(ctx context.Context, personID *string) ([]TournamentNamesRow, error) {
-	rows, err := q.db.QueryContext(ctx, tournamentNames, personID)
+	rows, err := q.query(ctx, q.tournamentNamesStmt, tournamentNames, personID)
 	if err != nil {
 		return nil, err
 	}

@@ -19,6 +19,7 @@ func (c *club) charge(cycle string, dueDay int, to obj) []fees.Item {
 }
 
 func TestPartPaymentsReversalsWaiversAndReceipts(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	items := c.charge("monthly", 5, obj{"batch_id": c.batchA, "starts_on": "2026-12-01"})
 	if len(items) != 1 || items[0].Label != "January 2027" || items[0].DueOn != "2027-01-05" || items[0].Status != fees.Due {
@@ -72,6 +73,7 @@ func TestPartPaymentsReversalsWaiversAndReceipts(t *testing.T) {
 }
 
 func TestWaivedAndOverdueComeFromAmountsAndDates(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	items := c.charge("quarterly", 28, obj{"person_id": c.bo, "starts_on": "2026-12-01"})
 	if len(items) != 1 || items[0].Label != "December 2026 to February 2027" {
@@ -88,6 +90,7 @@ func TestWaivedAndOverdueComeFromAmountsAndDates(t *testing.T) {
 }
 
 func TestFeeRemindersGoOutOnceAtEachStage(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	c.charge("once", 28, obj{"person_id": c.bo, "starts_on": "2026-12-01"})
 	seen := func() (n int) {
@@ -111,6 +114,7 @@ func TestFeeRemindersGoOutOnceAtEachStage(t *testing.T) {
 }
 
 func TestUnassigningKeepsWhatIsOwedAndDropsTheFuture(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	c.charge("monthly", 25, obj{"batch_id": c.batchB, "starts_on": "2026-12-01"})
 	c.now = c.now.AddDate(0, 0, 10)
@@ -126,6 +130,7 @@ func TestUnassigningKeepsWhatIsOwedAndDropsTheFuture(t *testing.T) {
 }
 
 func TestExports(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	c.charge("monthly", 5, obj{"batch_id": c.batchA, "starts_on": "2026-12-01"})
 	c.cricketMatch("official", c.asha).play("coach", []int{4, 4, 0, 0, 2, 0}, []int{6, 6})

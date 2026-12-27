@@ -32,7 +32,7 @@ type BusyMatchesRow struct {
 }
 
 func (q *Queries) BusyMatches(ctx context.Context, arg BusyMatchesParams) ([]BusyMatchesRow, error) {
-	rows, err := q.db.QueryContext(ctx, busyMatches,
+	rows, err := q.query(ctx, q.busyMatchesStmt, busyMatches,
 		arg.AcademyID,
 		arg.TournamentID,
 		arg.Since,
@@ -70,7 +70,7 @@ UPDATE squad_member SET team_id = '', pick = 0, price = 0 WHERE tournament_id = 
 `
 
 func (q *Queries) ClearSquads(ctx context.Context, tournamentID string) error {
-	_, err := q.db.ExecContext(ctx, clearSquads, tournamentID)
+	_, err := q.exec(ctx, q.clearSquadsStmt, clearSquads, tournamentID)
 	return err
 }
 
@@ -79,7 +79,7 @@ DELETE FROM availability WHERE subject_id = ?
 `
 
 func (q *Queries) DeleteMatchAvailability(ctx context.Context, subjectID string) error {
-	_, err := q.db.ExecContext(ctx, deleteMatchAvailability, subjectID)
+	_, err := q.exec(ctx, q.deleteMatchAvailabilityStmt, deleteMatchAvailability, subjectID)
 	return err
 }
 
@@ -88,7 +88,7 @@ DELETE FROM fixture WHERE tournament_id = ?
 `
 
 func (q *Queries) DropFixtures(ctx context.Context, tournamentID string) error {
-	_, err := q.db.ExecContext(ctx, dropFixtures, tournamentID)
+	_, err := q.exec(ctx, q.dropFixturesStmt, dropFixtures, tournamentID)
 	return err
 }
 
@@ -97,7 +97,7 @@ DELETE FROM match WHERE id = ? AND seq = 0
 `
 
 func (q *Queries) DropMatch(ctx context.Context, id string) error {
-	_, err := q.db.ExecContext(ctx, dropMatch, id)
+	_, err := q.exec(ctx, q.dropMatchStmt, dropMatch, id)
 	return err
 }
 
@@ -106,7 +106,7 @@ DELETE FROM match_lock WHERE match_id = ?
 `
 
 func (q *Queries) DropMatchLocks(ctx context.Context, matchID string) error {
-	_, err := q.db.ExecContext(ctx, dropMatchLocks, matchID)
+	_, err := q.exec(ctx, q.dropMatchLocksStmt, dropMatchLocks, matchID)
 	return err
 }
 
@@ -115,7 +115,7 @@ DELETE FROM match_snapshot WHERE match_id = ?
 `
 
 func (q *Queries) DropMatchSnapshot(ctx context.Context, matchID string) error {
-	_, err := q.db.ExecContext(ctx, dropMatchSnapshot, matchID)
+	_, err := q.exec(ctx, q.dropMatchSnapshotStmt, dropMatchSnapshot, matchID)
 	return err
 }
 
@@ -129,7 +129,7 @@ type DropSquadMemberParams struct {
 }
 
 func (q *Queries) DropSquadMember(ctx context.Context, arg DropSquadMemberParams) error {
-	_, err := q.db.ExecContext(ctx, dropSquadMember, arg.ID, arg.TournamentID)
+	_, err := q.exec(ctx, q.dropSquadMemberStmt, dropSquadMember, arg.ID, arg.TournamentID)
 	return err
 }
 
@@ -138,7 +138,7 @@ DELETE FROM squad_member WHERE tournament_id = ?
 `
 
 func (q *Queries) DropSquads(ctx context.Context, tournamentID string) error {
-	_, err := q.db.ExecContext(ctx, dropSquads, tournamentID)
+	_, err := q.exec(ctx, q.dropSquadsStmt, dropSquads, tournamentID)
 	return err
 }
 
@@ -147,7 +147,7 @@ DELETE FROM standing WHERE tournament_id = ?
 `
 
 func (q *Queries) DropStandings(ctx context.Context, tournamentID string) error {
-	_, err := q.db.ExecContext(ctx, dropStandings, tournamentID)
+	_, err := q.exec(ctx, q.dropStandingsStmt, dropStandings, tournamentID)
 	return err
 }
 
@@ -161,7 +161,7 @@ type DropTournamentParams struct {
 }
 
 func (q *Queries) DropTournament(ctx context.Context, arg DropTournamentParams) error {
-	_, err := q.db.ExecContext(ctx, dropTournament, arg.ID, arg.AcademyID)
+	_, err := q.exec(ctx, q.dropTournamentStmt, dropTournament, arg.ID, arg.AcademyID)
 	return err
 }
 
@@ -175,7 +175,7 @@ type DropTournamentTeamParams struct {
 }
 
 func (q *Queries) DropTournamentTeam(ctx context.Context, arg DropTournamentTeamParams) error {
-	_, err := q.db.ExecContext(ctx, dropTournamentTeam, arg.ID, arg.TournamentID)
+	_, err := q.exec(ctx, q.dropTournamentTeamStmt, dropTournamentTeam, arg.ID, arg.TournamentID)
 	return err
 }
 
@@ -184,7 +184,7 @@ DELETE FROM tournament_team WHERE tournament_id = ?
 `
 
 func (q *Queries) DropTournamentTeams(ctx context.Context, tournamentID string) error {
-	_, err := q.db.ExecContext(ctx, dropTournamentTeams, tournamentID)
+	_, err := q.exec(ctx, q.dropTournamentTeamsStmt, dropTournamentTeams, tournamentID)
 	return err
 }
 
@@ -198,7 +198,7 @@ type GetAuctionParams struct {
 }
 
 func (q *Queries) GetAuction(ctx context.Context, arg GetAuctionParams) (Auction, error) {
-	row := q.db.QueryRowContext(ctx, getAuction, arg.ID, arg.AcademyID)
+	row := q.queryRow(ctx, q.getAuctionStmt, getAuction, arg.ID, arg.AcademyID)
 	var i Auction
 	err := row.Scan(
 		&i.ID,
@@ -219,7 +219,7 @@ SELECT id, tournament_id, academy_id, settings, lots, status, auctioneer, screen
 `
 
 func (q *Queries) GetAuctionByToken(ctx context.Context, screenToken string) (Auction, error) {
-	row := q.db.QueryRowContext(ctx, getAuctionByToken, screenToken)
+	row := q.queryRow(ctx, q.getAuctionByTokenStmt, getAuctionByToken, screenToken)
 	var i Auction
 	err := row.Scan(
 		&i.ID,
@@ -240,7 +240,7 @@ SELECT id, tournament_id, academy_id, stage, group_no, round, position, home, aw
 `
 
 func (q *Queries) GetFixtureOfMatch(ctx context.Context, matchID string) (Fixture, error) {
-	row := q.db.QueryRowContext(ctx, getFixtureOfMatch, matchID)
+	row := q.queryRow(ctx, q.getFixtureOfMatchStmt, getFixtureOfMatch, matchID)
 	var i Fixture
 	err := row.Scan(
 		&i.ID,
@@ -276,7 +276,7 @@ type GetTournamentParams struct {
 }
 
 func (q *Queries) GetTournament(ctx context.Context, arg GetTournamentParams) (Tournament, error) {
-	row := q.db.QueryRowContext(ctx, getTournament, arg.ID, arg.AcademyID)
+	row := q.queryRow(ctx, q.getTournamentStmt, getTournament, arg.ID, arg.AcademyID)
 	var i Tournament
 	err := row.Scan(
 		&i.ID,
@@ -306,7 +306,7 @@ SELECT id, academy_id, organiser, name, sport, format, status, starts_on, ends_o
 `
 
 func (q *Queries) GetTournamentByToken(ctx context.Context, publicToken string) (Tournament, error) {
-	row := q.db.QueryRowContext(ctx, getTournamentByToken, publicToken)
+	row := q.queryRow(ctx, q.getTournamentByTokenStmt, getTournamentByToken, publicToken)
 	var i Tournament
 	err := row.Scan(
 		&i.ID,
@@ -351,7 +351,7 @@ type GroundBookingsRow struct {
 }
 
 func (q *Queries) GroundBookings(ctx context.Context, arg GroundBookingsParams) ([]GroundBookingsRow, error) {
-	rows, err := q.db.QueryContext(ctx, groundBookings,
+	rows, err := q.query(ctx, q.groundBookingsStmt, groundBookings,
 		arg.AcademyID,
 		arg.Since,
 		arg.Until,
@@ -398,7 +398,7 @@ type InsertAuctionParams struct {
 }
 
 func (q *Queries) InsertAuction(ctx context.Context, arg InsertAuctionParams) error {
-	_, err := q.db.ExecContext(ctx, insertAuction,
+	_, err := q.exec(ctx, q.insertAuctionStmt, insertAuction,
 		arg.ID,
 		arg.TournamentID,
 		arg.AcademyID,
@@ -426,7 +426,7 @@ type InsertAuctionEventParams struct {
 }
 
 func (q *Queries) InsertAuctionEvent(ctx context.Context, arg InsertAuctionEventParams) error {
-	_, err := q.db.ExecContext(ctx, insertAuctionEvent,
+	_, err := q.exec(ctx, q.insertAuctionEventStmt, insertAuctionEvent,
 		arg.ID,
 		arg.AuctionID,
 		arg.AcademyID,
@@ -465,7 +465,7 @@ type InsertFixtureParams struct {
 }
 
 func (q *Queries) InsertFixture(ctx context.Context, arg InsertFixtureParams) error {
-	_, err := q.db.ExecContext(ctx, insertFixture,
+	_, err := q.exec(ctx, q.insertFixtureStmt, insertFixture,
 		arg.ID,
 		arg.TournamentID,
 		arg.AcademyID,
@@ -504,7 +504,7 @@ type InsertSquadMemberParams struct {
 }
 
 func (q *Queries) InsertSquadMember(ctx context.Context, arg InsertSquadMemberParams) error {
-	_, err := q.db.ExecContext(ctx, insertSquadMember,
+	_, err := q.exec(ctx, q.insertSquadMemberStmt, insertSquadMember,
 		arg.ID,
 		arg.TournamentID,
 		arg.AcademyID,
@@ -531,7 +531,7 @@ type InsertStandingParams struct {
 }
 
 func (q *Queries) InsertStanding(ctx context.Context, arg InsertStandingParams) error {
-	_, err := q.db.ExecContext(ctx, insertStanding,
+	_, err := q.exec(ctx, q.insertStandingStmt, insertStanding,
 		arg.TournamentID,
 		arg.TeamID,
 		arg.GroupNo,
@@ -563,7 +563,7 @@ type InsertTournamentParams struct {
 }
 
 func (q *Queries) InsertTournament(ctx context.Context, arg InsertTournamentParams) error {
-	_, err := q.db.ExecContext(ctx, insertTournament,
+	_, err := q.exec(ctx, q.insertTournamentStmt, insertTournament,
 		arg.ID,
 		arg.AcademyID,
 		arg.Organiser,
@@ -586,7 +586,7 @@ SELECT id, auction_id, academy_id, seq, type, payload, recorded_by, occurred_at 
 `
 
 func (q *Queries) ListAuctionEvents(ctx context.Context, auctionID string) ([]AuctionEvent, error) {
-	rows, err := q.db.QueryContext(ctx, listAuctionEvents, auctionID)
+	rows, err := q.query(ctx, q.listAuctionEventsStmt, listAuctionEvents, auctionID)
 	if err != nil {
 		return nil, err
 	}
@@ -622,7 +622,7 @@ SELECT id, tournament_id, academy_id, settings, lots, status, auctioneer, screen
 `
 
 func (q *Queries) ListAuctions(ctx context.Context, tournamentID string) ([]Auction, error) {
-	rows, err := q.db.QueryContext(ctx, listAuctions, tournamentID)
+	rows, err := q.query(ctx, q.listAuctionsStmt, listAuctions, tournamentID)
 	if err != nil {
 		return nil, err
 	}
@@ -693,7 +693,7 @@ type ListFixturesRow struct {
 }
 
 func (q *Queries) ListFixtures(ctx context.Context, tournamentID string) ([]ListFixturesRow, error) {
-	rows, err := q.db.QueryContext(ctx, listFixtures, tournamentID)
+	rows, err := q.query(ctx, q.listFixturesStmt, listFixtures, tournamentID)
 	if err != nil {
 		return nil, err
 	}
@@ -764,7 +764,7 @@ type ListSquadMembersRow struct {
 }
 
 func (q *Queries) ListSquadMembers(ctx context.Context, tournamentID string) ([]ListSquadMembersRow, error) {
-	rows, err := q.db.QueryContext(ctx, listSquadMembers, tournamentID)
+	rows, err := q.query(ctx, q.listSquadMembersStmt, listSquadMembers, tournamentID)
 	if err != nil {
 		return nil, err
 	}
@@ -804,7 +804,7 @@ SELECT tournament_id, team_id, group_no, rank, body FROM standing WHERE tourname
 `
 
 func (q *Queries) ListStandings(ctx context.Context, tournamentID string) ([]Standing, error) {
-	rows, err := q.db.QueryContext(ctx, listStandings, tournamentID)
+	rows, err := q.query(ctx, q.listStandingsStmt, listStandings, tournamentID)
 	if err != nil {
 		return nil, err
 	}
@@ -837,7 +837,7 @@ SELECT id, tournament_id, academy_id, name, crest, captain, is_guest, seed, grou
 `
 
 func (q *Queries) ListTournamentTeams(ctx context.Context, tournamentID string) ([]TournamentTeam, error) {
-	rows, err := q.db.QueryContext(ctx, listTournamentTeams, tournamentID)
+	rows, err := q.query(ctx, q.listTournamentTeamsStmt, listTournamentTeams, tournamentID)
 	if err != nil {
 		return nil, err
 	}
@@ -875,7 +875,7 @@ SELECT id, academy_id, organiser, name, sport, format, status, starts_on, ends_o
 `
 
 func (q *Queries) ListTournaments(ctx context.Context, academyID string) ([]Tournament, error) {
-	rows, err := q.db.QueryContext(ctx, listTournaments, academyID)
+	rows, err := q.query(ctx, q.listTournamentsStmt, listTournaments, academyID)
 	if err != nil {
 		return nil, err
 	}
@@ -930,7 +930,7 @@ type MoveFixtureParams struct {
 }
 
 func (q *Queries) MoveFixture(ctx context.Context, arg MoveFixtureParams) error {
-	_, err := q.db.ExecContext(ctx, moveFixture,
+	_, err := q.exec(ctx, q.moveFixtureStmt, moveFixture,
 		arg.GroundID,
 		arg.Slot,
 		arg.StartsAt,
@@ -952,7 +952,7 @@ type MoveMatchParams struct {
 }
 
 func (q *Queries) MoveMatch(ctx context.Context, arg MoveMatchParams) error {
-	_, err := q.db.ExecContext(ctx, moveMatch, arg.StartsAt, arg.GroundID, arg.ID)
+	_, err := q.exec(ctx, q.moveMatchStmt, moveMatch, arg.StartsAt, arg.GroundID, arg.ID)
 	return err
 }
 
@@ -969,7 +969,7 @@ type PlaceSquadMemberParams struct {
 }
 
 func (q *Queries) PlaceSquadMember(ctx context.Context, arg PlaceSquadMemberParams) error {
-	_, err := q.db.ExecContext(ctx, placeSquadMember,
+	_, err := q.exec(ctx, q.placeSquadMemberStmt, placeSquadMember,
 		arg.TeamID,
 		arg.Pick,
 		arg.Price,
@@ -990,7 +990,7 @@ type PutAuctionSnapshotParams struct {
 }
 
 func (q *Queries) PutAuctionSnapshot(ctx context.Context, arg PutAuctionSnapshotParams) error {
-	_, err := q.db.ExecContext(ctx, putAuctionSnapshot, arg.AuctionID, arg.Seq, arg.Body)
+	_, err := q.exec(ctx, q.putAuctionSnapshotStmt, putAuctionSnapshot, arg.AuctionID, arg.Seq, arg.Body)
 	return err
 }
 
@@ -1011,7 +1011,7 @@ type PutTournamentTeamParams struct {
 }
 
 func (q *Queries) PutTournamentTeam(ctx context.Context, arg PutTournamentTeamParams) error {
-	_, err := q.db.ExecContext(ctx, putTournamentTeam,
+	_, err := q.exec(ctx, q.putTournamentTeamStmt, putTournamentTeam,
 		arg.ID,
 		arg.TournamentID,
 		arg.AcademyID,
@@ -1035,7 +1035,7 @@ type SetAuctionSettingsParams struct {
 }
 
 func (q *Queries) SetAuctionSettings(ctx context.Context, arg SetAuctionSettingsParams) error {
-	_, err := q.db.ExecContext(ctx, setAuctionSettings, arg.Settings, arg.ID, arg.AcademyID)
+	_, err := q.exec(ctx, q.setAuctionSettingsStmt, setAuctionSettings, arg.Settings, arg.ID, arg.AcademyID)
 	return err
 }
 
@@ -1051,7 +1051,7 @@ type SetAuctionStatusParams struct {
 }
 
 func (q *Queries) SetAuctionStatus(ctx context.Context, arg SetAuctionStatusParams) error {
-	_, err := q.db.ExecContext(ctx, setAuctionStatus,
+	_, err := q.exec(ctx, q.setAuctionStatusStmt, setAuctionStatus,
 		arg.Status,
 		arg.Lots,
 		arg.ID,
@@ -1071,7 +1071,7 @@ type SetAuctioneerParams struct {
 }
 
 func (q *Queries) SetAuctioneer(ctx context.Context, arg SetAuctioneerParams) error {
-	_, err := q.db.ExecContext(ctx, setAuctioneer, arg.Auctioneer, arg.ID, arg.AcademyID)
+	_, err := q.exec(ctx, q.setAuctioneerStmt, setAuctioneer, arg.Auctioneer, arg.ID, arg.AcademyID)
 	return err
 }
 
@@ -1086,7 +1086,7 @@ type SetBestPlayerParams struct {
 }
 
 func (q *Queries) SetBestPlayer(ctx context.Context, arg SetBestPlayerParams) error {
-	_, err := q.db.ExecContext(ctx, setBestPlayer, arg.BestPlayer, arg.ID, arg.AcademyID)
+	_, err := q.exec(ctx, q.setBestPlayerStmt, setBestPlayer, arg.BestPlayer, arg.ID, arg.AcademyID)
 	return err
 }
 
@@ -1103,7 +1103,7 @@ type SetFixtureTeamsParams struct {
 }
 
 func (q *Queries) SetFixtureTeams(ctx context.Context, arg SetFixtureTeamsParams) error {
-	_, err := q.db.ExecContext(ctx, setFixtureTeams,
+	_, err := q.exec(ctx, q.setFixtureTeamsStmt, setFixtureTeams,
 		arg.Home,
 		arg.Away,
 		arg.MatchID,
@@ -1124,7 +1124,7 @@ type SetSquadRoleParams struct {
 }
 
 func (q *Queries) SetSquadRole(ctx context.Context, arg SetSquadRoleParams) error {
-	_, err := q.db.ExecContext(ctx, setSquadRole, arg.Role, arg.ID, arg.TournamentID)
+	_, err := q.exec(ctx, q.setSquadRoleStmt, setSquadRole, arg.Role, arg.ID, arg.TournamentID)
 	return err
 }
 
@@ -1139,7 +1139,7 @@ type SetTeamGroupParams struct {
 }
 
 func (q *Queries) SetTeamGroup(ctx context.Context, arg SetTeamGroupParams) error {
-	_, err := q.db.ExecContext(ctx, setTeamGroup, arg.GroupNo, arg.ID, arg.TournamentID)
+	_, err := q.exec(ctx, q.setTeamGroupStmt, setTeamGroup, arg.GroupNo, arg.ID, arg.TournamentID)
 	return err
 }
 
@@ -1154,7 +1154,7 @@ type SetTeamLotParams struct {
 }
 
 func (q *Queries) SetTeamLot(ctx context.Context, arg SetTeamLotParams) error {
-	_, err := q.db.ExecContext(ctx, setTeamLot, arg.Lot, arg.ID, arg.TournamentID)
+	_, err := q.exec(ctx, q.setTeamLotStmt, setTeamLot, arg.Lot, arg.ID, arg.TournamentID)
 	return err
 }
 
@@ -1169,7 +1169,7 @@ type SetTournamentPublicParams struct {
 }
 
 func (q *Queries) SetTournamentPublic(ctx context.Context, arg SetTournamentPublicParams) error {
-	_, err := q.db.ExecContext(ctx, setTournamentPublic, arg.IsPublic, arg.ID, arg.AcademyID)
+	_, err := q.exec(ctx, q.setTournamentPublicStmt, setTournamentPublic, arg.IsPublic, arg.ID, arg.AcademyID)
 	return err
 }
 
@@ -1183,7 +1183,7 @@ type SetTournamentStatusParams struct {
 }
 
 func (q *Queries) SetTournamentStatus(ctx context.Context, arg SetTournamentStatusParams) error {
-	_, err := q.db.ExecContext(ctx, setTournamentStatus, arg.Status, arg.ID)
+	_, err := q.exec(ctx, q.setTournamentStatusStmt, setTournamentStatus, arg.Status, arg.ID)
 	return err
 }
 
@@ -1199,7 +1199,7 @@ type SetTurnParams struct {
 }
 
 func (q *Queries) SetTurn(ctx context.Context, arg SetTurnParams) error {
-	_, err := q.db.ExecContext(ctx, setTurn,
+	_, err := q.exec(ctx, q.setTurnStmt, setTurn,
 		arg.Picking,
 		arg.TurnAt,
 		arg.ID,
@@ -1221,7 +1221,7 @@ type SettleFixtureParams struct {
 }
 
 func (q *Queries) SettleFixture(ctx context.Context, arg SettleFixtureParams) error {
-	_, err := q.db.ExecContext(ctx, settleFixture,
+	_, err := q.exec(ctx, q.settleFixtureStmt, settleFixture,
 		arg.Outcome,
 		arg.Winner,
 		arg.Metrics,
@@ -1246,7 +1246,7 @@ type TournamentLinesRow struct {
 }
 
 func (q *Queries) TournamentLines(ctx context.Context, tournamentID string) ([]TournamentLinesRow, error) {
-	rows, err := q.db.QueryContext(ctx, tournamentLines, tournamentID)
+	rows, err := q.query(ctx, q.tournamentLinesStmt, tournamentLines, tournamentID)
 	if err != nil {
 		return nil, err
 	}
@@ -1279,7 +1279,7 @@ SELECT id, academy_id, organiser, name, sport, format, status, starts_on, ends_o
 `
 
 func (q *Queries) TournamentOf(ctx context.Context, id string) (Tournament, error) {
-	row := q.db.QueryRowContext(ctx, tournamentOf, id)
+	row := q.queryRow(ctx, q.tournamentOfStmt, tournamentOf, id)
 	var i Tournament
 	err := row.Scan(
 		&i.ID,
@@ -1321,7 +1321,7 @@ type UpdateTournamentParams struct {
 }
 
 func (q *Queries) UpdateTournament(ctx context.Context, arg UpdateTournamentParams) error {
-	_, err := q.db.ExecContext(ctx, updateTournament,
+	_, err := q.exec(ctx, q.updateTournamentStmt, updateTournament,
 		arg.Name,
 		arg.Format,
 		arg.StartsOn,

@@ -22,6 +22,7 @@ func (c *club) register(day time.Time, marks map[string]string) {
 }
 
 func TestAbsenceAlertAppearsOnceAndReturnsAfterClearing(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	day := c.now
 	next := func(status string) []db.ListAlertsRow {
@@ -55,6 +56,7 @@ func TestAbsenceAlertAppearsOnceAndReturnsAfterClearing(t *testing.T) {
 }
 
 func TestNoFeedbackAlertClearsAfterANote(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	c.consent(c.asha)
 	c.register(c.now.AddDate(0, 0, 22), map[string]string{c.asha: "present"})
@@ -75,6 +77,7 @@ func TestNoFeedbackAlertClearsAfterANote(t *testing.T) {
 }
 
 func TestGoalCountsOnlyWhatHappensAfterIt(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	c.consent(c.asha)
 	c.cricketMatch("official", c.asha).play("coach", []int{4, 4, 0, 0, 2, 0}, []int{6, 6})
@@ -97,6 +100,7 @@ func TestGoalCountsOnlyWhatHappensAfterIt(t *testing.T) {
 }
 
 func TestPlayersSeeOnlyThePublishedTeam(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "football")
 	c.consent(c.asha)
 	c.send("coach", "POST", c.at("/selections/suggest"), obj{"batches": []string{c.batchB}}).want(403)
@@ -118,6 +122,7 @@ func TestPlayersSeeOnlyThePublishedTeam(t *testing.T) {
 }
 
 func TestReportIsFrozenWhenPublished(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	c.consent(c.asha)
 	c.register(c.now, map[string]string{c.asha: "present"})
@@ -164,6 +169,7 @@ func TestReportIsFrozenWhenPublished(t *testing.T) {
 }
 
 func TestCodeIsDrawn(t *testing.T) {
+	t.Parallel()
 	c := newClub(t, "cricket")
 	if body := c.send("head", "POST", "/qr", obj{"text": "http://localhost/join/ABC234"}).want(200); !strings.HasPrefix(body.Body.String(), "<svg") {
 		t.Fatal("not a drawing")

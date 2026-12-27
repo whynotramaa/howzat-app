@@ -16,7 +16,7 @@ SELECT id, name, city, sport, timezone, currency, join_code, accent, crest, logo
 `
 
 func (q *Queries) AcademyByCode(ctx context.Context, joinCode string) (Academy, error) {
-	row := q.db.QueryRowContext(ctx, academyByCode, joinCode)
+	row := q.queryRow(ctx, q.academyByCodeStmt, academyByCode, joinCode)
 	var i Academy
 	err := row.Scan(
 		&i.ID,
@@ -45,7 +45,7 @@ SELECT id, name, city, sport, timezone, currency, join_code, accent, crest, logo
 `
 
 func (q *Queries) ActiveAcademies(ctx context.Context) ([]Academy, error) {
-	rows, err := q.db.QueryContext(ctx, activeAcademies)
+	rows, err := q.query(ctx, q.activeAcademiesStmt, activeAcademies)
 	if err != nil {
 		return nil, err
 	}
@@ -95,7 +95,7 @@ type AddAnnouncementRecipientParams struct {
 }
 
 func (q *Queries) AddAnnouncementRecipient(ctx context.Context, arg AddAnnouncementRecipientParams) error {
-	_, err := q.db.ExecContext(ctx, addAnnouncementRecipient, arg.AnnouncementID, arg.PersonID)
+	_, err := q.exec(ctx, q.addAnnouncementRecipientStmt, addAnnouncementRecipient, arg.AnnouncementID, arg.PersonID)
 	return err
 }
 
@@ -112,7 +112,7 @@ type AddBatchCoachParams struct {
 }
 
 func (q *Queries) AddBatchCoach(ctx context.Context, arg AddBatchCoachParams) error {
-	_, err := q.db.ExecContext(ctx, addBatchCoach, arg.PersonID, arg.BatchID, arg.AcademyID)
+	_, err := q.exec(ctx, q.addBatchCoachStmt, addBatchCoach, arg.PersonID, arg.BatchID, arg.AcademyID)
 	return err
 }
 
@@ -130,7 +130,7 @@ type AddBatchMemberParams struct {
 }
 
 func (q *Queries) AddBatchMember(ctx context.Context, arg AddBatchMemberParams) error {
-	_, err := q.db.ExecContext(ctx, addBatchMember,
+	_, err := q.exec(ctx, q.addBatchMemberStmt, addBatchMember,
 		arg.PersonID,
 		arg.JoinedAt,
 		arg.BatchID,
@@ -153,7 +153,7 @@ type AddMembershipParams struct {
 }
 
 func (q *Queries) AddMembership(ctx context.Context, arg AddMembershipParams) error {
-	_, err := q.db.ExecContext(ctx, addMembership,
+	_, err := q.exec(ctx, q.addMembershipStmt, addMembership,
 		arg.ID,
 		arg.AcademyID,
 		arg.PersonID,
@@ -174,7 +174,7 @@ type ArchiveBatchParams struct {
 }
 
 func (q *Queries) ArchiveBatch(ctx context.Context, arg ArchiveBatchParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, archiveBatch, arg.ArchivedAt, arg.ID, arg.AcademyID)
+	result, err := q.exec(ctx, q.archiveBatchStmt, archiveBatch, arg.ArchivedAt, arg.ID, arg.AcademyID)
 	if err != nil {
 		return 0, err
 	}
@@ -192,7 +192,7 @@ type ArchiveGroundParams struct {
 }
 
 func (q *Queries) ArchiveGround(ctx context.Context, arg ArchiveGroundParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, archiveGround, arg.ArchivedAt, arg.ID, arg.AcademyID)
+	result, err := q.exec(ctx, q.archiveGroundStmt, archiveGround, arg.ArchivedAt, arg.ID, arg.AcademyID)
 	if err != nil {
 		return 0, err
 	}
@@ -216,7 +216,7 @@ type AttendanceBetweenRow struct {
 }
 
 func (q *Queries) AttendanceBetween(ctx context.Context, arg AttendanceBetweenParams) (AttendanceBetweenRow, error) {
-	row := q.db.QueryRowContext(ctx, attendanceBetween, arg.AcademyID, arg.Since, arg.Until)
+	row := q.queryRow(ctx, q.attendanceBetweenStmt, attendanceBetween, arg.AcademyID, arg.Since, arg.Until)
 	var i AttendanceBetweenRow
 	err := row.Scan(&i.Total, &i.Attended)
 	return i, err
@@ -240,7 +240,7 @@ type AttendanceRatesRow struct {
 }
 
 func (q *Queries) AttendanceRates(ctx context.Context, arg AttendanceRatesParams) ([]AttendanceRatesRow, error) {
-	rows, err := q.db.QueryContext(ctx, attendanceRates, arg.AcademyID, arg.StartsAt)
+	rows, err := q.query(ctx, q.attendanceRatesStmt, attendanceRates, arg.AcademyID, arg.StartsAt)
 	if err != nil {
 		return nil, err
 	}
@@ -272,7 +272,7 @@ type BatchIDsOfCoachParams struct {
 }
 
 func (q *Queries) BatchIDsOfCoach(ctx context.Context, arg BatchIDsOfCoachParams) ([]string, error) {
-	rows, err := q.db.QueryContext(ctx, batchIDsOfCoach, arg.AcademyID, arg.PersonID)
+	rows, err := q.query(ctx, q.batchIDsOfCoachStmt, batchIDsOfCoach, arg.AcademyID, arg.PersonID)
 	if err != nil {
 		return nil, err
 	}
@@ -304,7 +304,7 @@ type BatchIDsOfMemberParams struct {
 }
 
 func (q *Queries) BatchIDsOfMember(ctx context.Context, arg BatchIDsOfMemberParams) ([]string, error) {
-	rows, err := q.db.QueryContext(ctx, batchIDsOfMember, arg.AcademyID, arg.PersonID)
+	rows, err := q.query(ctx, q.batchIDsOfMemberStmt, batchIDsOfMember, arg.AcademyID, arg.PersonID)
 	if err != nil {
 		return nil, err
 	}
@@ -348,7 +348,7 @@ type BatchMembersRow struct {
 }
 
 func (q *Queries) BatchMembers(ctx context.Context, arg BatchMembersParams) ([]BatchMembersRow, error) {
-	rows, err := q.db.QueryContext(ctx, batchMembers, arg.AcademyID, arg.BatchID)
+	rows, err := q.query(ctx, q.batchMembersStmt, batchMembers, arg.AcademyID, arg.BatchID)
 	if err != nil {
 		return nil, err
 	}
@@ -386,7 +386,7 @@ type CancelInviteParams struct {
 }
 
 func (q *Queries) CancelInvite(ctx context.Context, arg CancelInviteParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, cancelInvite, arg.ExpiresAt, arg.ID, arg.AcademyID)
+	result, err := q.exec(ctx, q.cancelInviteStmt, cancelInvite, arg.ExpiresAt, arg.ID, arg.AcademyID)
 	if err != nil {
 		return 0, err
 	}
@@ -403,7 +403,7 @@ type ClearBatchCoachesParams struct {
 }
 
 func (q *Queries) ClearBatchCoaches(ctx context.Context, arg ClearBatchCoachesParams) error {
-	_, err := q.db.ExecContext(ctx, clearBatchCoaches, arg.AcademyID, arg.BatchID)
+	_, err := q.exec(ctx, q.clearBatchCoachesStmt, clearBatchCoaches, arg.AcademyID, arg.BatchID)
 	return err
 }
 
@@ -417,7 +417,7 @@ type ClearCoachBatchesParams struct {
 }
 
 func (q *Queries) ClearCoachBatches(ctx context.Context, arg ClearCoachBatchesParams) error {
-	_, err := q.db.ExecContext(ctx, clearCoachBatches, arg.AcademyID, arg.PersonID)
+	_, err := q.exec(ctx, q.clearCoachBatchesStmt, clearCoachBatches, arg.AcademyID, arg.PersonID)
 	return err
 }
 
@@ -426,7 +426,7 @@ SELECT count(*) FROM membership WHERE academy_id = ? AND role = 'player' AND sta
 `
 
 func (q *Queries) CountActiveStudents(ctx context.Context, academyID string) (int64, error) {
-	row := q.db.QueryRowContext(ctx, countActiveStudents, academyID)
+	row := q.queryRow(ctx, q.countActiveStudentsStmt, countActiveStudents, academyID)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -437,7 +437,7 @@ SELECT count(*) FROM join_request WHERE academy_id = ? AND status = 'pending'
 `
 
 func (q *Queries) CountPendingJoins(ctx context.Context, academyID string) (int64, error) {
-	row := q.db.QueryRowContext(ctx, countPendingJoins, academyID)
+	row := q.queryRow(ctx, q.countPendingJoinsStmt, countPendingJoins, academyID)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -457,7 +457,7 @@ type DecideJoinRequestParams struct {
 }
 
 func (q *Queries) DecideJoinRequest(ctx context.Context, arg DecideJoinRequestParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, decideJoinRequest,
+	result, err := q.exec(ctx, q.decideJoinRequestStmt, decideJoinRequest,
 		arg.Status,
 		arg.BatchID,
 		arg.DecidedBy,
@@ -483,7 +483,7 @@ type FindStudentParams struct {
 }
 
 func (q *Queries) FindStudent(ctx context.Context, arg FindStudentParams) ([]string, error) {
-	rows, err := q.db.QueryContext(ctx, findStudent, arg.AcademyID, arg.Name, arg.BirthDate)
+	rows, err := q.query(ctx, q.findStudentStmt, findStudent, arg.AcademyID, arg.Name, arg.BirthDate)
 	if err != nil {
 		return nil, err
 	}
@@ -515,7 +515,7 @@ type GetBatchParams struct {
 }
 
 func (q *Queries) GetBatch(ctx context.Context, arg GetBatchParams) (Batch, error) {
-	row := q.db.QueryRowContext(ctx, getBatch, arg.ID, arg.AcademyID)
+	row := q.queryRow(ctx, q.getBatchStmt, getBatch, arg.ID, arg.AcademyID)
 	var i Batch
 	err := row.Scan(
 		&i.ID,
@@ -542,7 +542,7 @@ type GetImportParams struct {
 }
 
 func (q *Queries) GetImport(ctx context.Context, arg GetImportParams) (ImportBatch, error) {
-	row := q.db.QueryRowContext(ctx, getImport, arg.ID, arg.AcademyID)
+	row := q.queryRow(ctx, q.getImportStmt, getImport, arg.ID, arg.AcademyID)
 	var i ImportBatch
 	err := row.Scan(
 		&i.ID,
@@ -573,7 +573,7 @@ type GetInviteRow struct {
 }
 
 func (q *Queries) GetInvite(ctx context.Context, tokenHash string) (GetInviteRow, error) {
-	row := q.db.QueryRowContext(ctx, getInvite, tokenHash)
+	row := q.queryRow(ctx, q.getInviteStmt, getInvite, tokenHash)
 	var i GetInviteRow
 	err := row.Scan(
 		&i.ID,
@@ -600,7 +600,7 @@ type GetJoinRequestParams struct {
 }
 
 func (q *Queries) GetJoinRequest(ctx context.Context, arg GetJoinRequestParams) (JoinRequest, error) {
-	row := q.db.QueryRowContext(ctx, getJoinRequest, arg.ID, arg.AcademyID)
+	row := q.queryRow(ctx, q.getJoinRequestStmt, getJoinRequest, arg.ID, arg.AcademyID)
 	var i JoinRequest
 	err := row.Scan(
 		&i.ID,
@@ -636,7 +636,7 @@ type InsertAcademyParams struct {
 }
 
 func (q *Queries) InsertAcademy(ctx context.Context, arg InsertAcademyParams) error {
-	_, err := q.db.ExecContext(ctx, insertAcademy,
+	_, err := q.exec(ctx, q.insertAcademyStmt, insertAcademy,
 		arg.ID,
 		arg.Name,
 		arg.City,
@@ -668,7 +668,7 @@ type InsertAnnouncementParams struct {
 }
 
 func (q *Queries) InsertAnnouncement(ctx context.Context, arg InsertAnnouncementParams) error {
-	_, err := q.db.ExecContext(ctx, insertAnnouncement,
+	_, err := q.exec(ctx, q.insertAnnouncementStmt, insertAnnouncement,
 		arg.ID,
 		arg.AcademyID,
 		arg.Title,
@@ -697,7 +697,7 @@ type InsertBatchParams struct {
 }
 
 func (q *Queries) InsertBatch(ctx context.Context, arg InsertBatchParams) error {
-	_, err := q.db.ExecContext(ctx, insertBatch,
+	_, err := q.exec(ctx, q.insertBatchStmt, insertBatch,
 		arg.ID,
 		arg.AcademyID,
 		arg.Name,
@@ -726,7 +726,7 @@ type InsertGroundParams struct {
 }
 
 func (q *Queries) InsertGround(ctx context.Context, arg InsertGroundParams) error {
-	_, err := q.db.ExecContext(ctx, insertGround,
+	_, err := q.exec(ctx, q.insertGroundStmt, insertGround,
 		arg.ID,
 		arg.AcademyID,
 		arg.Name,
@@ -751,7 +751,7 @@ type InsertImportParams struct {
 }
 
 func (q *Queries) InsertImport(ctx context.Context, arg InsertImportParams) error {
-	_, err := q.db.ExecContext(ctx, insertImport,
+	_, err := q.exec(ctx, q.insertImportStmt, insertImport,
 		arg.ID,
 		arg.AcademyID,
 		arg.People,
@@ -777,7 +777,7 @@ type InsertInviteParams struct {
 }
 
 func (q *Queries) InsertInvite(ctx context.Context, arg InsertInviteParams) error {
-	_, err := q.db.ExecContext(ctx, insertInvite,
+	_, err := q.exec(ctx, q.insertInviteStmt, insertInvite,
 		arg.ID,
 		arg.AcademyID,
 		arg.Email,
@@ -803,7 +803,7 @@ type InsertJoinRequestParams struct {
 }
 
 func (q *Queries) InsertJoinRequest(ctx context.Context, arg InsertJoinRequestParams) error {
-	_, err := q.db.ExecContext(ctx, insertJoinRequest,
+	_, err := q.exec(ctx, q.insertJoinRequestStmt, insertJoinRequest,
 		arg.ID,
 		arg.AcademyID,
 		arg.PersonID,
@@ -824,7 +824,7 @@ type LeaveAllBatchesParams struct {
 }
 
 func (q *Queries) LeaveAllBatches(ctx context.Context, arg LeaveAllBatchesParams) error {
-	_, err := q.db.ExecContext(ctx, leaveAllBatches, arg.LeftAt, arg.AcademyID, arg.PersonID)
+	_, err := q.exec(ctx, q.leaveAllBatchesStmt, leaveAllBatches, arg.LeftAt, arg.AcademyID, arg.PersonID)
 	return err
 }
 
@@ -840,7 +840,7 @@ type LeaveBatchParams struct {
 }
 
 func (q *Queries) LeaveBatch(ctx context.Context, arg LeaveBatchParams) error {
-	_, err := q.db.ExecContext(ctx, leaveBatch,
+	_, err := q.exec(ctx, q.leaveBatchStmt, leaveBatch,
 		arg.LeftAt,
 		arg.AcademyID,
 		arg.BatchID,
@@ -879,7 +879,7 @@ type ListAnnouncementsRow struct {
 }
 
 func (q *Queries) ListAnnouncements(ctx context.Context, arg ListAnnouncementsParams) ([]ListAnnouncementsRow, error) {
-	rows, err := q.db.QueryContext(ctx, listAnnouncements, arg.AcademyID, arg.Everything, arg.PersonID)
+	rows, err := q.query(ctx, q.listAnnouncementsStmt, listAnnouncements, arg.AcademyID, arg.Everything, arg.PersonID)
 	if err != nil {
 		return nil, err
 	}
@@ -924,7 +924,7 @@ type ListBatchCoachesRow struct {
 }
 
 func (q *Queries) ListBatchCoaches(ctx context.Context, academyID string) ([]ListBatchCoachesRow, error) {
-	rows, err := q.db.QueryContext(ctx, listBatchCoaches, academyID)
+	rows, err := q.query(ctx, q.listBatchCoachesStmt, listBatchCoaches, academyID)
 	if err != nil {
 		return nil, err
 	}
@@ -967,7 +967,7 @@ type ListBatchesRow struct {
 }
 
 func (q *Queries) ListBatches(ctx context.Context, academyID string) ([]ListBatchesRow, error) {
-	rows, err := q.db.QueryContext(ctx, listBatches, academyID)
+	rows, err := q.query(ctx, q.listBatchesStmt, listBatches, academyID)
 	if err != nil {
 		return nil, err
 	}
@@ -1023,7 +1023,7 @@ type ListCoachesRow struct {
 }
 
 func (q *Queries) ListCoaches(ctx context.Context, arg ListCoachesParams) ([]ListCoachesRow, error) {
-	rows, err := q.db.QueryContext(ctx, listCoaches, arg.Since, arg.AcademyID)
+	rows, err := q.query(ctx, q.listCoachesStmt, listCoaches, arg.Since, arg.AcademyID)
 	if err != nil {
 		return nil, err
 	}
@@ -1056,7 +1056,7 @@ SELECT id, academy_id, name, location, slots, opens, closes, archived_at FROM gr
 `
 
 func (q *Queries) ListGrounds(ctx context.Context, academyID string) ([]Ground, error) {
-	rows, err := q.db.QueryContext(ctx, listGrounds, academyID)
+	rows, err := q.query(ctx, q.listGroundsStmt, listGrounds, academyID)
 	if err != nil {
 		return nil, err
 	}
@@ -1092,7 +1092,7 @@ SELECT id, academy_id, people, created_by, created_at, undone_at FROM import_bat
 `
 
 func (q *Queries) ListImports(ctx context.Context, academyID string) ([]ImportBatch, error) {
-	rows, err := q.db.QueryContext(ctx, listImports, academyID)
+	rows, err := q.query(ctx, q.listImportsStmt, listImports, academyID)
 	if err != nil {
 		return nil, err
 	}
@@ -1139,7 +1139,7 @@ type ListInvitesRow struct {
 }
 
 func (q *Queries) ListInvites(ctx context.Context, arg ListInvitesParams) ([]ListInvitesRow, error) {
-	rows, err := q.db.QueryContext(ctx, listInvites, arg.AcademyID, arg.ExpiresAt)
+	rows, err := q.query(ctx, q.listInvitesStmt, listInvites, arg.AcademyID, arg.ExpiresAt)
 	if err != nil {
 		return nil, err
 	}
@@ -1186,7 +1186,7 @@ type ListJoinRequestsRow struct {
 }
 
 func (q *Queries) ListJoinRequests(ctx context.Context, academyID string) ([]ListJoinRequestsRow, error) {
-	rows, err := q.db.QueryContext(ctx, listJoinRequests, academyID)
+	rows, err := q.query(ctx, q.listJoinRequestsStmt, listJoinRequests, academyID)
 	if err != nil {
 		return nil, err
 	}
@@ -1248,7 +1248,7 @@ type ListStudentsRow struct {
 }
 
 func (q *Queries) ListStudents(ctx context.Context, arg ListStudentsParams) ([]ListStudentsRow, error) {
-	rows, err := q.db.QueryContext(ctx, listStudents, arg.Sport, arg.AcademyID, arg.Status)
+	rows, err := q.query(ctx, q.listStudentsStmt, listStudents, arg.Sport, arg.AcademyID, arg.Status)
 	if err != nil {
 		return nil, err
 	}
@@ -1298,7 +1298,7 @@ type OutstandingRow struct {
 }
 
 func (q *Queries) Outstanding(ctx context.Context, arg OutstandingParams) (OutstandingRow, error) {
-	row := q.db.QueryRowContext(ctx, outstanding, arg.Today, arg.AcademyID)
+	row := q.queryRow(ctx, q.outstandingStmt, outstanding, arg.Today, arg.AcademyID)
 	var i OutstandingRow
 	err := row.Scan(&i.Amount, &i.Overdue)
 	return i, err
@@ -1314,7 +1314,7 @@ type PendingJoinParams struct {
 }
 
 func (q *Queries) PendingJoin(ctx context.Context, arg PendingJoinParams) (JoinRequest, error) {
-	row := q.db.QueryRowContext(ctx, pendingJoin, arg.AcademyID, arg.PersonID)
+	row := q.queryRow(ctx, q.pendingJoinStmt, pendingJoin, arg.AcademyID, arg.PersonID)
 	var i JoinRequest
 	err := row.Scan(
 		&i.ID,
@@ -1340,7 +1340,7 @@ type PeopleWithRoleParams struct {
 }
 
 func (q *Queries) PeopleWithRole(ctx context.Context, arg PeopleWithRoleParams) ([]string, error) {
-	rows, err := q.db.QueryContext(ctx, peopleWithRole, arg.AcademyID, arg.Role)
+	rows, err := q.query(ctx, q.peopleWithRoleStmt, peopleWithRole, arg.AcademyID, arg.Role)
 	if err != nil {
 		return nil, err
 	}
@@ -1382,7 +1382,7 @@ type PersonCountsRow struct {
 }
 
 func (q *Queries) PersonCounts(ctx context.Context, arg PersonCountsParams) ([]PersonCountsRow, error) {
-	rows, err := q.db.QueryContext(ctx, personCounts, arg.Sport, arg.PersonID, arg.AcademyID)
+	rows, err := q.query(ctx, q.personCountsStmt, personCounts, arg.Sport, arg.PersonID, arg.AcademyID)
 	if err != nil {
 		return nil, err
 	}
@@ -1430,7 +1430,7 @@ type RecentCountsRow struct {
 }
 
 func (q *Queries) RecentCounts(ctx context.Context, arg RecentCountsParams) ([]RecentCountsRow, error) {
-	rows, err := q.db.QueryContext(ctx, recentCounts, arg.Sport, arg.AcademyID)
+	rows, err := q.query(ctx, q.recentCountsStmt, recentCounts, arg.Sport, arg.AcademyID)
 	if err != nil {
 		return nil, err
 	}
@@ -1470,7 +1470,7 @@ type SeeAnnouncementsParams struct {
 }
 
 func (q *Queries) SeeAnnouncements(ctx context.Context, arg SeeAnnouncementsParams) error {
-	_, err := q.db.ExecContext(ctx, seeAnnouncements, arg.Now, arg.PersonID, arg.AcademyID)
+	_, err := q.exec(ctx, q.seeAnnouncementsStmt, seeAnnouncements, arg.Now, arg.PersonID, arg.AcademyID)
 	return err
 }
 
@@ -1484,7 +1484,7 @@ type SetAcademyLogoParams struct {
 }
 
 func (q *Queries) SetAcademyLogo(ctx context.Context, arg SetAcademyLogoParams) error {
-	_, err := q.db.ExecContext(ctx, setAcademyLogo, arg.LogoType, arg.ID)
+	_, err := q.exec(ctx, q.setAcademyLogoStmt, setAcademyLogo, arg.LogoType, arg.ID)
 	return err
 }
 
@@ -1498,7 +1498,7 @@ type SetJoinCodeParams struct {
 }
 
 func (q *Queries) SetJoinCode(ctx context.Context, arg SetJoinCodeParams) error {
-	_, err := q.db.ExecContext(ctx, setJoinCode, arg.JoinCode, arg.ID)
+	_, err := q.exec(ctx, q.setJoinCodeStmt, setJoinCode, arg.JoinCode, arg.ID)
 	return err
 }
 
@@ -1515,7 +1515,7 @@ type SetMembershipParams struct {
 }
 
 func (q *Queries) SetMembership(ctx context.Context, arg SetMembershipParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, setMembership,
+	result, err := q.exec(ctx, q.setMembershipStmt, setMembership,
 		arg.Status,
 		arg.EndedAt,
 		arg.AcademyID,
@@ -1539,7 +1539,7 @@ type SetRunsTournamentsParams struct {
 }
 
 func (q *Queries) SetRunsTournaments(ctx context.Context, arg SetRunsTournamentsParams) error {
-	_, err := q.db.ExecContext(ctx, setRunsTournaments, arg.RunsTournaments, arg.AcademyID, arg.PersonID)
+	_, err := q.exec(ctx, q.setRunsTournamentsStmt, setRunsTournaments, arg.RunsTournaments, arg.AcademyID, arg.PersonID)
 	return err
 }
 
@@ -1553,7 +1553,7 @@ type StudentStatusParams struct {
 }
 
 func (q *Queries) StudentStatus(ctx context.Context, arg StudentStatusParams) (string, error) {
-	row := q.db.QueryRowContext(ctx, studentStatus, arg.AcademyID, arg.PersonID)
+	row := q.queryRow(ctx, q.studentStatusStmt, studentStatus, arg.AcademyID, arg.PersonID)
 	var status string
 	err := row.Scan(&status)
 	return status, err
@@ -1578,7 +1578,7 @@ type TopTagsRow struct {
 }
 
 func (q *Queries) TopTags(ctx context.Context, arg TopTagsParams) ([]TopTagsRow, error) {
-	rows, err := q.db.QueryContext(ctx, topTags, arg.AcademyID, arg.RecordedAt)
+	rows, err := q.query(ctx, q.topTagsStmt, topTags, arg.AcademyID, arg.RecordedAt)
 	if err != nil {
 		return nil, err
 	}
@@ -1615,7 +1615,7 @@ type UndoImportParams struct {
 }
 
 func (q *Queries) UndoImport(ctx context.Context, arg UndoImportParams) error {
-	_, err := q.db.ExecContext(ctx, undoImport, arg.UndoneAt, arg.ID)
+	_, err := q.exec(ctx, q.undoImportStmt, undoImport, arg.UndoneAt, arg.ID)
 	return err
 }
 
@@ -1629,7 +1629,7 @@ type UpcomingMatchesParams struct {
 }
 
 func (q *Queries) UpcomingMatches(ctx context.Context, arg UpcomingMatchesParams) (int64, error) {
-	row := q.db.QueryRowContext(ctx, upcomingMatches, arg.AcademyID, arg.StartsAt)
+	row := q.queryRow(ctx, q.upcomingMatchesStmt, upcomingMatches, arg.AcademyID, arg.StartsAt)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -1651,7 +1651,7 @@ type UpdateAcademyParams struct {
 }
 
 func (q *Queries) UpdateAcademy(ctx context.Context, arg UpdateAcademyParams) error {
-	_, err := q.db.ExecContext(ctx, updateAcademy,
+	_, err := q.exec(ctx, q.updateAcademyStmt, updateAcademy,
 		arg.Name,
 		arg.City,
 		arg.Timezone,
@@ -1679,7 +1679,7 @@ type UpdateBatchParams struct {
 }
 
 func (q *Queries) UpdateBatch(ctx context.Context, arg UpdateBatchParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, updateBatch,
+	result, err := q.exec(ctx, q.updateBatchStmt, updateBatch,
 		arg.Name,
 		arg.MinAge,
 		arg.MaxAge,
@@ -1709,7 +1709,7 @@ type UpdateGroundParams struct {
 }
 
 func (q *Queries) UpdateGround(ctx context.Context, arg UpdateGroundParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, updateGround,
+	result, err := q.exec(ctx, q.updateGroundStmt, updateGround,
 		arg.Name,
 		arg.Location,
 		arg.Slots,
@@ -1734,7 +1734,7 @@ type UseInviteParams struct {
 }
 
 func (q *Queries) UseInvite(ctx context.Context, arg UseInviteParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, useInvite, arg.Now, arg.ID)
+	result, err := q.exec(ctx, q.useInviteStmt, useInvite, arg.Now, arg.ID)
 	if err != nil {
 		return 0, err
 	}

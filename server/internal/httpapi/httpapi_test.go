@@ -22,6 +22,7 @@ func get(h http.Handler, path string) *httptest.ResponseRecorder {
 }
 
 func TestReadyzFollowsDependencies(t *testing.T) {
+	t.Parallel()
 	h, upstream := setup(t)
 	if w := get(h, "/readyz"); w.Code != http.StatusOK {
 		t.Fatalf("got %d: %s", w.Code, w.Body)
@@ -36,6 +37,7 @@ func TestReadyzFollowsDependencies(t *testing.T) {
 }
 
 func TestAppInfoMarksDisabledSports(t *testing.T) {
+	t.Parallel()
 	h, _ := setup(t)
 	var info api.AppInfo
 	if err := json.Unmarshal(get(h, "/api/v1/app").Body.Bytes(), &info); err != nil {
@@ -53,6 +55,7 @@ func TestAppInfoMarksDisabledSports(t *testing.T) {
 }
 
 func TestRouting(t *testing.T) {
+	t.Parallel()
 	h, upstream := setup(t)
 	if w := get(h, "/api/auth/session"); w.Body.String() != "/api/auth/session" {
 		t.Errorf("auth proxy got %q", w.Body)

@@ -21,7 +21,7 @@ type AbsentFromParams struct {
 }
 
 func (q *Queries) AbsentFrom(ctx context.Context, arg AbsentFromParams) ([]string, error) {
-	rows, err := q.db.QueryContext(ctx, absentFrom, arg.SubjectID, arg.AcademyID)
+	rows, err := q.query(ctx, q.absentFromStmt, absentFrom, arg.SubjectID, arg.AcademyID)
 	if err != nil {
 		return nil, err
 	}
@@ -53,7 +53,7 @@ type BumpReportParams struct {
 }
 
 func (q *Queries) BumpReport(ctx context.Context, arg BumpReportParams) (int, error) {
-	row := q.db.QueryRowContext(ctx, bumpReport, arg.ID, arg.AcademyID)
+	row := q.queryRow(ctx, q.bumpReportStmt, bumpReport, arg.ID, arg.AcademyID)
 	var version int
 	err := row.Scan(&version)
 	return version, err
@@ -69,7 +69,7 @@ type ClearAlertParams struct {
 }
 
 func (q *Queries) ClearAlert(ctx context.Context, arg ClearAlertParams) error {
-	_, err := q.db.ExecContext(ctx, clearAlert, arg.ClearedAt, arg.ID)
+	_, err := q.exec(ctx, q.clearAlertStmt, clearAlert, arg.ClearedAt, arg.ID)
 	return err
 }
 
@@ -83,7 +83,7 @@ type DeleteReportParams struct {
 }
 
 func (q *Queries) DeleteReport(ctx context.Context, arg DeleteReportParams) error {
-	_, err := q.db.ExecContext(ctx, deleteReport, arg.ID, arg.AcademyID)
+	_, err := q.exec(ctx, q.deleteReportStmt, deleteReport, arg.ID, arg.AcademyID)
 	return err
 }
 
@@ -97,7 +97,7 @@ type DeleteSelectionParams struct {
 }
 
 func (q *Queries) DeleteSelection(ctx context.Context, arg DeleteSelectionParams) error {
-	_, err := q.db.ExecContext(ctx, deleteSelection, arg.ID, arg.AcademyID)
+	_, err := q.exec(ctx, q.deleteSelectionStmt, deleteSelection, arg.ID, arg.AcademyID)
 	return err
 }
 
@@ -112,7 +112,7 @@ type DismissAlertParams struct {
 }
 
 func (q *Queries) DismissAlert(ctx context.Context, arg DismissAlertParams) error {
-	_, err := q.db.ExecContext(ctx, dismissAlert, arg.DismissedAt, arg.ID, arg.AcademyID)
+	_, err := q.exec(ctx, q.dismissAlertStmt, dismissAlert, arg.DismissedAt, arg.ID, arg.AcademyID)
 	return err
 }
 
@@ -126,7 +126,7 @@ type GetAlertParams struct {
 }
 
 func (q *Queries) GetAlert(ctx context.Context, arg GetAlertParams) (Alert, error) {
-	row := q.db.QueryRowContext(ctx, getAlert, arg.ID, arg.AcademyID)
+	row := q.queryRow(ctx, q.getAlertStmt, getAlert, arg.ID, arg.AcademyID)
 	var i Alert
 	err := row.Scan(
 		&i.ID,
@@ -151,7 +151,7 @@ type GetGoalParams struct {
 }
 
 func (q *Queries) GetGoal(ctx context.Context, arg GetGoalParams) (Goal, error) {
-	row := q.db.QueryRowContext(ctx, getGoal, arg.ID, arg.AcademyID)
+	row := q.queryRow(ctx, q.getGoalStmt, getGoal, arg.ID, arg.AcademyID)
 	var i Goal
 	err := row.Scan(
 		&i.ID,
@@ -180,7 +180,7 @@ type GetReportParams struct {
 }
 
 func (q *Queries) GetReport(ctx context.Context, arg GetReportParams) (ReportCard, error) {
-	row := q.db.QueryRowContext(ctx, getReport, arg.ID, arg.AcademyID)
+	row := q.queryRow(ctx, q.getReportStmt, getReport, arg.ID, arg.AcademyID)
 	var i ReportCard
 	err := row.Scan(
 		&i.ID,
@@ -203,7 +203,7 @@ SELECT id, academy_id, person_id, sport, from_day, to_day, ratings, comment, cre
 `
 
 func (q *Queries) GetReportAnywhere(ctx context.Context, id string) (ReportCard, error) {
-	row := q.db.QueryRowContext(ctx, getReportAnywhere, id)
+	row := q.queryRow(ctx, q.getReportAnywhereStmt, getReportAnywhere, id)
 	var i ReportCard
 	err := row.Scan(
 		&i.ID,
@@ -232,7 +232,7 @@ type GetReportVersionParams struct {
 }
 
 func (q *Queries) GetReportVersion(ctx context.Context, arg GetReportVersionParams) (ReportCardVersion, error) {
-	row := q.db.QueryRowContext(ctx, getReportVersion, arg.ReportID, arg.Version, arg.AcademyID)
+	row := q.queryRow(ctx, q.getReportVersionStmt, getReportVersion, arg.ReportID, arg.Version, arg.AcademyID)
 	var i ReportCardVersion
 	err := row.Scan(
 		&i.ReportID,
@@ -255,7 +255,7 @@ type GetSelectionParams struct {
 }
 
 func (q *Queries) GetSelection(ctx context.Context, arg GetSelectionParams) (Selection, error) {
-	row := q.db.QueryRowContext(ctx, getSelection, arg.ID, arg.AcademyID)
+	row := q.queryRow(ctx, q.getSelectionStmt, getSelection, arg.ID, arg.AcademyID)
 	var i Selection
 	err := row.Scan(
 		&i.ID,
@@ -290,7 +290,7 @@ type InsertGoalParams struct {
 }
 
 func (q *Queries) InsertGoal(ctx context.Context, arg InsertGoalParams) error {
-	_, err := q.db.ExecContext(ctx, insertGoal,
+	_, err := q.exec(ctx, q.insertGoalStmt, insertGoal,
 		arg.ID,
 		arg.AcademyID,
 		arg.PersonID,
@@ -321,7 +321,7 @@ type InsertReportParams struct {
 }
 
 func (q *Queries) InsertReport(ctx context.Context, arg InsertReportParams) error {
-	_, err := q.db.ExecContext(ctx, insertReport,
+	_, err := q.exec(ctx, q.insertReportStmt, insertReport,
 		arg.ID,
 		arg.AcademyID,
 		arg.PersonID,
@@ -348,7 +348,7 @@ type InsertReportVersionParams struct {
 }
 
 func (q *Queries) InsertReportVersion(ctx context.Context, arg InsertReportVersionParams) error {
-	_, err := q.db.ExecContext(ctx, insertReportVersion,
+	_, err := q.exec(ctx, q.insertReportVersionStmt, insertReportVersion,
 		arg.ReportID,
 		arg.Version,
 		arg.AcademyID,
@@ -376,7 +376,7 @@ type InsertSelectionParams struct {
 }
 
 func (q *Queries) InsertSelection(ctx context.Context, arg InsertSelectionParams) error {
-	_, err := q.db.ExecContext(ctx, insertSelection,
+	_, err := q.exec(ctx, q.insertSelectionStmt, insertSelection,
 		arg.ID,
 		arg.AcademyID,
 		arg.Title,
@@ -401,7 +401,7 @@ type LastFeedbackRow struct {
 }
 
 func (q *Queries) LastFeedback(ctx context.Context, academyID string) ([]LastFeedbackRow, error) {
-	rows, err := q.db.QueryContext(ctx, lastFeedback, academyID)
+	rows, err := q.query(ctx, q.lastFeedbackStmt, lastFeedback, academyID)
 	if err != nil {
 		return nil, err
 	}
@@ -438,7 +438,7 @@ type ListAlertsRow struct {
 }
 
 func (q *Queries) ListAlerts(ctx context.Context, academyID string) ([]ListAlertsRow, error) {
-	rows, err := q.db.QueryContext(ctx, listAlerts, academyID)
+	rows, err := q.query(ctx, q.listAlertsStmt, listAlerts, academyID)
 	if err != nil {
 		return nil, err
 	}
@@ -477,7 +477,7 @@ type ListGoalsParams struct {
 }
 
 func (q *Queries) ListGoals(ctx context.Context, arg ListGoalsParams) ([]Goal, error) {
-	rows, err := q.db.QueryContext(ctx, listGoals, arg.PersonID, arg.AcademyID)
+	rows, err := q.query(ctx, q.listGoalsStmt, listGoals, arg.PersonID, arg.AcademyID)
 	if err != nil {
 		return nil, err
 	}
@@ -534,7 +534,7 @@ type ListPersonReportsRow struct {
 }
 
 func (q *Queries) ListPersonReports(ctx context.Context, arg ListPersonReportsParams) ([]ListPersonReportsRow, error) {
-	rows, err := q.db.QueryContext(ctx, listPersonReports, arg.PersonID, arg.AcademyID)
+	rows, err := q.query(ctx, q.listPersonReportsStmt, listPersonReports, arg.PersonID, arg.AcademyID)
 	if err != nil {
 		return nil, err
 	}
@@ -579,7 +579,7 @@ type ListReportVersionsRow struct {
 }
 
 func (q *Queries) ListReportVersions(ctx context.Context, arg ListReportVersionsParams) ([]ListReportVersionsRow, error) {
-	rows, err := q.db.QueryContext(ctx, listReportVersions, arg.ReportID, arg.AcademyID)
+	rows, err := q.query(ctx, q.listReportVersionsStmt, listReportVersions, arg.ReportID, arg.AcademyID)
 	if err != nil {
 		return nil, err
 	}
@@ -622,7 +622,7 @@ type ListReportsRow struct {
 }
 
 func (q *Queries) ListReports(ctx context.Context, academyID string) ([]ListReportsRow, error) {
-	rows, err := q.db.QueryContext(ctx, listReports, academyID)
+	rows, err := q.query(ctx, q.listReportsStmt, listReports, academyID)
 	if err != nil {
 		return nil, err
 	}
@@ -662,7 +662,7 @@ SELECT id, academy_id, title, sport, match_id, batch_ids, picks, created_by, cre
 `
 
 func (q *Queries) ListSelections(ctx context.Context, academyID string) ([]Selection, error) {
-	rows, err := q.db.QueryContext(ctx, listSelections, academyID)
+	rows, err := q.query(ctx, q.listSelectionsStmt, listSelections, academyID)
 	if err != nil {
 		return nil, err
 	}
@@ -700,7 +700,7 @@ SELECT id, academy_id, person_id, kind, detail, raised_at, dismissed_at, cleared
 `
 
 func (q *Queries) OpenAlerts(ctx context.Context, academyID string) ([]Alert, error) {
-	rows, err := q.db.QueryContext(ctx, openAlerts, academyID)
+	rows, err := q.query(ctx, q.openAlertsStmt, openAlerts, academyID)
 	if err != nil {
 		return nil, err
 	}
@@ -742,7 +742,7 @@ type PublishSelectionParams struct {
 }
 
 func (q *Queries) PublishSelection(ctx context.Context, arg PublishSelectionParams) error {
-	_, err := q.db.ExecContext(ctx, publishSelection, arg.PublishedAt, arg.ID, arg.AcademyID)
+	_, err := q.exec(ctx, q.publishSelectionStmt, publishSelection, arg.PublishedAt, arg.ID, arg.AcademyID)
 	return err
 }
 
@@ -756,7 +756,7 @@ type PublishedReportParams struct {
 }
 
 func (q *Queries) PublishedReport(ctx context.Context, arg PublishedReportParams) (ReportCardVersion, error) {
-	row := q.db.QueryRowContext(ctx, publishedReport, arg.ID, arg.PersonID)
+	row := q.queryRow(ctx, q.publishedReportStmt, publishedReport, arg.ID, arg.PersonID)
 	var i ReportCardVersion
 	err := row.Scan(
 		&i.ReportID,
@@ -783,7 +783,7 @@ type RaiseAlertParams struct {
 }
 
 func (q *Queries) RaiseAlert(ctx context.Context, arg RaiseAlertParams) error {
-	_, err := q.db.ExecContext(ctx, raiseAlert,
+	_, err := q.exec(ctx, q.raiseAlertStmt, raiseAlert,
 		arg.ID,
 		arg.AcademyID,
 		arg.PersonID,
@@ -811,7 +811,7 @@ type RecentRegistersRow struct {
 }
 
 func (q *Queries) RecentRegisters(ctx context.Context, arg RecentRegistersParams) ([]RecentRegistersRow, error) {
-	rows, err := q.db.QueryContext(ctx, recentRegisters, arg.AcademyID, arg.StartsAt)
+	rows, err := q.query(ctx, q.recentRegistersStmt, recentRegisters, arg.AcademyID, arg.StartsAt)
 	if err != nil {
 		return nil, err
 	}
@@ -843,7 +843,7 @@ type RewordAlertParams struct {
 }
 
 func (q *Queries) RewordAlert(ctx context.Context, arg RewordAlertParams) error {
-	_, err := q.db.ExecContext(ctx, rewordAlert, arg.Detail, arg.ID)
+	_, err := q.exec(ctx, q.rewordAlertStmt, rewordAlert, arg.Detail, arg.ID)
 	return err
 }
 
@@ -859,7 +859,7 @@ type SaveReportParams struct {
 }
 
 func (q *Queries) SaveReport(ctx context.Context, arg SaveReportParams) error {
-	_, err := q.db.ExecContext(ctx, saveReport,
+	_, err := q.exec(ctx, q.saveReportStmt, saveReport,
 		arg.Ratings,
 		arg.Comment,
 		arg.ID,
@@ -880,7 +880,7 @@ type SetGoalParams struct {
 }
 
 func (q *Queries) SetGoal(ctx context.Context, arg SetGoalParams) error {
-	_, err := q.db.ExecContext(ctx, setGoal,
+	_, err := q.exec(ctx, q.setGoalStmt, setGoal,
 		arg.DoneAt,
 		arg.RemovedAt,
 		arg.ID,
@@ -903,7 +903,7 @@ type UpdateSelectionParams struct {
 }
 
 func (q *Queries) UpdateSelection(ctx context.Context, arg UpdateSelectionParams) error {
-	_, err := q.db.ExecContext(ctx, updateSelection,
+	_, err := q.exec(ctx, q.updateSelectionStmt, updateSelection,
 		arg.Title,
 		arg.MatchID,
 		arg.BatchIds,

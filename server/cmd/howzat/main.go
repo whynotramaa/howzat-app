@@ -14,6 +14,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/whynotramaa/howzat-app/server/internal/app"
 	"github.com/whynotramaa/howzat-app/server/internal/backup"
 	"github.com/whynotramaa/howzat-app/server/internal/config"
 	"github.com/whynotramaa/howzat-app/server/internal/httpapi"
@@ -23,6 +24,7 @@ import (
 const usage = `Usage:
   howzat backup-keys                   make a key pair for encrypted backups
   howzat push-keys                     make a key pair for push notifications
+  howzat backup                        send an encrypted copy off site now
   howzat restore -to DIR [-copy NAME]  bring back the newest copy, or a named one
   howzat rebuild                       rebuild every stat from its events and compare`
 
@@ -44,10 +46,12 @@ func run(ctx context.Context, args []string) error {
 		return backupKeys()
 	case "push-keys":
 		return pushKeys()
+	case "backup":
+		return withDeps(ctx, backUp)
 	case "restore":
 		return restore(ctx, args[1:])
 	case "rebuild":
-		return rebuild(ctx)
+		return withDeps(ctx, rebuild)
 	}
 	return errors.New(usage)
 }
@@ -95,7 +99,7 @@ func restore(ctx context.Context, args []string) error {
 	return nil
 }
 
-func rebuild(ctx context.Context) error {
+func withDeps(ctx context.Context, run func(context.Context, app.Deps) error) error {
 	cfg, err := config.Load(os.Getenv)
 	if err != nil {
 		return err
@@ -109,6 +113,25 @@ func rebuild(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	return run(ctx, deps)
+}
+
+func backUp(ctx context.Context, deps app.Deps) error {
+	if !deps.Config.Has("backup") {
+		return errors.New("backups are not set up. Add the BACKUP_ settings first")
+	}
+	s, err := backup.Open(deps)
+	if err != nil {
+		return err
+	}
+	if err := s.Run(ctx); err != nil {
+		return err
+	}
+	fmt.Println("Backed up.")
+	return nil
+}
+
+func rebuild(ctx context.Context, deps app.Deps) error {
 	changed, err := httpapi.New(deps, nil, nil).Stats.RebuildAndCompare(ctx)
 	if err != nil {
 		return err

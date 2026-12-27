@@ -16,7 +16,7 @@ UPDATE match_player SET name = 'Former player' WHERE person_id = ?
 `
 
 func (q *Queries) AnonymiseMatchPlayers(ctx context.Context, personID *string) error {
-	_, err := q.db.ExecContext(ctx, anonymiseMatchPlayers, personID)
+	_, err := q.exec(ctx, q.anonymiseMatchPlayersStmt, anonymiseMatchPlayers, personID)
 	return err
 }
 
@@ -30,7 +30,7 @@ type AnonymisePersonParams struct {
 }
 
 func (q *Queries) AnonymisePerson(ctx context.Context, arg AnonymisePersonParams) error {
-	_, err := q.db.ExecContext(ctx, anonymisePerson, arg.DeletedAt, arg.ID)
+	_, err := q.exec(ctx, q.anonymisePersonStmt, anonymisePerson, arg.DeletedAt, arg.ID)
 	return err
 }
 
@@ -39,7 +39,7 @@ UPDATE squad_member SET name = 'Former player' WHERE person_id = ?
 `
 
 func (q *Queries) AnonymiseSquads(ctx context.Context, personID *string) error {
-	_, err := q.db.ExecContext(ctx, anonymiseSquads, personID)
+	_, err := q.exec(ctx, q.anonymiseSquadsStmt, anonymiseSquads, personID)
 	return err
 }
 
@@ -54,7 +54,7 @@ type CoachHasBatchParams struct {
 }
 
 func (q *Queries) CoachHasBatch(ctx context.Context, arg CoachHasBatchParams) (int64, error) {
-	row := q.db.QueryRowContext(ctx, coachHasBatch, arg.AcademyID, arg.PersonID, arg.BatchID)
+	row := q.queryRow(ctx, q.coachHasBatchStmt, coachHasBatch, arg.AcademyID, arg.PersonID, arg.BatchID)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -72,7 +72,7 @@ type CoachSeesPersonParams struct {
 }
 
 func (q *Queries) CoachSeesPerson(ctx context.Context, arg CoachSeesPersonParams) (int64, error) {
-	row := q.db.QueryRowContext(ctx, coachSeesPerson, arg.AcademyID, arg.CoachID, arg.PersonID)
+	row := q.queryRow(ctx, q.coachSeesPersonStmt, coachSeesPerson, arg.AcademyID, arg.CoachID, arg.PersonID)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -83,7 +83,7 @@ SELECT count(*) FROM match_player WHERE person_id = ?
 `
 
 func (q *Queries) CountPersonMatches(ctx context.Context, personID *string) (int64, error) {
-	row := q.db.QueryRowContext(ctx, countPersonMatches, personID)
+	row := q.queryRow(ctx, q.countPersonMatchesStmt, countPersonMatches, personID)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -101,7 +101,7 @@ type DecideConsentParams struct {
 }
 
 func (q *Queries) DecideConsent(ctx context.Context, arg DecideConsentParams) error {
-	_, err := q.db.ExecContext(ctx, decideConsent,
+	_, err := q.exec(ctx, q.decideConsentStmt, decideConsent,
 		arg.Status,
 		arg.GuardianName,
 		arg.DecidedAt,
@@ -122,7 +122,7 @@ type DecideMergeParams struct {
 }
 
 func (q *Queries) DecideMerge(ctx context.Context, arg DecideMergeParams) error {
-	_, err := q.db.ExecContext(ctx, decideMerge,
+	_, err := q.exec(ctx, q.decideMergeStmt, decideMerge,
 		arg.Status,
 		arg.Moved,
 		arg.DecidedAt,
@@ -136,7 +136,7 @@ DELETE FROM person_sport WHERE person_id = ?
 `
 
 func (q *Queries) DeletePersonSports(ctx context.Context, personID string) error {
-	_, err := q.db.ExecContext(ctx, deletePersonSports, personID)
+	_, err := q.exec(ctx, q.deletePersonSportsStmt, deletePersonSports, personID)
 	return err
 }
 
@@ -145,7 +145,7 @@ DELETE FROM user_link WHERE user_id = ?
 `
 
 func (q *Queries) DeleteUserLink(ctx context.Context, userID string) error {
-	_, err := q.db.ExecContext(ctx, deleteUserLink, userID)
+	_, err := q.exec(ctx, q.deleteUserLinkStmt, deleteUserLink, userID)
 	return err
 }
 
@@ -159,7 +159,7 @@ type ExpireClaimCodesParams struct {
 }
 
 func (q *Queries) ExpireClaimCodes(ctx context.Context, arg ExpireClaimCodesParams) error {
-	_, err := q.db.ExecContext(ctx, expireClaimCodes, arg.ExpiresAt, arg.PersonID)
+	_, err := q.exec(ctx, q.expireClaimCodesStmt, expireClaimCodes, arg.ExpiresAt, arg.PersonID)
 	return err
 }
 
@@ -173,7 +173,7 @@ type FinishOnboardingParams struct {
 }
 
 func (q *Queries) FinishOnboarding(ctx context.Context, arg FinishOnboardingParams) error {
-	_, err := q.db.ExecContext(ctx, finishOnboarding, arg.OnboardedAt, arg.UserID)
+	_, err := q.exec(ctx, q.finishOnboardingStmt, finishOnboarding, arg.OnboardedAt, arg.UserID)
 	return err
 }
 
@@ -182,7 +182,7 @@ SELECT id, name, city, sport, timezone, currency, join_code, accent, crest, logo
 `
 
 func (q *Queries) GetAcademy(ctx context.Context, id string) (Academy, error) {
-	row := q.db.QueryRowContext(ctx, getAcademy, id)
+	row := q.queryRow(ctx, q.getAcademyStmt, getAcademy, id)
 	var i Academy
 	err := row.Scan(
 		&i.ID,
@@ -211,7 +211,7 @@ SELECT id, academy_id, person_id, code_hash, expires_at, used_at, created_at FRO
 `
 
 func (q *Queries) GetClaimCode(ctx context.Context, codeHash string) (ClaimCode, error) {
-	row := q.db.QueryRowContext(ctx, getClaimCode, codeHash)
+	row := q.queryRow(ctx, q.getClaimCodeStmt, getClaimCode, codeHash)
 	var i ClaimCode
 	err := row.Scan(
 		&i.ID,
@@ -230,7 +230,7 @@ SELECT id, person_id, academy_id, method, status, token_hash, guardian_name, sig
 `
 
 func (q *Queries) GetConsentByToken(ctx context.Context, tokenHash string) (GuardianConsent, error) {
-	row := q.db.QueryRowContext(ctx, getConsentByToken, tokenHash)
+	row := q.queryRow(ctx, q.getConsentByTokenStmt, getConsentByToken, tokenHash)
 	var i GuardianConsent
 	err := row.Scan(
 		&i.ID,
@@ -253,7 +253,7 @@ SELECT user_id, person_id, email, onboarding, onboarded_at, theme, delete_after,
 `
 
 func (q *Queries) GetLinkByPerson(ctx context.Context, personID string) (UserLink, error) {
-	row := q.db.QueryRowContext(ctx, getLinkByPerson, personID)
+	row := q.queryRow(ctx, q.getLinkByPersonStmt, getLinkByPerson, personID)
 	var i UserLink
 	err := row.Scan(
 		&i.UserID,
@@ -278,7 +278,7 @@ type GetMergeParams struct {
 }
 
 func (q *Queries) GetMerge(ctx context.Context, arg GetMergeParams) (PersonMerge, error) {
-	row := q.db.QueryRowContext(ctx, getMerge, arg.ID, arg.AcademyID)
+	row := q.queryRow(ctx, q.getMergeStmt, getMerge, arg.ID, arg.AcademyID)
 	var i PersonMerge
 	err := row.Scan(
 		&i.ID,
@@ -298,7 +298,7 @@ SELECT id, name, birth_date, guardian_name, guardian_email, merged_into, created
 `
 
 func (q *Queries) GetPerson(ctx context.Context, id string) (Person, error) {
-	row := q.db.QueryRowContext(ctx, getPerson, id)
+	row := q.queryRow(ctx, q.getPersonStmt, getPerson, id)
 	var i Person
 	err := row.Scan(
 		&i.ID,
@@ -323,7 +323,7 @@ type GetPersonSportParams struct {
 }
 
 func (q *Queries) GetPersonSport(ctx context.Context, arg GetPersonSportParams) (PersonSport, error) {
-	row := q.db.QueryRowContext(ctx, getPersonSport, arg.PersonID, arg.Sport)
+	row := q.queryRow(ctx, q.getPersonSportStmt, getPersonSport, arg.PersonID, arg.Sport)
 	var i PersonSport
 	err := row.Scan(
 		&i.PersonID,
@@ -339,7 +339,7 @@ SELECT id, admin_user, person_id, reason, created_at, expires_at FROM support_vi
 `
 
 func (q *Queries) GetSupportView(ctx context.Context, id string) (SupportView, error) {
-	row := q.db.QueryRowContext(ctx, getSupportView, id)
+	row := q.queryRow(ctx, q.getSupportViewStmt, getSupportView, id)
 	var i SupportView
 	err := row.Scan(
 		&i.ID,
@@ -357,7 +357,7 @@ SELECT user_id, person_id, email, onboarding, onboarded_at, theme, delete_after,
 `
 
 func (q *Queries) GetUserLink(ctx context.Context, userID string) (UserLink, error) {
-	row := q.db.QueryRowContext(ctx, getUserLink, userID)
+	row := q.queryRow(ctx, q.getUserLinkStmt, getUserLink, userID)
 	var i UserLink
 	err := row.Scan(
 		&i.UserID,
@@ -386,7 +386,7 @@ type InsertClaimCodeParams struct {
 }
 
 func (q *Queries) InsertClaimCode(ctx context.Context, arg InsertClaimCodeParams) error {
-	_, err := q.db.ExecContext(ctx, insertClaimCode,
+	_, err := q.exec(ctx, q.insertClaimCodeStmt, insertClaimCode,
 		arg.ID,
 		arg.AcademyID,
 		arg.PersonID,
@@ -417,7 +417,7 @@ type InsertConsentParams struct {
 }
 
 func (q *Queries) InsertConsent(ctx context.Context, arg InsertConsentParams) error {
-	_, err := q.db.ExecContext(ctx, insertConsent,
+	_, err := q.exec(ctx, q.insertConsentStmt, insertConsent,
 		arg.ID,
 		arg.PersonID,
 		arg.AcademyID,
@@ -446,7 +446,7 @@ type InsertMergeParams struct {
 }
 
 func (q *Queries) InsertMerge(ctx context.Context, arg InsertMergeParams) error {
-	_, err := q.db.ExecContext(ctx, insertMerge,
+	_, err := q.exec(ctx, q.insertMergeStmt, insertMerge,
 		arg.ID,
 		arg.AcademyID,
 		arg.FromPerson,
@@ -470,7 +470,7 @@ type InsertPersonParams struct {
 }
 
 func (q *Queries) InsertPerson(ctx context.Context, arg InsertPersonParams) error {
-	_, err := q.db.ExecContext(ctx, insertPerson,
+	_, err := q.exec(ctx, q.insertPersonStmt, insertPerson,
 		arg.ID,
 		arg.Name,
 		arg.BirthDate,
@@ -493,7 +493,7 @@ type InsertUserLinkParams struct {
 }
 
 func (q *Queries) InsertUserLink(ctx context.Context, arg InsertUserLinkParams) error {
-	_, err := q.db.ExecContext(ctx, insertUserLink,
+	_, err := q.exec(ctx, q.insertUserLinkStmt, insertUserLink,
 		arg.UserID,
 		arg.PersonID,
 		arg.Email,
@@ -507,7 +507,7 @@ SELECT id, person_id, academy_id, method, status, token_hash, guardian_name, sig
 `
 
 func (q *Queries) LatestConsent(ctx context.Context, personID string) (GuardianConsent, error) {
-	row := q.db.QueryRowContext(ctx, latestConsent, personID)
+	row := q.queryRow(ctx, q.latestConsentStmt, latestConsent, personID)
 	var i GuardianConsent
 	err := row.Scan(
 		&i.ID,
@@ -530,7 +530,7 @@ SELECT user_id, person_id, email, onboarding, onboarded_at, theme, delete_after,
 `
 
 func (q *Queries) ListLinksToDelete(ctx context.Context, deleteAfter string) ([]UserLink, error) {
-	rows, err := q.db.QueryContext(ctx, listLinksToDelete, deleteAfter)
+	rows, err := q.query(ctx, q.listLinksToDeleteStmt, listLinksToDelete, deleteAfter)
 	if err != nil {
 		return nil, err
 	}
@@ -581,7 +581,7 @@ type ListMergesRow struct {
 }
 
 func (q *Queries) ListMerges(ctx context.Context, academyID string) ([]ListMergesRow, error) {
-	rows, err := q.db.QueryContext(ctx, listMerges, academyID)
+	rows, err := q.query(ctx, q.listMergesStmt, listMerges, academyID)
 	if err != nil {
 		return nil, err
 	}
@@ -619,7 +619,7 @@ SELECT person_id, sport, role, attributes FROM person_sport WHERE person_id = ? 
 `
 
 func (q *Queries) ListPersonSports(ctx context.Context, personID string) ([]PersonSport, error) {
-	rows, err := q.db.QueryContext(ctx, listPersonSports, personID)
+	rows, err := q.query(ctx, q.listPersonSportsStmt, listPersonSports, personID)
 	if err != nil {
 		return nil, err
 	}
@@ -656,7 +656,7 @@ type MarkMergedParams struct {
 }
 
 func (q *Queries) MarkMerged(ctx context.Context, arg MarkMergedParams) error {
-	_, err := q.db.ExecContext(ctx, markMerged, arg.MergedInto, arg.ID)
+	_, err := q.exec(ctx, q.markMergedStmt, markMerged, arg.MergedInto, arg.ID)
 	return err
 }
 
@@ -687,7 +687,7 @@ type MembershipsOfRow struct {
 }
 
 func (q *Queries) MembershipsOf(ctx context.Context, personID string) ([]MembershipsOfRow, error) {
-	rows, err := q.db.QueryContext(ctx, membershipsOf, personID)
+	rows, err := q.query(ctx, q.membershipsOfStmt, membershipsOf, personID)
 	if err != nil {
 		return nil, err
 	}
@@ -744,7 +744,7 @@ type PendingJoinOfRow struct {
 }
 
 func (q *Queries) PendingJoinOf(ctx context.Context, personID string) ([]PendingJoinOfRow, error) {
-	rows, err := q.db.QueryContext(ctx, pendingJoinOf, personID)
+	rows, err := q.query(ctx, q.pendingJoinOfStmt, pendingJoinOf, personID)
 	if err != nil {
 		return nil, err
 	}
@@ -786,7 +786,7 @@ type PersonInAcademyParams struct {
 }
 
 func (q *Queries) PersonInAcademy(ctx context.Context, arg PersonInAcademyParams) (int64, error) {
-	row := q.db.QueryRowContext(ctx, personInAcademy, arg.AcademyID, arg.PersonID)
+	row := q.queryRow(ctx, q.personInAcademyStmt, personInAcademy, arg.AcademyID, arg.PersonID)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -805,7 +805,7 @@ type PutPersonSportParams struct {
 }
 
 func (q *Queries) PutPersonSport(ctx context.Context, arg PutPersonSportParams) error {
-	_, err := q.db.ExecContext(ctx, putPersonSport,
+	_, err := q.exec(ctx, q.putPersonSportStmt, putPersonSport,
 		arg.PersonID,
 		arg.Sport,
 		arg.Role,
@@ -824,7 +824,7 @@ type RelinkUserParams struct {
 }
 
 func (q *Queries) RelinkUser(ctx context.Context, arg RelinkUserParams) error {
-	_, err := q.db.ExecContext(ctx, relinkUser, arg.PersonID, arg.UserID)
+	_, err := q.exec(ctx, q.relinkUserStmt, relinkUser, arg.PersonID, arg.UserID)
 	return err
 }
 
@@ -843,7 +843,7 @@ type RolesInRow struct {
 }
 
 func (q *Queries) RolesIn(ctx context.Context, arg RolesInParams) ([]RolesInRow, error) {
-	rows, err := q.db.QueryContext(ctx, rolesIn, arg.AcademyID, arg.PersonID)
+	rows, err := q.query(ctx, q.rolesInStmt, rolesIn, arg.AcademyID, arg.PersonID)
 	if err != nil {
 		return nil, err
 	}
@@ -875,7 +875,7 @@ type SaveOnboardingParams struct {
 }
 
 func (q *Queries) SaveOnboarding(ctx context.Context, arg SaveOnboardingParams) error {
-	_, err := q.db.ExecContext(ctx, saveOnboarding, arg.Onboarding, arg.UserID)
+	_, err := q.exec(ctx, q.saveOnboardingStmt, saveOnboarding, arg.Onboarding, arg.UserID)
 	return err
 }
 
@@ -889,7 +889,7 @@ type SetDeleteAfterParams struct {
 }
 
 func (q *Queries) SetDeleteAfter(ctx context.Context, arg SetDeleteAfterParams) error {
-	_, err := q.db.ExecContext(ctx, setDeleteAfter, arg.DeleteAfter, arg.UserID)
+	_, err := q.exec(ctx, q.setDeleteAfterStmt, setDeleteAfter, arg.DeleteAfter, arg.UserID)
 	return err
 }
 
@@ -903,7 +903,7 @@ type SetThemeParams struct {
 }
 
 func (q *Queries) SetTheme(ctx context.Context, arg SetThemeParams) error {
-	_, err := q.db.ExecContext(ctx, setTheme, arg.Theme, arg.UserID)
+	_, err := q.exec(ctx, q.setThemeStmt, setTheme, arg.Theme, arg.UserID)
 	return err
 }
 
@@ -920,7 +920,7 @@ type UpdatePersonParams struct {
 }
 
 func (q *Queries) UpdatePerson(ctx context.Context, arg UpdatePersonParams) error {
-	_, err := q.db.ExecContext(ctx, updatePerson,
+	_, err := q.exec(ctx, q.updatePersonStmt, updatePerson,
 		arg.Name,
 		arg.BirthDate,
 		arg.GuardianName,
@@ -940,7 +940,7 @@ type UseClaimCodeParams struct {
 }
 
 func (q *Queries) UseClaimCode(ctx context.Context, arg UseClaimCodeParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, useClaimCode, arg.Now, arg.ID)
+	result, err := q.exec(ctx, q.useClaimCodeStmt, useClaimCode, arg.Now, arg.ID)
 	if err != nil {
 		return 0, err
 	}
@@ -957,6 +957,6 @@ type WithdrawConsentsParams struct {
 }
 
 func (q *Queries) WithdrawConsents(ctx context.Context, arg WithdrawConsentsParams) error {
-	_, err := q.db.ExecContext(ctx, withdrawConsents, arg.DecidedAt, arg.PersonID)
+	_, err := q.exec(ctx, q.withdrawConsentsStmt, withdrawConsents, arg.DecidedAt, arg.PersonID)
 	return err
 }

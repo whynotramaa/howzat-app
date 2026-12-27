@@ -22,7 +22,9 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: make install
       - name: Generated types are current
         run: make types && git diff --exit-code
       - run: make check
+      - run: make check-e2e

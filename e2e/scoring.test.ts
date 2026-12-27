@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, setDefaultTimeout, test } from "bun:test";
+import type { Member } from "./member";
 import { Phone } from "./phone";
-import { type Member, Stand } from "./stand";
+import { Stand } from "./stand";
 
 setDefaultTimeout(120_000);
 

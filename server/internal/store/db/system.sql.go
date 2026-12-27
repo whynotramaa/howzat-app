@@ -27,7 +27,7 @@ type AddJobParams struct {
 }
 
 func (q *Queries) AddJob(ctx context.Context, arg AddJobParams) error {
-	_, err := q.db.ExecContext(ctx, addJob,
+	_, err := q.exec(ctx, q.addJobStmt, addJob,
 		arg.ID,
 		arg.Kind,
 		arg.Dedupe,
@@ -45,7 +45,7 @@ RETURNING id, kind, dedupe, payload, status, attempts, due_at, problem, created_
 `
 
 func (q *Queries) ClaimJob(ctx context.Context, now string) (Job, error) {
-	row := q.db.QueryRowContext(ctx, claimJob, now)
+	row := q.queryRow(ctx, q.claimJobStmt, claimJob, now)
 	var i Job
 	err := row.Scan(
 		&i.ID,
@@ -66,7 +66,7 @@ DELETE FROM job WHERE dedupe = ? AND status != 'running'
 `
 
 func (q *Queries) DropJob(ctx context.Context, dedupe string) error {
-	_, err := q.db.ExecContext(ctx, dropJob, dedupe)
+	_, err := q.exec(ctx, q.dropJobStmt, dropJob, dedupe)
 	return err
 }
 
@@ -75,7 +75,7 @@ DELETE FROM job WHERE id = ? AND status = 'running'
 `
 
 func (q *Queries) FinishJob(ctx context.Context, id string) error {
-	_, err := q.db.ExecContext(ctx, finishJob, id)
+	_, err := q.exec(ctx, q.finishJobStmt, finishJob, id)
 	return err
 }
 
@@ -89,7 +89,7 @@ type GetIdempotencyParams struct {
 }
 
 func (q *Queries) GetIdempotency(ctx context.Context, arg GetIdempotencyParams) (IdempotencyKey, error) {
-	row := q.db.QueryRowContext(ctx, getIdempotency, arg.UserID, arg.Key)
+	row := q.queryRow(ctx, q.getIdempotencyStmt, getIdempotency, arg.UserID, arg.Key)
 	var i IdempotencyKey
 	err := row.Scan(
 		&i.Key,
@@ -107,7 +107,7 @@ SELECT value FROM system_state WHERE key = ?
 `
 
 func (q *Queries) GetState(ctx context.Context, key string) (string, error) {
-	row := q.db.QueryRowContext(ctx, getState, key)
+	row := q.queryRow(ctx, q.getStateStmt, getState, key)
 	var value string
 	err := row.Scan(&value)
 	return value, err
@@ -128,7 +128,7 @@ type InsertAuditParams struct {
 }
 
 func (q *Queries) InsertAudit(ctx context.Context, arg InsertAuditParams) error {
-	_, err := q.db.ExecContext(ctx, insertAudit,
+	_, err := q.exec(ctx, q.insertAuditStmt, insertAudit,
 		arg.ID,
 		arg.AcademyID,
 		arg.Actor,
@@ -164,7 +164,7 @@ type ListAuditRow struct {
 }
 
 func (q *Queries) ListAudit(ctx context.Context, arg ListAuditParams) ([]ListAuditRow, error) {
-	rows, err := q.db.QueryContext(ctx, listAudit, arg.AcademyID, arg.Before, arg.Most)
+	rows, err := q.query(ctx, q.listAuditStmt, listAudit, arg.AcademyID, arg.Before, arg.Most)
 	if err != nil {
 		return nil, err
 	}
@@ -209,7 +209,7 @@ type ListFailedJobsRow struct {
 }
 
 func (q *Queries) ListFailedJobs(ctx context.Context) ([]ListFailedJobsRow, error) {
-	rows, err := q.db.QueryContext(ctx, listFailedJobs)
+	rows, err := q.query(ctx, q.listFailedJobsStmt, listFailedJobs)
 	if err != nil {
 		return nil, err
 	}
@@ -243,7 +243,7 @@ SELECT id FROM job WHERE status = 'queued' AND due_at <= ? ORDER BY due_at LIMIT
 `
 
 func (q *Queries) NextJob(ctx context.Context, dueAt string) (string, error) {
-	row := q.db.QueryRowContext(ctx, nextJob, dueAt)
+	row := q.queryRow(ctx, q.nextJobStmt, nextJob, dueAt)
 	var id string
 	err := row.Scan(&id)
 	return id, err
@@ -254,7 +254,7 @@ DELETE FROM idempotency_key WHERE created_at < ?
 `
 
 func (q *Queries) PruneIdempotency(ctx context.Context, createdAt string) error {
-	_, err := q.db.ExecContext(ctx, pruneIdempotency, createdAt)
+	_, err := q.exec(ctx, q.pruneIdempotencyStmt, pruneIdempotency, createdAt)
 	return err
 }
 
@@ -263,7 +263,7 @@ UPDATE job SET status = 'queued' WHERE status = 'running'
 `
 
 func (q *Queries) RequeueRunningJobs(ctx context.Context) error {
-	_, err := q.db.ExecContext(ctx, requeueRunningJobs)
+	_, err := q.exec(ctx, q.requeueRunningJobsStmt, requeueRunningJobs)
 	return err
 }
 
@@ -277,7 +277,7 @@ type RetryFailedJobParams struct {
 }
 
 func (q *Queries) RetryFailedJob(ctx context.Context, arg RetryFailedJobParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, retryFailedJob, arg.DueAt, arg.ID)
+	result, err := q.exec(ctx, q.retryFailedJobStmt, retryFailedJob, arg.DueAt, arg.ID)
 	if err != nil {
 		return 0, err
 	}
@@ -296,7 +296,7 @@ type RetryJobParams struct {
 }
 
 func (q *Queries) RetryJob(ctx context.Context, arg RetryJobParams) error {
-	_, err := q.db.ExecContext(ctx, retryJob,
+	_, err := q.exec(ctx, q.retryJobStmt, retryJob,
 		arg.Status,
 		arg.DueAt,
 		arg.Problem,
@@ -320,7 +320,7 @@ type SaveIdempotencyParams struct {
 }
 
 func (q *Queries) SaveIdempotency(ctx context.Context, arg SaveIdempotencyParams) error {
-	_, err := q.db.ExecContext(ctx, saveIdempotency,
+	_, err := q.exec(ctx, q.saveIdempotencyStmt, saveIdempotency,
 		arg.Key,
 		arg.UserID,
 		arg.RequestHash,
@@ -341,6 +341,6 @@ type SetStateParams struct {
 }
 
 func (q *Queries) SetState(ctx context.Context, arg SetStateParams) error {
-	_, err := q.db.ExecContext(ctx, setState, arg.Key, arg.Value)
+	_, err := q.exec(ctx, q.setStateStmt, setState, arg.Key, arg.Value)
 	return err
 }

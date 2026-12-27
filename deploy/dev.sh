@@ -16,7 +16,8 @@ if [ -z "${BETTER_AUTH_SECRET:-}" ]; then
 fi
 
 [ -d web/node_modules ] && [ -d auth/node_modules ] || make install
-go build -o bin/ ./server/cmd/api ./speech/cmd/speech
+[ -f web/src/engine/engine.wasm ] || make engine
+go build -o bin/ ./server/cmd/api ./server/cmd/howzat ./speech/cmd/speech
 
 pids=()
 stop() {
@@ -31,6 +32,7 @@ bun auth/src/index.ts & pids+=($!)
 ./bin/speech & pids+=($!)
 ./bin/api & pids+=($!)
 (cd web && exec node_modules/.bin/vite) & pids+=($!)
+bun deploy/demo.ts || true
 
 wait -n
 echo "A process stopped, shutting down." >&2

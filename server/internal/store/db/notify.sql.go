@@ -14,7 +14,7 @@ SELECT count(*) FROM email_queue WHERE status = 'sent' AND sent_at >= ?
 `
 
 func (q *Queries) CountEmailsSince(ctx context.Context, sentAt string) (int64, error) {
-	row := q.db.QueryRowContext(ctx, countEmailsSince, sentAt)
+	row := q.queryRow(ctx, q.countEmailsSinceStmt, countEmailsSince, sentAt)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -25,7 +25,7 @@ SELECT count(*) FROM email_queue WHERE academy_id = ? AND status = 'queued'
 `
 
 func (q *Queries) CountHeldEmails(ctx context.Context, academyID string) (int64, error) {
-	row := q.db.QueryRowContext(ctx, countHeldEmails, academyID)
+	row := q.queryRow(ctx, q.countHeldEmailsStmt, countHeldEmails, academyID)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -36,7 +36,7 @@ SELECT count(*) FROM notification WHERE person_id = ? AND read_at = ''
 `
 
 func (q *Queries) CountUnread(ctx context.Context, personID string) (int64, error) {
-	row := q.db.QueryRowContext(ctx, countUnread, personID)
+	row := q.queryRow(ctx, q.countUnreadStmt, countUnread, personID)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -47,7 +47,7 @@ DELETE FROM push_subscription WHERE person_id = ?
 `
 
 func (q *Queries) DeletePersonPush(ctx context.Context, personID string) error {
-	_, err := q.db.ExecContext(ctx, deletePersonPush, personID)
+	_, err := q.exec(ctx, q.deletePersonPushStmt, deletePersonPush, personID)
 	return err
 }
 
@@ -56,7 +56,7 @@ DELETE FROM push_subscription WHERE endpoint = ?
 `
 
 func (q *Queries) DeletePushSubscription(ctx context.Context, endpoint string) error {
-	_, err := q.db.ExecContext(ctx, deletePushSubscription, endpoint)
+	_, err := q.exec(ctx, q.deletePushSubscriptionStmt, deletePushSubscription, endpoint)
 	return err
 }
 
@@ -70,7 +70,7 @@ type DropPushSubscriptionParams struct {
 }
 
 func (q *Queries) DropPushSubscription(ctx context.Context, arg DropPushSubscriptionParams) error {
-	_, err := q.db.ExecContext(ctx, dropPushSubscription, arg.Endpoint, arg.PersonID)
+	_, err := q.exec(ctx, q.dropPushSubscriptionStmt, dropPushSubscription, arg.Endpoint, arg.PersonID)
 	return err
 }
 
@@ -79,7 +79,7 @@ UPDATE email_queue SET recipient = '', subject = '', body = '', link = '' WHERE 
 `
 
 func (q *Queries) ForgetEmails(ctx context.Context, createdAt string) error {
-	_, err := q.db.ExecContext(ctx, forgetEmails, createdAt)
+	_, err := q.exec(ctx, q.forgetEmailsStmt, forgetEmails, createdAt)
 	return err
 }
 
@@ -88,7 +88,7 @@ SELECT id, person_id, academy_id, kind, title, body, link, dedupe, created_at, r
 `
 
 func (q *Queries) GetNotification(ctx context.Context, id string) (Notification, error) {
-	row := q.db.QueryRowContext(ctx, getNotification, id)
+	row := q.queryRow(ctx, q.getNotificationStmt, getNotification, id)
 	var i Notification
 	err := row.Scan(
 		&i.ID,
@@ -123,7 +123,7 @@ type InsertNotificationParams struct {
 }
 
 func (q *Queries) InsertNotification(ctx context.Context, arg InsertNotificationParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, insertNotification,
+	result, err := q.exec(ctx, q.insertNotificationStmt, insertNotification,
 		arg.ID,
 		arg.PersonID,
 		arg.AcademyID,
@@ -145,7 +145,7 @@ SELECT kind FROM notification_setting WHERE person_id = ?
 `
 
 func (q *Queries) ListMuted(ctx context.Context, personID string) ([]string, error) {
-	rows, err := q.db.QueryContext(ctx, listMuted, personID)
+	rows, err := q.query(ctx, q.listMutedStmt, listMuted, personID)
 	if err != nil {
 		return nil, err
 	}
@@ -178,7 +178,7 @@ type ListNotificationsParams struct {
 }
 
 func (q *Queries) ListNotifications(ctx context.Context, arg ListNotificationsParams) ([]Notification, error) {
-	rows, err := q.db.QueryContext(ctx, listNotifications, arg.PersonID, arg.Before, arg.Most)
+	rows, err := q.query(ctx, q.listNotificationsStmt, listNotifications, arg.PersonID, arg.Before, arg.Most)
 	if err != nil {
 		return nil, err
 	}
@@ -216,7 +216,7 @@ SELECT endpoint, person_id, p256dh, auth, created_at FROM push_subscription WHER
 `
 
 func (q *Queries) ListPushSubscriptions(ctx context.Context, personID string) ([]PushSubscription, error) {
-	rows, err := q.db.QueryContext(ctx, listPushSubscriptions, personID)
+	rows, err := q.query(ctx, q.listPushSubscriptionsStmt, listPushSubscriptions, personID)
 	if err != nil {
 		return nil, err
 	}
@@ -254,7 +254,7 @@ type MuteParams struct {
 }
 
 func (q *Queries) Mute(ctx context.Context, arg MuteParams) error {
-	_, err := q.db.ExecContext(ctx, mute, arg.PersonID, arg.Kind)
+	_, err := q.exec(ctx, q.muteStmt, mute, arg.PersonID, arg.Kind)
 	return err
 }
 
@@ -268,7 +268,7 @@ type NextEmailsParams struct {
 }
 
 func (q *Queries) NextEmails(ctx context.Context, arg NextEmailsParams) ([]EmailQueue, error) {
-	rows, err := q.db.QueryContext(ctx, nextEmails, arg.DueAt, arg.Limit)
+	rows, err := q.query(ctx, q.nextEmailsStmt, nextEmails, arg.DueAt, arg.Limit)
 	if err != nil {
 		return nil, err
 	}
@@ -318,7 +318,7 @@ type PutPushSubscriptionParams struct {
 }
 
 func (q *Queries) PutPushSubscription(ctx context.Context, arg PutPushSubscriptionParams) error {
-	_, err := q.db.ExecContext(ctx, putPushSubscription,
+	_, err := q.exec(ctx, q.putPushSubscriptionStmt, putPushSubscription,
 		arg.Endpoint,
 		arg.PersonID,
 		arg.P256dh,
@@ -345,7 +345,7 @@ type QueueEmailParams struct {
 }
 
 func (q *Queries) QueueEmail(ctx context.Context, arg QueueEmailParams) error {
-	_, err := q.db.ExecContext(ctx, queueEmail,
+	_, err := q.exec(ctx, q.queueEmailStmt, queueEmail,
 		arg.ID,
 		arg.AcademyID,
 		arg.Priority,
@@ -370,7 +370,7 @@ type ReadNotificationParams struct {
 }
 
 func (q *Queries) ReadNotification(ctx context.Context, arg ReadNotificationParams) error {
-	_, err := q.db.ExecContext(ctx, readNotification, arg.ReadAt, arg.PersonID, arg.ID)
+	_, err := q.exec(ctx, q.readNotificationStmt, readNotification, arg.ReadAt, arg.PersonID, arg.ID)
 	return err
 }
 
@@ -385,7 +385,7 @@ type ReadNotificationsParams struct {
 }
 
 func (q *Queries) ReadNotifications(ctx context.Context, arg ReadNotificationsParams) error {
-	_, err := q.db.ExecContext(ctx, readNotifications, arg.Now, arg.PersonID, arg.Upto)
+	_, err := q.exec(ctx, q.readNotificationsStmt, readNotifications, arg.Now, arg.PersonID, arg.Upto)
 	return err
 }
 
@@ -400,7 +400,7 @@ type RecentNotificationParams struct {
 }
 
 func (q *Queries) RecentNotification(ctx context.Context, arg RecentNotificationParams) (Notification, error) {
-	row := q.db.QueryRowContext(ctx, recentNotification, arg.PersonID, arg.Kind, arg.CreatedAt)
+	row := q.queryRow(ctx, q.recentNotificationStmt, recentNotification, arg.PersonID, arg.Kind, arg.CreatedAt)
 	var i Notification
 	err := row.Scan(
 		&i.ID,
@@ -429,7 +429,7 @@ type RewordNotificationParams struct {
 }
 
 func (q *Queries) RewordNotification(ctx context.Context, arg RewordNotificationParams) error {
-	_, err := q.db.ExecContext(ctx, rewordNotification,
+	_, err := q.exec(ctx, q.rewordNotificationStmt, rewordNotification,
 		arg.Title,
 		arg.Body,
 		arg.Link,
@@ -451,7 +451,7 @@ type SettleEmailParams struct {
 }
 
 func (q *Queries) SettleEmail(ctx context.Context, arg SettleEmailParams) error {
-	_, err := q.db.ExecContext(ctx, settleEmail,
+	_, err := q.exec(ctx, q.settleEmailStmt, settleEmail,
 		arg.Status,
 		arg.SentAt,
 		arg.DueAt,
@@ -471,6 +471,6 @@ type UnmuteParams struct {
 }
 
 func (q *Queries) Unmute(ctx context.Context, arg UnmuteParams) error {
-	_, err := q.db.ExecContext(ctx, unmute, arg.PersonID, arg.Kind)
+	_, err := q.exec(ctx, q.unmuteStmt, unmute, arg.PersonID, arg.Kind)
 	return err
 }

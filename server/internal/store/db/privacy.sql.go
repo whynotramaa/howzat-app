@@ -16,7 +16,7 @@ UPDATE voice_note SET has_audio = 0 WHERE coach_id = ?
 `
 
 func (q *Queries) DropAudioBy(ctx context.Context, coachID string) error {
-	_, err := q.db.ExecContext(ctx, dropAudioBy, coachID)
+	_, err := q.exec(ctx, q.dropAudioByStmt, dropAudioBy, coachID)
 	return err
 }
 
@@ -30,7 +30,7 @@ type EraseNoteParams struct {
 }
 
 func (q *Queries) EraseNote(ctx context.Context, arg EraseNoteParams) error {
-	_, err := q.db.ExecContext(ctx, eraseNote, arg.DeletedAt, arg.ID)
+	_, err := q.exec(ctx, q.eraseNoteStmt, eraseNote, arg.DeletedAt, arg.ID)
 	return err
 }
 
@@ -39,7 +39,7 @@ DELETE FROM email_queue WHERE recipient = ? AND recipient != ''
 `
 
 func (q *Queries) ForgetMail(ctx context.Context, recipient string) error {
-	_, err := q.db.ExecContext(ctx, forgetMail, recipient)
+	_, err := q.exec(ctx, q.forgetMailStmt, forgetMail, recipient)
 	return err
 }
 
@@ -48,7 +48,7 @@ DELETE FROM idempotency_key WHERE user_id = ?
 `
 
 func (q *Queries) ForgetReplies(ctx context.Context, userID string) error {
-	_, err := q.db.ExecContext(ctx, forgetReplies, userID)
+	_, err := q.exec(ctx, q.forgetRepliesStmt, forgetReplies, userID)
 	return err
 }
 
@@ -62,7 +62,7 @@ type LeaveBatchesParams struct {
 }
 
 func (q *Queries) LeaveBatches(ctx context.Context, arg LeaveBatchesParams) error {
-	_, err := q.db.ExecContext(ctx, leaveBatches, arg.LeftAt, arg.PersonID)
+	_, err := q.exec(ctx, q.leaveBatchesStmt, leaveBatches, arg.LeftAt, arg.PersonID)
 	return err
 }
 
@@ -76,7 +76,7 @@ type LeaveEverythingParams struct {
 }
 
 func (q *Queries) LeaveEverything(ctx context.Context, arg LeaveEverythingParams) error {
-	_, err := q.db.ExecContext(ctx, leaveEverything, arg.EndedAt, arg.PersonID)
+	_, err := q.exec(ctx, q.leaveEverythingStmt, leaveEverything, arg.EndedAt, arg.PersonID)
 	return err
 }
 
@@ -85,7 +85,7 @@ SELECT DISTINCT match_id FROM match_player WHERE person_id = ?
 `
 
 func (q *Queries) MatchesOf(ctx context.Context, personID *string) ([]string, error) {
-	rows, err := q.db.QueryContext(ctx, matchesOf, personID)
+	rows, err := q.query(ctx, q.matchesOfStmt, matchesOf, personID)
 	if err != nil {
 		return nil, err
 	}
@@ -117,7 +117,7 @@ type NotesByRow struct {
 }
 
 func (q *Queries) NotesBy(ctx context.Context, coachID string) ([]NotesByRow, error) {
-	rows, err := q.db.QueryContext(ctx, notesBy, coachID)
+	rows, err := q.query(ctx, q.notesByStmt, notesBy, coachID)
 	if err != nil {
 		return nil, err
 	}
@@ -153,7 +153,7 @@ type SelectionsWithRow struct {
 }
 
 func (q *Queries) SelectionsWith(ctx context.Context, person any) ([]SelectionsWithRow, error) {
-	rows, err := q.db.QueryContext(ctx, selectionsWith, person)
+	rows, err := q.query(ctx, q.selectionsWithStmt, selectionsWith, person)
 	if err != nil {
 		return nil, err
 	}
@@ -193,7 +193,7 @@ type SoloNotesAboutRow struct {
 }
 
 func (q *Queries) SoloNotesAbout(ctx context.Context, personID string) ([]SoloNotesAboutRow, error) {
-	rows, err := q.db.QueryContext(ctx, soloNotesAbout, personID)
+	rows, err := q.query(ctx, q.soloNotesAboutStmt, soloNotesAbout, personID)
 	if err != nil {
 		return nil, err
 	}

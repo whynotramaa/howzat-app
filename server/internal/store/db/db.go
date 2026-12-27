@@ -7,6 +7,7 @@ package db
 import (
 	"context"
 	"database/sql"
+	"fmt"
 )
 
 type DBTX interface {
@@ -20,12 +21,3758 @@ func New(db DBTX) *Queries {
 	return &Queries{db: db}
 }
 
+func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
+	q := Queries{db: db}
+	var err error
+	if q.absentFromStmt, err = db.PrepareContext(ctx, absentFrom); err != nil {
+		return nil, fmt.Errorf("error preparing query AbsentFrom: %w", err)
+	}
+	if q.academiesOfStmt, err = db.PrepareContext(ctx, academiesOf); err != nil {
+		return nil, fmt.Errorf("error preparing query AcademiesOf: %w", err)
+	}
+	if q.academyByCodeStmt, err = db.PrepareContext(ctx, academyByCode); err != nil {
+		return nil, fmt.Errorf("error preparing query AcademyByCode: %w", err)
+	}
+	if q.activeAcademiesStmt, err = db.PrepareContext(ctx, activeAcademies); err != nil {
+		return nil, fmt.Errorf("error preparing query ActiveAcademies: %w", err)
+	}
+	if q.addAnnouncementRecipientStmt, err = db.PrepareContext(ctx, addAnnouncementRecipient); err != nil {
+		return nil, fmt.Errorf("error preparing query AddAnnouncementRecipient: %w", err)
+	}
+	if q.addBatchCoachStmt, err = db.PrepareContext(ctx, addBatchCoach); err != nil {
+		return nil, fmt.Errorf("error preparing query AddBatchCoach: %w", err)
+	}
+	if q.addBatchMemberStmt, err = db.PrepareContext(ctx, addBatchMember); err != nil {
+		return nil, fmt.Errorf("error preparing query AddBatchMember: %w", err)
+	}
+	if q.addJobStmt, err = db.PrepareContext(ctx, addJob); err != nil {
+		return nil, fmt.Errorf("error preparing query AddJob: %w", err)
+	}
+	if q.addMembershipStmt, err = db.PrepareContext(ctx, addMembership); err != nil {
+		return nil, fmt.Errorf("error preparing query AddMembership: %w", err)
+	}
+	if q.addNoteRecipientStmt, err = db.PrepareContext(ctx, addNoteRecipient); err != nil {
+		return nil, fmt.Errorf("error preparing query AddNoteRecipient: %w", err)
+	}
+	if q.adminAcademiesStmt, err = db.PrepareContext(ctx, adminAcademies); err != nil {
+		return nil, fmt.Errorf("error preparing query AdminAcademies: %w", err)
+	}
+	if q.adminPeopleStmt, err = db.PrepareContext(ctx, adminPeople); err != nil {
+		return nil, fmt.Errorf("error preparing query AdminPeople: %w", err)
+	}
+	if q.alignMatchStatsStmt, err = db.PrepareContext(ctx, alignMatchStats); err != nil {
+		return nil, fmt.Errorf("error preparing query AlignMatchStats: %w", err)
+	}
+	if q.allSeriesStmt, err = db.PrepareContext(ctx, allSeries); err != nil {
+		return nil, fmt.Errorf("error preparing query AllSeries: %w", err)
+	}
+	if q.anonymiseMatchPlayersStmt, err = db.PrepareContext(ctx, anonymiseMatchPlayers); err != nil {
+		return nil, fmt.Errorf("error preparing query AnonymiseMatchPlayers: %w", err)
+	}
+	if q.anonymisePersonStmt, err = db.PrepareContext(ctx, anonymisePerson); err != nil {
+		return nil, fmt.Errorf("error preparing query AnonymisePerson: %w", err)
+	}
+	if q.anonymiseSquadsStmt, err = db.PrepareContext(ctx, anonymiseSquads); err != nil {
+		return nil, fmt.Errorf("error preparing query AnonymiseSquads: %w", err)
+	}
+	if q.archiveBatchStmt, err = db.PrepareContext(ctx, archiveBatch); err != nil {
+		return nil, fmt.Errorf("error preparing query ArchiveBatch: %w", err)
+	}
+	if q.archiveFeePlanStmt, err = db.PrepareContext(ctx, archiveFeePlan); err != nil {
+		return nil, fmt.Errorf("error preparing query ArchiveFeePlan: %w", err)
+	}
+	if q.archiveGroundStmt, err = db.PrepareContext(ctx, archiveGround); err != nil {
+		return nil, fmt.Errorf("error preparing query ArchiveGround: %w", err)
+	}
+	if q.archivePlanStmt, err = db.PrepareContext(ctx, archivePlan); err != nil {
+		return nil, fmt.Errorf("error preparing query ArchivePlan: %w", err)
+	}
+	if q.assignFeeStmt, err = db.PrepareContext(ctx, assignFee); err != nil {
+		return nil, fmt.Errorf("error preparing query AssignFee: %w", err)
+	}
+	if q.attendanceBetweenStmt, err = db.PrepareContext(ctx, attendanceBetween); err != nil {
+		return nil, fmt.Errorf("error preparing query AttendanceBetween: %w", err)
+	}
+	if q.attendanceOfStmt, err = db.PrepareContext(ctx, attendanceOf); err != nil {
+		return nil, fmt.Errorf("error preparing query AttendanceOf: %w", err)
+	}
+	if q.attendanceRatesStmt, err = db.PrepareContext(ctx, attendanceRates); err != nil {
+		return nil, fmt.Errorf("error preparing query AttendanceRates: %w", err)
+	}
+	if q.batchIDsOfCoachStmt, err = db.PrepareContext(ctx, batchIDsOfCoach); err != nil {
+		return nil, fmt.Errorf("error preparing query BatchIDsOfCoach: %w", err)
+	}
+	if q.batchIDsOfMemberStmt, err = db.PrepareContext(ctx, batchIDsOfMember); err != nil {
+		return nil, fmt.Errorf("error preparing query BatchIDsOfMember: %w", err)
+	}
+	if q.batchMembersStmt, err = db.PrepareContext(ctx, batchMembers); err != nil {
+		return nil, fmt.Errorf("error preparing query BatchMembers: %w", err)
+	}
+	if q.bumpReportStmt, err = db.PrepareContext(ctx, bumpReport); err != nil {
+		return nil, fmt.Errorf("error preparing query BumpReport: %w", err)
+	}
+	if q.busyMatchesStmt, err = db.PrepareContext(ctx, busyMatches); err != nil {
+		return nil, fmt.Errorf("error preparing query BusyMatches: %w", err)
+	}
+	if q.cancelInviteStmt, err = db.PrepareContext(ctx, cancelInvite); err != nil {
+		return nil, fmt.Errorf("error preparing query CancelInvite: %w", err)
+	}
+	if q.cancelSessionStmt, err = db.PrepareContext(ctx, cancelSession); err != nil {
+		return nil, fmt.Errorf("error preparing query CancelSession: %w", err)
+	}
+	if q.claimJobStmt, err = db.PrepareContext(ctx, claimJob); err != nil {
+		return nil, fmt.Errorf("error preparing query ClaimJob: %w", err)
+	}
+	if q.clearAlertStmt, err = db.PrepareContext(ctx, clearAlert); err != nil {
+		return nil, fmt.Errorf("error preparing query ClearAlert: %w", err)
+	}
+	if q.clearBatchCoachesStmt, err = db.PrepareContext(ctx, clearBatchCoaches); err != nil {
+		return nil, fmt.Errorf("error preparing query ClearBatchCoaches: %w", err)
+	}
+	if q.clearCoachBatchesStmt, err = db.PrepareContext(ctx, clearCoachBatches); err != nil {
+		return nil, fmt.Errorf("error preparing query ClearCoachBatches: %w", err)
+	}
+	if q.clearDrillsStmt, err = db.PrepareContext(ctx, clearDrills); err != nil {
+		return nil, fmt.Errorf("error preparing query ClearDrills: %w", err)
+	}
+	if q.clearMatchPlayersStmt, err = db.PrepareContext(ctx, clearMatchPlayers); err != nil {
+		return nil, fmt.Errorf("error preparing query ClearMatchPlayers: %w", err)
+	}
+	if q.clearMatchTeamsStmt, err = db.PrepareContext(ctx, clearMatchTeams); err != nil {
+		return nil, fmt.Errorf("error preparing query ClearMatchTeams: %w", err)
+	}
+	if q.clearSquadsStmt, err = db.PrepareContext(ctx, clearSquads); err != nil {
+		return nil, fmt.Errorf("error preparing query ClearSquads: %w", err)
+	}
+	if q.closeProblemStmt, err = db.PrepareContext(ctx, closeProblem); err != nil {
+		return nil, fmt.Errorf("error preparing query CloseProblem: %w", err)
+	}
+	if q.coachHasBatchStmt, err = db.PrepareContext(ctx, coachHasBatch); err != nil {
+		return nil, fmt.Errorf("error preparing query CoachHasBatch: %w", err)
+	}
+	if q.coachSeesPersonStmt, err = db.PrepareContext(ctx, coachSeesPerson); err != nil {
+		return nil, fmt.Errorf("error preparing query CoachSeesPerson: %w", err)
+	}
+	if q.confirmNoteStmt, err = db.PrepareContext(ctx, confirmNote); err != nil {
+		return nil, fmt.Errorf("error preparing query ConfirmNote: %w", err)
+	}
+	if q.countActiveStudentsStmt, err = db.PrepareContext(ctx, countActiveStudents); err != nil {
+		return nil, fmt.Errorf("error preparing query CountActiveStudents: %w", err)
+	}
+	if q.countEmailsSinceStmt, err = db.PrepareContext(ctx, countEmailsSince); err != nil {
+		return nil, fmt.Errorf("error preparing query CountEmailsSince: %w", err)
+	}
+	if q.countHeldEmailsStmt, err = db.PrepareContext(ctx, countHeldEmails); err != nil {
+		return nil, fmt.Errorf("error preparing query CountHeldEmails: %w", err)
+	}
+	if q.countMatchReviewsStmt, err = db.PrepareContext(ctx, countMatchReviews); err != nil {
+		return nil, fmt.Errorf("error preparing query CountMatchReviews: %w", err)
+	}
+	if q.countPendingJoinsStmt, err = db.PrepareContext(ctx, countPendingJoins); err != nil {
+		return nil, fmt.Errorf("error preparing query CountPendingJoins: %w", err)
+	}
+	if q.countPersonMatchesStmt, err = db.PrepareContext(ctx, countPersonMatches); err != nil {
+		return nil, fmt.Errorf("error preparing query CountPersonMatches: %w", err)
+	}
+	if q.countUnreadStmt, err = db.PrepareContext(ctx, countUnread); err != nil {
+		return nil, fmt.Errorf("error preparing query CountUnread: %w", err)
+	}
+	if q.decideConsentStmt, err = db.PrepareContext(ctx, decideConsent); err != nil {
+		return nil, fmt.Errorf("error preparing query DecideConsent: %w", err)
+	}
+	if q.decideJoinRequestStmt, err = db.PrepareContext(ctx, decideJoinRequest); err != nil {
+		return nil, fmt.Errorf("error preparing query DecideJoinRequest: %w", err)
+	}
+	if q.decideMergeStmt, err = db.PrepareContext(ctx, decideMerge); err != nil {
+		return nil, fmt.Errorf("error preparing query DecideMerge: %w", err)
+	}
+	if q.deleteHolidayStmt, err = db.PrepareContext(ctx, deleteHoliday); err != nil {
+		return nil, fmt.Errorf("error preparing query DeleteHoliday: %w", err)
+	}
+	if q.deleteMatchAvailabilityStmt, err = db.PrepareContext(ctx, deleteMatchAvailability); err != nil {
+		return nil, fmt.Errorf("error preparing query DeleteMatchAvailability: %w", err)
+	}
+	if q.deleteNoteStmt, err = db.PrepareContext(ctx, deleteNote); err != nil {
+		return nil, fmt.Errorf("error preparing query DeleteNote: %w", err)
+	}
+	if q.deletePersonPushStmt, err = db.PrepareContext(ctx, deletePersonPush); err != nil {
+		return nil, fmt.Errorf("error preparing query DeletePersonPush: %w", err)
+	}
+	if q.deletePersonSportsStmt, err = db.PrepareContext(ctx, deletePersonSports); err != nil {
+		return nil, fmt.Errorf("error preparing query DeletePersonSports: %w", err)
+	}
+	if q.deletePushSubscriptionStmt, err = db.PrepareContext(ctx, deletePushSubscription); err != nil {
+		return nil, fmt.Errorf("error preparing query DeletePushSubscription: %w", err)
+	}
+	if q.deleteReportStmt, err = db.PrepareContext(ctx, deleteReport); err != nil {
+		return nil, fmt.Errorf("error preparing query DeleteReport: %w", err)
+	}
+	if q.deleteSelectionStmt, err = db.PrepareContext(ctx, deleteSelection); err != nil {
+		return nil, fmt.Errorf("error preparing query DeleteSelection: %w", err)
+	}
+	if q.deleteUserLinkStmt, err = db.PrepareContext(ctx, deleteUserLink); err != nil {
+		return nil, fmt.Errorf("error preparing query DeleteUserLink: %w", err)
+	}
+	if q.demoMembersStmt, err = db.PrepareContext(ctx, demoMembers); err != nil {
+		return nil, fmt.Errorf("error preparing query DemoMembers: %w", err)
+	}
+	if q.demoOfStmt, err = db.PrepareContext(ctx, demoOf); err != nil {
+		return nil, fmt.Errorf("error preparing query DemoOf: %w", err)
+	}
+	if q.dismissAlertStmt, err = db.PrepareContext(ctx, dismissAlert); err != nil {
+		return nil, fmt.Errorf("error preparing query DismissAlert: %w", err)
+	}
+	if q.dropAudioByStmt, err = db.PrepareContext(ctx, dropAudioBy); err != nil {
+		return nil, fmt.Errorf("error preparing query DropAudioBy: %w", err)
+	}
+	if q.dropBadgesStmt, err = db.PrepareContext(ctx, dropBadges); err != nil {
+		return nil, fmt.Errorf("error preparing query DropBadges: %w", err)
+	}
+	if q.dropBestsStmt, err = db.PrepareContext(ctx, dropBests); err != nil {
+		return nil, fmt.Errorf("error preparing query DropBests: %w", err)
+	}
+	if q.dropFixturesStmt, err = db.PrepareContext(ctx, dropFixtures); err != nil {
+		return nil, fmt.Errorf("error preparing query DropFixtures: %w", err)
+	}
+	if q.dropFutureDuesStmt, err = db.PrepareContext(ctx, dropFutureDues); err != nil {
+		return nil, fmt.Errorf("error preparing query DropFutureDues: %w", err)
+	}
+	if q.dropFutureSessionsStmt, err = db.PrepareContext(ctx, dropFutureSessions); err != nil {
+		return nil, fmt.Errorf("error preparing query DropFutureSessions: %w", err)
+	}
+	if q.dropJobStmt, err = db.PrepareContext(ctx, dropJob); err != nil {
+		return nil, fmt.Errorf("error preparing query DropJob: %w", err)
+	}
+	if q.dropMatchStmt, err = db.PrepareContext(ctx, dropMatch); err != nil {
+		return nil, fmt.Errorf("error preparing query DropMatch: %w", err)
+	}
+	if q.dropMatchLocksStmt, err = db.PrepareContext(ctx, dropMatchLocks); err != nil {
+		return nil, fmt.Errorf("error preparing query DropMatchLocks: %w", err)
+	}
+	if q.dropMatchSnapshotStmt, err = db.PrepareContext(ctx, dropMatchSnapshot); err != nil {
+		return nil, fmt.Errorf("error preparing query DropMatchSnapshot: %w", err)
+	}
+	if q.dropMatchStatsStmt, err = db.PrepareContext(ctx, dropMatchStats); err != nil {
+		return nil, fmt.Errorf("error preparing query DropMatchStats: %w", err)
+	}
+	if q.dropNoteAudioStmt, err = db.PrepareContext(ctx, dropNoteAudio); err != nil {
+		return nil, fmt.Errorf("error preparing query DropNoteAudio: %w", err)
+	}
+	if q.dropNoteRecipientStmt, err = db.PrepareContext(ctx, dropNoteRecipient); err != nil {
+		return nil, fmt.Errorf("error preparing query DropNoteRecipient: %w", err)
+	}
+	if q.dropPushSubscriptionStmt, err = db.PrepareContext(ctx, dropPushSubscription); err != nil {
+		return nil, fmt.Errorf("error preparing query DropPushSubscription: %w", err)
+	}
+	if q.dropSquadMemberStmt, err = db.PrepareContext(ctx, dropSquadMember); err != nil {
+		return nil, fmt.Errorf("error preparing query DropSquadMember: %w", err)
+	}
+	if q.dropSquadsStmt, err = db.PrepareContext(ctx, dropSquads); err != nil {
+		return nil, fmt.Errorf("error preparing query DropSquads: %w", err)
+	}
+	if q.dropStandingsStmt, err = db.PrepareContext(ctx, dropStandings); err != nil {
+		return nil, fmt.Errorf("error preparing query DropStandings: %w", err)
+	}
+	if q.dropTotalsStmt, err = db.PrepareContext(ctx, dropTotals); err != nil {
+		return nil, fmt.Errorf("error preparing query DropTotals: %w", err)
+	}
+	if q.dropTournamentStmt, err = db.PrepareContext(ctx, dropTournament); err != nil {
+		return nil, fmt.Errorf("error preparing query DropTournament: %w", err)
+	}
+	if q.dropTournamentTeamStmt, err = db.PrepareContext(ctx, dropTournamentTeam); err != nil {
+		return nil, fmt.Errorf("error preparing query DropTournamentTeam: %w", err)
+	}
+	if q.dropTournamentTeamsStmt, err = db.PrepareContext(ctx, dropTournamentTeams); err != nil {
+		return nil, fmt.Errorf("error preparing query DropTournamentTeams: %w", err)
+	}
+	if q.dumpStatsStmt, err = db.PrepareContext(ctx, dumpStats); err != nil {
+		return nil, fmt.Errorf("error preparing query DumpStats: %w", err)
+	}
+	if q.endFeeAssignmentStmt, err = db.PrepareContext(ctx, endFeeAssignment); err != nil {
+		return nil, fmt.Errorf("error preparing query EndFeeAssignment: %w", err)
+	}
+	if q.endPlanAssignmentsStmt, err = db.PrepareContext(ctx, endPlanAssignments); err != nil {
+		return nil, fmt.Errorf("error preparing query EndPlanAssignments: %w", err)
+	}
+	if q.endSeriesStmt, err = db.PrepareContext(ctx, endSeries); err != nil {
+		return nil, fmt.Errorf("error preparing query EndSeries: %w", err)
+	}
+	if q.endSupportViewsStmt, err = db.PrepareContext(ctx, endSupportViews); err != nil {
+		return nil, fmt.Errorf("error preparing query EndSupportViews: %w", err)
+	}
+	if q.eraseNoteStmt, err = db.PrepareContext(ctx, eraseNote); err != nil {
+		return nil, fmt.Errorf("error preparing query EraseNote: %w", err)
+	}
+	if q.eventOwnerStmt, err = db.PrepareContext(ctx, eventOwner); err != nil {
+		return nil, fmt.Errorf("error preparing query EventOwner: %w", err)
+	}
+	if q.everyMatchStmt, err = db.PrepareContext(ctx, everyMatch); err != nil {
+		return nil, fmt.Errorf("error preparing query EveryMatch: %w", err)
+	}
+	if q.expireClaimCodesStmt, err = db.PrepareContext(ctx, expireClaimCodes); err != nil {
+		return nil, fmt.Errorf("error preparing query ExpireClaimCodes: %w", err)
+	}
+	if q.expiredAudioStmt, err = db.PrepareContext(ctx, expiredAudio); err != nil {
+		return nil, fmt.Errorf("error preparing query ExpiredAudio: %w", err)
+	}
+	if q.exportAttendanceStmt, err = db.PrepareContext(ctx, exportAttendance); err != nil {
+		return nil, fmt.Errorf("error preparing query ExportAttendance: %w", err)
+	}
+	if q.exportStudentsStmt, err = db.PrepareContext(ctx, exportStudents); err != nil {
+		return nil, fmt.Errorf("error preparing query ExportStudents: %w", err)
+	}
+	if q.exportTotalsStmt, err = db.PrepareContext(ctx, exportTotals); err != nil {
+		return nil, fmt.Errorf("error preparing query ExportTotals: %w", err)
+	}
+	if q.feeTargetsStmt, err = db.PrepareContext(ctx, feeTargets); err != nil {
+		return nil, fmt.Errorf("error preparing query FeeTargets: %w", err)
+	}
+	if q.findStudentStmt, err = db.PrepareContext(ctx, findStudent); err != nil {
+		return nil, fmt.Errorf("error preparing query FindStudent: %w", err)
+	}
+	if q.finishJobStmt, err = db.PrepareContext(ctx, finishJob); err != nil {
+		return nil, fmt.Errorf("error preparing query FinishJob: %w", err)
+	}
+	if q.finishOnboardingStmt, err = db.PrepareContext(ctx, finishOnboarding); err != nil {
+		return nil, fmt.Errorf("error preparing query FinishOnboarding: %w", err)
+	}
+	if q.forgetEmailsStmt, err = db.PrepareContext(ctx, forgetEmails); err != nil {
+		return nil, fmt.Errorf("error preparing query ForgetEmails: %w", err)
+	}
+	if q.forgetMailStmt, err = db.PrepareContext(ctx, forgetMail); err != nil {
+		return nil, fmt.Errorf("error preparing query ForgetMail: %w", err)
+	}
+	if q.forgetRepliesStmt, err = db.PrepareContext(ctx, forgetReplies); err != nil {
+		return nil, fmt.Errorf("error preparing query ForgetReplies: %w", err)
+	}
+	if q.getAcademyStmt, err = db.PrepareContext(ctx, getAcademy); err != nil {
+		return nil, fmt.Errorf("error preparing query GetAcademy: %w", err)
+	}
+	if q.getAlertStmt, err = db.PrepareContext(ctx, getAlert); err != nil {
+		return nil, fmt.Errorf("error preparing query GetAlert: %w", err)
+	}
+	if q.getAnyNoteStmt, err = db.PrepareContext(ctx, getAnyNote); err != nil {
+		return nil, fmt.Errorf("error preparing query GetAnyNote: %w", err)
+	}
+	if q.getAuctionStmt, err = db.PrepareContext(ctx, getAuction); err != nil {
+		return nil, fmt.Errorf("error preparing query GetAuction: %w", err)
+	}
+	if q.getAuctionByTokenStmt, err = db.PrepareContext(ctx, getAuctionByToken); err != nil {
+		return nil, fmt.Errorf("error preparing query GetAuctionByToken: %w", err)
+	}
+	if q.getBatchStmt, err = db.PrepareContext(ctx, getBatch); err != nil {
+		return nil, fmt.Errorf("error preparing query GetBatch: %w", err)
+	}
+	if q.getClaimCodeStmt, err = db.PrepareContext(ctx, getClaimCode); err != nil {
+		return nil, fmt.Errorf("error preparing query GetClaimCode: %w", err)
+	}
+	if q.getConsentByTokenStmt, err = db.PrepareContext(ctx, getConsentByToken); err != nil {
+		return nil, fmt.Errorf("error preparing query GetConsentByToken: %w", err)
+	}
+	if q.getEntryStmt, err = db.PrepareContext(ctx, getEntry); err != nil {
+		return nil, fmt.Errorf("error preparing query GetEntry: %w", err)
+	}
+	if q.getFeePlanStmt, err = db.PrepareContext(ctx, getFeePlan); err != nil {
+		return nil, fmt.Errorf("error preparing query GetFeePlan: %w", err)
+	}
+	if q.getFixtureOfMatchStmt, err = db.PrepareContext(ctx, getFixtureOfMatch); err != nil {
+		return nil, fmt.Errorf("error preparing query GetFixtureOfMatch: %w", err)
+	}
+	if q.getGoalStmt, err = db.PrepareContext(ctx, getGoal); err != nil {
+		return nil, fmt.Errorf("error preparing query GetGoal: %w", err)
+	}
+	if q.getIdempotencyStmt, err = db.PrepareContext(ctx, getIdempotency); err != nil {
+		return nil, fmt.Errorf("error preparing query GetIdempotency: %w", err)
+	}
+	if q.getImportStmt, err = db.PrepareContext(ctx, getImport); err != nil {
+		return nil, fmt.Errorf("error preparing query GetImport: %w", err)
+	}
+	if q.getInviteStmt, err = db.PrepareContext(ctx, getInvite); err != nil {
+		return nil, fmt.Errorf("error preparing query GetInvite: %w", err)
+	}
+	if q.getJoinRequestStmt, err = db.PrepareContext(ctx, getJoinRequest); err != nil {
+		return nil, fmt.Errorf("error preparing query GetJoinRequest: %w", err)
+	}
+	if q.getLinkByPersonStmt, err = db.PrepareContext(ctx, getLinkByPerson); err != nil {
+		return nil, fmt.Errorf("error preparing query GetLinkByPerson: %w", err)
+	}
+	if q.getMatchStmt, err = db.PrepareContext(ctx, getMatch); err != nil {
+		return nil, fmt.Errorf("error preparing query GetMatch: %w", err)
+	}
+	if q.getMatchByTokenStmt, err = db.PrepareContext(ctx, getMatchByToken); err != nil {
+		return nil, fmt.Errorf("error preparing query GetMatchByToken: %w", err)
+	}
+	if q.getMatchReviewStmt, err = db.PrepareContext(ctx, getMatchReview); err != nil {
+		return nil, fmt.Errorf("error preparing query GetMatchReview: %w", err)
+	}
+	if q.getMatchSnapshotStmt, err = db.PrepareContext(ctx, getMatchSnapshot); err != nil {
+		return nil, fmt.Errorf("error preparing query GetMatchSnapshot: %w", err)
+	}
+	if q.getMergeStmt, err = db.PrepareContext(ctx, getMerge); err != nil {
+		return nil, fmt.Errorf("error preparing query GetMerge: %w", err)
+	}
+	if q.getNoteStmt, err = db.PrepareContext(ctx, getNote); err != nil {
+		return nil, fmt.Errorf("error preparing query GetNote: %w", err)
+	}
+	if q.getNotificationStmt, err = db.PrepareContext(ctx, getNotification); err != nil {
+		return nil, fmt.Errorf("error preparing query GetNotification: %w", err)
+	}
+	if q.getPersonStmt, err = db.PrepareContext(ctx, getPerson); err != nil {
+		return nil, fmt.Errorf("error preparing query GetPerson: %w", err)
+	}
+	if q.getPersonSportStmt, err = db.PrepareContext(ctx, getPersonSport); err != nil {
+		return nil, fmt.Errorf("error preparing query GetPersonSport: %w", err)
+	}
+	if q.getPlanStmt, err = db.PrepareContext(ctx, getPlan); err != nil {
+		return nil, fmt.Errorf("error preparing query GetPlan: %w", err)
+	}
+	if q.getReceiptStmt, err = db.PrepareContext(ctx, getReceipt); err != nil {
+		return nil, fmt.Errorf("error preparing query GetReceipt: %w", err)
+	}
+	if q.getReportStmt, err = db.PrepareContext(ctx, getReport); err != nil {
+		return nil, fmt.Errorf("error preparing query GetReport: %w", err)
+	}
+	if q.getReportAnywhereStmt, err = db.PrepareContext(ctx, getReportAnywhere); err != nil {
+		return nil, fmt.Errorf("error preparing query GetReportAnywhere: %w", err)
+	}
+	if q.getReportVersionStmt, err = db.PrepareContext(ctx, getReportVersion); err != nil {
+		return nil, fmt.Errorf("error preparing query GetReportVersion: %w", err)
+	}
+	if q.getSelectionStmt, err = db.PrepareContext(ctx, getSelection); err != nil {
+		return nil, fmt.Errorf("error preparing query GetSelection: %w", err)
+	}
+	if q.getSessionStmt, err = db.PrepareContext(ctx, getSession); err != nil {
+		return nil, fmt.Errorf("error preparing query GetSession: %w", err)
+	}
+	if q.getStateStmt, err = db.PrepareContext(ctx, getState); err != nil {
+		return nil, fmt.Errorf("error preparing query GetState: %w", err)
+	}
+	if q.getSupportViewStmt, err = db.PrepareContext(ctx, getSupportView); err != nil {
+		return nil, fmt.Errorf("error preparing query GetSupportView: %w", err)
+	}
+	if q.getTournamentStmt, err = db.PrepareContext(ctx, getTournament); err != nil {
+		return nil, fmt.Errorf("error preparing query GetTournament: %w", err)
+	}
+	if q.getTournamentByTokenStmt, err = db.PrepareContext(ctx, getTournamentByToken); err != nil {
+		return nil, fmt.Errorf("error preparing query GetTournamentByToken: %w", err)
+	}
+	if q.getUserLinkStmt, err = db.PrepareContext(ctx, getUserLink); err != nil {
+		return nil, fmt.Errorf("error preparing query GetUserLink: %w", err)
+	}
+	if q.groundBookingsStmt, err = db.PrepareContext(ctx, groundBookings); err != nil {
+		return nil, fmt.Errorf("error preparing query GroundBookings: %w", err)
+	}
+	if q.hearNoteStmt, err = db.PrepareContext(ctx, hearNote); err != nil {
+		return nil, fmt.Errorf("error preparing query HearNote: %w", err)
+	}
+	if q.heldLockStmt, err = db.PrepareContext(ctx, heldLock); err != nil {
+		return nil, fmt.Errorf("error preparing query HeldLock: %w", err)
+	}
+	if q.insertAcademyStmt, err = db.PrepareContext(ctx, insertAcademy); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertAcademy: %w", err)
+	}
+	if q.insertAnnouncementStmt, err = db.PrepareContext(ctx, insertAnnouncement); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertAnnouncement: %w", err)
+	}
+	if q.insertAuctionStmt, err = db.PrepareContext(ctx, insertAuction); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertAuction: %w", err)
+	}
+	if q.insertAuctionEventStmt, err = db.PrepareContext(ctx, insertAuctionEvent); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertAuctionEvent: %w", err)
+	}
+	if q.insertAuditStmt, err = db.PrepareContext(ctx, insertAudit); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertAudit: %w", err)
+	}
+	if q.insertBadgeStmt, err = db.PrepareContext(ctx, insertBadge); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertBadge: %w", err)
+	}
+	if q.insertBatchStmt, err = db.PrepareContext(ctx, insertBatch); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertBatch: %w", err)
+	}
+	if q.insertBestStmt, err = db.PrepareContext(ctx, insertBest); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertBest: %w", err)
+	}
+	if q.insertClaimCodeStmt, err = db.PrepareContext(ctx, insertClaimCode); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertClaimCode: %w", err)
+	}
+	if q.insertConsentStmt, err = db.PrepareContext(ctx, insertConsent); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertConsent: %w", err)
+	}
+	if q.insertDrillStmt, err = db.PrepareContext(ctx, insertDrill); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertDrill: %w", err)
+	}
+	if q.insertEntryStmt, err = db.PrepareContext(ctx, insertEntry); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertEntry: %w", err)
+	}
+	if q.insertFeeDueStmt, err = db.PrepareContext(ctx, insertFeeDue); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertFeeDue: %w", err)
+	}
+	if q.insertFeePlanStmt, err = db.PrepareContext(ctx, insertFeePlan); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertFeePlan: %w", err)
+	}
+	if q.insertFixtureStmt, err = db.PrepareContext(ctx, insertFixture); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertFixture: %w", err)
+	}
+	if q.insertGoalStmt, err = db.PrepareContext(ctx, insertGoal); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertGoal: %w", err)
+	}
+	if q.insertGroundStmt, err = db.PrepareContext(ctx, insertGround); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertGround: %w", err)
+	}
+	if q.insertHolidayStmt, err = db.PrepareContext(ctx, insertHoliday); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertHoliday: %w", err)
+	}
+	if q.insertImportStmt, err = db.PrepareContext(ctx, insertImport); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertImport: %w", err)
+	}
+	if q.insertInviteStmt, err = db.PrepareContext(ctx, insertInvite); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertInvite: %w", err)
+	}
+	if q.insertJoinRequestStmt, err = db.PrepareContext(ctx, insertJoinRequest); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertJoinRequest: %w", err)
+	}
+	if q.insertMatchStmt, err = db.PrepareContext(ctx, insertMatch); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertMatch: %w", err)
+	}
+	if q.insertMatchEventStmt, err = db.PrepareContext(ctx, insertMatchEvent); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertMatchEvent: %w", err)
+	}
+	if q.insertMatchLockStmt, err = db.PrepareContext(ctx, insertMatchLock); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertMatchLock: %w", err)
+	}
+	if q.insertMatchPlayerStmt, err = db.PrepareContext(ctx, insertMatchPlayer); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertMatchPlayer: %w", err)
+	}
+	if q.insertMatchReviewStmt, err = db.PrepareContext(ctx, insertMatchReview); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertMatchReview: %w", err)
+	}
+	if q.insertMatchStatsStmt, err = db.PrepareContext(ctx, insertMatchStats); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertMatchStats: %w", err)
+	}
+	if q.insertMatchTeamStmt, err = db.PrepareContext(ctx, insertMatchTeam); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertMatchTeam: %w", err)
+	}
+	if q.insertMergeStmt, err = db.PrepareContext(ctx, insertMerge); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertMerge: %w", err)
+	}
+	if q.insertNoteStmt, err = db.PrepareContext(ctx, insertNote); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertNote: %w", err)
+	}
+	if q.insertNotificationStmt, err = db.PrepareContext(ctx, insertNotification); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertNotification: %w", err)
+	}
+	if q.insertPersonStmt, err = db.PrepareContext(ctx, insertPerson); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertPerson: %w", err)
+	}
+	if q.insertPlanStmt, err = db.PrepareContext(ctx, insertPlan); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertPlan: %w", err)
+	}
+	if q.insertProblemStmt, err = db.PrepareContext(ctx, insertProblem); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertProblem: %w", err)
+	}
+	if q.insertReceiptStmt, err = db.PrepareContext(ctx, insertReceipt); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertReceipt: %w", err)
+	}
+	if q.insertReportStmt, err = db.PrepareContext(ctx, insertReport); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertReport: %w", err)
+	}
+	if q.insertReportVersionStmt, err = db.PrepareContext(ctx, insertReportVersion); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertReportVersion: %w", err)
+	}
+	if q.insertSelectionStmt, err = db.PrepareContext(ctx, insertSelection); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertSelection: %w", err)
+	}
+	if q.insertSeriesStmt, err = db.PrepareContext(ctx, insertSeries); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertSeries: %w", err)
+	}
+	if q.insertSessionStmt, err = db.PrepareContext(ctx, insertSession); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertSession: %w", err)
+	}
+	if q.insertSquadMemberStmt, err = db.PrepareContext(ctx, insertSquadMember); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertSquadMember: %w", err)
+	}
+	if q.insertStandingStmt, err = db.PrepareContext(ctx, insertStanding); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertStanding: %w", err)
+	}
+	if q.insertSupportViewStmt, err = db.PrepareContext(ctx, insertSupportView); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertSupportView: %w", err)
+	}
+	if q.insertTotalsStmt, err = db.PrepareContext(ctx, insertTotals); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertTotals: %w", err)
+	}
+	if q.insertTournamentStmt, err = db.PrepareContext(ctx, insertTournament); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertTournament: %w", err)
+	}
+	if q.insertUserLinkStmt, err = db.PrepareContext(ctx, insertUserLink); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertUserLink: %w", err)
+	}
+	if q.isRecipientStmt, err = db.PrepareContext(ctx, isRecipient); err != nil {
+		return nil, fmt.Errorf("error preparing query IsRecipient: %w", err)
+	}
+	if q.lastFeedbackStmt, err = db.PrepareContext(ctx, lastFeedback); err != nil {
+		return nil, fmt.Errorf("error preparing query LastFeedback: %w", err)
+	}
+	if q.latestConsentStmt, err = db.PrepareContext(ctx, latestConsent); err != nil {
+		return nil, fmt.Errorf("error preparing query LatestConsent: %w", err)
+	}
+	if q.learnPhraseStmt, err = db.PrepareContext(ctx, learnPhrase); err != nil {
+		return nil, fmt.Errorf("error preparing query LearnPhrase: %w", err)
+	}
+	if q.learnedPhrasesStmt, err = db.PrepareContext(ctx, learnedPhrases); err != nil {
+		return nil, fmt.Errorf("error preparing query LearnedPhrases: %w", err)
+	}
+	if q.leaveAllBatchesStmt, err = db.PrepareContext(ctx, leaveAllBatches); err != nil {
+		return nil, fmt.Errorf("error preparing query LeaveAllBatches: %w", err)
+	}
+	if q.leaveBatchStmt, err = db.PrepareContext(ctx, leaveBatch); err != nil {
+		return nil, fmt.Errorf("error preparing query LeaveBatch: %w", err)
+	}
+	if q.leaveBatchesStmt, err = db.PrepareContext(ctx, leaveBatches); err != nil {
+		return nil, fmt.Errorf("error preparing query LeaveBatches: %w", err)
+	}
+	if q.leaveEverythingStmt, err = db.PrepareContext(ctx, leaveEverything); err != nil {
+		return nil, fmt.Errorf("error preparing query LeaveEverything: %w", err)
+	}
+	if q.linkMatchPlayerStmt, err = db.PrepareContext(ctx, linkMatchPlayer); err != nil {
+		return nil, fmt.Errorf("error preparing query LinkMatchPlayer: %w", err)
+	}
+	if q.listAcademyMatchesStmt, err = db.PrepareContext(ctx, listAcademyMatches); err != nil {
+		return nil, fmt.Errorf("error preparing query ListAcademyMatches: %w", err)
+	}
+	if q.listAlertsStmt, err = db.PrepareContext(ctx, listAlerts); err != nil {
+		return nil, fmt.Errorf("error preparing query ListAlerts: %w", err)
+	}
+	if q.listAnnouncementsStmt, err = db.PrepareContext(ctx, listAnnouncements); err != nil {
+		return nil, fmt.Errorf("error preparing query ListAnnouncements: %w", err)
+	}
+	if q.listAttendanceStmt, err = db.PrepareContext(ctx, listAttendance); err != nil {
+		return nil, fmt.Errorf("error preparing query ListAttendance: %w", err)
+	}
+	if q.listAuctionEventsStmt, err = db.PrepareContext(ctx, listAuctionEvents); err != nil {
+		return nil, fmt.Errorf("error preparing query ListAuctionEvents: %w", err)
+	}
+	if q.listAuctionsStmt, err = db.PrepareContext(ctx, listAuctions); err != nil {
+		return nil, fmt.Errorf("error preparing query ListAuctions: %w", err)
+	}
+	if q.listAuditStmt, err = db.PrepareContext(ctx, listAudit); err != nil {
+		return nil, fmt.Errorf("error preparing query ListAudit: %w", err)
+	}
+	if q.listAvailabilityStmt, err = db.PrepareContext(ctx, listAvailability); err != nil {
+		return nil, fmt.Errorf("error preparing query ListAvailability: %w", err)
+	}
+	if q.listBadgesStmt, err = db.PrepareContext(ctx, listBadges); err != nil {
+		return nil, fmt.Errorf("error preparing query ListBadges: %w", err)
+	}
+	if q.listBatchCoachesStmt, err = db.PrepareContext(ctx, listBatchCoaches); err != nil {
+		return nil, fmt.Errorf("error preparing query ListBatchCoaches: %w", err)
+	}
+	if q.listBatchesStmt, err = db.PrepareContext(ctx, listBatches); err != nil {
+		return nil, fmt.Errorf("error preparing query ListBatches: %w", err)
+	}
+	if q.listBestsStmt, err = db.PrepareContext(ctx, listBests); err != nil {
+		return nil, fmt.Errorf("error preparing query ListBests: %w", err)
+	}
+	if q.listCoachesStmt, err = db.PrepareContext(ctx, listCoaches); err != nil {
+		return nil, fmt.Errorf("error preparing query ListCoaches: %w", err)
+	}
+	if q.listDrillsStmt, err = db.PrepareContext(ctx, listDrills); err != nil {
+		return nil, fmt.Errorf("error preparing query ListDrills: %w", err)
+	}
+	if q.listDuesStmt, err = db.PrepareContext(ctx, listDues); err != nil {
+		return nil, fmt.Errorf("error preparing query ListDues: %w", err)
+	}
+	if q.listEntriesStmt, err = db.PrepareContext(ctx, listEntries); err != nil {
+		return nil, fmt.Errorf("error preparing query ListEntries: %w", err)
+	}
+	if q.listEventAuthorsStmt, err = db.PrepareContext(ctx, listEventAuthors); err != nil {
+		return nil, fmt.Errorf("error preparing query ListEventAuthors: %w", err)
+	}
+	if q.listFailedJobsStmt, err = db.PrepareContext(ctx, listFailedJobs); err != nil {
+		return nil, fmt.Errorf("error preparing query ListFailedJobs: %w", err)
+	}
+	if q.listFeeAssignmentsStmt, err = db.PrepareContext(ctx, listFeeAssignments); err != nil {
+		return nil, fmt.Errorf("error preparing query ListFeeAssignments: %w", err)
+	}
+	if q.listFeePlansStmt, err = db.PrepareContext(ctx, listFeePlans); err != nil {
+		return nil, fmt.Errorf("error preparing query ListFeePlans: %w", err)
+	}
+	if q.listFixturesStmt, err = db.PrepareContext(ctx, listFixtures); err != nil {
+		return nil, fmt.Errorf("error preparing query ListFixtures: %w", err)
+	}
+	if q.listGoalsStmt, err = db.PrepareContext(ctx, listGoals); err != nil {
+		return nil, fmt.Errorf("error preparing query ListGoals: %w", err)
+	}
+	if q.listGroundsStmt, err = db.PrepareContext(ctx, listGrounds); err != nil {
+		return nil, fmt.Errorf("error preparing query ListGrounds: %w", err)
+	}
+	if q.listHolidaysStmt, err = db.PrepareContext(ctx, listHolidays); err != nil {
+		return nil, fmt.Errorf("error preparing query ListHolidays: %w", err)
+	}
+	if q.listImportsStmt, err = db.PrepareContext(ctx, listImports); err != nil {
+		return nil, fmt.Errorf("error preparing query ListImports: %w", err)
+	}
+	if q.listInvitesStmt, err = db.PrepareContext(ctx, listInvites); err != nil {
+		return nil, fmt.Errorf("error preparing query ListInvites: %w", err)
+	}
+	if q.listJoinRequestsStmt, err = db.PrepareContext(ctx, listJoinRequests); err != nil {
+		return nil, fmt.Errorf("error preparing query ListJoinRequests: %w", err)
+	}
+	if q.listLinksToDeleteStmt, err = db.PrepareContext(ctx, listLinksToDelete); err != nil {
+		return nil, fmt.Errorf("error preparing query ListLinksToDelete: %w", err)
+	}
+	if q.listMatchEventsStmt, err = db.PrepareContext(ctx, listMatchEvents); err != nil {
+		return nil, fmt.Errorf("error preparing query ListMatchEvents: %w", err)
+	}
+	if q.listMatchPlayersStmt, err = db.PrepareContext(ctx, listMatchPlayers); err != nil {
+		return nil, fmt.Errorf("error preparing query ListMatchPlayers: %w", err)
+	}
+	if q.listMatchReviewsStmt, err = db.PrepareContext(ctx, listMatchReviews); err != nil {
+		return nil, fmt.Errorf("error preparing query ListMatchReviews: %w", err)
+	}
+	if q.listMatchTeamsStmt, err = db.PrepareContext(ctx, listMatchTeams); err != nil {
+		return nil, fmt.Errorf("error preparing query ListMatchTeams: %w", err)
+	}
+	if q.listMergesStmt, err = db.PrepareContext(ctx, listMerges); err != nil {
+		return nil, fmt.Errorf("error preparing query ListMerges: %w", err)
+	}
+	if q.listMutedStmt, err = db.PrepareContext(ctx, listMuted); err != nil {
+		return nil, fmt.Errorf("error preparing query ListMuted: %w", err)
+	}
+	if q.listMyMatchesStmt, err = db.PrepareContext(ctx, listMyMatches); err != nil {
+		return nil, fmt.Errorf("error preparing query ListMyMatches: %w", err)
+	}
+	if q.listNotificationsStmt, err = db.PrepareContext(ctx, listNotifications); err != nil {
+		return nil, fmt.Errorf("error preparing query ListNotifications: %w", err)
+	}
+	if q.listPersonNotesStmt, err = db.PrepareContext(ctx, listPersonNotes); err != nil {
+		return nil, fmt.Errorf("error preparing query ListPersonNotes: %w", err)
+	}
+	if q.listPersonReportsStmt, err = db.PrepareContext(ctx, listPersonReports); err != nil {
+		return nil, fmt.Errorf("error preparing query ListPersonReports: %w", err)
+	}
+	if q.listPersonSportsStmt, err = db.PrepareContext(ctx, listPersonSports); err != nil {
+		return nil, fmt.Errorf("error preparing query ListPersonSports: %w", err)
+	}
+	if q.listPlansStmt, err = db.PrepareContext(ctx, listPlans); err != nil {
+		return nil, fmt.Errorf("error preparing query ListPlans: %w", err)
+	}
+	if q.listProblemsStmt, err = db.PrepareContext(ctx, listProblems); err != nil {
+		return nil, fmt.Errorf("error preparing query ListProblems: %w", err)
+	}
+	if q.listPushSubscriptionsStmt, err = db.PrepareContext(ctx, listPushSubscriptions); err != nil {
+		return nil, fmt.Errorf("error preparing query ListPushSubscriptions: %w", err)
+	}
+	if q.listReportVersionsStmt, err = db.PrepareContext(ctx, listReportVersions); err != nil {
+		return nil, fmt.Errorf("error preparing query ListReportVersions: %w", err)
+	}
+	if q.listReportsStmt, err = db.PrepareContext(ctx, listReports); err != nil {
+		return nil, fmt.Errorf("error preparing query ListReports: %w", err)
+	}
+	if q.listReviewNotesStmt, err = db.PrepareContext(ctx, listReviewNotes); err != nil {
+		return nil, fmt.Errorf("error preparing query ListReviewNotes: %w", err)
+	}
+	if q.listSelectionsStmt, err = db.PrepareContext(ctx, listSelections); err != nil {
+		return nil, fmt.Errorf("error preparing query ListSelections: %w", err)
+	}
+	if q.listSeriesStmt, err = db.PrepareContext(ctx, listSeries); err != nil {
+		return nil, fmt.Errorf("error preparing query ListSeries: %w", err)
+	}
+	if q.listSquadMembersStmt, err = db.PrepareContext(ctx, listSquadMembers); err != nil {
+		return nil, fmt.Errorf("error preparing query ListSquadMembers: %w", err)
+	}
+	if q.listStandingsStmt, err = db.PrepareContext(ctx, listStandings); err != nil {
+		return nil, fmt.Errorf("error preparing query ListStandings: %w", err)
+	}
+	if q.listStudentsStmt, err = db.PrepareContext(ctx, listStudents); err != nil {
+		return nil, fmt.Errorf("error preparing query ListStudents: %w", err)
+	}
+	if q.listTotalsStmt, err = db.PrepareContext(ctx, listTotals); err != nil {
+		return nil, fmt.Errorf("error preparing query ListTotals: %w", err)
+	}
+	if q.listTournamentTeamsStmt, err = db.PrepareContext(ctx, listTournamentTeams); err != nil {
+		return nil, fmt.Errorf("error preparing query ListTournamentTeams: %w", err)
+	}
+	if q.listTournamentsStmt, err = db.PrepareContext(ctx, listTournaments); err != nil {
+		return nil, fmt.Errorf("error preparing query ListTournaments: %w", err)
+	}
+	if q.markAttendanceSavedStmt, err = db.PrepareContext(ctx, markAttendanceSaved); err != nil {
+		return nil, fmt.Errorf("error preparing query MarkAttendanceSaved: %w", err)
+	}
+	if q.markMatchRemindedStmt, err = db.PrepareContext(ctx, markMatchReminded); err != nil {
+		return nil, fmt.Errorf("error preparing query MarkMatchReminded: %w", err)
+	}
+	if q.markMergedStmt, err = db.PrepareContext(ctx, markMerged); err != nil {
+		return nil, fmt.Errorf("error preparing query MarkMerged: %w", err)
+	}
+	if q.markSessionRemindedStmt, err = db.PrepareContext(ctx, markSessionReminded); err != nil {
+		return nil, fmt.Errorf("error preparing query MarkSessionReminded: %w", err)
+	}
+	if q.markUnderstoodStmt, err = db.PrepareContext(ctx, markUnderstood); err != nil {
+		return nil, fmt.Errorf("error preparing query MarkUnderstood: %w", err)
+	}
+	if q.matchPeopleStmt, err = db.PrepareContext(ctx, matchPeople); err != nil {
+		return nil, fmt.Errorf("error preparing query MatchPeople: %w", err)
+	}
+	if q.matchesOfStmt, err = db.PrepareContext(ctx, matchesOf); err != nil {
+		return nil, fmt.Errorf("error preparing query MatchesOf: %w", err)
+	}
+	if q.matchesToRemindStmt, err = db.PrepareContext(ctx, matchesToRemind); err != nil {
+		return nil, fmt.Errorf("error preparing query MatchesToRemind: %w", err)
+	}
+	if q.membershipsOfStmt, err = db.PrepareContext(ctx, membershipsOf); err != nil {
+		return nil, fmt.Errorf("error preparing query MembershipsOf: %w", err)
+	}
+	if q.moveFixtureStmt, err = db.PrepareContext(ctx, moveFixture); err != nil {
+		return nil, fmt.Errorf("error preparing query MoveFixture: %w", err)
+	}
+	if q.moveMatchStmt, err = db.PrepareContext(ctx, moveMatch); err != nil {
+		return nil, fmt.Errorf("error preparing query MoveMatch: %w", err)
+	}
+	if q.muteStmt, err = db.PrepareContext(ctx, mute); err != nil {
+		return nil, fmt.Errorf("error preparing query Mute: %w", err)
+	}
+	if q.myAvailabilityStmt, err = db.PrepareContext(ctx, myAvailability); err != nil {
+		return nil, fmt.Errorf("error preparing query MyAvailability: %w", err)
+	}
+	if q.nextEmailsStmt, err = db.PrepareContext(ctx, nextEmails); err != nil {
+		return nil, fmt.Errorf("error preparing query NextEmails: %w", err)
+	}
+	if q.nextJobStmt, err = db.PrepareContext(ctx, nextJob); err != nil {
+		return nil, fmt.Errorf("error preparing query NextJob: %w", err)
+	}
+	if q.noteRecipientsStmt, err = db.PrepareContext(ctx, noteRecipients); err != nil {
+		return nil, fmt.Errorf("error preparing query NoteRecipients: %w", err)
+	}
+	if q.notesByStmt, err = db.PrepareContext(ctx, notesBy); err != nil {
+		return nil, fmt.Errorf("error preparing query NotesBy: %w", err)
+	}
+	if q.offerHandoverStmt, err = db.PrepareContext(ctx, offerHandover); err != nil {
+		return nil, fmt.Errorf("error preparing query OfferHandover: %w", err)
+	}
+	if q.openAlertsStmt, err = db.PrepareContext(ctx, openAlerts); err != nil {
+		return nil, fmt.Errorf("error preparing query OpenAlerts: %w", err)
+	}
+	if q.outstandingStmt, err = db.PrepareContext(ctx, outstanding); err != nil {
+		return nil, fmt.Errorf("error preparing query Outstanding: %w", err)
+	}
+	if q.pendingJoinStmt, err = db.PrepareContext(ctx, pendingJoin); err != nil {
+		return nil, fmt.Errorf("error preparing query PendingJoin: %w", err)
+	}
+	if q.pendingJoinOfStmt, err = db.PrepareContext(ctx, pendingJoinOf); err != nil {
+		return nil, fmt.Errorf("error preparing query PendingJoinOf: %w", err)
+	}
+	if q.peopleWithRoleStmt, err = db.PrepareContext(ctx, peopleWithRole); err != nil {
+		return nil, fmt.Errorf("error preparing query PeopleWithRole: %w", err)
+	}
+	if q.personCountsStmt, err = db.PrepareContext(ctx, personCounts); err != nil {
+		return nil, fmt.Errorf("error preparing query PersonCounts: %w", err)
+	}
+	if q.personInAcademyStmt, err = db.PrepareContext(ctx, personInAcademy); err != nil {
+		return nil, fmt.Errorf("error preparing query PersonInAcademy: %w", err)
+	}
+	if q.personInMatchStmt, err = db.PrepareContext(ctx, personInMatch); err != nil {
+		return nil, fmt.Errorf("error preparing query PersonInMatch: %w", err)
+	}
+	if q.personMatchStatsStmt, err = db.PrepareContext(ctx, personMatchStats); err != nil {
+		return nil, fmt.Errorf("error preparing query PersonMatchStats: %w", err)
+	}
+	if q.placeSquadMemberStmt, err = db.PrepareContext(ctx, placeSquadMember); err != nil {
+		return nil, fmt.Errorf("error preparing query PlaceSquadMember: %w", err)
+	}
+	if q.pruneIdempotencyStmt, err = db.PrepareContext(ctx, pruneIdempotency); err != nil {
+		return nil, fmt.Errorf("error preparing query PruneIdempotency: %w", err)
+	}
+	if q.publishSelectionStmt, err = db.PrepareContext(ctx, publishSelection); err != nil {
+		return nil, fmt.Errorf("error preparing query PublishSelection: %w", err)
+	}
+	if q.publishedReportStmt, err = db.PrepareContext(ctx, publishedReport); err != nil {
+		return nil, fmt.Errorf("error preparing query PublishedReport: %w", err)
+	}
+	if q.putAttendanceStmt, err = db.PrepareContext(ctx, putAttendance); err != nil {
+		return nil, fmt.Errorf("error preparing query PutAttendance: %w", err)
+	}
+	if q.putAuctionSnapshotStmt, err = db.PrepareContext(ctx, putAuctionSnapshot); err != nil {
+		return nil, fmt.Errorf("error preparing query PutAuctionSnapshot: %w", err)
+	}
+	if q.putAvailabilityStmt, err = db.PrepareContext(ctx, putAvailability); err != nil {
+		return nil, fmt.Errorf("error preparing query PutAvailability: %w", err)
+	}
+	if q.putMatchSnapshotStmt, err = db.PrepareContext(ctx, putMatchSnapshot); err != nil {
+		return nil, fmt.Errorf("error preparing query PutMatchSnapshot: %w", err)
+	}
+	if q.putPersonSportStmt, err = db.PrepareContext(ctx, putPersonSport); err != nil {
+		return nil, fmt.Errorf("error preparing query PutPersonSport: %w", err)
+	}
+	if q.putPushSubscriptionStmt, err = db.PrepareContext(ctx, putPushSubscription); err != nil {
+		return nil, fmt.Errorf("error preparing query PutPushSubscription: %w", err)
+	}
+	if q.putTournamentTeamStmt, err = db.PrepareContext(ctx, putTournamentTeam); err != nil {
+		return nil, fmt.Errorf("error preparing query PutTournamentTeam: %w", err)
+	}
+	if q.queueEmailStmt, err = db.PrepareContext(ctx, queueEmail); err != nil {
+		return nil, fmt.Errorf("error preparing query QueueEmail: %w", err)
+	}
+	if q.raiseAlertStmt, err = db.PrepareContext(ctx, raiseAlert); err != nil {
+		return nil, fmt.Errorf("error preparing query RaiseAlert: %w", err)
+	}
+	if q.readNotificationStmt, err = db.PrepareContext(ctx, readNotification); err != nil {
+		return nil, fmt.Errorf("error preparing query ReadNotification: %w", err)
+	}
+	if q.readNotificationsStmt, err = db.PrepareContext(ctx, readNotifications); err != nil {
+		return nil, fmt.Errorf("error preparing query ReadNotifications: %w", err)
+	}
+	if q.recentCountsStmt, err = db.PrepareContext(ctx, recentCounts); err != nil {
+		return nil, fmt.Errorf("error preparing query RecentCounts: %w", err)
+	}
+	if q.recentNotificationStmt, err = db.PrepareContext(ctx, recentNotification); err != nil {
+		return nil, fmt.Errorf("error preparing query RecentNotification: %w", err)
+	}
+	if q.recentRegistersStmt, err = db.PrepareContext(ctx, recentRegisters); err != nil {
+		return nil, fmt.Errorf("error preparing query RecentRegisters: %w", err)
+	}
+	if q.relinkUserStmt, err = db.PrepareContext(ctx, relinkUser); err != nil {
+		return nil, fmt.Errorf("error preparing query RelinkUser: %w", err)
+	}
+	if q.renamePlanStmt, err = db.PrepareContext(ctx, renamePlan); err != nil {
+		return nil, fmt.Errorf("error preparing query RenamePlan: %w", err)
+	}
+	if q.requeueRunningJobsStmt, err = db.PrepareContext(ctx, requeueRunningJobs); err != nil {
+		return nil, fmt.Errorf("error preparing query RequeueRunningJobs: %w", err)
+	}
+	if q.resolveMatchReviewStmt, err = db.PrepareContext(ctx, resolveMatchReview); err != nil {
+		return nil, fmt.Errorf("error preparing query ResolveMatchReview: %w", err)
+	}
+	if q.retryFailedJobStmt, err = db.PrepareContext(ctx, retryFailedJob); err != nil {
+		return nil, fmt.Errorf("error preparing query RetryFailedJob: %w", err)
+	}
+	if q.retryJobStmt, err = db.PrepareContext(ctx, retryJob); err != nil {
+		return nil, fmt.Errorf("error preparing query RetryJob: %w", err)
+	}
+	if q.rewordAlertStmt, err = db.PrepareContext(ctx, rewordAlert); err != nil {
+		return nil, fmt.Errorf("error preparing query RewordAlert: %w", err)
+	}
+	if q.rewordNotificationStmt, err = db.PrepareContext(ctx, rewordNotification); err != nil {
+		return nil, fmt.Errorf("error preparing query RewordNotification: %w", err)
+	}
+	if q.rolesInStmt, err = db.PrepareContext(ctx, rolesIn); err != nil {
+		return nil, fmt.Errorf("error preparing query RolesIn: %w", err)
+	}
+	if q.saveIdempotencyStmt, err = db.PrepareContext(ctx, saveIdempotency); err != nil {
+		return nil, fmt.Errorf("error preparing query SaveIdempotency: %w", err)
+	}
+	if q.saveOnboardingStmt, err = db.PrepareContext(ctx, saveOnboarding); err != nil {
+		return nil, fmt.Errorf("error preparing query SaveOnboarding: %w", err)
+	}
+	if q.saveReportStmt, err = db.PrepareContext(ctx, saveReport); err != nil {
+		return nil, fmt.Errorf("error preparing query SaveReport: %w", err)
+	}
+	if q.seeAnnouncementsStmt, err = db.PrepareContext(ctx, seeAnnouncements); err != nil {
+		return nil, fmt.Errorf("error preparing query SeeAnnouncements: %w", err)
+	}
+	if q.selectionsWithStmt, err = db.PrepareContext(ctx, selectionsWith); err != nil {
+		return nil, fmt.Errorf("error preparing query SelectionsWith: %w", err)
+	}
+	if q.sessionPeopleStmt, err = db.PrepareContext(ctx, sessionPeople); err != nil {
+		return nil, fmt.Errorf("error preparing query SessionPeople: %w", err)
+	}
+	if q.sessionsBetweenStmt, err = db.PrepareContext(ctx, sessionsBetween); err != nil {
+		return nil, fmt.Errorf("error preparing query SessionsBetween: %w", err)
+	}
+	if q.sessionsOnDayStmt, err = db.PrepareContext(ctx, sessionsOnDay); err != nil {
+		return nil, fmt.Errorf("error preparing query SessionsOnDay: %w", err)
+	}
+	if q.sessionsToRemindStmt, err = db.PrepareContext(ctx, sessionsToRemind); err != nil {
+		return nil, fmt.Errorf("error preparing query SessionsToRemind: %w", err)
+	}
+	if q.setAcademyLogoStmt, err = db.PrepareContext(ctx, setAcademyLogo); err != nil {
+		return nil, fmt.Errorf("error preparing query SetAcademyLogo: %w", err)
+	}
+	if q.setAuctionSettingsStmt, err = db.PrepareContext(ctx, setAuctionSettings); err != nil {
+		return nil, fmt.Errorf("error preparing query SetAuctionSettings: %w", err)
+	}
+	if q.setAuctionStatusStmt, err = db.PrepareContext(ctx, setAuctionStatus); err != nil {
+		return nil, fmt.Errorf("error preparing query SetAuctionStatus: %w", err)
+	}
+	if q.setAuctioneerStmt, err = db.PrepareContext(ctx, setAuctioneer); err != nil {
+		return nil, fmt.Errorf("error preparing query SetAuctioneer: %w", err)
+	}
+	if q.setBestPlayerStmt, err = db.PrepareContext(ctx, setBestPlayer); err != nil {
+		return nil, fmt.Errorf("error preparing query SetBestPlayer: %w", err)
+	}
+	if q.setDeleteAfterStmt, err = db.PrepareContext(ctx, setDeleteAfter); err != nil {
+		return nil, fmt.Errorf("error preparing query SetDeleteAfter: %w", err)
+	}
+	if q.setFixtureTeamsStmt, err = db.PrepareContext(ctx, setFixtureTeams); err != nil {
+		return nil, fmt.Errorf("error preparing query SetFixtureTeams: %w", err)
+	}
+	if q.setGoalStmt, err = db.PrepareContext(ctx, setGoal); err != nil {
+		return nil, fmt.Errorf("error preparing query SetGoal: %w", err)
+	}
+	if q.setJoinCodeStmt, err = db.PrepareContext(ctx, setJoinCode); err != nil {
+		return nil, fmt.Errorf("error preparing query SetJoinCode: %w", err)
+	}
+	if q.setMatchKindStmt, err = db.PrepareContext(ctx, setMatchKind); err != nil {
+		return nil, fmt.Errorf("error preparing query SetMatchKind: %w", err)
+	}
+	if q.setMatchLockStmt, err = db.PrepareContext(ctx, setMatchLock); err != nil {
+		return nil, fmt.Errorf("error preparing query SetMatchLock: %w", err)
+	}
+	if q.setMatchProgressStmt, err = db.PrepareContext(ctx, setMatchProgress); err != nil {
+		return nil, fmt.Errorf("error preparing query SetMatchProgress: %w", err)
+	}
+	if q.setMatchPublicStmt, err = db.PrepareContext(ctx, setMatchPublic); err != nil {
+		return nil, fmt.Errorf("error preparing query SetMatchPublic: %w", err)
+	}
+	if q.setMembershipStmt, err = db.PrepareContext(ctx, setMembership); err != nil {
+		return nil, fmt.Errorf("error preparing query SetMembership: %w", err)
+	}
+	if q.setNoteAudioStmt, err = db.PrepareContext(ctx, setNoteAudio); err != nil {
+		return nil, fmt.Errorf("error preparing query SetNoteAudio: %w", err)
+	}
+	if q.setNoteStatusStmt, err = db.PrepareContext(ctx, setNoteStatus); err != nil {
+		return nil, fmt.Errorf("error preparing query SetNoteStatus: %w", err)
+	}
+	if q.setNoteTextStmt, err = db.PrepareContext(ctx, setNoteText); err != nil {
+		return nil, fmt.Errorf("error preparing query SetNoteText: %w", err)
+	}
+	if q.setRunsTournamentsStmt, err = db.PrepareContext(ctx, setRunsTournaments); err != nil {
+		return nil, fmt.Errorf("error preparing query SetRunsTournaments: %w", err)
+	}
+	if q.setSquadRoleStmt, err = db.PrepareContext(ctx, setSquadRole); err != nil {
+		return nil, fmt.Errorf("error preparing query SetSquadRole: %w", err)
+	}
+	if q.setStateStmt, err = db.PrepareContext(ctx, setState); err != nil {
+		return nil, fmt.Errorf("error preparing query SetState: %w", err)
+	}
+	if q.setTeamGroupStmt, err = db.PrepareContext(ctx, setTeamGroup); err != nil {
+		return nil, fmt.Errorf("error preparing query SetTeamGroup: %w", err)
+	}
+	if q.setTeamLotStmt, err = db.PrepareContext(ctx, setTeamLot); err != nil {
+		return nil, fmt.Errorf("error preparing query SetTeamLot: %w", err)
+	}
+	if q.setThemeStmt, err = db.PrepareContext(ctx, setTheme); err != nil {
+		return nil, fmt.Errorf("error preparing query SetTheme: %w", err)
+	}
+	if q.setTournamentPublicStmt, err = db.PrepareContext(ctx, setTournamentPublic); err != nil {
+		return nil, fmt.Errorf("error preparing query SetTournamentPublic: %w", err)
+	}
+	if q.setTournamentStatusStmt, err = db.PrepareContext(ctx, setTournamentStatus); err != nil {
+		return nil, fmt.Errorf("error preparing query SetTournamentStatus: %w", err)
+	}
+	if q.setTurnStmt, err = db.PrepareContext(ctx, setTurn); err != nil {
+		return nil, fmt.Errorf("error preparing query SetTurn: %w", err)
+	}
+	if q.settleEmailStmt, err = db.PrepareContext(ctx, settleEmail); err != nil {
+		return nil, fmt.Errorf("error preparing query SettleEmail: %w", err)
+	}
+	if q.settleFixtureStmt, err = db.PrepareContext(ctx, settleFixture); err != nil {
+		return nil, fmt.Errorf("error preparing query SettleFixture: %w", err)
+	}
+	if q.soloNotesAboutStmt, err = db.PrepareContext(ctx, soloNotesAbout); err != nil {
+		return nil, fmt.Errorf("error preparing query SoloNotesAbout: %w", err)
+	}
+	if q.studentStatusStmt, err = db.PrepareContext(ctx, studentStatus); err != nil {
+		return nil, fmt.Errorf("error preparing query StudentStatus: %w", err)
+	}
+	if q.suspendAcademyStmt, err = db.PrepareContext(ctx, suspendAcademy); err != nil {
+		return nil, fmt.Errorf("error preparing query SuspendAcademy: %w", err)
+	}
+	if q.tagTrendStmt, err = db.PrepareContext(ctx, tagTrend); err != nil {
+		return nil, fmt.Errorf("error preparing query TagTrend: %w", err)
+	}
+	if q.topTagsStmt, err = db.PrepareContext(ctx, topTags); err != nil {
+		return nil, fmt.Errorf("error preparing query TopTags: %w", err)
+	}
+	if q.tournamentLinesStmt, err = db.PrepareContext(ctx, tournamentLines); err != nil {
+		return nil, fmt.Errorf("error preparing query TournamentLines: %w", err)
+	}
+	if q.tournamentNamesStmt, err = db.PrepareContext(ctx, tournamentNames); err != nil {
+		return nil, fmt.Errorf("error preparing query TournamentNames: %w", err)
+	}
+	if q.tournamentOfStmt, err = db.PrepareContext(ctx, tournamentOf); err != nil {
+		return nil, fmt.Errorf("error preparing query TournamentOf: %w", err)
+	}
+	if q.undoImportStmt, err = db.PrepareContext(ctx, undoImport); err != nil {
+		return nil, fmt.Errorf("error preparing query UndoImport: %w", err)
+	}
+	if q.unmuteStmt, err = db.PrepareContext(ctx, unmute); err != nil {
+		return nil, fmt.Errorf("error preparing query Unmute: %w", err)
+	}
+	if q.upcomingMatchesStmt, err = db.PrepareContext(ctx, upcomingMatches); err != nil {
+		return nil, fmt.Errorf("error preparing query UpcomingMatches: %w", err)
+	}
+	if q.updateAcademyStmt, err = db.PrepareContext(ctx, updateAcademy); err != nil {
+		return nil, fmt.Errorf("error preparing query UpdateAcademy: %w", err)
+	}
+	if q.updateBatchStmt, err = db.PrepareContext(ctx, updateBatch); err != nil {
+		return nil, fmt.Errorf("error preparing query UpdateBatch: %w", err)
+	}
+	if q.updateGroundStmt, err = db.PrepareContext(ctx, updateGround); err != nil {
+		return nil, fmt.Errorf("error preparing query UpdateGround: %w", err)
+	}
+	if q.updateMatchStmt, err = db.PrepareContext(ctx, updateMatch); err != nil {
+		return nil, fmt.Errorf("error preparing query UpdateMatch: %w", err)
+	}
+	if q.updatePersonStmt, err = db.PrepareContext(ctx, updatePerson); err != nil {
+		return nil, fmt.Errorf("error preparing query UpdatePerson: %w", err)
+	}
+	if q.updateSelectionStmt, err = db.PrepareContext(ctx, updateSelection); err != nil {
+		return nil, fmt.Errorf("error preparing query UpdateSelection: %w", err)
+	}
+	if q.updateSessionStmt, err = db.PrepareContext(ctx, updateSession); err != nil {
+		return nil, fmt.Errorf("error preparing query UpdateSession: %w", err)
+	}
+	if q.updateTournamentStmt, err = db.PrepareContext(ctx, updateTournament); err != nil {
+		return nil, fmt.Errorf("error preparing query UpdateTournament: %w", err)
+	}
+	if q.useClaimCodeStmt, err = db.PrepareContext(ctx, useClaimCode); err != nil {
+		return nil, fmt.Errorf("error preparing query UseClaimCode: %w", err)
+	}
+	if q.useInviteStmt, err = db.PrepareContext(ctx, useInvite); err != nil {
+		return nil, fmt.Errorf("error preparing query UseInvite: %w", err)
+	}
+	if q.withdrawConsentsStmt, err = db.PrepareContext(ctx, withdrawConsents); err != nil {
+		return nil, fmt.Errorf("error preparing query WithdrawConsents: %w", err)
+	}
+	return &q, nil
+}
+
+func (q *Queries) Close() error {
+	var err error
+	if q.absentFromStmt != nil {
+		if cerr := q.absentFromStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing absentFromStmt: %w", cerr)
+		}
+	}
+	if q.academiesOfStmt != nil {
+		if cerr := q.academiesOfStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing academiesOfStmt: %w", cerr)
+		}
+	}
+	if q.academyByCodeStmt != nil {
+		if cerr := q.academyByCodeStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing academyByCodeStmt: %w", cerr)
+		}
+	}
+	if q.activeAcademiesStmt != nil {
+		if cerr := q.activeAcademiesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing activeAcademiesStmt: %w", cerr)
+		}
+	}
+	if q.addAnnouncementRecipientStmt != nil {
+		if cerr := q.addAnnouncementRecipientStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing addAnnouncementRecipientStmt: %w", cerr)
+		}
+	}
+	if q.addBatchCoachStmt != nil {
+		if cerr := q.addBatchCoachStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing addBatchCoachStmt: %w", cerr)
+		}
+	}
+	if q.addBatchMemberStmt != nil {
+		if cerr := q.addBatchMemberStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing addBatchMemberStmt: %w", cerr)
+		}
+	}
+	if q.addJobStmt != nil {
+		if cerr := q.addJobStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing addJobStmt: %w", cerr)
+		}
+	}
+	if q.addMembershipStmt != nil {
+		if cerr := q.addMembershipStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing addMembershipStmt: %w", cerr)
+		}
+	}
+	if q.addNoteRecipientStmt != nil {
+		if cerr := q.addNoteRecipientStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing addNoteRecipientStmt: %w", cerr)
+		}
+	}
+	if q.adminAcademiesStmt != nil {
+		if cerr := q.adminAcademiesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing adminAcademiesStmt: %w", cerr)
+		}
+	}
+	if q.adminPeopleStmt != nil {
+		if cerr := q.adminPeopleStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing adminPeopleStmt: %w", cerr)
+		}
+	}
+	if q.alignMatchStatsStmt != nil {
+		if cerr := q.alignMatchStatsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing alignMatchStatsStmt: %w", cerr)
+		}
+	}
+	if q.allSeriesStmt != nil {
+		if cerr := q.allSeriesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing allSeriesStmt: %w", cerr)
+		}
+	}
+	if q.anonymiseMatchPlayersStmt != nil {
+		if cerr := q.anonymiseMatchPlayersStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing anonymiseMatchPlayersStmt: %w", cerr)
+		}
+	}
+	if q.anonymisePersonStmt != nil {
+		if cerr := q.anonymisePersonStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing anonymisePersonStmt: %w", cerr)
+		}
+	}
+	if q.anonymiseSquadsStmt != nil {
+		if cerr := q.anonymiseSquadsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing anonymiseSquadsStmt: %w", cerr)
+		}
+	}
+	if q.archiveBatchStmt != nil {
+		if cerr := q.archiveBatchStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing archiveBatchStmt: %w", cerr)
+		}
+	}
+	if q.archiveFeePlanStmt != nil {
+		if cerr := q.archiveFeePlanStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing archiveFeePlanStmt: %w", cerr)
+		}
+	}
+	if q.archiveGroundStmt != nil {
+		if cerr := q.archiveGroundStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing archiveGroundStmt: %w", cerr)
+		}
+	}
+	if q.archivePlanStmt != nil {
+		if cerr := q.archivePlanStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing archivePlanStmt: %w", cerr)
+		}
+	}
+	if q.assignFeeStmt != nil {
+		if cerr := q.assignFeeStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing assignFeeStmt: %w", cerr)
+		}
+	}
+	if q.attendanceBetweenStmt != nil {
+		if cerr := q.attendanceBetweenStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing attendanceBetweenStmt: %w", cerr)
+		}
+	}
+	if q.attendanceOfStmt != nil {
+		if cerr := q.attendanceOfStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing attendanceOfStmt: %w", cerr)
+		}
+	}
+	if q.attendanceRatesStmt != nil {
+		if cerr := q.attendanceRatesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing attendanceRatesStmt: %w", cerr)
+		}
+	}
+	if q.batchIDsOfCoachStmt != nil {
+		if cerr := q.batchIDsOfCoachStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing batchIDsOfCoachStmt: %w", cerr)
+		}
+	}
+	if q.batchIDsOfMemberStmt != nil {
+		if cerr := q.batchIDsOfMemberStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing batchIDsOfMemberStmt: %w", cerr)
+		}
+	}
+	if q.batchMembersStmt != nil {
+		if cerr := q.batchMembersStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing batchMembersStmt: %w", cerr)
+		}
+	}
+	if q.bumpReportStmt != nil {
+		if cerr := q.bumpReportStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing bumpReportStmt: %w", cerr)
+		}
+	}
+	if q.busyMatchesStmt != nil {
+		if cerr := q.busyMatchesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing busyMatchesStmt: %w", cerr)
+		}
+	}
+	if q.cancelInviteStmt != nil {
+		if cerr := q.cancelInviteStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing cancelInviteStmt: %w", cerr)
+		}
+	}
+	if q.cancelSessionStmt != nil {
+		if cerr := q.cancelSessionStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing cancelSessionStmt: %w", cerr)
+		}
+	}
+	if q.claimJobStmt != nil {
+		if cerr := q.claimJobStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing claimJobStmt: %w", cerr)
+		}
+	}
+	if q.clearAlertStmt != nil {
+		if cerr := q.clearAlertStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing clearAlertStmt: %w", cerr)
+		}
+	}
+	if q.clearBatchCoachesStmt != nil {
+		if cerr := q.clearBatchCoachesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing clearBatchCoachesStmt: %w", cerr)
+		}
+	}
+	if q.clearCoachBatchesStmt != nil {
+		if cerr := q.clearCoachBatchesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing clearCoachBatchesStmt: %w", cerr)
+		}
+	}
+	if q.clearDrillsStmt != nil {
+		if cerr := q.clearDrillsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing clearDrillsStmt: %w", cerr)
+		}
+	}
+	if q.clearMatchPlayersStmt != nil {
+		if cerr := q.clearMatchPlayersStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing clearMatchPlayersStmt: %w", cerr)
+		}
+	}
+	if q.clearMatchTeamsStmt != nil {
+		if cerr := q.clearMatchTeamsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing clearMatchTeamsStmt: %w", cerr)
+		}
+	}
+	if q.clearSquadsStmt != nil {
+		if cerr := q.clearSquadsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing clearSquadsStmt: %w", cerr)
+		}
+	}
+	if q.closeProblemStmt != nil {
+		if cerr := q.closeProblemStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing closeProblemStmt: %w", cerr)
+		}
+	}
+	if q.coachHasBatchStmt != nil {
+		if cerr := q.coachHasBatchStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing coachHasBatchStmt: %w", cerr)
+		}
+	}
+	if q.coachSeesPersonStmt != nil {
+		if cerr := q.coachSeesPersonStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing coachSeesPersonStmt: %w", cerr)
+		}
+	}
+	if q.confirmNoteStmt != nil {
+		if cerr := q.confirmNoteStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing confirmNoteStmt: %w", cerr)
+		}
+	}
+	if q.countActiveStudentsStmt != nil {
+		if cerr := q.countActiveStudentsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing countActiveStudentsStmt: %w", cerr)
+		}
+	}
+	if q.countEmailsSinceStmt != nil {
+		if cerr := q.countEmailsSinceStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing countEmailsSinceStmt: %w", cerr)
+		}
+	}
+	if q.countHeldEmailsStmt != nil {
+		if cerr := q.countHeldEmailsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing countHeldEmailsStmt: %w", cerr)
+		}
+	}
+	if q.countMatchReviewsStmt != nil {
+		if cerr := q.countMatchReviewsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing countMatchReviewsStmt: %w", cerr)
+		}
+	}
+	if q.countPendingJoinsStmt != nil {
+		if cerr := q.countPendingJoinsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing countPendingJoinsStmt: %w", cerr)
+		}
+	}
+	if q.countPersonMatchesStmt != nil {
+		if cerr := q.countPersonMatchesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing countPersonMatchesStmt: %w", cerr)
+		}
+	}
+	if q.countUnreadStmt != nil {
+		if cerr := q.countUnreadStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing countUnreadStmt: %w", cerr)
+		}
+	}
+	if q.decideConsentStmt != nil {
+		if cerr := q.decideConsentStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing decideConsentStmt: %w", cerr)
+		}
+	}
+	if q.decideJoinRequestStmt != nil {
+		if cerr := q.decideJoinRequestStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing decideJoinRequestStmt: %w", cerr)
+		}
+	}
+	if q.decideMergeStmt != nil {
+		if cerr := q.decideMergeStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing decideMergeStmt: %w", cerr)
+		}
+	}
+	if q.deleteHolidayStmt != nil {
+		if cerr := q.deleteHolidayStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing deleteHolidayStmt: %w", cerr)
+		}
+	}
+	if q.deleteMatchAvailabilityStmt != nil {
+		if cerr := q.deleteMatchAvailabilityStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing deleteMatchAvailabilityStmt: %w", cerr)
+		}
+	}
+	if q.deleteNoteStmt != nil {
+		if cerr := q.deleteNoteStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing deleteNoteStmt: %w", cerr)
+		}
+	}
+	if q.deletePersonPushStmt != nil {
+		if cerr := q.deletePersonPushStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing deletePersonPushStmt: %w", cerr)
+		}
+	}
+	if q.deletePersonSportsStmt != nil {
+		if cerr := q.deletePersonSportsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing deletePersonSportsStmt: %w", cerr)
+		}
+	}
+	if q.deletePushSubscriptionStmt != nil {
+		if cerr := q.deletePushSubscriptionStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing deletePushSubscriptionStmt: %w", cerr)
+		}
+	}
+	if q.deleteReportStmt != nil {
+		if cerr := q.deleteReportStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing deleteReportStmt: %w", cerr)
+		}
+	}
+	if q.deleteSelectionStmt != nil {
+		if cerr := q.deleteSelectionStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing deleteSelectionStmt: %w", cerr)
+		}
+	}
+	if q.deleteUserLinkStmt != nil {
+		if cerr := q.deleteUserLinkStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing deleteUserLinkStmt: %w", cerr)
+		}
+	}
+	if q.demoMembersStmt != nil {
+		if cerr := q.demoMembersStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing demoMembersStmt: %w", cerr)
+		}
+	}
+	if q.demoOfStmt != nil {
+		if cerr := q.demoOfStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing demoOfStmt: %w", cerr)
+		}
+	}
+	if q.dismissAlertStmt != nil {
+		if cerr := q.dismissAlertStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dismissAlertStmt: %w", cerr)
+		}
+	}
+	if q.dropAudioByStmt != nil {
+		if cerr := q.dropAudioByStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropAudioByStmt: %w", cerr)
+		}
+	}
+	if q.dropBadgesStmt != nil {
+		if cerr := q.dropBadgesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropBadgesStmt: %w", cerr)
+		}
+	}
+	if q.dropBestsStmt != nil {
+		if cerr := q.dropBestsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropBestsStmt: %w", cerr)
+		}
+	}
+	if q.dropFixturesStmt != nil {
+		if cerr := q.dropFixturesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropFixturesStmt: %w", cerr)
+		}
+	}
+	if q.dropFutureDuesStmt != nil {
+		if cerr := q.dropFutureDuesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropFutureDuesStmt: %w", cerr)
+		}
+	}
+	if q.dropFutureSessionsStmt != nil {
+		if cerr := q.dropFutureSessionsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropFutureSessionsStmt: %w", cerr)
+		}
+	}
+	if q.dropJobStmt != nil {
+		if cerr := q.dropJobStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropJobStmt: %w", cerr)
+		}
+	}
+	if q.dropMatchStmt != nil {
+		if cerr := q.dropMatchStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropMatchStmt: %w", cerr)
+		}
+	}
+	if q.dropMatchLocksStmt != nil {
+		if cerr := q.dropMatchLocksStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropMatchLocksStmt: %w", cerr)
+		}
+	}
+	if q.dropMatchSnapshotStmt != nil {
+		if cerr := q.dropMatchSnapshotStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropMatchSnapshotStmt: %w", cerr)
+		}
+	}
+	if q.dropMatchStatsStmt != nil {
+		if cerr := q.dropMatchStatsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropMatchStatsStmt: %w", cerr)
+		}
+	}
+	if q.dropNoteAudioStmt != nil {
+		if cerr := q.dropNoteAudioStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropNoteAudioStmt: %w", cerr)
+		}
+	}
+	if q.dropNoteRecipientStmt != nil {
+		if cerr := q.dropNoteRecipientStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropNoteRecipientStmt: %w", cerr)
+		}
+	}
+	if q.dropPushSubscriptionStmt != nil {
+		if cerr := q.dropPushSubscriptionStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropPushSubscriptionStmt: %w", cerr)
+		}
+	}
+	if q.dropSquadMemberStmt != nil {
+		if cerr := q.dropSquadMemberStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropSquadMemberStmt: %w", cerr)
+		}
+	}
+	if q.dropSquadsStmt != nil {
+		if cerr := q.dropSquadsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropSquadsStmt: %w", cerr)
+		}
+	}
+	if q.dropStandingsStmt != nil {
+		if cerr := q.dropStandingsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropStandingsStmt: %w", cerr)
+		}
+	}
+	if q.dropTotalsStmt != nil {
+		if cerr := q.dropTotalsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropTotalsStmt: %w", cerr)
+		}
+	}
+	if q.dropTournamentStmt != nil {
+		if cerr := q.dropTournamentStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropTournamentStmt: %w", cerr)
+		}
+	}
+	if q.dropTournamentTeamStmt != nil {
+		if cerr := q.dropTournamentTeamStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropTournamentTeamStmt: %w", cerr)
+		}
+	}
+	if q.dropTournamentTeamsStmt != nil {
+		if cerr := q.dropTournamentTeamsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropTournamentTeamsStmt: %w", cerr)
+		}
+	}
+	if q.dumpStatsStmt != nil {
+		if cerr := q.dumpStatsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dumpStatsStmt: %w", cerr)
+		}
+	}
+	if q.endFeeAssignmentStmt != nil {
+		if cerr := q.endFeeAssignmentStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing endFeeAssignmentStmt: %w", cerr)
+		}
+	}
+	if q.endPlanAssignmentsStmt != nil {
+		if cerr := q.endPlanAssignmentsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing endPlanAssignmentsStmt: %w", cerr)
+		}
+	}
+	if q.endSeriesStmt != nil {
+		if cerr := q.endSeriesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing endSeriesStmt: %w", cerr)
+		}
+	}
+	if q.endSupportViewsStmt != nil {
+		if cerr := q.endSupportViewsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing endSupportViewsStmt: %w", cerr)
+		}
+	}
+	if q.eraseNoteStmt != nil {
+		if cerr := q.eraseNoteStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing eraseNoteStmt: %w", cerr)
+		}
+	}
+	if q.eventOwnerStmt != nil {
+		if cerr := q.eventOwnerStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing eventOwnerStmt: %w", cerr)
+		}
+	}
+	if q.everyMatchStmt != nil {
+		if cerr := q.everyMatchStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing everyMatchStmt: %w", cerr)
+		}
+	}
+	if q.expireClaimCodesStmt != nil {
+		if cerr := q.expireClaimCodesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing expireClaimCodesStmt: %w", cerr)
+		}
+	}
+	if q.expiredAudioStmt != nil {
+		if cerr := q.expiredAudioStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing expiredAudioStmt: %w", cerr)
+		}
+	}
+	if q.exportAttendanceStmt != nil {
+		if cerr := q.exportAttendanceStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing exportAttendanceStmt: %w", cerr)
+		}
+	}
+	if q.exportStudentsStmt != nil {
+		if cerr := q.exportStudentsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing exportStudentsStmt: %w", cerr)
+		}
+	}
+	if q.exportTotalsStmt != nil {
+		if cerr := q.exportTotalsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing exportTotalsStmt: %w", cerr)
+		}
+	}
+	if q.feeTargetsStmt != nil {
+		if cerr := q.feeTargetsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing feeTargetsStmt: %w", cerr)
+		}
+	}
+	if q.findStudentStmt != nil {
+		if cerr := q.findStudentStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing findStudentStmt: %w", cerr)
+		}
+	}
+	if q.finishJobStmt != nil {
+		if cerr := q.finishJobStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing finishJobStmt: %w", cerr)
+		}
+	}
+	if q.finishOnboardingStmt != nil {
+		if cerr := q.finishOnboardingStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing finishOnboardingStmt: %w", cerr)
+		}
+	}
+	if q.forgetEmailsStmt != nil {
+		if cerr := q.forgetEmailsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing forgetEmailsStmt: %w", cerr)
+		}
+	}
+	if q.forgetMailStmt != nil {
+		if cerr := q.forgetMailStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing forgetMailStmt: %w", cerr)
+		}
+	}
+	if q.forgetRepliesStmt != nil {
+		if cerr := q.forgetRepliesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing forgetRepliesStmt: %w", cerr)
+		}
+	}
+	if q.getAcademyStmt != nil {
+		if cerr := q.getAcademyStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getAcademyStmt: %w", cerr)
+		}
+	}
+	if q.getAlertStmt != nil {
+		if cerr := q.getAlertStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getAlertStmt: %w", cerr)
+		}
+	}
+	if q.getAnyNoteStmt != nil {
+		if cerr := q.getAnyNoteStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getAnyNoteStmt: %w", cerr)
+		}
+	}
+	if q.getAuctionStmt != nil {
+		if cerr := q.getAuctionStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getAuctionStmt: %w", cerr)
+		}
+	}
+	if q.getAuctionByTokenStmt != nil {
+		if cerr := q.getAuctionByTokenStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getAuctionByTokenStmt: %w", cerr)
+		}
+	}
+	if q.getBatchStmt != nil {
+		if cerr := q.getBatchStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getBatchStmt: %w", cerr)
+		}
+	}
+	if q.getClaimCodeStmt != nil {
+		if cerr := q.getClaimCodeStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getClaimCodeStmt: %w", cerr)
+		}
+	}
+	if q.getConsentByTokenStmt != nil {
+		if cerr := q.getConsentByTokenStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getConsentByTokenStmt: %w", cerr)
+		}
+	}
+	if q.getEntryStmt != nil {
+		if cerr := q.getEntryStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getEntryStmt: %w", cerr)
+		}
+	}
+	if q.getFeePlanStmt != nil {
+		if cerr := q.getFeePlanStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getFeePlanStmt: %w", cerr)
+		}
+	}
+	if q.getFixtureOfMatchStmt != nil {
+		if cerr := q.getFixtureOfMatchStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getFixtureOfMatchStmt: %w", cerr)
+		}
+	}
+	if q.getGoalStmt != nil {
+		if cerr := q.getGoalStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getGoalStmt: %w", cerr)
+		}
+	}
+	if q.getIdempotencyStmt != nil {
+		if cerr := q.getIdempotencyStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getIdempotencyStmt: %w", cerr)
+		}
+	}
+	if q.getImportStmt != nil {
+		if cerr := q.getImportStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getImportStmt: %w", cerr)
+		}
+	}
+	if q.getInviteStmt != nil {
+		if cerr := q.getInviteStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getInviteStmt: %w", cerr)
+		}
+	}
+	if q.getJoinRequestStmt != nil {
+		if cerr := q.getJoinRequestStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getJoinRequestStmt: %w", cerr)
+		}
+	}
+	if q.getLinkByPersonStmt != nil {
+		if cerr := q.getLinkByPersonStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getLinkByPersonStmt: %w", cerr)
+		}
+	}
+	if q.getMatchStmt != nil {
+		if cerr := q.getMatchStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getMatchStmt: %w", cerr)
+		}
+	}
+	if q.getMatchByTokenStmt != nil {
+		if cerr := q.getMatchByTokenStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getMatchByTokenStmt: %w", cerr)
+		}
+	}
+	if q.getMatchReviewStmt != nil {
+		if cerr := q.getMatchReviewStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getMatchReviewStmt: %w", cerr)
+		}
+	}
+	if q.getMatchSnapshotStmt != nil {
+		if cerr := q.getMatchSnapshotStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getMatchSnapshotStmt: %w", cerr)
+		}
+	}
+	if q.getMergeStmt != nil {
+		if cerr := q.getMergeStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getMergeStmt: %w", cerr)
+		}
+	}
+	if q.getNoteStmt != nil {
+		if cerr := q.getNoteStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getNoteStmt: %w", cerr)
+		}
+	}
+	if q.getNotificationStmt != nil {
+		if cerr := q.getNotificationStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getNotificationStmt: %w", cerr)
+		}
+	}
+	if q.getPersonStmt != nil {
+		if cerr := q.getPersonStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getPersonStmt: %w", cerr)
+		}
+	}
+	if q.getPersonSportStmt != nil {
+		if cerr := q.getPersonSportStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getPersonSportStmt: %w", cerr)
+		}
+	}
+	if q.getPlanStmt != nil {
+		if cerr := q.getPlanStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getPlanStmt: %w", cerr)
+		}
+	}
+	if q.getReceiptStmt != nil {
+		if cerr := q.getReceiptStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getReceiptStmt: %w", cerr)
+		}
+	}
+	if q.getReportStmt != nil {
+		if cerr := q.getReportStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getReportStmt: %w", cerr)
+		}
+	}
+	if q.getReportAnywhereStmt != nil {
+		if cerr := q.getReportAnywhereStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getReportAnywhereStmt: %w", cerr)
+		}
+	}
+	if q.getReportVersionStmt != nil {
+		if cerr := q.getReportVersionStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getReportVersionStmt: %w", cerr)
+		}
+	}
+	if q.getSelectionStmt != nil {
+		if cerr := q.getSelectionStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getSelectionStmt: %w", cerr)
+		}
+	}
+	if q.getSessionStmt != nil {
+		if cerr := q.getSessionStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getSessionStmt: %w", cerr)
+		}
+	}
+	if q.getStateStmt != nil {
+		if cerr := q.getStateStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getStateStmt: %w", cerr)
+		}
+	}
+	if q.getSupportViewStmt != nil {
+		if cerr := q.getSupportViewStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getSupportViewStmt: %w", cerr)
+		}
+	}
+	if q.getTournamentStmt != nil {
+		if cerr := q.getTournamentStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getTournamentStmt: %w", cerr)
+		}
+	}
+	if q.getTournamentByTokenStmt != nil {
+		if cerr := q.getTournamentByTokenStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getTournamentByTokenStmt: %w", cerr)
+		}
+	}
+	if q.getUserLinkStmt != nil {
+		if cerr := q.getUserLinkStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getUserLinkStmt: %w", cerr)
+		}
+	}
+	if q.groundBookingsStmt != nil {
+		if cerr := q.groundBookingsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing groundBookingsStmt: %w", cerr)
+		}
+	}
+	if q.hearNoteStmt != nil {
+		if cerr := q.hearNoteStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing hearNoteStmt: %w", cerr)
+		}
+	}
+	if q.heldLockStmt != nil {
+		if cerr := q.heldLockStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing heldLockStmt: %w", cerr)
+		}
+	}
+	if q.insertAcademyStmt != nil {
+		if cerr := q.insertAcademyStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertAcademyStmt: %w", cerr)
+		}
+	}
+	if q.insertAnnouncementStmt != nil {
+		if cerr := q.insertAnnouncementStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertAnnouncementStmt: %w", cerr)
+		}
+	}
+	if q.insertAuctionStmt != nil {
+		if cerr := q.insertAuctionStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertAuctionStmt: %w", cerr)
+		}
+	}
+	if q.insertAuctionEventStmt != nil {
+		if cerr := q.insertAuctionEventStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertAuctionEventStmt: %w", cerr)
+		}
+	}
+	if q.insertAuditStmt != nil {
+		if cerr := q.insertAuditStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertAuditStmt: %w", cerr)
+		}
+	}
+	if q.insertBadgeStmt != nil {
+		if cerr := q.insertBadgeStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertBadgeStmt: %w", cerr)
+		}
+	}
+	if q.insertBatchStmt != nil {
+		if cerr := q.insertBatchStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertBatchStmt: %w", cerr)
+		}
+	}
+	if q.insertBestStmt != nil {
+		if cerr := q.insertBestStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertBestStmt: %w", cerr)
+		}
+	}
+	if q.insertClaimCodeStmt != nil {
+		if cerr := q.insertClaimCodeStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertClaimCodeStmt: %w", cerr)
+		}
+	}
+	if q.insertConsentStmt != nil {
+		if cerr := q.insertConsentStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertConsentStmt: %w", cerr)
+		}
+	}
+	if q.insertDrillStmt != nil {
+		if cerr := q.insertDrillStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertDrillStmt: %w", cerr)
+		}
+	}
+	if q.insertEntryStmt != nil {
+		if cerr := q.insertEntryStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertEntryStmt: %w", cerr)
+		}
+	}
+	if q.insertFeeDueStmt != nil {
+		if cerr := q.insertFeeDueStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertFeeDueStmt: %w", cerr)
+		}
+	}
+	if q.insertFeePlanStmt != nil {
+		if cerr := q.insertFeePlanStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertFeePlanStmt: %w", cerr)
+		}
+	}
+	if q.insertFixtureStmt != nil {
+		if cerr := q.insertFixtureStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertFixtureStmt: %w", cerr)
+		}
+	}
+	if q.insertGoalStmt != nil {
+		if cerr := q.insertGoalStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertGoalStmt: %w", cerr)
+		}
+	}
+	if q.insertGroundStmt != nil {
+		if cerr := q.insertGroundStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertGroundStmt: %w", cerr)
+		}
+	}
+	if q.insertHolidayStmt != nil {
+		if cerr := q.insertHolidayStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertHolidayStmt: %w", cerr)
+		}
+	}
+	if q.insertImportStmt != nil {
+		if cerr := q.insertImportStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertImportStmt: %w", cerr)
+		}
+	}
+	if q.insertInviteStmt != nil {
+		if cerr := q.insertInviteStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertInviteStmt: %w", cerr)
+		}
+	}
+	if q.insertJoinRequestStmt != nil {
+		if cerr := q.insertJoinRequestStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertJoinRequestStmt: %w", cerr)
+		}
+	}
+	if q.insertMatchStmt != nil {
+		if cerr := q.insertMatchStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertMatchStmt: %w", cerr)
+		}
+	}
+	if q.insertMatchEventStmt != nil {
+		if cerr := q.insertMatchEventStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertMatchEventStmt: %w", cerr)
+		}
+	}
+	if q.insertMatchLockStmt != nil {
+		if cerr := q.insertMatchLockStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertMatchLockStmt: %w", cerr)
+		}
+	}
+	if q.insertMatchPlayerStmt != nil {
+		if cerr := q.insertMatchPlayerStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertMatchPlayerStmt: %w", cerr)
+		}
+	}
+	if q.insertMatchReviewStmt != nil {
+		if cerr := q.insertMatchReviewStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertMatchReviewStmt: %w", cerr)
+		}
+	}
+	if q.insertMatchStatsStmt != nil {
+		if cerr := q.insertMatchStatsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertMatchStatsStmt: %w", cerr)
+		}
+	}
+	if q.insertMatchTeamStmt != nil {
+		if cerr := q.insertMatchTeamStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertMatchTeamStmt: %w", cerr)
+		}
+	}
+	if q.insertMergeStmt != nil {
+		if cerr := q.insertMergeStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertMergeStmt: %w", cerr)
+		}
+	}
+	if q.insertNoteStmt != nil {
+		if cerr := q.insertNoteStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertNoteStmt: %w", cerr)
+		}
+	}
+	if q.insertNotificationStmt != nil {
+		if cerr := q.insertNotificationStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertNotificationStmt: %w", cerr)
+		}
+	}
+	if q.insertPersonStmt != nil {
+		if cerr := q.insertPersonStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertPersonStmt: %w", cerr)
+		}
+	}
+	if q.insertPlanStmt != nil {
+		if cerr := q.insertPlanStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertPlanStmt: %w", cerr)
+		}
+	}
+	if q.insertProblemStmt != nil {
+		if cerr := q.insertProblemStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertProblemStmt: %w", cerr)
+		}
+	}
+	if q.insertReceiptStmt != nil {
+		if cerr := q.insertReceiptStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertReceiptStmt: %w", cerr)
+		}
+	}
+	if q.insertReportStmt != nil {
+		if cerr := q.insertReportStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertReportStmt: %w", cerr)
+		}
+	}
+	if q.insertReportVersionStmt != nil {
+		if cerr := q.insertReportVersionStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertReportVersionStmt: %w", cerr)
+		}
+	}
+	if q.insertSelectionStmt != nil {
+		if cerr := q.insertSelectionStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertSelectionStmt: %w", cerr)
+		}
+	}
+	if q.insertSeriesStmt != nil {
+		if cerr := q.insertSeriesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertSeriesStmt: %w", cerr)
+		}
+	}
+	if q.insertSessionStmt != nil {
+		if cerr := q.insertSessionStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertSessionStmt: %w", cerr)
+		}
+	}
+	if q.insertSquadMemberStmt != nil {
+		if cerr := q.insertSquadMemberStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertSquadMemberStmt: %w", cerr)
+		}
+	}
+	if q.insertStandingStmt != nil {
+		if cerr := q.insertStandingStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertStandingStmt: %w", cerr)
+		}
+	}
+	if q.insertSupportViewStmt != nil {
+		if cerr := q.insertSupportViewStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertSupportViewStmt: %w", cerr)
+		}
+	}
+	if q.insertTotalsStmt != nil {
+		if cerr := q.insertTotalsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertTotalsStmt: %w", cerr)
+		}
+	}
+	if q.insertTournamentStmt != nil {
+		if cerr := q.insertTournamentStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertTournamentStmt: %w", cerr)
+		}
+	}
+	if q.insertUserLinkStmt != nil {
+		if cerr := q.insertUserLinkStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertUserLinkStmt: %w", cerr)
+		}
+	}
+	if q.isRecipientStmt != nil {
+		if cerr := q.isRecipientStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing isRecipientStmt: %w", cerr)
+		}
+	}
+	if q.lastFeedbackStmt != nil {
+		if cerr := q.lastFeedbackStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing lastFeedbackStmt: %w", cerr)
+		}
+	}
+	if q.latestConsentStmt != nil {
+		if cerr := q.latestConsentStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing latestConsentStmt: %w", cerr)
+		}
+	}
+	if q.learnPhraseStmt != nil {
+		if cerr := q.learnPhraseStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing learnPhraseStmt: %w", cerr)
+		}
+	}
+	if q.learnedPhrasesStmt != nil {
+		if cerr := q.learnedPhrasesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing learnedPhrasesStmt: %w", cerr)
+		}
+	}
+	if q.leaveAllBatchesStmt != nil {
+		if cerr := q.leaveAllBatchesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing leaveAllBatchesStmt: %w", cerr)
+		}
+	}
+	if q.leaveBatchStmt != nil {
+		if cerr := q.leaveBatchStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing leaveBatchStmt: %w", cerr)
+		}
+	}
+	if q.leaveBatchesStmt != nil {
+		if cerr := q.leaveBatchesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing leaveBatchesStmt: %w", cerr)
+		}
+	}
+	if q.leaveEverythingStmt != nil {
+		if cerr := q.leaveEverythingStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing leaveEverythingStmt: %w", cerr)
+		}
+	}
+	if q.linkMatchPlayerStmt != nil {
+		if cerr := q.linkMatchPlayerStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing linkMatchPlayerStmt: %w", cerr)
+		}
+	}
+	if q.listAcademyMatchesStmt != nil {
+		if cerr := q.listAcademyMatchesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listAcademyMatchesStmt: %w", cerr)
+		}
+	}
+	if q.listAlertsStmt != nil {
+		if cerr := q.listAlertsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listAlertsStmt: %w", cerr)
+		}
+	}
+	if q.listAnnouncementsStmt != nil {
+		if cerr := q.listAnnouncementsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listAnnouncementsStmt: %w", cerr)
+		}
+	}
+	if q.listAttendanceStmt != nil {
+		if cerr := q.listAttendanceStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listAttendanceStmt: %w", cerr)
+		}
+	}
+	if q.listAuctionEventsStmt != nil {
+		if cerr := q.listAuctionEventsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listAuctionEventsStmt: %w", cerr)
+		}
+	}
+	if q.listAuctionsStmt != nil {
+		if cerr := q.listAuctionsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listAuctionsStmt: %w", cerr)
+		}
+	}
+	if q.listAuditStmt != nil {
+		if cerr := q.listAuditStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listAuditStmt: %w", cerr)
+		}
+	}
+	if q.listAvailabilityStmt != nil {
+		if cerr := q.listAvailabilityStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listAvailabilityStmt: %w", cerr)
+		}
+	}
+	if q.listBadgesStmt != nil {
+		if cerr := q.listBadgesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listBadgesStmt: %w", cerr)
+		}
+	}
+	if q.listBatchCoachesStmt != nil {
+		if cerr := q.listBatchCoachesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listBatchCoachesStmt: %w", cerr)
+		}
+	}
+	if q.listBatchesStmt != nil {
+		if cerr := q.listBatchesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listBatchesStmt: %w", cerr)
+		}
+	}
+	if q.listBestsStmt != nil {
+		if cerr := q.listBestsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listBestsStmt: %w", cerr)
+		}
+	}
+	if q.listCoachesStmt != nil {
+		if cerr := q.listCoachesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listCoachesStmt: %w", cerr)
+		}
+	}
+	if q.listDrillsStmt != nil {
+		if cerr := q.listDrillsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listDrillsStmt: %w", cerr)
+		}
+	}
+	if q.listDuesStmt != nil {
+		if cerr := q.listDuesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listDuesStmt: %w", cerr)
+		}
+	}
+	if q.listEntriesStmt != nil {
+		if cerr := q.listEntriesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listEntriesStmt: %w", cerr)
+		}
+	}
+	if q.listEventAuthorsStmt != nil {
+		if cerr := q.listEventAuthorsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listEventAuthorsStmt: %w", cerr)
+		}
+	}
+	if q.listFailedJobsStmt != nil {
+		if cerr := q.listFailedJobsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listFailedJobsStmt: %w", cerr)
+		}
+	}
+	if q.listFeeAssignmentsStmt != nil {
+		if cerr := q.listFeeAssignmentsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listFeeAssignmentsStmt: %w", cerr)
+		}
+	}
+	if q.listFeePlansStmt != nil {
+		if cerr := q.listFeePlansStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listFeePlansStmt: %w", cerr)
+		}
+	}
+	if q.listFixturesStmt != nil {
+		if cerr := q.listFixturesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listFixturesStmt: %w", cerr)
+		}
+	}
+	if q.listGoalsStmt != nil {
+		if cerr := q.listGoalsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listGoalsStmt: %w", cerr)
+		}
+	}
+	if q.listGroundsStmt != nil {
+		if cerr := q.listGroundsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listGroundsStmt: %w", cerr)
+		}
+	}
+	if q.listHolidaysStmt != nil {
+		if cerr := q.listHolidaysStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listHolidaysStmt: %w", cerr)
+		}
+	}
+	if q.listImportsStmt != nil {
+		if cerr := q.listImportsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listImportsStmt: %w", cerr)
+		}
+	}
+	if q.listInvitesStmt != nil {
+		if cerr := q.listInvitesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listInvitesStmt: %w", cerr)
+		}
+	}
+	if q.listJoinRequestsStmt != nil {
+		if cerr := q.listJoinRequestsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listJoinRequestsStmt: %w", cerr)
+		}
+	}
+	if q.listLinksToDeleteStmt != nil {
+		if cerr := q.listLinksToDeleteStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listLinksToDeleteStmt: %w", cerr)
+		}
+	}
+	if q.listMatchEventsStmt != nil {
+		if cerr := q.listMatchEventsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listMatchEventsStmt: %w", cerr)
+		}
+	}
+	if q.listMatchPlayersStmt != nil {
+		if cerr := q.listMatchPlayersStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listMatchPlayersStmt: %w", cerr)
+		}
+	}
+	if q.listMatchReviewsStmt != nil {
+		if cerr := q.listMatchReviewsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listMatchReviewsStmt: %w", cerr)
+		}
+	}
+	if q.listMatchTeamsStmt != nil {
+		if cerr := q.listMatchTeamsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listMatchTeamsStmt: %w", cerr)
+		}
+	}
+	if q.listMergesStmt != nil {
+		if cerr := q.listMergesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listMergesStmt: %w", cerr)
+		}
+	}
+	if q.listMutedStmt != nil {
+		if cerr := q.listMutedStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listMutedStmt: %w", cerr)
+		}
+	}
+	if q.listMyMatchesStmt != nil {
+		if cerr := q.listMyMatchesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listMyMatchesStmt: %w", cerr)
+		}
+	}
+	if q.listNotificationsStmt != nil {
+		if cerr := q.listNotificationsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listNotificationsStmt: %w", cerr)
+		}
+	}
+	if q.listPersonNotesStmt != nil {
+		if cerr := q.listPersonNotesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listPersonNotesStmt: %w", cerr)
+		}
+	}
+	if q.listPersonReportsStmt != nil {
+		if cerr := q.listPersonReportsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listPersonReportsStmt: %w", cerr)
+		}
+	}
+	if q.listPersonSportsStmt != nil {
+		if cerr := q.listPersonSportsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listPersonSportsStmt: %w", cerr)
+		}
+	}
+	if q.listPlansStmt != nil {
+		if cerr := q.listPlansStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listPlansStmt: %w", cerr)
+		}
+	}
+	if q.listProblemsStmt != nil {
+		if cerr := q.listProblemsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listProblemsStmt: %w", cerr)
+		}
+	}
+	if q.listPushSubscriptionsStmt != nil {
+		if cerr := q.listPushSubscriptionsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listPushSubscriptionsStmt: %w", cerr)
+		}
+	}
+	if q.listReportVersionsStmt != nil {
+		if cerr := q.listReportVersionsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listReportVersionsStmt: %w", cerr)
+		}
+	}
+	if q.listReportsStmt != nil {
+		if cerr := q.listReportsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listReportsStmt: %w", cerr)
+		}
+	}
+	if q.listReviewNotesStmt != nil {
+		if cerr := q.listReviewNotesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listReviewNotesStmt: %w", cerr)
+		}
+	}
+	if q.listSelectionsStmt != nil {
+		if cerr := q.listSelectionsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listSelectionsStmt: %w", cerr)
+		}
+	}
+	if q.listSeriesStmt != nil {
+		if cerr := q.listSeriesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listSeriesStmt: %w", cerr)
+		}
+	}
+	if q.listSquadMembersStmt != nil {
+		if cerr := q.listSquadMembersStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listSquadMembersStmt: %w", cerr)
+		}
+	}
+	if q.listStandingsStmt != nil {
+		if cerr := q.listStandingsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listStandingsStmt: %w", cerr)
+		}
+	}
+	if q.listStudentsStmt != nil {
+		if cerr := q.listStudentsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listStudentsStmt: %w", cerr)
+		}
+	}
+	if q.listTotalsStmt != nil {
+		if cerr := q.listTotalsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listTotalsStmt: %w", cerr)
+		}
+	}
+	if q.listTournamentTeamsStmt != nil {
+		if cerr := q.listTournamentTeamsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listTournamentTeamsStmt: %w", cerr)
+		}
+	}
+	if q.listTournamentsStmt != nil {
+		if cerr := q.listTournamentsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listTournamentsStmt: %w", cerr)
+		}
+	}
+	if q.markAttendanceSavedStmt != nil {
+		if cerr := q.markAttendanceSavedStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing markAttendanceSavedStmt: %w", cerr)
+		}
+	}
+	if q.markMatchRemindedStmt != nil {
+		if cerr := q.markMatchRemindedStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing markMatchRemindedStmt: %w", cerr)
+		}
+	}
+	if q.markMergedStmt != nil {
+		if cerr := q.markMergedStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing markMergedStmt: %w", cerr)
+		}
+	}
+	if q.markSessionRemindedStmt != nil {
+		if cerr := q.markSessionRemindedStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing markSessionRemindedStmt: %w", cerr)
+		}
+	}
+	if q.markUnderstoodStmt != nil {
+		if cerr := q.markUnderstoodStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing markUnderstoodStmt: %w", cerr)
+		}
+	}
+	if q.matchPeopleStmt != nil {
+		if cerr := q.matchPeopleStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing matchPeopleStmt: %w", cerr)
+		}
+	}
+	if q.matchesOfStmt != nil {
+		if cerr := q.matchesOfStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing matchesOfStmt: %w", cerr)
+		}
+	}
+	if q.matchesToRemindStmt != nil {
+		if cerr := q.matchesToRemindStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing matchesToRemindStmt: %w", cerr)
+		}
+	}
+	if q.membershipsOfStmt != nil {
+		if cerr := q.membershipsOfStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing membershipsOfStmt: %w", cerr)
+		}
+	}
+	if q.moveFixtureStmt != nil {
+		if cerr := q.moveFixtureStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing moveFixtureStmt: %w", cerr)
+		}
+	}
+	if q.moveMatchStmt != nil {
+		if cerr := q.moveMatchStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing moveMatchStmt: %w", cerr)
+		}
+	}
+	if q.muteStmt != nil {
+		if cerr := q.muteStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing muteStmt: %w", cerr)
+		}
+	}
+	if q.myAvailabilityStmt != nil {
+		if cerr := q.myAvailabilityStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing myAvailabilityStmt: %w", cerr)
+		}
+	}
+	if q.nextEmailsStmt != nil {
+		if cerr := q.nextEmailsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing nextEmailsStmt: %w", cerr)
+		}
+	}
+	if q.nextJobStmt != nil {
+		if cerr := q.nextJobStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing nextJobStmt: %w", cerr)
+		}
+	}
+	if q.noteRecipientsStmt != nil {
+		if cerr := q.noteRecipientsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing noteRecipientsStmt: %w", cerr)
+		}
+	}
+	if q.notesByStmt != nil {
+		if cerr := q.notesByStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing notesByStmt: %w", cerr)
+		}
+	}
+	if q.offerHandoverStmt != nil {
+		if cerr := q.offerHandoverStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing offerHandoverStmt: %w", cerr)
+		}
+	}
+	if q.openAlertsStmt != nil {
+		if cerr := q.openAlertsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing openAlertsStmt: %w", cerr)
+		}
+	}
+	if q.outstandingStmt != nil {
+		if cerr := q.outstandingStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing outstandingStmt: %w", cerr)
+		}
+	}
+	if q.pendingJoinStmt != nil {
+		if cerr := q.pendingJoinStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing pendingJoinStmt: %w", cerr)
+		}
+	}
+	if q.pendingJoinOfStmt != nil {
+		if cerr := q.pendingJoinOfStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing pendingJoinOfStmt: %w", cerr)
+		}
+	}
+	if q.peopleWithRoleStmt != nil {
+		if cerr := q.peopleWithRoleStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing peopleWithRoleStmt: %w", cerr)
+		}
+	}
+	if q.personCountsStmt != nil {
+		if cerr := q.personCountsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing personCountsStmt: %w", cerr)
+		}
+	}
+	if q.personInAcademyStmt != nil {
+		if cerr := q.personInAcademyStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing personInAcademyStmt: %w", cerr)
+		}
+	}
+	if q.personInMatchStmt != nil {
+		if cerr := q.personInMatchStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing personInMatchStmt: %w", cerr)
+		}
+	}
+	if q.personMatchStatsStmt != nil {
+		if cerr := q.personMatchStatsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing personMatchStatsStmt: %w", cerr)
+		}
+	}
+	if q.placeSquadMemberStmt != nil {
+		if cerr := q.placeSquadMemberStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing placeSquadMemberStmt: %w", cerr)
+		}
+	}
+	if q.pruneIdempotencyStmt != nil {
+		if cerr := q.pruneIdempotencyStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing pruneIdempotencyStmt: %w", cerr)
+		}
+	}
+	if q.publishSelectionStmt != nil {
+		if cerr := q.publishSelectionStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing publishSelectionStmt: %w", cerr)
+		}
+	}
+	if q.publishedReportStmt != nil {
+		if cerr := q.publishedReportStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing publishedReportStmt: %w", cerr)
+		}
+	}
+	if q.putAttendanceStmt != nil {
+		if cerr := q.putAttendanceStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing putAttendanceStmt: %w", cerr)
+		}
+	}
+	if q.putAuctionSnapshotStmt != nil {
+		if cerr := q.putAuctionSnapshotStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing putAuctionSnapshotStmt: %w", cerr)
+		}
+	}
+	if q.putAvailabilityStmt != nil {
+		if cerr := q.putAvailabilityStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing putAvailabilityStmt: %w", cerr)
+		}
+	}
+	if q.putMatchSnapshotStmt != nil {
+		if cerr := q.putMatchSnapshotStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing putMatchSnapshotStmt: %w", cerr)
+		}
+	}
+	if q.putPersonSportStmt != nil {
+		if cerr := q.putPersonSportStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing putPersonSportStmt: %w", cerr)
+		}
+	}
+	if q.putPushSubscriptionStmt != nil {
+		if cerr := q.putPushSubscriptionStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing putPushSubscriptionStmt: %w", cerr)
+		}
+	}
+	if q.putTournamentTeamStmt != nil {
+		if cerr := q.putTournamentTeamStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing putTournamentTeamStmt: %w", cerr)
+		}
+	}
+	if q.queueEmailStmt != nil {
+		if cerr := q.queueEmailStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing queueEmailStmt: %w", cerr)
+		}
+	}
+	if q.raiseAlertStmt != nil {
+		if cerr := q.raiseAlertStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing raiseAlertStmt: %w", cerr)
+		}
+	}
+	if q.readNotificationStmt != nil {
+		if cerr := q.readNotificationStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing readNotificationStmt: %w", cerr)
+		}
+	}
+	if q.readNotificationsStmt != nil {
+		if cerr := q.readNotificationsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing readNotificationsStmt: %w", cerr)
+		}
+	}
+	if q.recentCountsStmt != nil {
+		if cerr := q.recentCountsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing recentCountsStmt: %w", cerr)
+		}
+	}
+	if q.recentNotificationStmt != nil {
+		if cerr := q.recentNotificationStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing recentNotificationStmt: %w", cerr)
+		}
+	}
+	if q.recentRegistersStmt != nil {
+		if cerr := q.recentRegistersStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing recentRegistersStmt: %w", cerr)
+		}
+	}
+	if q.relinkUserStmt != nil {
+		if cerr := q.relinkUserStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing relinkUserStmt: %w", cerr)
+		}
+	}
+	if q.renamePlanStmt != nil {
+		if cerr := q.renamePlanStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing renamePlanStmt: %w", cerr)
+		}
+	}
+	if q.requeueRunningJobsStmt != nil {
+		if cerr := q.requeueRunningJobsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing requeueRunningJobsStmt: %w", cerr)
+		}
+	}
+	if q.resolveMatchReviewStmt != nil {
+		if cerr := q.resolveMatchReviewStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing resolveMatchReviewStmt: %w", cerr)
+		}
+	}
+	if q.retryFailedJobStmt != nil {
+		if cerr := q.retryFailedJobStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing retryFailedJobStmt: %w", cerr)
+		}
+	}
+	if q.retryJobStmt != nil {
+		if cerr := q.retryJobStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing retryJobStmt: %w", cerr)
+		}
+	}
+	if q.rewordAlertStmt != nil {
+		if cerr := q.rewordAlertStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing rewordAlertStmt: %w", cerr)
+		}
+	}
+	if q.rewordNotificationStmt != nil {
+		if cerr := q.rewordNotificationStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing rewordNotificationStmt: %w", cerr)
+		}
+	}
+	if q.rolesInStmt != nil {
+		if cerr := q.rolesInStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing rolesInStmt: %w", cerr)
+		}
+	}
+	if q.saveIdempotencyStmt != nil {
+		if cerr := q.saveIdempotencyStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing saveIdempotencyStmt: %w", cerr)
+		}
+	}
+	if q.saveOnboardingStmt != nil {
+		if cerr := q.saveOnboardingStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing saveOnboardingStmt: %w", cerr)
+		}
+	}
+	if q.saveReportStmt != nil {
+		if cerr := q.saveReportStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing saveReportStmt: %w", cerr)
+		}
+	}
+	if q.seeAnnouncementsStmt != nil {
+		if cerr := q.seeAnnouncementsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing seeAnnouncementsStmt: %w", cerr)
+		}
+	}
+	if q.selectionsWithStmt != nil {
+		if cerr := q.selectionsWithStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing selectionsWithStmt: %w", cerr)
+		}
+	}
+	if q.sessionPeopleStmt != nil {
+		if cerr := q.sessionPeopleStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing sessionPeopleStmt: %w", cerr)
+		}
+	}
+	if q.sessionsBetweenStmt != nil {
+		if cerr := q.sessionsBetweenStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing sessionsBetweenStmt: %w", cerr)
+		}
+	}
+	if q.sessionsOnDayStmt != nil {
+		if cerr := q.sessionsOnDayStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing sessionsOnDayStmt: %w", cerr)
+		}
+	}
+	if q.sessionsToRemindStmt != nil {
+		if cerr := q.sessionsToRemindStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing sessionsToRemindStmt: %w", cerr)
+		}
+	}
+	if q.setAcademyLogoStmt != nil {
+		if cerr := q.setAcademyLogoStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setAcademyLogoStmt: %w", cerr)
+		}
+	}
+	if q.setAuctionSettingsStmt != nil {
+		if cerr := q.setAuctionSettingsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setAuctionSettingsStmt: %w", cerr)
+		}
+	}
+	if q.setAuctionStatusStmt != nil {
+		if cerr := q.setAuctionStatusStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setAuctionStatusStmt: %w", cerr)
+		}
+	}
+	if q.setAuctioneerStmt != nil {
+		if cerr := q.setAuctioneerStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setAuctioneerStmt: %w", cerr)
+		}
+	}
+	if q.setBestPlayerStmt != nil {
+		if cerr := q.setBestPlayerStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setBestPlayerStmt: %w", cerr)
+		}
+	}
+	if q.setDeleteAfterStmt != nil {
+		if cerr := q.setDeleteAfterStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setDeleteAfterStmt: %w", cerr)
+		}
+	}
+	if q.setFixtureTeamsStmt != nil {
+		if cerr := q.setFixtureTeamsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setFixtureTeamsStmt: %w", cerr)
+		}
+	}
+	if q.setGoalStmt != nil {
+		if cerr := q.setGoalStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setGoalStmt: %w", cerr)
+		}
+	}
+	if q.setJoinCodeStmt != nil {
+		if cerr := q.setJoinCodeStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setJoinCodeStmt: %w", cerr)
+		}
+	}
+	if q.setMatchKindStmt != nil {
+		if cerr := q.setMatchKindStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setMatchKindStmt: %w", cerr)
+		}
+	}
+	if q.setMatchLockStmt != nil {
+		if cerr := q.setMatchLockStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setMatchLockStmt: %w", cerr)
+		}
+	}
+	if q.setMatchProgressStmt != nil {
+		if cerr := q.setMatchProgressStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setMatchProgressStmt: %w", cerr)
+		}
+	}
+	if q.setMatchPublicStmt != nil {
+		if cerr := q.setMatchPublicStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setMatchPublicStmt: %w", cerr)
+		}
+	}
+	if q.setMembershipStmt != nil {
+		if cerr := q.setMembershipStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setMembershipStmt: %w", cerr)
+		}
+	}
+	if q.setNoteAudioStmt != nil {
+		if cerr := q.setNoteAudioStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setNoteAudioStmt: %w", cerr)
+		}
+	}
+	if q.setNoteStatusStmt != nil {
+		if cerr := q.setNoteStatusStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setNoteStatusStmt: %w", cerr)
+		}
+	}
+	if q.setNoteTextStmt != nil {
+		if cerr := q.setNoteTextStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setNoteTextStmt: %w", cerr)
+		}
+	}
+	if q.setRunsTournamentsStmt != nil {
+		if cerr := q.setRunsTournamentsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setRunsTournamentsStmt: %w", cerr)
+		}
+	}
+	if q.setSquadRoleStmt != nil {
+		if cerr := q.setSquadRoleStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setSquadRoleStmt: %w", cerr)
+		}
+	}
+	if q.setStateStmt != nil {
+		if cerr := q.setStateStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setStateStmt: %w", cerr)
+		}
+	}
+	if q.setTeamGroupStmt != nil {
+		if cerr := q.setTeamGroupStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setTeamGroupStmt: %w", cerr)
+		}
+	}
+	if q.setTeamLotStmt != nil {
+		if cerr := q.setTeamLotStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setTeamLotStmt: %w", cerr)
+		}
+	}
+	if q.setThemeStmt != nil {
+		if cerr := q.setThemeStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setThemeStmt: %w", cerr)
+		}
+	}
+	if q.setTournamentPublicStmt != nil {
+		if cerr := q.setTournamentPublicStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setTournamentPublicStmt: %w", cerr)
+		}
+	}
+	if q.setTournamentStatusStmt != nil {
+		if cerr := q.setTournamentStatusStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setTournamentStatusStmt: %w", cerr)
+		}
+	}
+	if q.setTurnStmt != nil {
+		if cerr := q.setTurnStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing setTurnStmt: %w", cerr)
+		}
+	}
+	if q.settleEmailStmt != nil {
+		if cerr := q.settleEmailStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing settleEmailStmt: %w", cerr)
+		}
+	}
+	if q.settleFixtureStmt != nil {
+		if cerr := q.settleFixtureStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing settleFixtureStmt: %w", cerr)
+		}
+	}
+	if q.soloNotesAboutStmt != nil {
+		if cerr := q.soloNotesAboutStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing soloNotesAboutStmt: %w", cerr)
+		}
+	}
+	if q.studentStatusStmt != nil {
+		if cerr := q.studentStatusStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing studentStatusStmt: %w", cerr)
+		}
+	}
+	if q.suspendAcademyStmt != nil {
+		if cerr := q.suspendAcademyStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing suspendAcademyStmt: %w", cerr)
+		}
+	}
+	if q.tagTrendStmt != nil {
+		if cerr := q.tagTrendStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing tagTrendStmt: %w", cerr)
+		}
+	}
+	if q.topTagsStmt != nil {
+		if cerr := q.topTagsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing topTagsStmt: %w", cerr)
+		}
+	}
+	if q.tournamentLinesStmt != nil {
+		if cerr := q.tournamentLinesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing tournamentLinesStmt: %w", cerr)
+		}
+	}
+	if q.tournamentNamesStmt != nil {
+		if cerr := q.tournamentNamesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing tournamentNamesStmt: %w", cerr)
+		}
+	}
+	if q.tournamentOfStmt != nil {
+		if cerr := q.tournamentOfStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing tournamentOfStmt: %w", cerr)
+		}
+	}
+	if q.undoImportStmt != nil {
+		if cerr := q.undoImportStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing undoImportStmt: %w", cerr)
+		}
+	}
+	if q.unmuteStmt != nil {
+		if cerr := q.unmuteStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing unmuteStmt: %w", cerr)
+		}
+	}
+	if q.upcomingMatchesStmt != nil {
+		if cerr := q.upcomingMatchesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing upcomingMatchesStmt: %w", cerr)
+		}
+	}
+	if q.updateAcademyStmt != nil {
+		if cerr := q.updateAcademyStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing updateAcademyStmt: %w", cerr)
+		}
+	}
+	if q.updateBatchStmt != nil {
+		if cerr := q.updateBatchStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing updateBatchStmt: %w", cerr)
+		}
+	}
+	if q.updateGroundStmt != nil {
+		if cerr := q.updateGroundStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing updateGroundStmt: %w", cerr)
+		}
+	}
+	if q.updateMatchStmt != nil {
+		if cerr := q.updateMatchStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing updateMatchStmt: %w", cerr)
+		}
+	}
+	if q.updatePersonStmt != nil {
+		if cerr := q.updatePersonStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing updatePersonStmt: %w", cerr)
+		}
+	}
+	if q.updateSelectionStmt != nil {
+		if cerr := q.updateSelectionStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing updateSelectionStmt: %w", cerr)
+		}
+	}
+	if q.updateSessionStmt != nil {
+		if cerr := q.updateSessionStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing updateSessionStmt: %w", cerr)
+		}
+	}
+	if q.updateTournamentStmt != nil {
+		if cerr := q.updateTournamentStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing updateTournamentStmt: %w", cerr)
+		}
+	}
+	if q.useClaimCodeStmt != nil {
+		if cerr := q.useClaimCodeStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing useClaimCodeStmt: %w", cerr)
+		}
+	}
+	if q.useInviteStmt != nil {
+		if cerr := q.useInviteStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing useInviteStmt: %w", cerr)
+		}
+	}
+	if q.withdrawConsentsStmt != nil {
+		if cerr := q.withdrawConsentsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing withdrawConsentsStmt: %w", cerr)
+		}
+	}
+	return err
+}
+
+func (q *Queries) exec(ctx context.Context, stmt *sql.Stmt, query string, args ...any) (sql.Result, error) {
+	switch {
+	case stmt != nil && q.tx != nil:
+		return q.tx.StmtContext(ctx, stmt).ExecContext(ctx, args...)
+	case stmt != nil:
+		return stmt.ExecContext(ctx, args...)
+	default:
+		return q.db.ExecContext(ctx, query, args...)
+	}
+}
+
+func (q *Queries) query(ctx context.Context, stmt *sql.Stmt, query string, args ...any) (*sql.Rows, error) {
+	switch {
+	case stmt != nil && q.tx != nil:
+		return q.tx.StmtContext(ctx, stmt).QueryContext(ctx, args...)
+	case stmt != nil:
+		return stmt.QueryContext(ctx, args...)
+	default:
+		return q.db.QueryContext(ctx, query, args...)
+	}
+}
+
+func (q *Queries) queryRow(ctx context.Context, stmt *sql.Stmt, query string, args ...any) *sql.Row {
+	switch {
+	case stmt != nil && q.tx != nil:
+		return q.tx.StmtContext(ctx, stmt).QueryRowContext(ctx, args...)
+	case stmt != nil:
+		return stmt.QueryRowContext(ctx, args...)
+	default:
+		return q.db.QueryRowContext(ctx, query, args...)
+	}
+}
+
 type Queries struct {
-	db DBTX
+	db                           DBTX
+	tx                           *sql.Tx
+	absentFromStmt               *sql.Stmt
+	academiesOfStmt              *sql.Stmt
+	academyByCodeStmt            *sql.Stmt
+	activeAcademiesStmt          *sql.Stmt
+	addAnnouncementRecipientStmt *sql.Stmt
+	addBatchCoachStmt            *sql.Stmt
+	addBatchMemberStmt           *sql.Stmt
+	addJobStmt                   *sql.Stmt
+	addMembershipStmt            *sql.Stmt
+	addNoteRecipientStmt         *sql.Stmt
+	adminAcademiesStmt           *sql.Stmt
+	adminPeopleStmt              *sql.Stmt
+	alignMatchStatsStmt          *sql.Stmt
+	allSeriesStmt                *sql.Stmt
+	anonymiseMatchPlayersStmt    *sql.Stmt
+	anonymisePersonStmt          *sql.Stmt
+	anonymiseSquadsStmt          *sql.Stmt
+	archiveBatchStmt             *sql.Stmt
+	archiveFeePlanStmt           *sql.Stmt
+	archiveGroundStmt            *sql.Stmt
+	archivePlanStmt              *sql.Stmt
+	assignFeeStmt                *sql.Stmt
+	attendanceBetweenStmt        *sql.Stmt
+	attendanceOfStmt             *sql.Stmt
+	attendanceRatesStmt          *sql.Stmt
+	batchIDsOfCoachStmt          *sql.Stmt
+	batchIDsOfMemberStmt         *sql.Stmt
+	batchMembersStmt             *sql.Stmt
+	bumpReportStmt               *sql.Stmt
+	busyMatchesStmt              *sql.Stmt
+	cancelInviteStmt             *sql.Stmt
+	cancelSessionStmt            *sql.Stmt
+	claimJobStmt                 *sql.Stmt
+	clearAlertStmt               *sql.Stmt
+	clearBatchCoachesStmt        *sql.Stmt
+	clearCoachBatchesStmt        *sql.Stmt
+	clearDrillsStmt              *sql.Stmt
+	clearMatchPlayersStmt        *sql.Stmt
+	clearMatchTeamsStmt          *sql.Stmt
+	clearSquadsStmt              *sql.Stmt
+	closeProblemStmt             *sql.Stmt
+	coachHasBatchStmt            *sql.Stmt
+	coachSeesPersonStmt          *sql.Stmt
+	confirmNoteStmt              *sql.Stmt
+	countActiveStudentsStmt      *sql.Stmt
+	countEmailsSinceStmt         *sql.Stmt
+	countHeldEmailsStmt          *sql.Stmt
+	countMatchReviewsStmt        *sql.Stmt
+	countPendingJoinsStmt        *sql.Stmt
+	countPersonMatchesStmt       *sql.Stmt
+	countUnreadStmt              *sql.Stmt
+	decideConsentStmt            *sql.Stmt
+	decideJoinRequestStmt        *sql.Stmt
+	decideMergeStmt              *sql.Stmt
+	deleteHolidayStmt            *sql.Stmt
+	deleteMatchAvailabilityStmt  *sql.Stmt
+	deleteNoteStmt               *sql.Stmt
+	deletePersonPushStmt         *sql.Stmt
+	deletePersonSportsStmt       *sql.Stmt
+	deletePushSubscriptionStmt   *sql.Stmt
+	deleteReportStmt             *sql.Stmt
+	deleteSelectionStmt          *sql.Stmt
+	deleteUserLinkStmt           *sql.Stmt
+	demoMembersStmt              *sql.Stmt
+	demoOfStmt                   *sql.Stmt
+	dismissAlertStmt             *sql.Stmt
+	dropAudioByStmt              *sql.Stmt
+	dropBadgesStmt               *sql.Stmt
+	dropBestsStmt                *sql.Stmt
+	dropFixturesStmt             *sql.Stmt
+	dropFutureDuesStmt           *sql.Stmt
+	dropFutureSessionsStmt       *sql.Stmt
+	dropJobStmt                  *sql.Stmt
+	dropMatchStmt                *sql.Stmt
+	dropMatchLocksStmt           *sql.Stmt
+	dropMatchSnapshotStmt        *sql.Stmt
+	dropMatchStatsStmt           *sql.Stmt
+	dropNoteAudioStmt            *sql.Stmt
+	dropNoteRecipientStmt        *sql.Stmt
+	dropPushSubscriptionStmt     *sql.Stmt
+	dropSquadMemberStmt          *sql.Stmt
+	dropSquadsStmt               *sql.Stmt
+	dropStandingsStmt            *sql.Stmt
+	dropTotalsStmt               *sql.Stmt
+	dropTournamentStmt           *sql.Stmt
+	dropTournamentTeamStmt       *sql.Stmt
+	dropTournamentTeamsStmt      *sql.Stmt
+	dumpStatsStmt                *sql.Stmt
+	endFeeAssignmentStmt         *sql.Stmt
+	endPlanAssignmentsStmt       *sql.Stmt
+	endSeriesStmt                *sql.Stmt
+	endSupportViewsStmt          *sql.Stmt
+	eraseNoteStmt                *sql.Stmt
+	eventOwnerStmt               *sql.Stmt
+	everyMatchStmt               *sql.Stmt
+	expireClaimCodesStmt         *sql.Stmt
+	expiredAudioStmt             *sql.Stmt
+	exportAttendanceStmt         *sql.Stmt
+	exportStudentsStmt           *sql.Stmt
+	exportTotalsStmt             *sql.Stmt
+	feeTargetsStmt               *sql.Stmt
+	findStudentStmt              *sql.Stmt
+	finishJobStmt                *sql.Stmt
+	finishOnboardingStmt         *sql.Stmt
+	forgetEmailsStmt             *sql.Stmt
+	forgetMailStmt               *sql.Stmt
+	forgetRepliesStmt            *sql.Stmt
+	getAcademyStmt               *sql.Stmt
+	getAlertStmt                 *sql.Stmt
+	getAnyNoteStmt               *sql.Stmt
+	getAuctionStmt               *sql.Stmt
+	getAuctionByTokenStmt        *sql.Stmt
+	getBatchStmt                 *sql.Stmt
+	getClaimCodeStmt             *sql.Stmt
+	getConsentByTokenStmt        *sql.Stmt
+	getEntryStmt                 *sql.Stmt
+	getFeePlanStmt               *sql.Stmt
+	getFixtureOfMatchStmt        *sql.Stmt
+	getGoalStmt                  *sql.Stmt
+	getIdempotencyStmt           *sql.Stmt
+	getImportStmt                *sql.Stmt
+	getInviteStmt                *sql.Stmt
+	getJoinRequestStmt           *sql.Stmt
+	getLinkByPersonStmt          *sql.Stmt
+	getMatchStmt                 *sql.Stmt
+	getMatchByTokenStmt          *sql.Stmt
+	getMatchReviewStmt           *sql.Stmt
+	getMatchSnapshotStmt         *sql.Stmt
+	getMergeStmt                 *sql.Stmt
+	getNoteStmt                  *sql.Stmt
+	getNotificationStmt          *sql.Stmt
+	getPersonStmt                *sql.Stmt
+	getPersonSportStmt           *sql.Stmt
+	getPlanStmt                  *sql.Stmt
+	getReceiptStmt               *sql.Stmt
+	getReportStmt                *sql.Stmt
+	getReportAnywhereStmt        *sql.Stmt
+	getReportVersionStmt         *sql.Stmt
+	getSelectionStmt             *sql.Stmt
+	getSessionStmt               *sql.Stmt
+	getStateStmt                 *sql.Stmt
+	getSupportViewStmt           *sql.Stmt
+	getTournamentStmt            *sql.Stmt
+	getTournamentByTokenStmt     *sql.Stmt
+	getUserLinkStmt              *sql.Stmt
+	groundBookingsStmt           *sql.Stmt
+	hearNoteStmt                 *sql.Stmt
+	heldLockStmt                 *sql.Stmt
+	insertAcademyStmt            *sql.Stmt
+	insertAnnouncementStmt       *sql.Stmt
+	insertAuctionStmt            *sql.Stmt
+	insertAuctionEventStmt       *sql.Stmt
+	insertAuditStmt              *sql.Stmt
+	insertBadgeStmt              *sql.Stmt
+	insertBatchStmt              *sql.Stmt
+	insertBestStmt               *sql.Stmt
+	insertClaimCodeStmt          *sql.Stmt
+	insertConsentStmt            *sql.Stmt
+	insertDrillStmt              *sql.Stmt
+	insertEntryStmt              *sql.Stmt
+	insertFeeDueStmt             *sql.Stmt
+	insertFeePlanStmt            *sql.Stmt
+	insertFixtureStmt            *sql.Stmt
+	insertGoalStmt               *sql.Stmt
+	insertGroundStmt             *sql.Stmt
+	insertHolidayStmt            *sql.Stmt
+	insertImportStmt             *sql.Stmt
+	insertInviteStmt             *sql.Stmt
+	insertJoinRequestStmt        *sql.Stmt
+	insertMatchStmt              *sql.Stmt
+	insertMatchEventStmt         *sql.Stmt
+	insertMatchLockStmt          *sql.Stmt
+	insertMatchPlayerStmt        *sql.Stmt
+	insertMatchReviewStmt        *sql.Stmt
+	insertMatchStatsStmt         *sql.Stmt
+	insertMatchTeamStmt          *sql.Stmt
+	insertMergeStmt              *sql.Stmt
+	insertNoteStmt               *sql.Stmt
+	insertNotificationStmt       *sql.Stmt
+	insertPersonStmt             *sql.Stmt
+	insertPlanStmt               *sql.Stmt
+	insertProblemStmt            *sql.Stmt
+	insertReceiptStmt            *sql.Stmt
+	insertReportStmt             *sql.Stmt
+	insertReportVersionStmt      *sql.Stmt
+	insertSelectionStmt          *sql.Stmt
+	insertSeriesStmt             *sql.Stmt
+	insertSessionStmt            *sql.Stmt
+	insertSquadMemberStmt        *sql.Stmt
+	insertStandingStmt           *sql.Stmt
+	insertSupportViewStmt        *sql.Stmt
+	insertTotalsStmt             *sql.Stmt
+	insertTournamentStmt         *sql.Stmt
+	insertUserLinkStmt           *sql.Stmt
+	isRecipientStmt              *sql.Stmt
+	lastFeedbackStmt             *sql.Stmt
+	latestConsentStmt            *sql.Stmt
+	learnPhraseStmt              *sql.Stmt
+	learnedPhrasesStmt           *sql.Stmt
+	leaveAllBatchesStmt          *sql.Stmt
+	leaveBatchStmt               *sql.Stmt
+	leaveBatchesStmt             *sql.Stmt
+	leaveEverythingStmt          *sql.Stmt
+	linkMatchPlayerStmt          *sql.Stmt
+	listAcademyMatchesStmt       *sql.Stmt
+	listAlertsStmt               *sql.Stmt
+	listAnnouncementsStmt        *sql.Stmt
+	listAttendanceStmt           *sql.Stmt
+	listAuctionEventsStmt        *sql.Stmt
+	listAuctionsStmt             *sql.Stmt
+	listAuditStmt                *sql.Stmt
+	listAvailabilityStmt         *sql.Stmt
+	listBadgesStmt               *sql.Stmt
+	listBatchCoachesStmt         *sql.Stmt
+	listBatchesStmt              *sql.Stmt
+	listBestsStmt                *sql.Stmt
+	listCoachesStmt              *sql.Stmt
+	listDrillsStmt               *sql.Stmt
+	listDuesStmt                 *sql.Stmt
+	listEntriesStmt              *sql.Stmt
+	listEventAuthorsStmt         *sql.Stmt
+	listFailedJobsStmt           *sql.Stmt
+	listFeeAssignmentsStmt       *sql.Stmt
+	listFeePlansStmt             *sql.Stmt
+	listFixturesStmt             *sql.Stmt
+	listGoalsStmt                *sql.Stmt
+	listGroundsStmt              *sql.Stmt
+	listHolidaysStmt             *sql.Stmt
+	listImportsStmt              *sql.Stmt
+	listInvitesStmt              *sql.Stmt
+	listJoinRequestsStmt         *sql.Stmt
+	listLinksToDeleteStmt        *sql.Stmt
+	listMatchEventsStmt          *sql.Stmt
+	listMatchPlayersStmt         *sql.Stmt
+	listMatchReviewsStmt         *sql.Stmt
+	listMatchTeamsStmt           *sql.Stmt
+	listMergesStmt               *sql.Stmt
+	listMutedStmt                *sql.Stmt
+	listMyMatchesStmt            *sql.Stmt
+	listNotificationsStmt        *sql.Stmt
+	listPersonNotesStmt          *sql.Stmt
+	listPersonReportsStmt        *sql.Stmt
+	listPersonSportsStmt         *sql.Stmt
+	listPlansStmt                *sql.Stmt
+	listProblemsStmt             *sql.Stmt
+	listPushSubscriptionsStmt    *sql.Stmt
+	listReportVersionsStmt       *sql.Stmt
+	listReportsStmt              *sql.Stmt
+	listReviewNotesStmt          *sql.Stmt
+	listSelectionsStmt           *sql.Stmt
+	listSeriesStmt               *sql.Stmt
+	listSquadMembersStmt         *sql.Stmt
+	listStandingsStmt            *sql.Stmt
+	listStudentsStmt             *sql.Stmt
+	listTotalsStmt               *sql.Stmt
+	listTournamentTeamsStmt      *sql.Stmt
+	listTournamentsStmt          *sql.Stmt
+	markAttendanceSavedStmt      *sql.Stmt
+	markMatchRemindedStmt        *sql.Stmt
+	markMergedStmt               *sql.Stmt
+	markSessionRemindedStmt      *sql.Stmt
+	markUnderstoodStmt           *sql.Stmt
+	matchPeopleStmt              *sql.Stmt
+	matchesOfStmt                *sql.Stmt
+	matchesToRemindStmt          *sql.Stmt
+	membershipsOfStmt            *sql.Stmt
+	moveFixtureStmt              *sql.Stmt
+	moveMatchStmt                *sql.Stmt
+	muteStmt                     *sql.Stmt
+	myAvailabilityStmt           *sql.Stmt
+	nextEmailsStmt               *sql.Stmt
+	nextJobStmt                  *sql.Stmt
+	noteRecipientsStmt           *sql.Stmt
+	notesByStmt                  *sql.Stmt
+	offerHandoverStmt            *sql.Stmt
+	openAlertsStmt               *sql.Stmt
+	outstandingStmt              *sql.Stmt
+	pendingJoinStmt              *sql.Stmt
+	pendingJoinOfStmt            *sql.Stmt
+	peopleWithRoleStmt           *sql.Stmt
+	personCountsStmt             *sql.Stmt
+	personInAcademyStmt          *sql.Stmt
+	personInMatchStmt            *sql.Stmt
+	personMatchStatsStmt         *sql.Stmt
+	placeSquadMemberStmt         *sql.Stmt
+	pruneIdempotencyStmt         *sql.Stmt
+	publishSelectionStmt         *sql.Stmt
+	publishedReportStmt          *sql.Stmt
+	putAttendanceStmt            *sql.Stmt
+	putAuctionSnapshotStmt       *sql.Stmt
+	putAvailabilityStmt          *sql.Stmt
+	putMatchSnapshotStmt         *sql.Stmt
+	putPersonSportStmt           *sql.Stmt
+	putPushSubscriptionStmt      *sql.Stmt
+	putTournamentTeamStmt        *sql.Stmt
+	queueEmailStmt               *sql.Stmt
+	raiseAlertStmt               *sql.Stmt
+	readNotificationStmt         *sql.Stmt
+	readNotificationsStmt        *sql.Stmt
+	recentCountsStmt             *sql.Stmt
+	recentNotificationStmt       *sql.Stmt
+	recentRegistersStmt          *sql.Stmt
+	relinkUserStmt               *sql.Stmt
+	renamePlanStmt               *sql.Stmt
+	requeueRunningJobsStmt       *sql.Stmt
+	resolveMatchReviewStmt       *sql.Stmt
+	retryFailedJobStmt           *sql.Stmt
+	retryJobStmt                 *sql.Stmt
+	rewordAlertStmt              *sql.Stmt
+	rewordNotificationStmt       *sql.Stmt
+	rolesInStmt                  *sql.Stmt
+	saveIdempotencyStmt          *sql.Stmt
+	saveOnboardingStmt           *sql.Stmt
+	saveReportStmt               *sql.Stmt
+	seeAnnouncementsStmt         *sql.Stmt
+	selectionsWithStmt           *sql.Stmt
+	sessionPeopleStmt            *sql.Stmt
+	sessionsBetweenStmt          *sql.Stmt
+	sessionsOnDayStmt            *sql.Stmt
+	sessionsToRemindStmt         *sql.Stmt
+	setAcademyLogoStmt           *sql.Stmt
+	setAuctionSettingsStmt       *sql.Stmt
+	setAuctionStatusStmt         *sql.Stmt
+	setAuctioneerStmt            *sql.Stmt
+	setBestPlayerStmt            *sql.Stmt
+	setDeleteAfterStmt           *sql.Stmt
+	setFixtureTeamsStmt          *sql.Stmt
+	setGoalStmt                  *sql.Stmt
+	setJoinCodeStmt              *sql.Stmt
+	setMatchKindStmt             *sql.Stmt
+	setMatchLockStmt             *sql.Stmt
+	setMatchProgressStmt         *sql.Stmt
+	setMatchPublicStmt           *sql.Stmt
+	setMembershipStmt            *sql.Stmt
+	setNoteAudioStmt             *sql.Stmt
+	setNoteStatusStmt            *sql.Stmt
+	setNoteTextStmt              *sql.Stmt
+	setRunsTournamentsStmt       *sql.Stmt
+	setSquadRoleStmt             *sql.Stmt
+	setStateStmt                 *sql.Stmt
+	setTeamGroupStmt             *sql.Stmt
+	setTeamLotStmt               *sql.Stmt
+	setThemeStmt                 *sql.Stmt
+	setTournamentPublicStmt      *sql.Stmt
+	setTournamentStatusStmt      *sql.Stmt
+	setTurnStmt                  *sql.Stmt
+	settleEmailStmt              *sql.Stmt
+	settleFixtureStmt            *sql.Stmt
+	soloNotesAboutStmt           *sql.Stmt
+	studentStatusStmt            *sql.Stmt
+	suspendAcademyStmt           *sql.Stmt
+	tagTrendStmt                 *sql.Stmt
+	topTagsStmt                  *sql.Stmt
+	tournamentLinesStmt          *sql.Stmt
+	tournamentNamesStmt          *sql.Stmt
+	tournamentOfStmt             *sql.Stmt
+	undoImportStmt               *sql.Stmt
+	unmuteStmt                   *sql.Stmt
+	upcomingMatchesStmt          *sql.Stmt
+	updateAcademyStmt            *sql.Stmt
+	updateBatchStmt              *sql.Stmt
+	updateGroundStmt             *sql.Stmt
+	updateMatchStmt              *sql.Stmt
+	updatePersonStmt             *sql.Stmt
+	updateSelectionStmt          *sql.Stmt
+	updateSessionStmt            *sql.Stmt
+	updateTournamentStmt         *sql.Stmt
+	useClaimCodeStmt             *sql.Stmt
+	useInviteStmt                *sql.Stmt
+	withdrawConsentsStmt         *sql.Stmt
 }
 
 func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 	return &Queries{
-		db: tx,
+		db:                           tx,
+		tx:                           tx,
+		absentFromStmt:               q.absentFromStmt,
+		academiesOfStmt:              q.academiesOfStmt,
+		academyByCodeStmt:            q.academyByCodeStmt,
+		activeAcademiesStmt:          q.activeAcademiesStmt,
+		addAnnouncementRecipientStmt: q.addAnnouncementRecipientStmt,
+		addBatchCoachStmt:            q.addBatchCoachStmt,
+		addBatchMemberStmt:           q.addBatchMemberStmt,
+		addJobStmt:                   q.addJobStmt,
+		addMembershipStmt:            q.addMembershipStmt,
+		addNoteRecipientStmt:         q.addNoteRecipientStmt,
+		adminAcademiesStmt:           q.adminAcademiesStmt,
+		adminPeopleStmt:              q.adminPeopleStmt,
+		alignMatchStatsStmt:          q.alignMatchStatsStmt,
+		allSeriesStmt:                q.allSeriesStmt,
+		anonymiseMatchPlayersStmt:    q.anonymiseMatchPlayersStmt,
+		anonymisePersonStmt:          q.anonymisePersonStmt,
+		anonymiseSquadsStmt:          q.anonymiseSquadsStmt,
+		archiveBatchStmt:             q.archiveBatchStmt,
+		archiveFeePlanStmt:           q.archiveFeePlanStmt,
+		archiveGroundStmt:            q.archiveGroundStmt,
+		archivePlanStmt:              q.archivePlanStmt,
+		assignFeeStmt:                q.assignFeeStmt,
+		attendanceBetweenStmt:        q.attendanceBetweenStmt,
+		attendanceOfStmt:             q.attendanceOfStmt,
+		attendanceRatesStmt:          q.attendanceRatesStmt,
+		batchIDsOfCoachStmt:          q.batchIDsOfCoachStmt,
+		batchIDsOfMemberStmt:         q.batchIDsOfMemberStmt,
+		batchMembersStmt:             q.batchMembersStmt,
+		bumpReportStmt:               q.bumpReportStmt,
+		busyMatchesStmt:              q.busyMatchesStmt,
+		cancelInviteStmt:             q.cancelInviteStmt,
+		cancelSessionStmt:            q.cancelSessionStmt,
+		claimJobStmt:                 q.claimJobStmt,
+		clearAlertStmt:               q.clearAlertStmt,
+		clearBatchCoachesStmt:        q.clearBatchCoachesStmt,
+		clearCoachBatchesStmt:        q.clearCoachBatchesStmt,
+		clearDrillsStmt:              q.clearDrillsStmt,
+		clearMatchPlayersStmt:        q.clearMatchPlayersStmt,
+		clearMatchTeamsStmt:          q.clearMatchTeamsStmt,
+		clearSquadsStmt:              q.clearSquadsStmt,
+		closeProblemStmt:             q.closeProblemStmt,
+		coachHasBatchStmt:            q.coachHasBatchStmt,
+		coachSeesPersonStmt:          q.coachSeesPersonStmt,
+		confirmNoteStmt:              q.confirmNoteStmt,
+		countActiveStudentsStmt:      q.countActiveStudentsStmt,
+		countEmailsSinceStmt:         q.countEmailsSinceStmt,
+		countHeldEmailsStmt:          q.countHeldEmailsStmt,
+		countMatchReviewsStmt:        q.countMatchReviewsStmt,
+		countPendingJoinsStmt:        q.countPendingJoinsStmt,
+		countPersonMatchesStmt:       q.countPersonMatchesStmt,
+		countUnreadStmt:              q.countUnreadStmt,
+		decideConsentStmt:            q.decideConsentStmt,
+		decideJoinRequestStmt:        q.decideJoinRequestStmt,
+		decideMergeStmt:              q.decideMergeStmt,
+		deleteHolidayStmt:            q.deleteHolidayStmt,
+		deleteMatchAvailabilityStmt:  q.deleteMatchAvailabilityStmt,
+		deleteNoteStmt:               q.deleteNoteStmt,
+		deletePersonPushStmt:         q.deletePersonPushStmt,
+		deletePersonSportsStmt:       q.deletePersonSportsStmt,
+		deletePushSubscriptionStmt:   q.deletePushSubscriptionStmt,
+		deleteReportStmt:             q.deleteReportStmt,
+		deleteSelectionStmt:          q.deleteSelectionStmt,
+		deleteUserLinkStmt:           q.deleteUserLinkStmt,
+		demoMembersStmt:              q.demoMembersStmt,
+		demoOfStmt:                   q.demoOfStmt,
+		dismissAlertStmt:             q.dismissAlertStmt,
+		dropAudioByStmt:              q.dropAudioByStmt,
+		dropBadgesStmt:               q.dropBadgesStmt,
+		dropBestsStmt:                q.dropBestsStmt,
+		dropFixturesStmt:             q.dropFixturesStmt,
+		dropFutureDuesStmt:           q.dropFutureDuesStmt,
+		dropFutureSessionsStmt:       q.dropFutureSessionsStmt,
+		dropJobStmt:                  q.dropJobStmt,
+		dropMatchStmt:                q.dropMatchStmt,
+		dropMatchLocksStmt:           q.dropMatchLocksStmt,
+		dropMatchSnapshotStmt:        q.dropMatchSnapshotStmt,
+		dropMatchStatsStmt:           q.dropMatchStatsStmt,
+		dropNoteAudioStmt:            q.dropNoteAudioStmt,
+		dropNoteRecipientStmt:        q.dropNoteRecipientStmt,
+		dropPushSubscriptionStmt:     q.dropPushSubscriptionStmt,
+		dropSquadMemberStmt:          q.dropSquadMemberStmt,
+		dropSquadsStmt:               q.dropSquadsStmt,
+		dropStandingsStmt:            q.dropStandingsStmt,
+		dropTotalsStmt:               q.dropTotalsStmt,
+		dropTournamentStmt:           q.dropTournamentStmt,
+		dropTournamentTeamStmt:       q.dropTournamentTeamStmt,
+		dropTournamentTeamsStmt:      q.dropTournamentTeamsStmt,
+		dumpStatsStmt:                q.dumpStatsStmt,
+		endFeeAssignmentStmt:         q.endFeeAssignmentStmt,
+		endPlanAssignmentsStmt:       q.endPlanAssignmentsStmt,
+		endSeriesStmt:                q.endSeriesStmt,
+		endSupportViewsStmt:          q.endSupportViewsStmt,
+		eraseNoteStmt:                q.eraseNoteStmt,
+		eventOwnerStmt:               q.eventOwnerStmt,
+		everyMatchStmt:               q.everyMatchStmt,
+		expireClaimCodesStmt:         q.expireClaimCodesStmt,
+		expiredAudioStmt:             q.expiredAudioStmt,
+		exportAttendanceStmt:         q.exportAttendanceStmt,
+		exportStudentsStmt:           q.exportStudentsStmt,
+		exportTotalsStmt:             q.exportTotalsStmt,
+		feeTargetsStmt:               q.feeTargetsStmt,
+		findStudentStmt:              q.findStudentStmt,
+		finishJobStmt:                q.finishJobStmt,
+		finishOnboardingStmt:         q.finishOnboardingStmt,
+		forgetEmailsStmt:             q.forgetEmailsStmt,
+		forgetMailStmt:               q.forgetMailStmt,
+		forgetRepliesStmt:            q.forgetRepliesStmt,
+		getAcademyStmt:               q.getAcademyStmt,
+		getAlertStmt:                 q.getAlertStmt,
+		getAnyNoteStmt:               q.getAnyNoteStmt,
+		getAuctionStmt:               q.getAuctionStmt,
+		getAuctionByTokenStmt:        q.getAuctionByTokenStmt,
+		getBatchStmt:                 q.getBatchStmt,
+		getClaimCodeStmt:             q.getClaimCodeStmt,
+		getConsentByTokenStmt:        q.getConsentByTokenStmt,
+		getEntryStmt:                 q.getEntryStmt,
+		getFeePlanStmt:               q.getFeePlanStmt,
+		getFixtureOfMatchStmt:        q.getFixtureOfMatchStmt,
+		getGoalStmt:                  q.getGoalStmt,
+		getIdempotencyStmt:           q.getIdempotencyStmt,
+		getImportStmt:                q.getImportStmt,
+		getInviteStmt:                q.getInviteStmt,
+		getJoinRequestStmt:           q.getJoinRequestStmt,
+		getLinkByPersonStmt:          q.getLinkByPersonStmt,
+		getMatchStmt:                 q.getMatchStmt,
+		getMatchByTokenStmt:          q.getMatchByTokenStmt,
+		getMatchReviewStmt:           q.getMatchReviewStmt,
+		getMatchSnapshotStmt:         q.getMatchSnapshotStmt,
+		getMergeStmt:                 q.getMergeStmt,
+		getNoteStmt:                  q.getNoteStmt,
+		getNotificationStmt:          q.getNotificationStmt,
+		getPersonStmt:                q.getPersonStmt,
+		getPersonSportStmt:           q.getPersonSportStmt,
+		getPlanStmt:                  q.getPlanStmt,
+		getReceiptStmt:               q.getReceiptStmt,
+		getReportStmt:                q.getReportStmt,
+		getReportAnywhereStmt:        q.getReportAnywhereStmt,
+		getReportVersionStmt:         q.getReportVersionStmt,
+		getSelectionStmt:             q.getSelectionStmt,
+		getSessionStmt:               q.getSessionStmt,
+		getStateStmt:                 q.getStateStmt,
+		getSupportViewStmt:           q.getSupportViewStmt,
+		getTournamentStmt:            q.getTournamentStmt,
+		getTournamentByTokenStmt:     q.getTournamentByTokenStmt,
+		getUserLinkStmt:              q.getUserLinkStmt,
+		groundBookingsStmt:           q.groundBookingsStmt,
+		hearNoteStmt:                 q.hearNoteStmt,
+		heldLockStmt:                 q.heldLockStmt,
+		insertAcademyStmt:            q.insertAcademyStmt,
+		insertAnnouncementStmt:       q.insertAnnouncementStmt,
+		insertAuctionStmt:            q.insertAuctionStmt,
+		insertAuctionEventStmt:       q.insertAuctionEventStmt,
+		insertAuditStmt:              q.insertAuditStmt,
+		insertBadgeStmt:              q.insertBadgeStmt,
+		insertBatchStmt:              q.insertBatchStmt,
+		insertBestStmt:               q.insertBestStmt,
+		insertClaimCodeStmt:          q.insertClaimCodeStmt,
+		insertConsentStmt:            q.insertConsentStmt,
+		insertDrillStmt:              q.insertDrillStmt,
+		insertEntryStmt:              q.insertEntryStmt,
+		insertFeeDueStmt:             q.insertFeeDueStmt,
+		insertFeePlanStmt:            q.insertFeePlanStmt,
+		insertFixtureStmt:            q.insertFixtureStmt,
+		insertGoalStmt:               q.insertGoalStmt,
+		insertGroundStmt:             q.insertGroundStmt,
+		insertHolidayStmt:            q.insertHolidayStmt,
+		insertImportStmt:             q.insertImportStmt,
+		insertInviteStmt:             q.insertInviteStmt,
+		insertJoinRequestStmt:        q.insertJoinRequestStmt,
+		insertMatchStmt:              q.insertMatchStmt,
+		insertMatchEventStmt:         q.insertMatchEventStmt,
+		insertMatchLockStmt:          q.insertMatchLockStmt,
+		insertMatchPlayerStmt:        q.insertMatchPlayerStmt,
+		insertMatchReviewStmt:        q.insertMatchReviewStmt,
+		insertMatchStatsStmt:         q.insertMatchStatsStmt,
+		insertMatchTeamStmt:          q.insertMatchTeamStmt,
+		insertMergeStmt:              q.insertMergeStmt,
+		insertNoteStmt:               q.insertNoteStmt,
+		insertNotificationStmt:       q.insertNotificationStmt,
+		insertPersonStmt:             q.insertPersonStmt,
+		insertPlanStmt:               q.insertPlanStmt,
+		insertProblemStmt:            q.insertProblemStmt,
+		insertReceiptStmt:            q.insertReceiptStmt,
+		insertReportStmt:             q.insertReportStmt,
+		insertReportVersionStmt:      q.insertReportVersionStmt,
+		insertSelectionStmt:          q.insertSelectionStmt,
+		insertSeriesStmt:             q.insertSeriesStmt,
+		insertSessionStmt:            q.insertSessionStmt,
+		insertSquadMemberStmt:        q.insertSquadMemberStmt,
+		insertStandingStmt:           q.insertStandingStmt,
+		insertSupportViewStmt:        q.insertSupportViewStmt,
+		insertTotalsStmt:             q.insertTotalsStmt,
+		insertTournamentStmt:         q.insertTournamentStmt,
+		insertUserLinkStmt:           q.insertUserLinkStmt,
+		isRecipientStmt:              q.isRecipientStmt,
+		lastFeedbackStmt:             q.lastFeedbackStmt,
+		latestConsentStmt:            q.latestConsentStmt,
+		learnPhraseStmt:              q.learnPhraseStmt,
+		learnedPhrasesStmt:           q.learnedPhrasesStmt,
+		leaveAllBatchesStmt:          q.leaveAllBatchesStmt,
+		leaveBatchStmt:               q.leaveBatchStmt,
+		leaveBatchesStmt:             q.leaveBatchesStmt,
+		leaveEverythingStmt:          q.leaveEverythingStmt,
+		linkMatchPlayerStmt:          q.linkMatchPlayerStmt,
+		listAcademyMatchesStmt:       q.listAcademyMatchesStmt,
+		listAlertsStmt:               q.listAlertsStmt,
+		listAnnouncementsStmt:        q.listAnnouncementsStmt,
+		listAttendanceStmt:           q.listAttendanceStmt,
+		listAuctionEventsStmt:        q.listAuctionEventsStmt,
+		listAuctionsStmt:             q.listAuctionsStmt,
+		listAuditStmt:                q.listAuditStmt,
+		listAvailabilityStmt:         q.listAvailabilityStmt,
+		listBadgesStmt:               q.listBadgesStmt,
+		listBatchCoachesStmt:         q.listBatchCoachesStmt,
+		listBatchesStmt:              q.listBatchesStmt,
+		listBestsStmt:                q.listBestsStmt,
+		listCoachesStmt:              q.listCoachesStmt,
+		listDrillsStmt:               q.listDrillsStmt,
+		listDuesStmt:                 q.listDuesStmt,
+		listEntriesStmt:              q.listEntriesStmt,
+		listEventAuthorsStmt:         q.listEventAuthorsStmt,
+		listFailedJobsStmt:           q.listFailedJobsStmt,
+		listFeeAssignmentsStmt:       q.listFeeAssignmentsStmt,
+		listFeePlansStmt:             q.listFeePlansStmt,
+		listFixturesStmt:             q.listFixturesStmt,
+		listGoalsStmt:                q.listGoalsStmt,
+		listGroundsStmt:              q.listGroundsStmt,
+		listHolidaysStmt:             q.listHolidaysStmt,
+		listImportsStmt:              q.listImportsStmt,
+		listInvitesStmt:              q.listInvitesStmt,
+		listJoinRequestsStmt:         q.listJoinRequestsStmt,
+		listLinksToDeleteStmt:        q.listLinksToDeleteStmt,
+		listMatchEventsStmt:          q.listMatchEventsStmt,
+		listMatchPlayersStmt:         q.listMatchPlayersStmt,
+		listMatchReviewsStmt:         q.listMatchReviewsStmt,
+		listMatchTeamsStmt:           q.listMatchTeamsStmt,
+		listMergesStmt:               q.listMergesStmt,
+		listMutedStmt:                q.listMutedStmt,
+		listMyMatchesStmt:            q.listMyMatchesStmt,
+		listNotificationsStmt:        q.listNotificationsStmt,
+		listPersonNotesStmt:          q.listPersonNotesStmt,
+		listPersonReportsStmt:        q.listPersonReportsStmt,
+		listPersonSportsStmt:         q.listPersonSportsStmt,
+		listPlansStmt:                q.listPlansStmt,
+		listProblemsStmt:             q.listProblemsStmt,
+		listPushSubscriptionsStmt:    q.listPushSubscriptionsStmt,
+		listReportVersionsStmt:       q.listReportVersionsStmt,
+		listReportsStmt:              q.listReportsStmt,
+		listReviewNotesStmt:          q.listReviewNotesStmt,
+		listSelectionsStmt:           q.listSelectionsStmt,
+		listSeriesStmt:               q.listSeriesStmt,
+		listSquadMembersStmt:         q.listSquadMembersStmt,
+		listStandingsStmt:            q.listStandingsStmt,
+		listStudentsStmt:             q.listStudentsStmt,
+		listTotalsStmt:               q.listTotalsStmt,
+		listTournamentTeamsStmt:      q.listTournamentTeamsStmt,
+		listTournamentsStmt:          q.listTournamentsStmt,
+		markAttendanceSavedStmt:      q.markAttendanceSavedStmt,
+		markMatchRemindedStmt:        q.markMatchRemindedStmt,
+		markMergedStmt:               q.markMergedStmt,
+		markSessionRemindedStmt:      q.markSessionRemindedStmt,
+		markUnderstoodStmt:           q.markUnderstoodStmt,
+		matchPeopleStmt:              q.matchPeopleStmt,
+		matchesOfStmt:                q.matchesOfStmt,
+		matchesToRemindStmt:          q.matchesToRemindStmt,
+		membershipsOfStmt:            q.membershipsOfStmt,
+		moveFixtureStmt:              q.moveFixtureStmt,
+		moveMatchStmt:                q.moveMatchStmt,
+		muteStmt:                     q.muteStmt,
+		myAvailabilityStmt:           q.myAvailabilityStmt,
+		nextEmailsStmt:               q.nextEmailsStmt,
+		nextJobStmt:                  q.nextJobStmt,
+		noteRecipientsStmt:           q.noteRecipientsStmt,
+		notesByStmt:                  q.notesByStmt,
+		offerHandoverStmt:            q.offerHandoverStmt,
+		openAlertsStmt:               q.openAlertsStmt,
+		outstandingStmt:              q.outstandingStmt,
+		pendingJoinStmt:              q.pendingJoinStmt,
+		pendingJoinOfStmt:            q.pendingJoinOfStmt,
+		peopleWithRoleStmt:           q.peopleWithRoleStmt,
+		personCountsStmt:             q.personCountsStmt,
+		personInAcademyStmt:          q.personInAcademyStmt,
+		personInMatchStmt:            q.personInMatchStmt,
+		personMatchStatsStmt:         q.personMatchStatsStmt,
+		placeSquadMemberStmt:         q.placeSquadMemberStmt,
+		pruneIdempotencyStmt:         q.pruneIdempotencyStmt,
+		publishSelectionStmt:         q.publishSelectionStmt,
+		publishedReportStmt:          q.publishedReportStmt,
+		putAttendanceStmt:            q.putAttendanceStmt,
+		putAuctionSnapshotStmt:       q.putAuctionSnapshotStmt,
+		putAvailabilityStmt:          q.putAvailabilityStmt,
+		putMatchSnapshotStmt:         q.putMatchSnapshotStmt,
+		putPersonSportStmt:           q.putPersonSportStmt,
+		putPushSubscriptionStmt:      q.putPushSubscriptionStmt,
+		putTournamentTeamStmt:        q.putTournamentTeamStmt,
+		queueEmailStmt:               q.queueEmailStmt,
+		raiseAlertStmt:               q.raiseAlertStmt,
+		readNotificationStmt:         q.readNotificationStmt,
+		readNotificationsStmt:        q.readNotificationsStmt,
+		recentCountsStmt:             q.recentCountsStmt,
+		recentNotificationStmt:       q.recentNotificationStmt,
+		recentRegistersStmt:          q.recentRegistersStmt,
+		relinkUserStmt:               q.relinkUserStmt,
+		renamePlanStmt:               q.renamePlanStmt,
+		requeueRunningJobsStmt:       q.requeueRunningJobsStmt,
+		resolveMatchReviewStmt:       q.resolveMatchReviewStmt,
+		retryFailedJobStmt:           q.retryFailedJobStmt,
+		retryJobStmt:                 q.retryJobStmt,
+		rewordAlertStmt:              q.rewordAlertStmt,
+		rewordNotificationStmt:       q.rewordNotificationStmt,
+		rolesInStmt:                  q.rolesInStmt,
+		saveIdempotencyStmt:          q.saveIdempotencyStmt,
+		saveOnboardingStmt:           q.saveOnboardingStmt,
+		saveReportStmt:               q.saveReportStmt,
+		seeAnnouncementsStmt:         q.seeAnnouncementsStmt,
+		selectionsWithStmt:           q.selectionsWithStmt,
+		sessionPeopleStmt:            q.sessionPeopleStmt,
+		sessionsBetweenStmt:          q.sessionsBetweenStmt,
+		sessionsOnDayStmt:            q.sessionsOnDayStmt,
+		sessionsToRemindStmt:         q.sessionsToRemindStmt,
+		setAcademyLogoStmt:           q.setAcademyLogoStmt,
+		setAuctionSettingsStmt:       q.setAuctionSettingsStmt,
+		setAuctionStatusStmt:         q.setAuctionStatusStmt,
+		setAuctioneerStmt:            q.setAuctioneerStmt,
+		setBestPlayerStmt:            q.setBestPlayerStmt,
+		setDeleteAfterStmt:           q.setDeleteAfterStmt,
+		setFixtureTeamsStmt:          q.setFixtureTeamsStmt,
+		setGoalStmt:                  q.setGoalStmt,
+		setJoinCodeStmt:              q.setJoinCodeStmt,
+		setMatchKindStmt:             q.setMatchKindStmt,
+		setMatchLockStmt:             q.setMatchLockStmt,
+		setMatchProgressStmt:         q.setMatchProgressStmt,
+		setMatchPublicStmt:           q.setMatchPublicStmt,
+		setMembershipStmt:            q.setMembershipStmt,
+		setNoteAudioStmt:             q.setNoteAudioStmt,
+		setNoteStatusStmt:            q.setNoteStatusStmt,
+		setNoteTextStmt:              q.setNoteTextStmt,
+		setRunsTournamentsStmt:       q.setRunsTournamentsStmt,
+		setSquadRoleStmt:             q.setSquadRoleStmt,
+		setStateStmt:                 q.setStateStmt,
+		setTeamGroupStmt:             q.setTeamGroupStmt,
+		setTeamLotStmt:               q.setTeamLotStmt,
+		setThemeStmt:                 q.setThemeStmt,
+		setTournamentPublicStmt:      q.setTournamentPublicStmt,
+		setTournamentStatusStmt:      q.setTournamentStatusStmt,
+		setTurnStmt:                  q.setTurnStmt,
+		settleEmailStmt:              q.settleEmailStmt,
+		settleFixtureStmt:            q.settleFixtureStmt,
+		soloNotesAboutStmt:           q.soloNotesAboutStmt,
+		studentStatusStmt:            q.studentStatusStmt,
+		suspendAcademyStmt:           q.suspendAcademyStmt,
+		tagTrendStmt:                 q.tagTrendStmt,
+		topTagsStmt:                  q.topTagsStmt,
+		tournamentLinesStmt:          q.tournamentLinesStmt,
+		tournamentNamesStmt:          q.tournamentNamesStmt,
+		tournamentOfStmt:             q.tournamentOfStmt,
+		undoImportStmt:               q.undoImportStmt,
+		unmuteStmt:                   q.unmuteStmt,
+		upcomingMatchesStmt:          q.upcomingMatchesStmt,
+		updateAcademyStmt:            q.updateAcademyStmt,
+		updateBatchStmt:              q.updateBatchStmt,
+		updateGroundStmt:             q.updateGroundStmt,
+		updateMatchStmt:              q.updateMatchStmt,
+		updatePersonStmt:             q.updatePersonStmt,
+		updateSelectionStmt:          q.updateSelectionStmt,
+		updateSessionStmt:            q.updateSessionStmt,
+		updateTournamentStmt:         q.updateTournamentStmt,
+		useClaimCodeStmt:             q.useClaimCodeStmt,
+		useInviteStmt:                q.useInviteStmt,
+		withdrawConsentsStmt:         q.withdrawConsentsStmt,
 	}
 }

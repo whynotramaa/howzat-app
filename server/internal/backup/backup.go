@@ -52,18 +52,29 @@ type Service struct {
 	key    string
 }
 
-func Register(d app.Deps) error {
+func Open(d app.Deps) (*Service, error) {
 	s := &Service{Deps: d}
-	if d.Config.Has("backup") {
-		var err error
-		get := func(k string) string { return d.Config.Secrets[k] }
-		if s.bucket, err = NewBucket(get, d.Now); err != nil {
-			return err
-		}
-		s.key = get("BACKUP_PUBLIC_KEY")
-		if _, err := publicKey(s.key); err != nil {
-			return err
-		}
+	if !d.Config.Has("backup") {
+		return s, nil
+	}
+	get := func(k string) string { return d.Config.Secrets[k] }
+	bucket, err := NewBucket(get, d.Now)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := publicKey(get("BACKUP_PUBLIC_KEY")); err != nil {
+		return nil, err
+	}
+	s.bucket, s.key = bucket, get("BACKUP_PUBLIC_KEY")
+	return s, nil
+}
+
+func Register(d app.Deps) error {
+	s, err := Open(d)
+	if err != nil {
+		return err
+	}
+	if s.bucket != nil {
 		d.Jobs.Every("backup", 24*time.Hour, func(ctx context.Context) error {
 			return d.Store.Tx(ctx, func(q *db.Queries) error { return Ask(ctx, d, q) })
 		})

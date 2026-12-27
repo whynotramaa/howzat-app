@@ -1,8 +1,8 @@
-import type { Member } from "./stand";
+import type { Member } from "./member";
 
 const patience = 8000;
 
-const find = (name: string) => `(() => {
+const find = (name: string) => `(async () => {
   const wanted = ${JSON.stringify(name)};
   const nameOf = (node) => (node.getAttribute("aria-label") || node.innerText || "").replace(/\\s+/g, " ").trim();
   const all = [...document.querySelectorAll("button, a, [role=button], summary")];
@@ -10,8 +10,15 @@ const find = (name: string) => `(() => {
   const node = open.find((n) => nameOf(n) === wanted) ?? open.find((n) => nameOf(n).startsWith(wanted));
   if (!node) return null;
   node.scrollIntoView({ block: "center" });
-  const box = node.getBoundingClientRect();
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const middle = () => {
+    const box = node.getBoundingClientRect();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  const before = middle();
+  await new Promise(requestAnimationFrame);
+  await new Promise(requestAnimationFrame);
+  const after = middle();
+  return node.isConnected && before.x === after.x && before.y === after.y ? after : null;
 })()`;
 
 export class Phone {
