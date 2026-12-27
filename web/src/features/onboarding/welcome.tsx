@@ -15,6 +15,7 @@ import { Button, Check, Chips, LinkButton, SelectField, TextField } from "../../
 import { useForm } from "../../ui/form";
 import { Icon, type IconName } from "../../ui/icon";
 import { Banner, Fold, List, Row } from "../../ui/layout";
+import { SportCards } from "../../ui/sports";
 import { Way } from "../../ui/way";
 import { CrestMaker } from "../academy/crest-maker";
 import { TryDemo } from "../academy/demo";
@@ -158,12 +159,7 @@ function SideStep({ draft, go }: StepProps) {
     <>
       <div>
         <div className="hz-label mb-2">{t.onboarding.sport}</div>
-        <Chips
-          label={t.onboarding.sport}
-          options={pick(open, t.sports)}
-          value={sport}
-          onChange={setChosen}
-        />
+        <SportCards label={t.onboarding.sport} sports={open} value={sport} onChange={setChosen} />
       </div>
       <div className="hz-col gap-3">
         <div className="hz-label">{t.onboarding.side}</div>

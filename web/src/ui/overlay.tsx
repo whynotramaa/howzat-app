@@ -123,7 +123,7 @@ export function Sheet({ title, children, foot, ...rest }: OverlayProps & { foot?
       <div className="hz-grab" />
       <div className="hz-row hz-between mb-3">
         <h2 className="hz-h type-title">{title}</h2>
-        <IconButton kind="plain" icon="X" label={t.common.close} onClick={rest.onClose} />
+        <IconButton icon="X" label={t.common.close} onClick={rest.onClose} />
       </div>
       <div className="body">{children}</div>
       {foot && <div className="pt-4">{foot}</div>}

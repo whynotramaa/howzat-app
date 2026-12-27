@@ -54,7 +54,6 @@ function DrawLots({ at, rows, teams }: { at: string; rows: Standing[]; teams: Te
               end={
                 i > 0 && (
                   <IconButton
-                    kind="plain"
                     icon="ArrowUp"
                     label={t.cup.raise(teams.get(id)?.name ?? "")}
                     onClick={() => raise(i)}

@@ -203,14 +203,12 @@ function Builder({ team }: { team?: Selection }) {
                     <span className="s block">{p.reason}</span>
                   </span>
                   <IconButton
-                    kind={p.pinned ? "ink" : "plain"}
                     icon={p.pinned ? "Lock" : "LockOpen"}
                     label={p.pinned ? t.teams.unpin(p.name) : t.teams.pin(p.name)}
                     aria-pressed={p.pinned}
                     onClick={() => pin(p)}
                   />
                   <IconButton
-                    kind="plain"
                     icon="UserMinus"
                     label={t.teams.leaveOut(p.name)}
                     onClick={() => drop(p)}
@@ -230,7 +228,6 @@ function Builder({ team }: { team?: Selection }) {
                     sub={p.reason}
                     end={
                       <IconButton
-                        kind="plain"
                         icon="UserPlus"
                         label={t.teams.bringIn(p.name)}
                         onClick={() => add(p)}

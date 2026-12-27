@@ -152,3 +152,8 @@ Crests follow the app badge: a solid rim, an even keyline, a flat field and one 
   full side asks who makes way when someone is moved in from the substitutes.
 - Matter turns "(3)" into a circled digit. That one ligature is removed from the web font so
   balls faced read as written.
+
+## Icons and photos
+
+- Icons have no card, circle or square behind them, in icon buttons, list rows and match timelines.
+- Sport cards use openly licensed photos of known players and events. Credits are in Settings, About.

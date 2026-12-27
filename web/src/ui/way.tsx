@@ -42,9 +42,7 @@ export function Way({
     <main className="hz-sky none">
       <div className={`hz-way${seen.current.back ? " back" : ""}`}>
         <div className="top">
-          {onBack && (
-            <IconButton kind="plain" icon="ChevronLeft" label={t.common.back} onClick={onBack} />
-          )}
+          {onBack && <IconButton icon="ChevronLeft" label={t.common.back} onClick={onBack} />}
           {at && of ? <Steps at={at} of={of} /> : <span className="hz-grow" />}
           {end}
         </div>

@@ -243,7 +243,6 @@ export function TeamEditor({
               <>
                 {!p.starting && !p.libero && (
                   <IconButton
-                    kind="plain"
                     icon="ArrowLeftRight"
                     label={t.match.playsNow(p.name)}
                     onClick={() => move(p)}

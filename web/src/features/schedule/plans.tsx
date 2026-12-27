@@ -98,14 +98,12 @@ function PlanEditor({ plan, onDone }: { plan: Partial<PlanView>; onDone: () => v
               />
               <div className="hz-row gap-1">
                 <IconButton
-                  kind="plain"
                   icon="ArrowUp"
                   label={t.plans.up}
                   disabled={i === 0}
                   onClick={() => lift(i)}
                 />
                 <IconButton
-                  kind="plain"
                   icon="Trash2"
                   label={t.common.remove}
                   disabled={drills.length === 1}

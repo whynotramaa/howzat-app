@@ -52,6 +52,7 @@ Everything is set in **Matter**. One family, so size and weight do the work.
 ## Icons, crests and faces
 
 - Rune Icons, outline, 2px. `SportIcons` fills the gaps Rune has, drawn on the same grid.
+- An icon stands on its own. Never put a card, circle or square behind it. An icon button keeps a 48 px touch area that can't be seen.
 - Selected icons get a light fill. The shape does not change.
 - People are Inkfolk portraits seeded by person ID, masculine ones only for now. Never initials, never a photo of a child.
 - Teams and academies get a crest from `CrestMaker`. The sample teams here are invented.
@@ -104,7 +105,9 @@ Built from the same tokens, in both themes.
 | `hz-lot`, `hz-lot big` | Auction control, and the same lot on a projector |
 | `hz-way`, `hz-steps`, `hz-lead` | One question at a time: a progress bar, a title, one line saying why we ask. Going on slides in from the right, going back from the left |
 | `hz-start` | The first screen, black on paper |
-| `hz-tile` | The square behind an icon that starts a row or a choice |
+| `hz-sports` | Sport choice: a faded black and white photo under the name. The chosen one gets its colour back and a tick |
+| `hz-toss` | The toss in one box. The coin slides to the winner, then their badge settles on the left beside the result |
+| `hz-tile` | Holds the icon that starts a row or a choice. No ground of its own |
 | `hz-actions` | Two or more actions on one item. They sit under its text in two equal columns, full size, and an odd last one fills its row. Never beside the text |
 | `hz-lcard` | The player card: a landscape ID card, small avatar left, name, role and four stats right. Never a large avatar |
 | `hz-stats`, `hz-scroll`, `hz-fold` | A grid of numbers, sideways overflow, and a section that opens |

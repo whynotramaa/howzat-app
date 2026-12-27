@@ -55,7 +55,6 @@ export function PointsField({
                 {t.cup.breaker[breaker] ?? breaker}
                 {i > 0 && (
                   <IconButton
-                    kind="plain"
                     icon="ArrowUp"
                     label={t.cup.raise(t.cup.breaker[breaker] ?? breaker)}
                     onClick={() => raise(i)}

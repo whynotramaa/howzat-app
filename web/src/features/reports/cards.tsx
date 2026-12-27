@@ -190,7 +190,6 @@ function Editor({ report, onSaved }: { report: Report; onSaved: () => void }) {
             <div className="hz-row hz-between">
               <b>{r.label}</b>
               <IconButton
-                kind="plain"
                 icon="X"
                 label={t.common.remove}
                 onClick={() => setRatings(ratings.filter((x) => x !== r))}

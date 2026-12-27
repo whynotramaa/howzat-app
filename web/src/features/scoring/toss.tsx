@@ -114,7 +114,6 @@ export function TossPicker({
       {winner && (
         <span className="again">
           <IconButton
-            kind="plain"
             icon="RotateCcw"
             label={t.scoring.tossAgain}
             onClick={() => slide.current(0)}

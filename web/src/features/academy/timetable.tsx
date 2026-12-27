@@ -123,7 +123,6 @@ function Holidays() {
               sub={fullDate(h.day)}
               end={
                 <IconButton
-                  kind="plain"
                   icon="Trash2"
                   label={t.common.remove}
                   onClick={() => remove.mutate(h.id)}
@@ -180,7 +179,6 @@ export function Timetable() {
                   sub={[batchName(s.batch_id), s.title].filter(Boolean).join(", ")}
                   end={
                     <IconButton
-                      kind="plain"
                       icon="Trash2"
                       label={t.timetable.end}
                       onClick={() => setEnding(s)}

@@ -63,19 +63,12 @@ export function LinkButton({
 type IconButtonProps = {
   icon: IconName;
   label: string;
-  kind?: "raised" | "plain" | "ink";
   dot?: boolean;
 } & ButtonHTMLAttributes<HTMLButtonElement>;
 
-export function IconButton({ icon, label, kind = "raised", dot, ...rest }: IconButtonProps) {
+export function IconButton({ icon, label, dot, ...rest }: IconButtonProps) {
   return (
-    <button
-      type="button"
-      {...rest}
-      className={`hz-iconbtn ${kind}`}
-      aria-label={label}
-      title={label}
-    >
+    <button type="button" {...rest} className="hz-iconbtn" aria-label={label} title={label}>
       <Icon name={icon} />
       {dot && <span className="hz-dot" />}
     </button>
@@ -221,7 +214,7 @@ export function Swipe({ children, onDone }: { children: ReactNode; onDone: () =>
 
 export type Choice<T extends string> = { value: T; label: string; icon?: IconName };
 
-function steer(event: KeyboardEvent<HTMLElement>) {
+export function steer(event: KeyboardEvent<HTMLElement>) {
   const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
   if (!step) return;
   const items = [...event.currentTarget.querySelectorAll<HTMLButtonElement>(":scope > button")];
@@ -393,7 +386,6 @@ export function TextField({
       end={
         secret && (
           <IconButton
-            kind="plain"
             icon={shown ? "EyeOff" : "Eye"}
             label={shown ? t.common.hidePassword : t.common.showPassword}
             onClick={() => setShown(!shown)}
@@ -527,7 +519,6 @@ export function Stepper({
       <span className="hz-label">{label}</span>
       <div className="hz-stepper">
         <IconButton
-          kind="plain"
           icon="Minus"
           label={t.common.less(label)}
           disabled={value <= min}
@@ -537,7 +528,6 @@ export function Stepper({
           <Odometer value={String(value)} />
         </output>
         <IconButton
-          kind="plain"
           icon="Plus"
           label={t.common.more(label)}
           disabled={value >= max}

@@ -27,6 +27,7 @@ import {
   Tile,
 } from "../../ui/layout";
 import { Confirm, Sheet } from "../../ui/overlay";
+import { photoCredits } from "../../ui/sports";
 import { ClaimForm } from "../entry/links";
 import { PlayerDetails } from "../onboarding/welcome";
 import { PushSwitch } from "./push";
@@ -413,6 +414,26 @@ export function About() {
         <Row title={t.settings.privacy} to="/privacy" />
         <Row title={t.settings.terms} to="/terms" />
       </List>
+      <Fold title={t.settings.photos}>
+        <List>
+          {photoCredits.map((photo) => (
+            <Row
+              key={photo.sport}
+              title={
+                <a href={photo.source} target="_blank" rel="noreferrer">
+                  {photo.title}
+                </a>
+              }
+              sub={t.settings.photoBy(photo.by, photo.licence)}
+              end={
+                <a className="type-callout" href={photo.terms} target="_blank" rel="noreferrer">
+                  {t.settings.licence}
+                </a>
+              }
+            />
+          ))}
+        </List>
+      </Fold>
     </Page>
   );
 }

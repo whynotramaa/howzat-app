@@ -12,6 +12,7 @@ import { t } from "../../strings.en";
 import { Button, Segmented, SelectField, Switch, TextField } from "../../ui/controls";
 import { useForm } from "../../ui/form";
 import { Loaded, Page } from "../../ui/layout";
+import { SportCards } from "../../ui/sports";
 import { pickFrom } from "../schedule/session-form";
 import { crestOf } from "./bits";
 import { type Rules, RulesField, startersIn, useFormats } from "./rules";
@@ -137,11 +138,11 @@ function MatchForm({ view }: { view?: View }) {
       }}
     >
       {!view && !staff && me.sports.length > 1 && (
-        <SelectField
+        <SportCards
           label={t.match.sport}
+          sports={me.sports.map((s) => s.sport)}
           value={sport}
           onChange={(next) => set({ sport: next, rules: {} })}
-          options={me.sports.map((s) => ({ value: s.sport, label: t.sports[s.sport] ?? s.sport }))}
         />
       )}
       {!locked && (
