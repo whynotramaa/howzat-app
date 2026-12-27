@@ -74,6 +74,7 @@ export function SyncScreen() {
   return (
     <Page
       title={t.settings.sync}
+      help={t.help.sync}
       back="/settings"
       actions={
         <Button size="sm" icon="RefreshCw" onClick={nudge}>

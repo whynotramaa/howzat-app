@@ -6,7 +6,7 @@ import { NoteCard, sharedNotes } from "./note-card";
 export function Notes() {
   const notes = useInfiniteQuery(sharedNotes("/me/notes"));
   return (
-    <Page title={t.notes.title} back="/progress">
+    <Page title={t.notes.title} help={t.help.notes} back="/progress">
       <Paged from={notes}>
         {(rows) =>
           rows.length === 0 ? (

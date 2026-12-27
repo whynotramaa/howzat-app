@@ -10,6 +10,7 @@
 - Offline work is never dropped silently.
 - Money is stored as whole minor units.
 - Icons: Rune Icons only (runeicons.com). No other icon set, no emoji as icons.
+  Never a sparkles or magic wand icon.
 - Avatars: Inkfolk only (ink-folk.vercel.app/docs), folk or ink style, seeded by
   person ID. Never initials. Render locally.
 - No Firebase, Redis, Postgres, UI kit or LLM. Ask before adding a dependency.

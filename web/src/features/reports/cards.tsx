@@ -101,6 +101,7 @@ export function ReportCards() {
   return (
     <Page
       title={t.reports.title}
+      help={t.help.cards}
       back
       actions={
         <Button kind="primary" size="sm" icon="Plus" onClick={() => setAdding(true)}>
@@ -111,7 +112,15 @@ export function ReportCards() {
       <Loaded from={reports}>
         {(rows) =>
           rows.length === 0 ? (
-            <Empty icon="FileText" title={t.reports.empty}>
+            <Empty
+              icon="FileText"
+              title={t.reports.empty}
+              action={
+                <Button kind="primary" onClick={() => setAdding(true)}>
+                  {t.reports.make}
+                </Button>
+              }
+            >
               {t.reports.emptyHelp}
             </Empty>
           ) : (

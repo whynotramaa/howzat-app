@@ -199,7 +199,7 @@ export function SessionScreen() {
 export function NewSession() {
   const navigate = useNavigate();
   return (
-    <Page title={t.schedule.add} back>
+    <Page title={t.schedule.add} help={t.help.session} back>
       <NewSessionForm onDone={() => void navigate({ to: "/schedule" })} />
     </Page>
   );

@@ -10,7 +10,7 @@ import { Entries, FeeBadge, FeeFacts } from "./bits";
 export function MyFees() {
   const fees = useQuery(read<Item[]>("/me/fees"));
   return (
-    <Page title={t.fees.title} back="/progress">
+    <Page title={t.fees.title} help={t.help.myFees} back="/progress">
       <Loaded from={fees}>
         {(items) =>
           items.length === 0 ? (

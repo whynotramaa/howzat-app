@@ -163,7 +163,7 @@ export function NewTournament() {
   const rules = useFormats(sport)[0]?.rules;
   const today = isoDay(new Date(), timezone);
   return (
-    <Page title={t.cup.add} back="/tournaments" sky="pitch">
+    <Page title={t.cup.add} help={t.help.newCup} back="/tournaments" sky="pitch">
       <Loaded from={defaults}>
         {({ points, tiebreakers }) =>
           rules ? (

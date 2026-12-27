@@ -16,6 +16,9 @@ const grow = (stat: Stat | undefined): CSSProperties => ({
   flexGrow: Math.max(stat?.value ?? 0, 0.001),
 });
 
+const bothCount = (left: Stat, right: Stat | undefined) =>
+  left.value !== undefined && right?.value !== undefined && left.value + right.value > 0;
+
 export function Compare() {
   const { path } = useAcademy();
   const ids = [useParam("one"), useParam("two")];
@@ -28,12 +31,15 @@ export function Compare() {
   const [one, two] = stats;
   if (!one || !two) return null;
   return (
-    <Page title={t.squad.compare} back="/squad">
-      <div className="hz-grid2 text-center">
+    <Page title={t.squad.compare} help={t.help.compare} back="/squad">
+      <div className="hz-who">
         {people.map((p, i) => (
-          <div key={ids[i]} className="hz-col items-center gap-2 min-w-0">
-            <Avatar id={ids[i] ?? ""} size="lg" />
-            <b className="hz-trunc max-w-full">{p.data ? firstName(p.data.name) : ""}</b>
+          <div key={ids[i]}>
+            <Avatar id={ids[i] ?? ""} />
+            <span className="min-w-0">
+              <b className="hz-trunc block">{p.data ? firstName(p.data.name) : ""}</b>
+              <i />
+            </span>
           </div>
         ))}
       </div>
@@ -60,8 +66,12 @@ export function Compare() {
                                 <span>{left.label}</span>
                                 <span>{right?.text || t.common.unknownDash}</span>
                                 <span className="bars" aria-hidden="true">
-                                  <i style={grow(left)} />
-                                  <i style={grow(right)} />
+                                  {bothCount(left, right) && (
+                                    <>
+                                      <i style={grow(left)} />
+                                      <i style={grow(right)} />
+                                    </>
+                                  )}
                                 </span>
                               </Fragment>
                             );

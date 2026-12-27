@@ -207,7 +207,7 @@ function MatchForm({ view }: { view?: View }) {
 }
 
 export const NewMatch = () => (
-  <Page title={t.match.add} back="/matches">
+  <Page title={t.match.add} help={t.help.newMatch} back="/matches">
     <MatchForm />
   </Page>
 );

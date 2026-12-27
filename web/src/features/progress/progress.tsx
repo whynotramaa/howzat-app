@@ -2,8 +2,7 @@ import { useState } from "react";
 import { useMe, usePlace, useSport } from "../../app/session";
 import { t } from "../../strings.en";
 import { Segmented, Tabs } from "../../ui/controls";
-import { Icon } from "../../ui/icon";
-import { List, Page, Row } from "../../ui/layout";
+import { List, Page, Row, Tile } from "../../ui/layout";
 import { AttendanceView } from "./attendance-view";
 import { GhostView } from "./ghost-view";
 import { GoalsView } from "./goals-view";
@@ -30,7 +29,7 @@ export function Progress() {
     { value: "attendance", label: t.attendance.title },
   ];
   return (
-    <Page title={t.nav.progress} sky="pitch">
+    <Page title={t.nav.progress} help={t.help.progress} sky="pitch">
       {!academy && me.sports.length > 1 && (
         <Segmented
           label={t.progress.sport}
@@ -49,9 +48,24 @@ export function Progress() {
         <>
           {academy && (
             <List>
-              <Row lead={<Icon name="MessageSquare" />} title={t.notes.title} to="/notes" />
-              <Row lead={<Icon name="FileText" />} title={t.reports.title} to="/reports" />
-              <Row lead={<Icon name="Receipt" />} title={t.fees.title} to="/fees" />
+              <Row
+                lead={<Tile name="MessageSquare" />}
+                title={t.notes.title}
+                sub={t.progress.about.notes}
+                to="/notes"
+              />
+              <Row
+                lead={<Tile name="FileText" />}
+                title={t.reports.title}
+                sub={t.progress.about.cards}
+                to="/reports"
+              />
+              <Row
+                lead={<Tile name="Receipt" />}
+                title={t.fees.title}
+                sub={t.progress.about.fees}
+                to="/fees"
+              />
             </List>
           )}
           <StatsView key={sport} subject={subject} />

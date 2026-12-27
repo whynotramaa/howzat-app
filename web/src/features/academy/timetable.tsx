@@ -151,6 +151,7 @@ export function Timetable() {
   return (
     <Page
       title={t.academy.timetable}
+      help={t.help.timetable}
       back="/academy"
       actions={
         <Button

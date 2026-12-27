@@ -114,3 +114,22 @@ Choices made where `BRIEF.md` is silent, and questions still open.
 ## Open
 
 - Which always-on server will host real match days? The first server is on Instabox's free plan, which rests for a few minutes after eight hours.
+
+## How each screen is judged
+
+Every page was checked as a coach and as a player against these questions. A new page has to pass them too.
+
+| Question | What was wrong | What it is now |
+|---|---|---|
+| Does it say what it is for? | Titles stood alone | Each page has one line of help under a smaller title, beside the back button |
+| Is anything said twice? | Today listed one player once for every alert, 60 rows in all | One row for each player with every reason, five at a time |
+| Can each button be told apart? | Four matching white buttons under a voice note | One main button that names who hears it, and quiet ones for the rest |
+| Does an icon need guessing? | Squad and Schedule had bare icons in the corner | Words, or an icon with its name under it |
+| Does a list row say what is behind it? | Academy and Settings were lists of single words | Each row has a short line, and Academy is in four groups |
+| Does an empty page give the next step? | Best XI and Report cards stopped at "none yet" | The button is there |
+| Does anything cover the main button? | The bottom bar sat over Save | The bar leaves while a form is open |
+| Are the numbers honest? | Compare drew a full bar against a missing number | No bar unless both have one |
+
+No sparkles or magic wand icon is used anywhere.
+
+Crests follow the app badge: a solid rim, an even keyline, a flat field and one bold symbol, in ten three-colour sets. A crest saved earlier keeps its shape, symbol and colours and is drawn the new way.

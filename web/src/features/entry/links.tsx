@@ -243,7 +243,7 @@ export function Join() {
   const navigate = useNavigate();
   const [sent, setSent] = useState(false);
   return (
-    <Page title={t.entry.joinTitle} back="/">
+    <Page title={t.entry.joinTitle} help={t.onboarding.joinLead} back>
       {sent ? (
         <Empty
           icon="CircleCheck"

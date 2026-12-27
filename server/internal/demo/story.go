@@ -60,7 +60,7 @@ var groups = []group{
 var stories = map[engine.SportID]story{
 	engine.Cricket: {
 		name:     "Maidan Cricket Academy",
-		crest:    raw.Of(api.Crest{Shape: "shield", Pattern: "chevron", Motif: "stumps", A: "#1D4FA8", B: "#12336F", C: "#FFFFFF"}),
+		crest:    raw.Of(api.Crest{Shape: "shield", Pattern: "chevron", Motif: "stumps", A: "#17418F", B: "#0E2C66", C: "#F6E7C1"}),
 		roles:    []squadRole{{"batter", 5}, {"keeper", 2}, {"all_rounder", 4}, {"bowler", 4}},
 		rules:    json.RawMessage(`{"overs":12}`),
 		cup:      json.RawMessage(`{"overs":6,"players":8,"max_overs_per_bowler":2}`),
@@ -92,7 +92,7 @@ var stories = map[engine.SportID]story{
 	},
 	engine.Football: {
 		name:     "Harbour Football Academy",
-		crest:    raw.Of(api.Crest{Shape: "round", Pattern: "half", Motif: "ball", A: "#8C1D2F", B: "#6B1020", C: "#FFFFFF"}),
+		crest:    raw.Of(api.Crest{Shape: "round", Pattern: "half", Motif: "ball", A: "#7C1730", B: "#560D20", C: "#F2C96B"}),
 		roles:    []squadRole{{"goalkeeper", 2}, {"defender", 5}, {"midfielder", 5}, {"forward", 3}},
 		rules:    json.RawMessage(`{"half_minutes":30}`),
 		cup:      json.RawMessage(`{"players":7,"half_minutes":15,"rolling":true,"max_subs":0,"extra_half_minutes":5}`),
@@ -125,14 +125,12 @@ var stories = map[engine.SportID]story{
 
 func sideCrest(i int) raw.JSON {
 	looks := []api.Crest{
-		{Shape: "round", Pattern: "chevron", Motif: "star", A: "#1D4FA8", B: "#12336F"},
-		{Shape: "crown", Pattern: "plain", Motif: "crown", A: "#8C1D2F", B: "#6B1020"},
-		{Shape: "shield", Pattern: "stripes", Motif: "bolt", A: "#D9480F", B: "#B53A08"},
-		{Shape: "hex", Pattern: "half", Motif: "flame", A: "#5B2A86", B: "#451C69"},
-		{Shape: "diamond", Pattern: "sash", Motif: "ball", A: "#0C5C57", B: "#084440"},
-		{Shape: "badge", Pattern: "plain", Motif: "peaks", A: "#22303C", B: "#141E27"},
+		{Shape: "round", Pattern: "chevron", Motif: "star", A: "#17418F", B: "#0E2C66", C: "#F6E7C1"},
+		{Shape: "crown", Pattern: "plain", Motif: "crown", A: "#7C1730", B: "#560D20", C: "#F2C96B"},
+		{Shape: "shield", Pattern: "stripes", Motif: "bolt", A: "#D9480F", B: "#A83407", C: "#FFF1DC"},
+		{Shape: "hex", Pattern: "half", Motif: "flame", A: "#4B2482", B: "#33165C", C: "#E3D2FF"},
+		{Shape: "diamond", Pattern: "sash", Motif: "wings", A: "#0C5C4C", B: "#073F34", C: "#F6E7C1"},
+		{Shape: "badge", Pattern: "plain", Motif: "peaks", A: "#14212B", B: "#0A1218", C: "#16CE6E"},
 	}
-	look := looks[i%len(looks)]
-	look.C = "#FFFFFF"
-	return raw.Of(look)
+	return raw.Of(looks[i%len(looks)])
 }

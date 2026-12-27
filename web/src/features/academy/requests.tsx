@@ -10,7 +10,7 @@ import { Button, SelectField } from "../../ui/controls";
 import { Card, Empty, Loaded, Page, Section } from "../../ui/layout";
 import { Confirm } from "../../ui/overlay";
 import { QR } from "../../ui/qr";
-import { shareLink } from "../../ui/share";
+import { shareText } from "../../ui/share";
 import { pickFrom, useBatches } from "../schedule/session-form";
 
 function Request({ ask }: { ask: ListJoinRequestsRow }) {
@@ -130,7 +130,11 @@ function JoinCode() {
           <output className="hz-code">{code}</output>
           <p className="text-muted m-0">{t.requests.inviteHelp}</p>
           <div className="hz-row gap-2 flex-wrap justify-center">
-            <Button size="sm" icon="Share2" onClick={() => void shareLink(link, name)}>
+            <Button
+              size="sm"
+              icon="Share2"
+              onClick={() => void shareText(t.requests.shareText(name, code), name)}
+            >
               {t.common.share}
             </Button>
             <Button size="sm" icon="RefreshCw" onClick={() => setAsking(true)}>
@@ -158,7 +162,7 @@ export function Requests() {
   const { path } = useAcademy();
   const asks = useQuery(read<ListJoinRequestsRow[]>(`${path}/join-requests`));
   return (
-    <Page title={t.requests.title} back>
+    <Page title={t.requests.title} help={t.help.requests} back>
       <Loaded from={asks} rows={2}>
         {(rows) => {
           const open = rows.filter((r) => r.status === "pending");

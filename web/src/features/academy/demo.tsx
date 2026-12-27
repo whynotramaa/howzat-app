@@ -33,7 +33,7 @@ export function TryDemo({ sport }: { sport: string }) {
       onClick={() => make.mutate()}
     >
       <span className="hz-tile">
-        {make.isPending ? <span className="hz-spin" /> : <Icon name="Sparkles" />}
+        {make.isPending ? <span className="hz-spin" /> : <Icon name="Eye" />}
       </span>
       <span className="hz-grow" role="status">
         <span className="type-label block">

@@ -22,7 +22,18 @@ import { Button, LinkButton, ManyChips, SelectField, Switch, TextField } from ".
 import { FileDrop } from "../../ui/file";
 import { useForm } from "../../ui/form";
 import { Icon } from "../../ui/icon";
-import { Badge, Banner, Card, Empty, List, Loaded, Page, Row, Section } from "../../ui/layout";
+import {
+  Badge,
+  Banner,
+  Card,
+  Empty,
+  List,
+  Loaded,
+  Page,
+  Row,
+  Section,
+  Tile,
+} from "../../ui/layout";
 import { roles } from "../onboarding/roles";
 import { useBatches } from "../schedule/session-form";
 
@@ -35,6 +46,7 @@ export function Students() {
   return (
     <Page
       title={t.students.title}
+      help={t.help.students}
       back="/academy"
       actions={
         <LinkButton to="/academy/students/new" kind="primary" size="sm" icon="Plus">
@@ -43,8 +55,18 @@ export function Students() {
       }
     >
       <List>
-        <Row lead={<Icon name="FilePlus" />} title={t.students.import} to="/academy/import" />
-        <Row lead={<Icon name="UserPlus" />} title={t.requests.title} to="/academy/requests" />
+        <Row
+          lead={<Tile name="FilePlus" />}
+          title={t.students.import}
+          sub={t.students.importHelp}
+          to="/academy/import"
+        />
+        <Row
+          lead={<Tile name="UserPlus" />}
+          title={t.requests.title}
+          sub={t.students.requestsHelp}
+          to="/academy/requests"
+        />
       </List>
       <Switch label={t.students.archived} checked={archived} onChange={setArchived} />
       <Loaded from={people}>
@@ -138,7 +160,7 @@ function StudentForm({ student }: { student?: StudentView }) {
 }
 
 export const NewStudent = () => (
-  <Page title={t.students.add} back>
+  <Page title={t.students.add} help={t.help.newStudent} back>
     <StudentForm />
   </Page>
 );
@@ -239,7 +261,7 @@ export function ImportStudents() {
   const same = lines?.filter((l) => l.duplicate && l.problems.length === 0) ?? [];
   const fine = lines?.filter((l) => !l.duplicate && l.problems.length === 0) ?? [];
   return (
-    <Page title={t.students.import} back="/academy/students" wide>
+    <Page title={t.students.import} help={t.help.import} back="/academy/students" wide>
       {!lines && (
         <>
           <Button icon="FileDown" full busy={template.isPending} onClick={() => template.mutate()}>

@@ -33,6 +33,7 @@ export function Teams() {
   return (
     <Page
       title={t.teams.title}
+      help={staff ? t.help.best : t.help.myBest}
       back
       actions={
         staff && (
@@ -45,7 +46,17 @@ export function Teams() {
       <Loaded from={teams}>
         {(rows) =>
           rows.length === 0 ? (
-            <Empty icon="Star" title={t.teams.empty}>
+            <Empty
+              icon="Star"
+              title={t.teams.empty}
+              action={
+                staff && (
+                  <LinkButton to="/teams/new" kind="primary">
+                    {t.teams.add}
+                  </LinkButton>
+                )
+              }
+            >
               {staff ? t.teams.emptyStaff : t.teams.emptyPlayer}
             </Empty>
           ) : (
@@ -250,7 +261,7 @@ function Builder({ team }: { team?: Selection }) {
 }
 
 export const NewTeam = () => (
-  <Page title={t.teams.add} back="/teams">
+  <Page title={t.teams.add} help={t.help.pickBest} back="/teams">
     <Builder />
   </Page>
 );

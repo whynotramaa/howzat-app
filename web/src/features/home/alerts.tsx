@@ -8,58 +8,92 @@ import { shortDay } from "../../lib/format";
 import { t } from "../../strings.en";
 import { Avatar } from "../../ui/brand";
 import { Button, LinkButton } from "../../ui/controls";
-import { List, Row, Section } from "../../ui/layout";
+import { Card, List, Row, Section } from "../../ui/layout";
 import { Sheet } from "../../ui/overlay";
 
 const detailOf = (alert: ListAlertsRow) => (alert.detail ?? { text: "" }) as AlertDetail;
 
+const few = 5;
+
+function byPerson(alerts: ListAlertsRow[]) {
+  const people = new Map<string, ListAlertsRow[]>();
+  for (const alert of alerts)
+    people.set(alert.person_id, [...(people.get(alert.person_id) ?? []), alert]);
+  return [...people.values()].sort((a, b) => b.length - a.length);
+}
+
+function Reason({ alert, onDone }: { alert: ListAlertsRow; onDone: () => void }) {
+  const { path } = useAcademy();
+  const dismiss = useSave(() => send("POST", `${path}/alerts/${alert.id}/dismiss`), {
+    refresh: [`${path}/alerts`],
+    after: onDone,
+  });
+  const { text, matches } = detailOf(alert);
+  return (
+    <Card>
+      <div className="hz-row hz-between">
+        <b>{t.alerts.kinds[alert.kind]}</b>
+        <Button size="sm" busy={dismiss.isPending} onClick={() => dismiss.mutate()}>
+          {t.alerts.dismiss}
+        </Button>
+      </div>
+      {text && <p className="text-muted mt-2 mb-0">{text}</p>}
+      {matches?.map((m) => (
+        <Row
+          key={m.match_id}
+          to={`/matches/${m.match_id}`}
+          title={m.title}
+          sub={shortDay(m.played_at)}
+          end={<span className="type-figure">{m.text}</span>}
+        />
+      ))}
+    </Card>
+  );
+}
+
 export function Alerts() {
   const { path } = useAcademy();
   const alerts = useQuery(read<ListAlertsRow[]>(`${path}/alerts`));
-  const [open, setOpen] = useState<ListAlertsRow>();
-  const dismiss = useSave((id: string) => send("POST", `${path}/alerts/${id}/dismiss`), {
-    refresh: [`${path}/alerts`],
-    after: () => setOpen(undefined),
-  });
-  if (!alerts.data?.length) return null;
+  const [open, setOpen] = useState("");
+  const [all, setAll] = useState(false);
+  const people = byPerson(alerts.data ?? []);
+  if (people.length === 0) return null;
+  const shown = people.find(([first]) => first?.person_id === open) ?? [];
   return (
-    <Section title={t.alerts.title}>
+    <Section title={t.alerts.title} help={t.alerts.help}>
       <List>
-        {alerts.data.map((alert) => (
-          <Row
-            key={alert.id}
-            lead={<Avatar id={alert.person_id} />}
-            title={alert.name}
-            sub={t.alerts.kinds[alert.kind]}
-            onPick={() => setOpen(alert)}
-          />
-        ))}
+        {people.slice(0, all ? undefined : few).map((reasons) => {
+          const [first] = reasons;
+          return (
+            first && (
+              <Row
+                key={first.person_id}
+                lead={<Avatar id={first.person_id} />}
+                title={first.name}
+                sub={reasons.map((r) => t.alerts.kinds[r.kind]).join(". ")}
+                onPick={() => setOpen(first.person_id)}
+              />
+            )
+          );
+        })}
       </List>
-      <Sheet title={open?.name ?? ""} open={Boolean(open)} onClose={() => setOpen(undefined)}>
-        {open && (
-          <div className="hz-col gap-4">
-            <p className="type-body-lg m-0">{detailOf(open).text || t.alerts.kinds[open.kind]}</p>
-            {detailOf(open).matches?.length ? (
-              <List>
-                {detailOf(open).matches?.map((m) => (
-                  <Row
-                    key={m.match_id}
-                    to={`/matches/${m.match_id}`}
-                    title={m.title}
-                    sub={shortDay(m.played_at)}
-                    end={<span className="type-figure">{m.text}</span>}
-                  />
-                ))}
-              </List>
-            ) : null}
-            <LinkButton to={`/people/${open.person_id}`} kind="primary" full>
-              {t.alerts.open}
+      {people.length > few && (
+        <Button kind="quiet" full onClick={() => setAll(!all)}>
+          {all ? t.alerts.showFewer : t.alerts.showAll(people.length)}
+        </Button>
+      )}
+      <Sheet title={shown[0]?.name ?? ""} open={shown.length > 0} onClose={() => setOpen("")}>
+        <div className="hz-col gap-4">
+          {shown.map((alert) => (
+            <Reason key={alert.id} alert={alert} onDone={() => shown.length < 2 && setOpen("")} />
+          ))}
+          <div className="hz-actions">
+            <LinkButton to={`/record?person=${open}`} kind="primary" icon="Mic">
+              {t.nav.record}
             </LinkButton>
-            <Button full busy={dismiss.isPending} onClick={() => dismiss.mutate(open.id)}>
-              {t.alerts.dismiss}
-            </Button>
+            <LinkButton to={`/people/${open}`}>{t.alerts.open}</LinkButton>
           </div>
-        )}
+        </div>
       </Sheet>
     </Section>
   );

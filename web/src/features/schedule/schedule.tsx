@@ -7,7 +7,7 @@ import type { SessionView } from "../../data/gen/schedule";
 import { read } from "../../data/queries";
 import { addDays, isoDay, longDay } from "../../lib/format";
 import { t } from "../../strings.en";
-import { Button, IconLink } from "../../ui/controls";
+import { Button, LinkButton } from "../../ui/controls";
 import { Icon } from "../../ui/icon";
 import { Empty, List, Loaded, Page, Row, Section } from "../../ui/layout";
 import { MatchCard, type MatchRow } from "../matches/bits";
@@ -73,12 +73,17 @@ export function Schedule() {
   return (
     <Page
       title={t.nav.schedule}
+      help={t.help.schedule}
       back="/"
       actions={
         staff && (
           <>
-            <IconLink icon="ClipboardList" label={t.plans.title} to="/plans" />
-            <IconLink icon="Plus" label={t.schedule.add} to="/schedule/new" />
+            <LinkButton to="/plans" size="sm">
+              {t.plans.short}
+            </LinkButton>
+            <LinkButton to="/schedule/new" kind="primary" size="sm" icon="Plus">
+              {t.common.add}
+            </LinkButton>
           </>
         )
       }

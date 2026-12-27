@@ -1,14 +1,8 @@
 import { createAvatarDataUri } from "inkfolk";
 import { type CSSProperties, useId } from "react";
 import type { Crest as CrestSpec } from "../data/gen/api";
-import {
-  crestMotifs,
-  crestPatterns,
-  crestShapes,
-  dotGlyphs,
-  metals,
-  sportGlyphs,
-} from "./drawings";
+import { crestMotifs, crestPatterns, crestShapes } from "./crests";
+import { dotGlyphs, metals, sportGlyphs } from "./drawings";
 import { badgeArch, badgeName, badgeRings, markPath, wordPath } from "./logo";
 
 const faces = new Map<string, string>();
@@ -48,14 +42,16 @@ export type Pattern = keyof typeof crestPatterns;
 export type Motif = keyof typeof crestMotifs;
 
 export const crestColors = [
-  ["#1D4FA8", "#12336F"],
-  ["#D9480F", "#B53A08"],
-  ["#8C1D2F", "#6B1020"],
-  ["#0C5C57", "#084440"],
-  ["#5B2A86", "#451C69"],
-  ["#22303C", "#141E27"],
-  ["#EBBE4D", "#D9A62B"],
-  ["#F2F4F6", "#D5DBE2"],
+  ["#17418F", "#0E2C66", "#F6E7C1"],
+  ["#D9480F", "#A83407", "#FFF1DC"],
+  ["#7C1730", "#560D20", "#F2C96B"],
+  ["#0C5C4C", "#073F34", "#F6E7C1"],
+  ["#4B2482", "#33165C", "#E3D2FF"],
+  ["#14212B", "#0A1218", "#16CE6E"],
+  ["#C4183C", "#8F0D28", "#FFFFFF"],
+  ["#1A78AD", "#105A85", "#FFFFFF"],
+  ["#EBBE4D", "#D19C22", "#14212B"],
+  ["#F2F4F6", "#CFD6DE", "#17418F"],
 ] as const;
 
 function luminance(hex: string): number {
@@ -86,7 +82,7 @@ export function autoCrest(name: string): CrestSpec {
   let hash = 2166136261;
   for (const char of name) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0;
   const pick = <T,>(from: readonly T[], shift: number) => from[(hash >>> shift) % from.length] as T;
-  const [a, b] = pick(crestColors, 3);
+  const [a, b, c] = pick(crestColors, 3);
   const motif = pick(Object.keys(crestMotifs), 11);
   return {
     shape: pick(Object.keys(crestShapes), 7),
@@ -95,7 +91,7 @@ export function autoCrest(name: string): CrestSpec {
     text: motif === "none" ? initialsOf(name) : "",
     a,
     b,
-    c: inkOn(a),
+    c,
   };
 }
 
@@ -111,50 +107,44 @@ export function Crest({
   const clip = useId();
   const spec = crest?.shape ? crest : autoCrest(name);
   const shape = crestShapes[spec.shape as Shape] ?? crestShapes.shield;
-  const bare = spec.motif === "none";
+  const ink = spec.c || inkOn(spec.a);
   return (
     <span className={`hz-crest ${size}`}>
       <svg viewBox="0 0 64 64" aria-hidden="true">
-        <defs>
-          <clipPath id={clip}>
-            <path d={shape} />
-          </clipPath>
-        </defs>
-        <g clipPath={`url(#${clip})`}>
-          <path fill={spec.a} d="M0 0h64v64H0z" />
-          <Drawing fill={spec.b} html={crestPatterns[spec.pattern as Pattern] ?? ""} />
-          <path d={shape} fill="none" stroke={spec.c} strokeOpacity=".9" strokeWidth="5" />
+        <clipPath id={clip}>
+          <path d={shape.field} />
+        </clipPath>
+        <path fill={spec.b} d={shape.rim} />
+        <path fill={ink} d={shape.line} />
+        <path fill={spec.a} d={shape.field} />
+        <path
+          fill={spec.b}
+          clipPath={`url(#${clip})`}
+          d={crestPatterns[spec.pattern as Pattern] ?? ""}
+        />
+        <g fill={ink} transform={shape.at}>
+          <path fillRule="evenodd" d={crestMotifs[spec.motif as Motif] ?? ""} />
+          {spec.text && (
+            <text
+              x="32"
+              y="33"
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontFamily="var(--font-display)"
+              fontWeight="700"
+              fontSize={letterSizes[spec.text.length] ?? 17}
+              letterSpacing="-.5"
+            >
+              {spec.text}
+            </text>
+          )}
         </g>
-        <Drawing fill={spec.c} ground={spec.a} html={crestMotifs[spec.motif as Motif] ?? ""} />
-        {spec.text && (
-          <text
-            x="32"
-            y={bare ? 33 : 52}
-            textAnchor="middle"
-            dominantBaseline="central"
-            fontFamily="var(--font-display)"
-            fontWeight="700"
-            fontSize={bare ? (spec.text.length > 2 ? 18 : 25) : 10}
-            letterSpacing="-.5"
-            fill={spec.c}
-          >
-            {spec.text}
-          </text>
-        )}
       </svg>
     </span>
   );
 }
 
-function Drawing({ html, fill, ground }: { html: string; fill: string; ground?: string }) {
-  return (
-    <g
-      fill={fill}
-      style={ground ? ({ "--crest-ground": ground } as CSSProperties) : undefined}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  );
-}
+const letterSizes = [0, 32, 25, 17];
 
 export function Badge({ size }: { size: number }) {
   return (
@@ -174,18 +164,18 @@ export function Badge({ size }: { size: number }) {
   );
 }
 
-export function Logo({ size = 28, named }: { size?: number; named?: boolean }) {
+export function Logo({ size = 22, named }: { size?: number; named?: boolean }) {
   return (
     <svg
       role="img"
       aria-label="Howzat"
-      viewBox={`0 0 ${named ? 437 : 82} 100`}
+      viewBox={`0 0 ${named ? 566 : 82} 102`}
       height={size}
       fill="currentColor"
       fillRule="evenodd"
     >
       <path d={markPath} />
-      {named && <path transform="translate(110 74.3) scale(.964)" d={wordPath} />}
+      {named && <path d={wordPath} />}
     </svg>
   );
 }
@@ -201,7 +191,7 @@ export function Award({
 }) {
   const id = useId();
   const [light, main, dark, ink] = metals[metal];
-  const path = crestShapes[shape];
+  const path = crestShapes[shape].rim;
   return (
     <span className="m">
       <svg viewBox="0 0 64 64" aria-hidden="true">

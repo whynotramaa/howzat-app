@@ -13,7 +13,7 @@ import { Avatar, Crest, Logo } from "../../ui/brand";
 import { Button, HoldButton, Segmented, Switch, TextArea, TextField } from "../../ui/controls";
 import { useForm } from "../../ui/form";
 import { Icon } from "../../ui/icon";
-import { Banner, List, Loaded, Page, Row, Section } from "../../ui/layout";
+import { Banner, DownloadRow, Fold, List, Loaded, Page, Row, Section, Tile } from "../../ui/layout";
 import { Confirm, Sheet } from "../../ui/overlay";
 import { ClaimForm } from "../entry/links";
 import { PlayerDetails } from "../onboarding/welcome";
@@ -100,7 +100,7 @@ export function Settings() {
         />
       </List>
       <Places />
-      <Section title={t.settings.look}>
+      <Section title={t.settings.look} help={t.settings.lookHelp}>
         <Segmented
           label={t.settings.look}
           value={me.theme}
@@ -114,21 +114,43 @@ export function Settings() {
       </Section>
       <List>
         <Row
-          lead={<Icon name="AlarmClock" />}
+          lead={<Tile name="AlarmClock" />}
           title={t.settings.notifications}
+          sub={t.settings.rows.notifications}
           to="/settings/notifications"
         />
         <Row
-          lead={<Icon name="CloudUpload" />}
+          lead={<Tile name="CloudUpload" />}
           title={t.settings.sync}
+          sub={t.settings.rows.sync}
           end={<SyncBadge />}
           to="/settings/sync"
         />
-        <Row lead={<Icon name="Lock" />} title={t.settings.data} to="/settings/data" />
-        <Row lead={<Icon name="MessageSquare" />} title={t.settings.report} to="/settings/report" />
-        <Row lead={<Icon name="Info" />} title={t.settings.about} to="/settings/about" />
+        <Row
+          lead={<Tile name="Lock" />}
+          title={t.settings.data}
+          sub={t.settings.rows.data}
+          to="/settings/data"
+        />
+        <Row
+          lead={<Tile name="MessageSquare" />}
+          title={t.settings.report}
+          sub={t.settings.rows.report}
+          to="/settings/report"
+        />
+        <Row
+          lead={<Tile name="Info" />}
+          title={t.settings.about}
+          sub={t.settings.rows.about}
+          to="/settings/about"
+        />
         {me.admin && (
-          <Row lead={<Icon name="ShieldCheck" />} title={t.settings.admin} to="/admin" />
+          <Row
+            lead={<Tile name="ShieldCheck" />}
+            title={t.settings.admin}
+            sub={t.settings.rows.admin}
+            to="/admin"
+          />
         )}
       </List>
       <SignOut />
@@ -156,7 +178,7 @@ export function Profile() {
     { refresh: ["/me"], done: t.common.saved, after: () => setSport(undefined) },
   );
   return (
-    <Page title={t.settings.profile} back="/settings">
+    <Page title={t.settings.profile} help={t.help.profile} back="/settings">
       <form
         className="hz-col gap-4"
         onSubmit={(event) => {
@@ -200,12 +222,22 @@ export function Profile() {
           </List>
         </Section>
       )}
-      <Button full icon="Tag" onClick={() => setClaiming(true)}>
-        {t.entry.claimTitle}
-      </Button>
-      <Button full icon="UserPlus" onClick={() => window.location.assign("/join")}>
-        {t.entry.joinTitle}
-      </Button>
+      <Section title={t.settings.academies}>
+        <List>
+          <Row
+            lead={<Tile name="UserPlus" />}
+            title={t.entry.joinCode}
+            sub={t.settings.academiesHelp}
+            to="/join"
+          />
+          <Row
+            lead={<Tile name="Tag" />}
+            title={t.entry.claimTitle}
+            sub={t.entry.claimHelp}
+            onPick={() => setClaiming(true)}
+          />
+        </List>
+      </Section>
       <Sheet title={t.entry.claimTitle} open={claiming} onClose={() => setClaiming(false)}>
         <ClaimForm onDone={() => setClaiming(false)} />
       </Sheet>
@@ -236,7 +268,7 @@ export function Notifications() {
     { refresh: ["/me/notification-settings"] },
   );
   return (
-    <Page title={t.settings.notifications} back="/settings">
+    <Page title={t.settings.notifications} help={t.help.notifications} back="/settings">
       <PushSwitch />
       <Loaded from={settings}>
         {({ kinds, muted }) => (
@@ -266,16 +298,24 @@ export function YourData() {
   const json = useSave(() => download("/me/export", "howzat-data.json", { method: "POST" }));
   const leave = useSave(() => send("DELETE", "/me"), { refresh: ["/me"] });
   return (
-    <Page title={t.settings.data} back="/settings">
-      <p className="m-0">{t.settings.dataHelp}</p>
-      <Button full icon="FileDown" busy={xlsx.isPending} onClick={() => xlsx.mutate()}>
-        {t.settings.excel}
-      </Button>
-      <Button full icon="FileDown" busy={json.isPending} onClick={() => json.mutate()}>
-        {t.settings.json}
-      </Button>
-      <Section title={t.settings.deleteTitle}>
-        <p className="m-0">{t.settings.deleteHelp}</p>
+    <Page title={t.settings.data} help={t.help.data} back="/settings">
+      <Section title={t.settings.downloads}>
+        <List>
+          <DownloadRow
+            title={t.settings.excel}
+            sub={t.settings.excelHelp}
+            busy={xlsx.isPending}
+            onPick={() => xlsx.mutate()}
+          />
+          <DownloadRow
+            title={t.settings.json}
+            sub={t.settings.jsonHelp}
+            busy={json.isPending}
+            onPick={() => json.mutate()}
+          />
+        </List>
+      </Section>
+      <Section title={t.settings.deleteTitle} help={t.settings.deleteHelp}>
         {me.delete_after ? (
           <Banner tone="warn" icon="Clock">
             {t.nav.leaving}
@@ -304,7 +344,7 @@ export function Report() {
     after: () => void navigate({ to: "/settings" }),
   });
   return (
-    <Page title={t.settings.report} back="/settings">
+    <Page title={t.settings.report} help={t.help.problem} back="/settings">
       <TextArea
         label={t.settings.reportLabel}
         maxLength={2000}
@@ -312,10 +352,6 @@ export function Report() {
         value={message}
         onChange={setMessage}
       />
-      <div className="type-callout text-muted">
-        <p className="mt-0 mb-1">{t.settings.reportSends}</p>
-        <p className="m-0 type-figure-sm wrap-anywhere">{Object.values(facts).join("\n")}</p>
-      </div>
       <Button
         kind="primary"
         full
@@ -325,6 +361,10 @@ export function Report() {
       >
         {t.settings.reportSend}
       </Button>
+      <Fold title={t.settings.reportSends}>
+        <p className="type-callout text-muted mt-0">{t.settings.reportNever}</p>
+        <p className="m-0 type-figure-sm wrap-anywhere">{Object.values(facts).join("\n")}</p>
+      </Fold>
     </Page>
   );
 }
@@ -332,12 +372,14 @@ export function Report() {
 export function About() {
   return (
     <Page title={t.settings.about} back="/settings">
-      <Logo size={32} named />
-      <p className="m-0 type-figure-sm text-muted">{t.settings.version(__APP_VERSION__)}</p>
+      <div className="hz-col items-center gap-3 py-6">
+        <Logo size={30} named />
+        <span className="type-figure-sm text-muted">{t.settings.version(__APP_VERSION__)}</span>
+      </div>
       <List>
         <Row title={t.settings.voxnexus} sub={t.settings.voxnexusHelp} />
-        <Row title={t.entry.privacy} to="/privacy" />
-        <Row title={t.entry.terms} to="/terms" />
+        <Row title={t.settings.privacy} to="/privacy" />
+        <Row title={t.settings.terms} to="/terms" />
       </List>
     </Page>
   );

@@ -6,7 +6,7 @@ import type { StudentRow } from "../../data/gen/academy";
 import type { ListEntriesRow } from "../../data/gen/db";
 import type { AssignInput, EntryInput, Item, ItemView, Plan, PlanInput } from "../../data/gen/fees";
 import { read, send, useSave } from "../../data/queries";
-import { fullDate, isoDay, money, toMinor } from "../../lib/format";
+import { fullDate, isoDay, money, monthOf, toMinor } from "../../lib/format";
 import { t } from "../../strings.en";
 import { Avatar } from "../../ui/brand";
 import { Button, Chips, LinkButton, Segmented, SelectField, TextField } from "../../ui/controls";
@@ -17,6 +17,13 @@ import { pickFrom, useBatches } from "../schedule/session-form";
 import { Entries, FeeBadge, FeeFacts } from "./bits";
 
 const statuses = ["", "overdue", "due", "part_paid", "paid", "waived"];
+
+function monthsAround(now: Date) {
+  return Array.from({ length: 14 }, (_, i) => {
+    const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1 - i, 1));
+    return { value: month.toISOString().slice(0, 7), label: monthOf(month) };
+  });
+}
 
 export function Fees() {
   const { path, currency } = useAcademy();
@@ -30,6 +37,7 @@ export function Fees() {
   return (
     <Page
       title={t.fees.title}
+      help={t.help.fees}
       back={person ? true : "/academy"}
       wide
       actions={
@@ -47,7 +55,12 @@ export function Fees() {
           label: s ? (t.fees.status[s] ?? s) : t.common.all,
         }))}
       />
-      <TextField label={t.fees.month} type="month" value={month} onChange={setMonth} />
+      <SelectField
+        label={t.fees.month}
+        value={month}
+        onChange={setMonth}
+        options={[{ value: "", label: t.fees.allMonths }, ...monthsAround(new Date())]}
+      />
       <Loaded from={fees}>
         {(items) =>
           items.length === 0 ? (
@@ -123,6 +136,7 @@ function EntryForm({ item, onDone }: { item: Item; onDone: () => void }) {
         ]}
         {...bind("kind")}
       />
+      <p className="type-callout text-muted m-0">{t.fees.kindHelp[values.kind]}</p>
       <TextField
         label={t.fees.amountIn(item.currency)}
         inputMode="decimal"
@@ -138,7 +152,12 @@ function EntryForm({ item, onDone }: { item: Item; onDone: () => void }) {
           {...bind("method")}
         />
       )}
-      <TextField label={t.fees.reference} maxLength={80} {...bind("reference")} />
+      <TextField
+        label={t.fees.reference}
+        help={t.fees.referenceHelp}
+        maxLength={80}
+        {...bind("reference")}
+      />
       <Button type="submit" kind="primary" full disabled={!minor} busy={save.isPending}>
         {t.common.save}
       </Button>
@@ -306,6 +325,7 @@ export function FeePlans() {
   return (
     <Page
       title={t.fees.plans}
+      help={t.help.feePlans}
       back="/academy/fees"
       actions={
         <Button kind="primary" size="sm" icon="Plus" onClick={() => setAdding(true)}>

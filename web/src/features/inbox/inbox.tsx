@@ -64,7 +64,7 @@ export function Inbox() {
     return () => clearTimeout(timer);
   }, [newest, unread, markRead]);
   return (
-    <Page title={t.nav.inbox}>
+    <Page title={t.nav.inbox} help={t.help.inbox}>
       <Paged from={inbox}>
         {(items) =>
           items.length === 0 ? (
@@ -95,6 +95,7 @@ export function Announcements() {
   return (
     <Page
       title={t.news.title}
+      help={t.help.news}
       back
       actions={
         staff && (

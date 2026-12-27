@@ -5,7 +5,7 @@ import type { ListReviewNotesRow } from "../../data/gen/db";
 import type { Review } from "../../data/gen/notes";
 import type { Candidate, Skill } from "../../data/gen/tags";
 import { read, send, useSave } from "../../data/queries";
-import { ago } from "../../lib/format";
+import { ago, firstName } from "../../lib/format";
 import { t } from "../../strings.en";
 import { Button, Chips, Switch, TextArea } from "../../ui/controls";
 import { Icon, type IconName } from "../../ui/icon";
@@ -140,6 +140,7 @@ function ReviewCard({ note }: { note: ListReviewNotesRow }) {
       private: personal,
     });
   const busy = working.includes(note.status);
+  const ready = !busy && Boolean(tag.skill && tag.direction);
   return (
     <Card>
       <div className="hz-row hz-between gap-2">
@@ -170,9 +171,15 @@ function ReviewCard({ note }: { note: ListReviewNotesRow }) {
           </Banner>
         </div>
       )}
-      {note.transcript && <p className="type-body-lg my-3 wrap-anywhere">{note.transcript}</p>}
+      {note.transcript && (
+        <div className="my-4">
+          <div className="hz-label mb-2">{t.review.heard}</div>
+          <blockquote className="hz-quote wrap-anywhere">{note.transcript}</blockquote>
+        </div>
+      )}
+      {!busy && tag.skill && <div className="hz-label">{t.review.about}</div>}
       {!busy && tag.skill && (
-        <div className="hz-row gap-2 my-3 flex-wrap">
+        <div className="hz-row gap-2 mt-1 mb-3 flex-wrap">
           <b className="hz-h type-title">{label(tag.skill)}</b>
           <DirectionBadge direction={tag.direction} />
           {note.is_private && (
@@ -183,33 +190,45 @@ function ReviewCard({ note }: { note: ListReviewNotesRow }) {
         </div>
       )}
       {!busy && candidates.length > 1 && (
-        <Chips
-          label={t.review.maybe}
-          value={tag.skill}
-          onChange={(skill) => setPicked(candidates.find((c) => c.skill === skill))}
-          options={candidates.map((c) => ({ value: c.skill, label: label(c.skill) }))}
-        />
+        <>
+          <div className="hz-label mb-2">{t.review.maybe}</div>
+          <Chips
+            label={t.review.maybe}
+            value={tag.skill}
+            onChange={(skill) => setPicked(candidates.find((c) => c.skill === skill))}
+            options={candidates.map((c) => ({ value: c.skill, label: label(c.skill) }))}
+          />
+        </>
       )}
-      <div className="hz-actions mt-4">
-        {!busy && tag.skill && tag.direction ? (
+      <div className="hz-col gap-1 mt-4">
+        {ready && (
           <Button
             kind="primary"
+            full
             icon={note.is_private ? "Lock" : "Send"}
             busy={confirm.isPending}
             onClick={() => share(note.is_private)}
           >
-            {note.is_private ? t.review.keep : t.review.share}
-          </Button>
-        ) : null}
-        <Button kind={tag.skill ? "plain" : "primary"} onClick={() => setOpen("edit")}>
-          {tag.skill ? t.common.change : t.review.pick}
-        </Button>
-        {!busy && tag.skill && tag.direction && !note.is_private && (
-          <Button icon="Lock" onClick={() => share(true)}>
-            {t.review.private}
+            {note.is_private
+              ? t.review.keep
+              : t.review.shareWith(
+                  note.names && !note.names.includes(",") ? firstName(note.names) : note.batch,
+                )}
           </Button>
         )}
-        <Button onClick={() => setOpen("delete")}>{t.common.delete}</Button>
+        <div className="hz-row hz-between hz-wrap gap-0">
+          <Button kind={ready ? "quiet" : "primary"} size="sm" onClick={() => setOpen("edit")}>
+            {tag.skill ? t.common.edit : t.review.pick}
+          </Button>
+          {ready && !note.is_private && (
+            <Button kind="quiet" size="sm" onClick={() => share(true)}>
+              {t.review.keep}
+            </Button>
+          )}
+          <Button kind="quiet" size="sm" onClick={() => setOpen("delete")}>
+            {t.common.delete}
+          </Button>
+        </div>
       </div>
       <Sheet title={t.review.tag} open={open === "edit"} onClose={() => setOpen("")}>
         {skills.data && (
@@ -245,7 +264,7 @@ export function ReviewNotes() {
       query.state.data?.some((n) => working.includes(n.status)) ? 4000 : false,
   });
   return (
-    <Page title={t.review.title} back="/record">
+    <Page title={t.review.title} help={t.help.review} back="/record">
       <Loaded from={notes}>
         {(rows) =>
           rows.length === 0 ? (

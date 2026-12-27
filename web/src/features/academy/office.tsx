@@ -21,7 +21,7 @@ import {
 } from "../../ui/controls";
 import { FileDrop } from "../../ui/file";
 import { useForm } from "../../ui/form";
-import { Empty, List, Loaded, Page, Paged, Row, Section } from "../../ui/layout";
+import { DownloadRow, Empty, List, Loaded, Page, Paged, Row, Section } from "../../ui/layout";
 import { useBatches } from "../schedule/session-form";
 import { CrestMaker } from "./crest-maker";
 
@@ -131,7 +131,7 @@ export function Branding() {
   const { path } = useAcademy();
   const academy = useQuery(read<Academy>(path));
   return (
-    <Page title={t.academy.branding} back="/academy">
+    <Page title={t.academy.branding} help={t.help.branding} back="/academy">
       <Loaded from={academy}>{(a) => <BrandForm key={a.id} academy={a} />}</Loaded>
     </Page>
   );
@@ -149,23 +149,22 @@ export function Exports() {
     }),
   );
   return (
-    <Page title={t.academy.exports} back="/academy">
-      <p className="m-0">{t.exports.help}</p>
+    <Page title={t.academy.exports} help={t.help.exports} back="/academy">
       <div className="hz-grid2">
         <TextField label={t.reports.from} type="date" {...bind("from")} />
         <TextField label={t.reports.to} type="date" {...bind("to")} />
       </div>
-      {sheets.map((kind) => (
-        <Button
-          key={kind}
-          full
-          icon="FileDown"
-          busy={make.isPending && make.variables === kind}
-          onClick={() => make.mutate(kind)}
-        >
-          {t.exports.kinds[kind]}
-        </Button>
-      ))}
+      <List>
+        {sheets.map((kind) => (
+          <DownloadRow
+            key={kind}
+            title={t.exports.kinds[kind]}
+            sub={t.exports.about[kind]}
+            busy={make.isPending && make.variables === kind}
+            onPick={() => make.mutate(kind)}
+          />
+        ))}
+      </List>
     </Page>
   );
 }
@@ -176,7 +175,7 @@ export function Audit() {
     pages<ListAuditRow>(`${path}/audit`, (last) => ({ before: last.id })),
   );
   return (
-    <Page title={t.academy.audit} back="/academy">
+    <Page title={t.academy.audit} help={t.help.audit} back="/academy">
       <Paged from={log}>
         {(rows) =>
           rows.length === 0 ? (
@@ -221,7 +220,7 @@ export function Announce() {
     },
   );
   return (
-    <Page title={t.announce.title} back="/announcements">
+    <Page title={t.announce.title} help={t.help.announce} back="/announcements">
       <form
         className="hz-col gap-4"
         onSubmit={(event) => {

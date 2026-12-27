@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAcademy, usePlace } from "../../app/session";
 import type { BatchView, StudentRow } from "../../data/gen/academy";
 import { read } from "../../data/queries";
 import { t } from "../../strings.en";
 import { Avatar } from "../../ui/brand";
-import { Button, Chips, IconLink, LinkButton, SelectField, TextField } from "../../ui/controls";
+import { Button, Chips, LinkButton, SelectField, TextField } from "../../ui/controls";
 import { Icon } from "../../ui/icon";
 import { Badge, Empty, List, Loaded, Page, Row } from "../../ui/layout";
 import { SkillName } from "../notes/note-card";
@@ -65,17 +66,34 @@ export function Squad() {
   return (
     <Page
       title={t.nav.squad}
+      help={t.help.squad}
       wide
       actions={
-        <>
-          <IconLink icon="Star" label={t.teams.title} to="/teams" />
-          <IconLink icon="FileText" label={t.reports.title} to="/report-cards" />
-          {side === "head" && (
-            <IconLink icon="UserPlus" label={t.students.add} to="/academy/students/new" />
-          )}
-        </>
+        side === "head" && (
+          <LinkButton to="/academy/students/new" kind="primary" size="sm" icon="Plus">
+            {t.students.add}
+          </LinkButton>
+        )
       }
     >
+      <div className="hz-quick">
+        <Link to="/teams">
+          <Icon name="Star" />
+          {t.teams.title}
+        </Link>
+        <Link to="/report-cards">
+          <Icon name="FileText" />
+          {t.reports.title}
+        </Link>
+        <button
+          type="button"
+          aria-pressed={Boolean(comparing)}
+          onClick={() => setComparing(comparing ? undefined : [])}
+        >
+          <Icon name="ArrowLeftRight" />
+          {t.squad.compare}
+        </button>
+      </div>
       <TextField label={t.squad.find} type="search" icon="Search" value={find} onChange={setFind} />
       {(batches.data?.length ?? 0) > 1 && (
         <Chips
@@ -149,13 +167,11 @@ export function Squad() {
                     {t.squad.compare}
                   </LinkButton>
                 ) : (
-                  <Button
-                    size="sm"
-                    icon={comparing ? "X" : "ArrowLeftRight"}
-                    onClick={() => setComparing(comparing ? undefined : [])}
-                  >
-                    {comparing ? t.common.cancel : t.squad.compare}
-                  </Button>
+                  comparing && (
+                    <Button size="sm" icon="X" onClick={() => setComparing(undefined)}>
+                      {t.common.cancel}
+                    </Button>
+                  )
                 )}
               </div>
               {seen.length === 0 && (

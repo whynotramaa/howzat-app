@@ -5,8 +5,7 @@ import { answerMatch } from "../../data/answers";
 import { pages } from "../../data/queries";
 import { t } from "../../strings.en";
 import { LinkButton, Segmented } from "../../ui/controls";
-import { Icon } from "../../ui/icon";
-import { Empty, List, Loaded, Page, Paged, Row } from "../../ui/layout";
+import { Empty, List, Loaded, Page, Paged, Row, Tile } from "../../ui/layout";
 import { AnswerButtons } from "../schedule/answer";
 import { comingMatches, MatchCard, type MatchRow, MatchTicket } from "./bits";
 
@@ -58,7 +57,9 @@ function Past({ path }: { path: string }) {
     <Paged from={matches}>
       {(rows) =>
         rows.length === 0 ? (
-          <Empty icon="Trophy" title={t.match.nonePast} />
+          <Empty icon="Trophy" title={t.match.nonePast}>
+            {t.match.nonePastHelp}
+          </Empty>
         ) : (
           <div className="hz-col gap-4">
             {rows.map((match) => (
@@ -78,6 +79,7 @@ export function Matches() {
   return (
     <Page
       title={t.nav.matches}
+      help={side === "player" ? t.help.myMatches : t.help.matches}
       actions={
         <LinkButton to="/matches/new" kind="primary" size="sm" icon="Plus">
           {t.match.add}
@@ -85,7 +87,12 @@ export function Matches() {
       }
     >
       <List>
-        <Row lead={<Icon name="Podium" />} title={t.nav.tournaments} to="/tournaments" />
+        <Row
+          lead={<Tile name="Podium" />}
+          title={t.nav.tournaments}
+          sub={t.match.tournamentsHelp}
+          to="/tournaments"
+        />
       </List>
       <Segmented
         label={t.nav.matches}

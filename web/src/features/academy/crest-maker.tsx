@@ -1,8 +1,8 @@
 import type { Crest as CrestSpec } from "../../data/gen/api";
 import { t } from "../../strings.en";
-import { autoCrest, Crest, crestColors, initialsOf, inkOn } from "../../ui/brand";
+import { autoCrest, Crest, crestColors, initialsOf } from "../../ui/brand";
 import { Button } from "../../ui/controls";
-import { crestMotifs, crestPatterns, crestShapes } from "../../ui/drawings";
+import { crestMotifs, crestPatterns, crestShapes } from "../../ui/crests";
 
 const parts = [
   ["shape", t.crest.shape, Object.keys(crestShapes)],
@@ -67,16 +67,16 @@ export function CrestMaker({
       <div>
         <div className="hz-label mb-2">{t.crest.color}</div>
         <div className="hz-row hz-wrap gap-3" role="radiogroup" aria-label={t.crest.color}>
-          {crestColors.map(([a, b]) => (
+          {crestColors.map(([a, b, c]) => (
             <button
               key={a}
               type="button"
               role="radio"
               className="hz-sw"
-              style={{ background: a }}
+              style={{ background: a, color: c }}
               aria-checked={crest.a === a}
               aria-label={t.crest.option(t.crest.color, a)}
-              onClick={() => change({ a, b, c: inkOn(a) })}
+              onClick={() => change({ a, b, c })}
             />
           ))}
         </div>

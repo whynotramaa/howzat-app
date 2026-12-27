@@ -11,7 +11,7 @@ import { t } from "../../strings.en";
 import { Avatar } from "../../ui/brand";
 import { Button, Chips, Switch, TextField } from "../../ui/controls";
 import { Icon } from "../../ui/icon";
-import { Card, Empty, List, Loaded, Page, Row } from "../../ui/layout";
+import { Card, Empty, List, Loaded, Page, Row, Tile } from "../../ui/layout";
 import { toast } from "../../ui/toast";
 import { PushOffer } from "../settings/push";
 import type { Recording } from "./recorder";
@@ -133,10 +133,15 @@ export function Record() {
   };
   const waiting = review.data?.length ?? 0;
   return (
-    <Page title={t.nav.record} sky="plum">
+    <Page title={t.nav.record} help={t.help.record} sky="plum">
       {waiting > 0 && (
         <List>
-          <Row lead={<Icon name="Mic" />} title={t.notes.toReview(waiting)} to="/notes/review" />
+          <Row
+            lead={<Tile name="Mic" />}
+            title={t.notes.toReview(waiting)}
+            sub={t.notes.reviewHelp}
+            to="/notes/review"
+          />
         </List>
       )}
       {sent > 0 && <PushOffer reason={t.push.afterNote} />}

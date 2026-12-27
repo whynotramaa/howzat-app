@@ -114,7 +114,7 @@ export function Batches() {
     </Button>
   );
   return (
-    <Page title={t.academy.batches} back="/academy" actions={add}>
+    <Page title={t.academy.batches} help={t.help.batches} back="/academy" actions={add}>
       <Loaded from={batches}>
         {(rows) =>
           rows.length === 0 ? (
@@ -218,6 +218,7 @@ export function Grounds() {
   return (
     <Page
       title={t.academy.grounds}
+      help={t.help.grounds}
       back="/academy"
       actions={
         <Button kind="primary" size="sm" icon="Plus" onClick={() => setOpen("new")}>

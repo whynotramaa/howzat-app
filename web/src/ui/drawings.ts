@@ -26,36 +26,6 @@ export const sportGlyphs = {
   Keeper:
     '<path d="M6 21v-5l-2-3.500V7a1.500 1.500 0 0 1 3 0V5a1.500 1.500 0 0 1 3 0V4a1.500 1.500 0 0 1 3 0v1a1.500 1.500 0 0 1 3 0v6l1.500-1.500a1.600 1.600 0 0 1 2.300 2.300L16 17v4z"/>',
 } as const;
-export const crestShapes = {
-  shield: "M6 5H58V32C58 47 47 57 32 61C17 57 6 47 6 32Z",
-  crown: "M6 9C15 9 24 8 32 3C40 8 49 9 58 9V33C58 47 47 57 32 61C17 57 6 47 6 33Z",
-  round: "M32 3A29 29 0 1 1 31.990 3Z",
-  hex: "M32 3 57 17.500V46.500L32 61 7 46.500V17.500Z",
-  diamond:
-    "M27.500 5.500Q32 1 36.500 5.500L58.500 27.500Q63 32 58.500 36.500L36.500 58.500Q32 63 27.500 58.500L5.500 36.500Q1 32 5.500 27.500Z",
-  badge: "M6 11Q6 5 12 5H52Q58 5 58 11V35A26 26 0 0 1 6 35Z",
-} as const;
-export const crestPatterns = {
-  plain: "",
-  half: '<path d="M32 0H64V64H32z"/>',
-  stripes: '<path d="M12 0h8v64h-8zM28 0h8v64h-8zM44 0h8v64h-8z"/>',
-  hoops: '<path d="M0 12h64v8H0zM0 28h64v8H0zM0 44h64v8H0z"/>',
-  sash: '<path d="M-4 14 14-4 68 50 50 68z"/>',
-  chevron: '<path d="M0 52 32 28 64 52V64H0z"/>',
-  quarters: '<path d="M32 0H64V32H32zM0 32H32V64H0z"/>',
-} as const;
-export const crestMotifs = {
-  none: "",
-  ball: '<circle cx="32" cy="29" r="13"/><path d="M27.500 17.500c3.400 7 3.400 16 0 23M36.500 17.500c-3.400 7-3.400 16 0 23" stroke="var(--crest-ground)" stroke-width="2.200" fill="none"/>',
-  stumps:
-    '<path d="M20 21h4.500v24H20zM29.750 21h4.500v24h-4.500zM39.500 21H44v24h-4.500zM20 14.500h11v4H20zM33 14.500h11v4H33z"/>',
-  star: '<path d="m32 13 5 10.800 11.800 1.400-8.700 8.100 2.300 11.700L32 39.200 21.600 45l2.300-11.700-8.700-8.100L27 23.800z"/>',
-  bolt: '<path d="M36 11 18 33h11l-3 17 19-24H33z"/>',
-  peaks: '<path d="M12 44 26 20l7 11 5-7 14 20z"/>',
-  crown: '<path d="M15 20l9 7 8-12 8 12 9-7-4 21H19z"/>',
-  flame:
-    '<path d="M33 11c2 8 13 12 13 23a14 14 0 0 1-28 0c0-6 4-9 6-14 3 2 4 5 4 7 3-4 6-9 5-16z"/>',
-} as const;
 export const metals = {
   bronze: ["#F9E1C5", "#CE9971", "#8F4F31", "#3A1A0C"],
   silver: ["#F4F6F8", "#B9C0C9", "#767F8B", "#1D232A"],

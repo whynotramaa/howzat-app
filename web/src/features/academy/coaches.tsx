@@ -12,7 +12,7 @@ import { useForm } from "../../ui/form";
 import { Badge, List, Loaded, Page, Row, Section } from "../../ui/layout";
 import { Confirm, Sheet } from "../../ui/overlay";
 import { QR } from "../../ui/qr";
-import { shareLink } from "../../ui/share";
+import { shareText } from "../../ui/share";
 import { useBatches } from "../schedule/session-form";
 
 function BatchPicker({
@@ -43,12 +43,19 @@ function InviteForm() {
     refresh: [`${path}/invites`],
   });
   if (invite.data) {
-    const { link, emailed } = invite.data;
+    const { code, link, emailed } = invite.data;
     return (
       <div className="hz-col items-center gap-4 text-center">
         <QR text={link} label={t.coaches.qr} />
-        <p className="m-0">{emailed ? t.coaches.emailed(values.email) : t.coaches.linkHelp}</p>
-        <Button kind="primary" full icon="Share2" onClick={() => void shareLink(link, name)}>
+        <output className="hz-code">{code}</output>
+        {emailed && <p className="m-0">{t.coaches.emailed(values.email)}</p>}
+        <p className="m-0 text-muted">{t.coaches.codeHelp}</p>
+        <Button
+          kind="primary"
+          full
+          icon="Share2"
+          onClick={() => void shareText(t.coaches.codeText(name, code), name)}
+        >
           {t.common.share}
         </Button>
       </div>
@@ -137,6 +144,7 @@ export function Coaches() {
   return (
     <Page
       title={t.academy.coaches}
+      help={t.help.coaches}
       back="/academy"
       actions={
         <Button kind="primary" size="sm" icon="UserPlus" onClick={() => setInviting(true)}>

@@ -7,22 +7,57 @@ import { money } from "../../lib/format";
 import { t } from "../../strings.en";
 import { Avatar, Crest } from "../../ui/brand";
 import { Button, IconLink } from "../../ui/controls";
-import { Icon, type IconName } from "../../ui/icon";
-import { Banner, Card, List, Loaded, Page, Row, Section, Stat } from "../../ui/layout";
+import type { IconName } from "../../ui/icon";
+import { Banner, Card, List, Loaded, Page, Row, Section, Stat, Tile } from "../../ui/layout";
 import { Confirm } from "../../ui/overlay";
 
-const places: { to: string; icon: IconName; label: string }[] = [
-  { to: "/academy/batches", icon: "Users", label: t.academy.batches },
-  { to: "/academy/students", icon: "UserPlus", label: t.students.title },
-  { to: "/academy/coaches", icon: "UserCog", label: t.academy.coaches },
-  { to: "/academy/grounds", icon: "MapPin", label: t.academy.grounds },
-  { to: "/academy/timetable", icon: "Calendar", label: t.academy.timetable },
-  { to: "/academy/fees", icon: "Receipt", label: t.fees.title },
-  { to: "/announcements", icon: "Send", label: t.news.title },
-  { to: "/tournaments", icon: "Podium", label: t.nav.tournaments },
-  { to: "/academy/branding", icon: "Shield", label: t.academy.branding },
-  { to: "/academy/exports", icon: "FileDown", label: t.academy.exports },
-  { to: "/academy/audit", icon: "History", label: t.academy.audit },
+type Place = { to: string; icon: IconName; label: string; about: string };
+
+const about = t.academy.places;
+
+const groups: { title: string; places: Place[] }[] = [
+  {
+    title: t.academy.people,
+    places: [
+      { to: "/academy/students", icon: "Users", label: t.students.title, about: about.students },
+      {
+        to: "/academy/batches",
+        icon: "LayoutGrid",
+        label: t.academy.batches,
+        about: about.batches,
+      },
+      { to: "/academy/coaches", icon: "UserCog", label: t.academy.coaches, about: about.coaches },
+      { to: "/report-cards", icon: "FileText", label: t.reports.title, about: about.cards },
+    ],
+  },
+  {
+    title: t.academy.week,
+    places: [
+      {
+        to: "/academy/timetable",
+        icon: "Calendar",
+        label: t.academy.timetable,
+        about: about.timetable,
+      },
+      { to: "/tournaments", icon: "Podium", label: t.nav.tournaments, about: about.cups },
+      { to: "/academy/grounds", icon: "MapPin", label: t.academy.grounds, about: about.grounds },
+    ],
+  },
+  {
+    title: t.academy.money,
+    places: [
+      { to: "/academy/fees", icon: "Receipt", label: t.fees.title, about: about.fees },
+      { to: "/announcements", icon: "Send", label: t.news.title, about: about.news },
+    ],
+  },
+  {
+    title: t.academy.setup,
+    places: [
+      { to: "/academy/branding", icon: "Shield", label: t.academy.branding, about: about.branding },
+      { to: "/academy/exports", icon: "FileDown", label: t.academy.exports, about: about.exports },
+      { to: "/academy/audit", icon: "History", label: t.academy.audit, about: about.audit },
+    ],
+  },
 ];
 
 function DemoTools() {
@@ -58,6 +93,24 @@ function DemoTools() {
   );
 }
 
+function Feedback({ coaches }: { coaches?: Overview["coaches"] }) {
+  if (!coaches?.length) return null;
+  return (
+    <Section title={t.academy.notesBy} help={t.academy.notesHelp}>
+      <List>
+        {coaches.map((coach) => (
+          <Row
+            key={coach.id}
+            lead={<Avatar id={coach.id} size="sm" />}
+            title={coach.name}
+            end={<span className="type-callout text-muted">{t.academy.notes(coach.notes)}</span>}
+          />
+        ))}
+      </List>
+    </Section>
+  );
+}
+
 export function AcademyHome() {
   const me = useMe();
   const { path, name, crest, currency, is_demo } = useAcademy();
@@ -80,7 +133,7 @@ export function AcademyHome() {
             {o.joins > 0 && (
               <List>
                 <Row
-                  lead={<Icon name="UserPlus" />}
+                  lead={<Tile name="UserPlus" />}
                   title={t.academy.waiting(o.joins)}
                   to="/academy/requests"
                 />
@@ -110,33 +163,25 @@ export function AcademyHome() {
                 <Stat label={t.academy.upcoming} value={o.upcoming} />
               </div>
             </Card>
-            <Section title={t.academy.notesBy}>
-              <List>
-                {o.coaches.map((coach) => (
-                  <Row
-                    key={coach.id}
-                    lead={<Avatar id={coach.id} size="sm" />}
-                    title={coach.name}
-                    end={<span className="type-figure">{t.academy.notes(coach.notes)}</span>}
-                  />
-                ))}
-              </List>
-            </Section>
           </>
         )}
       </Loaded>
-      <Section title={t.academy.run}>
-        <List>
-          {places.map((place) => (
-            <Row
-              key={place.to}
-              lead={<Icon name={place.icon} />}
-              title={place.label}
-              to={place.to}
-            />
-          ))}
-        </List>
-      </Section>
+      {groups.map((group) => (
+        <Section key={group.title} title={group.title}>
+          <List>
+            {group.places.map((place) => (
+              <Row
+                key={place.to}
+                lead={<Tile name={place.icon} />}
+                title={place.label}
+                sub={place.about}
+                to={place.to}
+              />
+            ))}
+          </List>
+        </Section>
+      ))}
+      <Feedback coaches={overview.data?.coaches} />
       {is_demo && <DemoTools />}
     </Page>
   );

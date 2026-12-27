@@ -4,16 +4,15 @@ import { useAcademy, useMe, usePlace } from "../../app/session";
 import type { ListReviewNotesRow } from "../../data/gen/db";
 import type { RegisterView, SessionView } from "../../data/gen/schedule";
 import { read } from "../../data/queries";
-import { firstName, isoDay, longDay } from "../../lib/format";
+import { clock, firstName, isoDay, longDay } from "../../lib/format";
 import { t } from "../../strings.en";
 import { IconLink, LinkButton } from "../../ui/controls";
-import { Icon } from "../../ui/icon";
-import { Empty, List, Loaded, Page, Row } from "../../ui/layout";
+import { Empty, List, Loaded, Page, Row, Tile } from "../../ui/layout";
 import { Week } from "../../ui/week";
 import { comingMatches, MatchCard, type MatchRow } from "../matches/bits";
 import { SessionRow } from "../schedule/session-row";
 import { useSessions } from "../schedule/use-sessions";
-import { SyncBadge } from "../settings/sync";
+import { Unsynced } from "../settings/sync";
 import { Alerts } from "./alerts";
 
 type Event = { at: string; session?: SessionView; match?: MatchRow };
@@ -39,7 +38,12 @@ function ReviewRow() {
   if (waiting === 0) return null;
   return (
     <List>
-      <Row lead={<Icon name="Mic" />} title={t.notes.toReview(waiting)} to="/notes/review" />
+      <Row
+        lead={<Tile name="Mic" />}
+        title={t.notes.toReview(waiting)}
+        sub={t.notes.reviewHelp}
+        to="/notes/review"
+      />
     </List>
   );
 }
@@ -56,6 +60,9 @@ export function Today() {
   const days = useDayOf(sessions.data, matches.data, timezone);
   const live = matches.data?.filter((m) => m.status === "live" || m.status === "paused") ?? [];
   const events = (days.get(day) ?? []).filter((e) => !e.match || !live.includes(e.match));
+  const next = sessions.data?.find(
+    (s) => s.status !== "cancelled" && isoDay(new Date(s.starts_at), timezone) > day,
+  );
   const soon = (days.get(today) ?? []).flatMap((e) => (e.session ? [e.session.id] : [])).join();
 
   useEffect(() => {
@@ -84,9 +91,7 @@ export function Today() {
         </div>
       }
     >
-      <div>
-        <SyncBadge />
-      </div>
+      <Unsynced />
       {live.map((match) => (
         <MatchCard key={match.id} match={match} />
       ))}
@@ -110,7 +115,13 @@ export function Today() {
                 </LinkButton>
               }
             >
-              {t.home.freeHelp}
+              {next
+                ? t.home.nextUp(
+                    next.title || t.schedule.training,
+                    longDay(next.starts_at, timezone),
+                    clock(next.starts_at, timezone),
+                  )
+                : t.home.freeHelp}
             </Empty>
           ) : (
             <div className="hz-col">

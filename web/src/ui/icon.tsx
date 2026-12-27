@@ -71,7 +71,6 @@ import { Share2 } from "runeicons-react/icons/Share2";
 import { Shield } from "runeicons-react/icons/Shield";
 import { ShieldCheck } from "runeicons-react/icons/ShieldCheck";
 import { SlidersHorizontal } from "runeicons-react/icons/SlidersHorizontal";
-import { Sparkles } from "runeicons-react/icons/Sparkles";
 import { SquareArrowOutUpRight } from "runeicons-react/icons/SquareArrowOutUpRight";
 import { Star } from "runeicons-react/icons/Star";
 import { Sun } from "runeicons-react/icons/Sun";
@@ -165,7 +164,6 @@ const rune = {
   Shield,
   ShieldCheck,
   SlidersHorizontal,
-  Sparkles,
   SquareArrowOutUpRight,
   Star,
   Sun,

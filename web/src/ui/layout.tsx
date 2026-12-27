@@ -12,6 +12,7 @@ export type Sky = "ember" | "ocean" | "pitch" | "plum" | "gold" | "none";
 
 export function Page({
   title,
+  help,
   heading,
   back,
   actions,
@@ -20,6 +21,7 @@ export function Page({
   children,
 }: {
   title: string;
+  help?: ReactNode;
   heading?: ReactNode;
   back?: boolean | string;
   actions?: ReactNode;
@@ -38,17 +40,21 @@ export function Page({
   };
   return (
     <main className={`hz-sky ${sky}${wide ? " wide" : ""}`}>
-      {(back || actions) && (
-        <div className="hz-row hz-between mb-5">
-          {back ? (
-            <IconButton icon="ChevronLeft" label={t.common.back} onClick={leave} />
-          ) : (
-            <span />
-          )}
-          <div className="hz-row gap-2">{actions}</div>
+      {(back || actions || heading === undefined) && (
+        <div className="hz-top">
+          <div className="hz-head">
+            {back && <IconButton icon="ChevronLeft" label={t.common.back} onClick={leave} />}
+            {heading === undefined ? (
+              <h1 className={`hz-h ${back ? "type-title-lg" : "type-title-xl"}`}>{title}</h1>
+            ) : (
+              <span className="hz-grow" />
+            )}
+            {actions && <div className="acts">{actions}</div>}
+          </div>
+          {heading === undefined && help && <p className="hz-lead">{help}</p>}
         </div>
       )}
-      {heading === undefined ? <h1 className="hz-h type-title-xl mb-5">{title}</h1> : heading}
+      {heading}
       <div className="hz-col gap-4">{children}</div>
     </main>
   );
@@ -56,18 +62,23 @@ export function Page({
 
 export function Section({
   title,
+  help,
   action,
   children,
 }: {
   title: string;
+  help?: ReactNode;
   action?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <section className="hz-col mt-4">
-      <div className="hz-row hz-between min-h-12">
-        <h2 className="hz-h type-title">{title}</h2>
-        {action}
+      <div>
+        <div className="hz-row hz-between">
+          <h2 className="hz-h type-title">{title}</h2>
+          {action}
+        </div>
+        {help && <p className="type-callout text-muted m-0 mt-1">{help}</p>}
       </div>
       {children}
     </section>
@@ -122,6 +133,31 @@ export function Row({ lead, title, sub, end, to, onPick, pressed }: Row) {
     );
   return <div className="hz-li">{inside}</div>;
 }
+
+export const DownloadRow = ({
+  title,
+  sub,
+  busy,
+  onPick,
+}: {
+  title: string;
+  sub: string;
+  busy: boolean;
+  onPick: () => void;
+}) => (
+  <Row
+    title={title}
+    sub={sub}
+    onPick={busy ? undefined : onPick}
+    end={busy ? <span className="hz-spin" /> : <Icon name="FileDown" />}
+  />
+);
+
+export const Tile = ({ name }: { name: IconName }) => (
+  <span className="hz-tile">
+    <Icon name={name} />
+  </span>
+);
 
 export const List = ({ children }: { children: ReactNode }) => (
   <div className="hz-list">{children}</div>
