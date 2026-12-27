@@ -95,11 +95,16 @@ func verify(dir string) error {
 		}
 	}
 	for _, name := range required {
+		if listed[name] == "" {
+			return fmt.Errorf("%s isn't in %s", name, checksums)
+		}
+	}
+	for name, want := range listed {
 		got, err := sum(filepath.Join(dir, name))
 		if err != nil {
 			return err
 		}
-		if got != listed[name] {
+		if got != want {
 			return fmt.Errorf("%s doesn't match %s", name, checksums)
 		}
 	}

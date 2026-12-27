@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 	_ "time/tzdata"
@@ -20,6 +21,7 @@ import (
 	"github.com/whynotramaa/howzat-app/server/internal/config"
 	"github.com/whynotramaa/howzat-app/server/internal/httpapi"
 	"github.com/whynotramaa/howzat-app/server/internal/store"
+	"github.com/whynotramaa/howzat-app/server/internal/tags"
 )
 
 const usage = `Usage:
@@ -27,7 +29,8 @@ const usage = `Usage:
   howzat push-keys                     make a key pair for push notifications
   howzat backup                        send an encrypted copy off site now
   howzat restore -to DIR [-copy NAME]  bring back the newest copy, or a named one
-  howzat rebuild                       rebuild every stat from its events and compare`
+  howzat rebuild                       rebuild every stat from its events and compare
+  howzat phrases                       list the coaching terms the speech model should expect`
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -53,6 +56,8 @@ func run(ctx context.Context, args []string) error {
 		return restore(ctx, args[1:])
 	case "rebuild":
 		return withDeps(ctx, rebuild)
+	case "phrases":
+		return phrases()
 	}
 	return errors.New(usage)
 }
@@ -64,6 +69,15 @@ func backupKeys() error {
 	}
 	fmt.Printf("BACKUP_PUBLIC_KEY=%s\nBACKUP_PRIVATE_KEY=%s\n", public, private)
 	fmt.Fprintln(os.Stderr, "Set only the public key on the server. Keep the private key safe and off the server.")
+	return nil
+}
+
+func phrases() error {
+	all, err := tags.Phrases()
+	if err != nil {
+		return err
+	}
+	fmt.Println(strings.Join(all, "\n"))
 	return nil
 }
 

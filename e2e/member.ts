@@ -18,7 +18,14 @@ export class Member {
     return member;
   }
 
-  private async token(): Promise<string> {
+  private pass?: Promise<string>;
+
+  private token(): Promise<string> {
+    this.pass ??= this.signed();
+    return this.pass;
+  }
+
+  private async signed(): Promise<string> {
     const response = await fetch(`${this.url}/api/auth/token`, {
       headers: { Cookie: this.cookies.map((c) => c.split(";")[0]).join("; ") },
     });

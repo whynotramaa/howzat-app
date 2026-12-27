@@ -260,6 +260,7 @@ export function ReviewNotes() {
   const { path } = useAcademy();
   const notes = useQuery({
     ...read<ListReviewNotesRow[]>(`${path}/notes`),
+    staleTime: 0,
     refetchInterval: (query) =>
       query.state.data?.some((n) => working.includes(n.status)) ? 4000 : false,
   });

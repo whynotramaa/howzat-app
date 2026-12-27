@@ -136,12 +136,11 @@ function SideNav({
   );
 }
 
-function Notices({ me, demo }: { me: Me; demo: boolean }) {
+function Notices({ me }: { me: Me }) {
   const seen = useStore(viewing);
   const stay = useSave(() => send("POST", "/me/keep"), { refresh: ["/me"] });
   return (
     <>
-      {demo && <div className="hz-demo">{t.nav.demo}</div>}
       {seen && (
         <div className="hz-demo view">
           {t.nav.viewing(seen.name)}
@@ -191,7 +190,7 @@ export function Shell({ bare = false }: { bare?: boolean }) {
   if (!fits) return <Navigate to="/" replace />;
   return (
     <>
-      <Notices me={me} demo={Boolean(academy?.is_demo)} />
+      <Notices me={me} />
       <div className={`hz-shell${bare ? " bare" : ""}`}>
         {!bare && (
           <SideNav side={side} unread={me.unread} name={academy?.name} crest={academy?.crest} />

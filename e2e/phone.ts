@@ -22,6 +22,21 @@ const find = (name: string) => `(async () => {
   return node.isConnected && before.x === after.x && before.y === after.y ? after : null;
 })()`;
 
+const microphone = (sound: string) => `
+  navigator.mediaDevices.getUserMedia = async () => {
+    const room = new AudioContext();
+    const out = room.createMediaStreamDestination();
+    const player = room.createBufferSource();
+    const bytes = Uint8Array.from(atob("${sound}"), (letter) => letter.charCodeAt(0));
+    player.buffer = bytes.length
+      ? await room.decodeAudioData(bytes.buffer)
+      : room.createBuffer(1, room.sampleRate, room.sampleRate);
+    player.connect(out);
+    player.start();
+    return out.stream;
+  };
+`;
+
 export class Phone {
   private constructor(
     readonly view: Bun.WebView,
@@ -70,6 +85,28 @@ export class Phone {
       this.view.evaluate<{ x: number; y: number } | null>(find(name)),
     );
     await this.view.click(at.x, at.y);
+  }
+
+  forget = () =>
+    this.view.cdp("Storage.clearDataForOrigin", {
+      origin: this.url,
+      storageTypes: "indexeddb,local_storage,service_workers,cache_storage",
+    });
+
+  async hears(sound: string) {
+    await this.view.cdp("Page.enable", {});
+    await this.view.cdp("Page.addScriptToEvaluateOnNewDocument", { source: microphone(sound) });
+  }
+
+  async hold(name: string, ms: number) {
+    const at = await this.until(`a control called "${name}"`, () =>
+      this.view.evaluate<{ x: number; y: number } | null>(find(name)),
+    );
+    const mouse = (type: string) =>
+      this.view.cdp("Input.dispatchMouseEvent", { type, ...at, button: "left", clickCount: 1 });
+    await mouse("mousePressed");
+    await Bun.sleep(ms);
+    await mouse("mouseReleased");
   }
 
   flip = (label: string) =>

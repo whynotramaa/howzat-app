@@ -40,7 +40,7 @@ Choices made where `BRIEF.md` is silent, and questions still open.
 | Season in stats | The calendar year of the match, in the academy's time zone | Matches the season rule above |
 | Skills and phrases | Data files in `server/internal/tags/data`, and no `skill`, `skill_phrase` or `note_tag` table | They ship with the app, and a note has one tag, kept on its own row |
 | Speech model folder | `SPEECH_MODEL_DIR`, by default `DATA_DIR/models/speech`, with a `SHA256SUMS` file | Any transducer model with the brief's four files works |
-| Phrase boosting | On when the folder also has `hotwords.txt` and `bpe.vocab` | Untested with VoxNexus, so it stays optional |
+| Phrase boosting | On when the folder also has `hotwords.txt` and `bpe.vocab` | The list comes from `howzat phrases`, so it follows the tag data |
 | Silent clip | Marked as failed with "We couldn't hear anything". The coach can still tag it | The clip is the real note |
 | Report comment by voice | Transcribed at once, audio not kept | Only the text goes in the report |
 | PDF library | `codeberg.org/go-pdf/fpdf` | MIT and still maintained. DM Sans is embedded from `/design/fonts` |
@@ -207,3 +207,15 @@ Crests follow the app badge: a solid rim, an even keyline, a flat field and one 
   letters. A private or missing match shows the plain Howzat card and says nothing else.
 - The timetable shows only the hours in use and folds longer gaps. Matches are drawn as two hours,
   because no end time is stored.
+- The demo academy carries no strip across the top, by the owner's choice, though the brief asks for
+  a mark on every screen. The academy page still names it as a demo, with reset and remove.
+
+## Voice notes
+
+- The speech model is NVIDIA Parakeet TDT 0.6B v2 (CC BY 4.0), not VoxNexus. VoxNexus can only be
+  downloaded after its owner's form is signed in the academy's own name. The service takes either.
+- Measured on 176 generated English clips, a quarter of them with noise: 152 got the right skill and
+  direction, 12 more offered it as a choice, 12 needed a tag by hand and none got a wrong skill.
+  These were computer voices, not coaches at a ground.
+- `e2e/voice.test.ts` runs the whole path when `SPEECH_MODEL_DIR` points at the model, and is skipped
+  otherwise because the model is 660 MB. Its clip was made with the VCTK VITS voices (CC BY 4.0).

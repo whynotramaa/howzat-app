@@ -410,7 +410,7 @@ export function About() {
         <span className="type-figure-sm text-muted">{t.settings.version(__APP_VERSION__)}</span>
       </div>
       <List>
-        {voice && <Row title={t.settings.voxnexus} sub={t.settings.voxnexusHelp} />}
+        {voice && <Row title={t.settings.voiceModel} sub={t.settings.voiceModelHelp} />}
         <Row title={t.settings.privacy} to="/privacy" />
         <Row title={t.settings.terms} to="/terms" />
       </List>

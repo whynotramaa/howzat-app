@@ -20,7 +20,7 @@ The admin panel lists every optional feature that is off and why.
 | Email | `RESEND_API_KEY`, `EMAIL_FROM` |
 | Push | `/opt/howzat/current/bin/howzat push-keys`, then `VAPID_SUBJECT=mailto:you@example.com` |
 | Backup | `/opt/howzat/current/bin/howzat backup-keys`. Keep the private key off the server |
-| Voice notes | `VOICE_NOTES=true`. Off by default: the app shows them as coming soon, and the speech service does not start |
+| Voice notes | Run `sudo deploy/speech-model.sh /data/models/speech` once (about 500 MB to download), then set `VOICE_NOTES=true` and restart. Needs 2 GB of memory to spare. Off by default: the app shows them as coming soon, and the speech service does not start |
 | Voice to tags | Model files in `/data/models/speech`. Without them notes still work and coaches choose tags by hand |
 
 ## From a published release

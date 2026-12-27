@@ -30,27 +30,37 @@ const posted = {
   HTTPS_PROXY: "http://127.0.0.1:9",
 };
 
+const voiceOn = (model: string, port: number) => ({
+  VOICE_NOTES: "true",
+  SPEECH_MODEL_DIR: model,
+  SPEECH_ADDR: `127.0.0.1:${port}`,
+  SPEECH_URL: `http://127.0.0.1:${port}`,
+});
+
 export class Stand {
   readonly url: string;
   private api?: Subprocess;
   private auth?: Subprocess;
+  private speech?: Subprocess;
 
   private constructor(
     readonly dir: string,
     private readonly port: number,
     private readonly authPort: number,
-    private readonly mail: Record<string, string>,
+    private readonly settings: Record<string, string>,
   ) {
     this.url = `http://localhost:${port}`;
   }
 
-  static async open({ mail = false } = {}): Promise<Stand> {
-    const stand = new Stand(
-      await mkdtemp(join(tmpdir(), "howzat-")),
-      freePort(),
-      freePort(),
-      mail ? posted : {},
-    );
+  static async open({ mail = false, model = "" } = {}): Promise<Stand> {
+    const stand = new Stand(await mkdtemp(join(tmpdir(), "howzat-")), freePort(), freePort(), {
+      ...(mail && posted),
+      ...(model && voiceOn(model, freePort())),
+    });
+    if (model) {
+      stand.speech = stand.run(["bin/speech"]);
+      await answers(`${stand.settings.SPEECH_URL}/healthz`);
+    }
     stand.auth = stand.run(["bun", "auth/src/index.ts"]);
     await answers(`http://127.0.0.1:${stand.authPort}/healthz`);
     await stand.wake();
@@ -74,7 +84,7 @@ export class Stand {
         DATA_DIR: this.dir,
         WEB_DIR: "web/dist",
         ENABLED_SPORTS: "cricket,football",
-        ...this.mail,
+        ...this.settings,
       },
     });
   }
@@ -93,6 +103,8 @@ export class Stand {
     await this.sleep();
     this.auth?.kill();
     await this.auth?.exited;
+    this.speech?.kill();
+    await this.speech?.exited;
     await rm(this.dir, { recursive: true, force: true });
   }
 

@@ -4,7 +4,10 @@ import (
 	"cmp"
 	"embed"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
+	"maps"
 	"slices"
 	"strings"
 
@@ -23,6 +26,7 @@ const (
 	clearLead      = 25
 	fuzzyFrom      = 5
 	negationReach  = 3
+	shortWord      = 4
 )
 
 //go:embed data/*.json
@@ -222,3 +226,30 @@ func (m *Matcher) Label(skill string) string {
 }
 
 var DirectionLabels = map[string]string{NeedsWork: "needs work", Improving: "improving", Good: "good"}
+
+func Phrases() ([]string, error) {
+	seen := map[string]bool{}
+	for _, sport := range engine.Sports() {
+		b, err := load[book](string(sport))
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		for _, skill := range b.Skills {
+			texts := []string{skill.Label}
+			for _, p := range skill.Phrases {
+				texts = append(texts, p.Text)
+			}
+			for _, text := range texts {
+				plain := strings.ToLower(text)
+				if len(plain) > shortWord && strings.Trim(plain, "abcdefghijklmnopqrstuvwxyz ") == "" {
+					seen[plain] = true
+					seen[strings.ToUpper(plain[:1])+plain[1:]] = true
+				}
+			}
+		}
+	}
+	return slices.Sorted(maps.Keys(seen)), nil
+}
