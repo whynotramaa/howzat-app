@@ -6,7 +6,11 @@ declare const self: ServiceWorkerGlobalScope & {
 
 type Message = { id: string; title: string; body: string; link: string };
 
-const files = self.__WB_MANIFEST;
+const shell = "/";
+const files = self.__WB_MANIFEST.map((file) => ({
+  ...file,
+  url: file.url === "index.html" ? shell : file.url,
+}));
 const stamp = files.map((file) => file.url + (file.revision ?? "")).join("|");
 
 async function nameOf(text: string): Promise<string> {
@@ -47,7 +51,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
-  if (request.mode === "navigate") event.respondWith(answer(request, "/index.html"));
+  if (request.mode === "navigate") event.respondWith(answer(request, shell));
   else if (known.has(url.pathname)) event.respondWith(answer(request, url.pathname));
 });
 

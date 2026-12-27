@@ -3,6 +3,7 @@
   "files": {
     "includes": [
       "web/**",
+      "e2e/**",
       "auth/**",
       "!**/node_modules",
       "!**/dist",

@@ -18,7 +18,7 @@ export function SessionRow({
   return (
     <Row
       to={staff ? `/sessions/${session.id}` : undefined}
-      lead={<b className="type-figure-lg w-18">{clock(session.starts_at, zone)}</b>}
+      lead={<b className="type-figure-lg min-w-18 shrink-0">{clock(session.starts_at, zone)}</b>}
       title={session.title}
       sub={staff && !cancelled ? `${place}. ${coming}` : place}
       end={

@@ -78,7 +78,7 @@ function Dock({ side, unread }: { side: Side; unread: number }) {
             aria-label={tab === record ? tab.label : undefined}
           >
             <Icon name={tab.icon} />
-            {tab !== record && tab.label}
+            {tab !== record && <span className="nm">{tab.label}</span>}
             {tab.unread && <Count n={unread} />}
           </Link>
         ))}

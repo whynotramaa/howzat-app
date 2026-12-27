@@ -96,7 +96,7 @@ export function StatsView({ subject }: { subject: Subject }) {
             {groupsOf(s.stats).map((group) => (
               <Section key={group} title={group}>
                 <Card>
-                  <div className="grid grid-cols-3 gap-x-3 gap-y-5">
+                  <div className="hz-stats">
                     {s.stats
                       .filter((stat) => stat.group === group)
                       .map((stat) => (

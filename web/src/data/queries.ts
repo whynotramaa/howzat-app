@@ -14,6 +14,7 @@ import { explain } from "./problems";
 
 const week = 7 * 24 * 60 * 60 * 1000;
 const cacheKey = "cache";
+const saveEvery = 1000;
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -82,29 +83,28 @@ export function pauseCache() {
   clearTimeout(saving);
 }
 
+function saveCache() {
+  saving = undefined;
+  const queries = dehydrate(queryClient, {
+    shouldDehydrateQuery: (query) =>
+      query.state.data !== undefined &&
+      query.meta?.keep !== false &&
+      Date.now() - query.state.dataUpdatedAt < week,
+  });
+  void keep(cacheKey, queries);
+}
+
 export async function openCache() {
   const saved = await recall<unknown>(cacheKey);
   if (saved) hydrate(queryClient, saved);
   queryClient.getQueryCache().subscribe((change) => {
     if (paused || change.type !== "updated" || change.action.type !== "success") return;
-    clearTimeout(saving);
-    saving = setTimeout(
-      () =>
-        void keep(
-          cacheKey,
-          dehydrate(queryClient, {
-            shouldDehydrateQuery: (query) =>
-              query.state.status === "success" &&
-              query.meta?.keep !== false &&
-              Date.now() - query.state.dataUpdatedAt < week,
-          }),
-        ),
-      1000,
-    );
+    saving ??= setTimeout(saveCache, saveEvery);
   });
 }
 
 export function closeCache() {
   clearTimeout(saving);
+  saving = undefined;
   queryClient.clear();
 }

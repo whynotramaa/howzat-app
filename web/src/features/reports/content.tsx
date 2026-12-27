@@ -55,7 +55,7 @@ export function ReportBody({ content }: { content: ReportContent }) {
       {content.stats.length > 0 && (
         <Section title={t.progress.stats}>
           <Card>
-            <div className="grid grid-cols-3 gap-x-3 gap-y-5">
+            <div className="hz-stats">
               {content.stats.map((s) => (
                 <Stat
                   key={s.key}

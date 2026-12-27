@@ -75,7 +75,7 @@ export function Today() {
               {t.home.hello(firstName(me.person?.name ?? ""))}
             </h1>
           </div>
-          <div className="hz-row gap-2">
+          <div className="hz-row gap-2 shrink-0">
             {side === "head" && (
               <IconLink icon="Inbox" label={t.nav.inbox} to="/inbox" dot={me.unread > 0} />
             )}

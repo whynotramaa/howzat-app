@@ -48,14 +48,6 @@
 }
 @font-face {
   font-family: "Stack Sans Notch";
-  src: url("../../../design/fonts/StackSans-notch-latin-ext.woff2") format("woff2");
-  font-weight: 200 700;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+20A0-20CF;
-}
-@font-face {
-  font-family: "Stack Sans Notch";
   src: url("../../../design/fonts/StackSans-notch-latin.woff2") format("woff2");
   font-weight: 200 700;
   font-style: normal;

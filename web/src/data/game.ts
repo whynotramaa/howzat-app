@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { newId } from "../lib/id";
 import { request, Unreachable } from "./client";
 import { db, type Game, useLocal } from "./db";
@@ -76,12 +77,15 @@ export function useGame(id: string) {
     void (async () => {
       try {
         const game = await loadGame(id);
+        const device = await deviceId();
         const match = await openGame(game);
         if (gone) return match.close();
         local.current?.close();
         local.current = match;
         setError(undefined);
-        setPlaying(play(match, game, (snapshot) => setPlaying((p) => p && { ...p, snapshot })));
+        const show = (snapshot: Snapshot) =>
+          flushSync(() => setPlaying((p) => p && { ...p, snapshot }));
+        setPlaying(play(match, game, device, show));
       } catch (problem) {
         if (!gone) setError(problem);
       }
@@ -103,8 +107,12 @@ export function useGame(id: string) {
   return { playing, error, reload, lost: playing !== undefined && epoch > playing.epoch };
 }
 
-function play(match: LocalMatch, game: Game, show: (snapshot: Snapshot) => void): Playing {
-  let device = "";
+function play(
+  match: LocalMatch,
+  game: Game,
+  device: string,
+  show: (snapshot: Snapshot) => void,
+): Playing {
   const make = ({ type, payload, at }: Draft): Event => ({
     id: newId(),
     match_id: game.id,
@@ -117,7 +125,6 @@ function play(match: LocalMatch, game: Game, show: (snapshot: Snapshot) => void)
     device_id: device,
   });
   const record = async (draft: Draft) => {
-    device ||= await deviceId();
     const event = make(draft);
     match.append(event);
     show(match.snapshot);

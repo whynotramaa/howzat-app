@@ -93,16 +93,13 @@ function BrandForm({ academy }: { academy: Academy }) {
         />
       </Section>
       <Section title={t.branding.records}>
-        <div className="hz-row hz-between gap-3">
-          <span>{t.branding.audio}</span>
-          <Stepper
-            label={t.branding.audio}
-            min={10}
-            max={keptFor}
-            step={10}
-            {...bind("audio_days")}
-          />
-        </div>
+        <Stepper
+          label={t.branding.audio}
+          min={10}
+          max={keptFor}
+          step={10}
+          {...bind("audio_days")}
+        />
         <Switch
           label={t.branding.reminders}
           help={t.branding.remindersHelp}

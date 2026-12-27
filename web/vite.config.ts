@@ -12,6 +12,7 @@ export default defineConfig({
       srcDir: "src",
       filename: "sw.ts",
       injectRegister: false,
+      includeManifestIcons: false,
       injectManifest: {
         globPatterns: ["**/*.{js,css,html,woff2,svg,png,wasm}"],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
