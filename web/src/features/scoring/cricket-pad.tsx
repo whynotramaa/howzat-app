@@ -1,12 +1,12 @@
 import { type ReactNode, useState } from "react";
 import type { CricketBall, CricketState } from "../../data/gen/engine";
 import { t } from "../../strings.en";
-import { Odometer } from "../../ui/brand";
+import { Crest, Odometer } from "../../ui/brand";
 import { Switch } from "../../ui/controls";
 import { Icon, type IconName } from "../../ui/icon";
-import { List, Row } from "../../ui/layout";
+import { List, Row, Section } from "../../ui/layout";
 import { buzz } from "../../ui/motion";
-import { Sheet } from "../../ui/overlay";
+import { Confirm, Sheet } from "../../ui/overlay";
 import { OverMarks } from "../matches/marks";
 import {
   BatterPanel,
@@ -17,16 +17,18 @@ import {
   PenaltyPanel,
   RetirePanel,
   RunsPanel,
+  SubstitutePanel,
   TargetPanel,
   TossPanel,
   WicketPanel,
   ZonePanel,
 } from "./cricket-panels";
 import type { PanelProps } from "./desk";
+import type { Corners } from "./field";
 import { Undo } from "./parts";
 
 type Open =
-  | { panel: "bowler" | "wicket" | "retire" | "penalty" | "target" }
+  | { panel: "bowler" | "wicket" | "retire" | "penalty" | "target" | "substitute" }
   | { panel: "runs"; start: "wide" | "no_ball" | "byes" | "leg_byes" | "bat" }
   | { panel: "zone"; shot: CricketBall };
 
@@ -44,7 +46,7 @@ const panelFor: Record<string, (props: PanelProps<CricketState>) => ReactNode> =
   revised_target: TargetPanel,
 };
 
-export function CricketHead({ desk, corner }: { desk: CricketDesk; corner: ReactNode }) {
+export function CricketHead({ desk, leave, corner }: { desk: CricketDesk } & Corners) {
   const innings = inningsOf(desk);
   const { board } = desk.snapshot;
   const [first, second] = desk.sides;
@@ -53,22 +55,36 @@ export function CricketHead({ desk, corner }: { desk: CricketDesk; corner: React
   const other = batting === first ? second : first;
   return (
     <div className="hz-sky ocean px-5 pb-4 pt-3.5">
-      <div className="hz-row hz-between">
-        <span className="hz-label min-w-0 wrap-anywhere">
-          {batting.name}{" "}
-          <span className="hz-onsky font-medium">{`${t.common.versus} ${other.name}`}</span>
+      <div className="hz-row gap-2">
+        {leave}
+        <span className="hz-grow hz-label wrap-anywhere">
+          {innings ? batting.name : board.status}{" "}
+          {innings && (
+            <span className="hz-onsky font-medium">{`${t.common.versus} ${other.name}`}</span>
+          )}
         </span>
         {corner}
       </div>
-      <div className="hz-row hz-between items-end mt-2">
-        <span className="hz-num type-score">
-          <Odometer value={innings ? `${innings.runs}/${innings.wickets}` : "0/0"} />
-        </span>
-        <span className="text-right">
-          <span className="hz-mono hz-onsky block">{innings && board.teams[at]?.detail}</span>
-          <b className="block">{board.status}</b>
-        </span>
-      </div>
+      {innings ? (
+        <div className="hz-row hz-between items-end mt-2">
+          <span className="hz-num type-score">
+            <Odometer value={`${innings.runs}/${innings.wickets}`} />
+          </span>
+          <span className="text-right">
+            <span className="hz-mono hz-onsky block">{board.teams[at]?.detail}</span>
+            <b className="block">{board.status}</b>
+          </span>
+        </div>
+      ) : (
+        <div className="hz-grid2 mt-3">
+          {desk.sides.map((side) => (
+            <span key={side.id} className="hz-col items-center gap-1.5 text-center min-w-0">
+              <Crest name={side.name} crest={side.crest} size="lg" />
+              <b className="max-w-full wrap-anywhere">{side.name}</b>
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -104,17 +120,27 @@ function Crease({ desk, onUndo }: { desk: CricketDesk; onUndo: () => void }) {
         )}
       </div>
       <div className="ovr">
-        {bowler && (
-          <div className="hz-row hz-between">
-            <span className="min-w-0 hz-trunc">
+        <div className="hz-row hz-between min-h-6.5">
+          {bowler ? (
+            <span className="hz-grow hz-trunc">
               <span className="text-muted">{t.scoring.bowlingNow}</span>{" "}
               <b>{desk.short(bowler.id)}</b>
             </span>
+          ) : (
+            <span className="text-muted">{t.scoring.noBowler}</span>
+          )}
+          {innings.free_hit && (
+            <span className="hz-badge warn" role="status">
+              <Icon name="Zap" />
+              {t.scoring.freeHit}
+            </span>
+          )}
+          {bowler && (
             <span className="hz-mono text-muted text-sm">
               {`${overText(bowler.balls, per)}-${bowler.maidens}-${bowler.runs}-${bowler.wickets}`}
             </span>
-          </div>
-        )}
+          )}
+        </div>
         <OverMarks marks={innings.this_over} balls={per} fresh />
         <Undo text={desk.snapshot.undo} onUndo={onUndo} />
       </div>
@@ -173,6 +199,19 @@ function ExtraKey({
   );
 }
 
+type Tool = [icon: IconName, title: string, help: string, run: () => void];
+
+const Tools = ({ title, tools }: { title: string; tools: Tool[] }) =>
+  tools.length > 0 && (
+    <Section title={title}>
+      <List>
+        {tools.map(([icon, name, help, run]) => (
+          <Row key={name} lead={<Icon name={icon} />} title={name} sub={help} onPick={run} />
+        ))}
+      </List>
+    </Section>
+  );
+
 export function CricketPad({
   desk,
   onUndo,
@@ -188,6 +227,7 @@ export function CricketPad({
 }) {
   const [open, setOpen] = useState<Open>();
   const [zones, setZones] = useState(() => localStorage.getItem(zonesKey) === "on");
+  const [ending, setEnding] = useState(false);
   const innings = inningsOf(desk);
   const close = () => setOpen(undefined);
   const fixed = desk.fixing?.type.split(".")[1];
@@ -219,42 +259,58 @@ export function CricketPad({
     const payload = last.payload as CricketBall;
     await desk.amend(last.id, "cricket.ball", { ...payload, swap_strike: !payload.swap_strike });
   };
-  const end = (reason: string) => async () => {
+  const end = async (reason: string) => {
+    setEnding(false);
     onMore(false);
     await desk.enter("cricket.innings_end", { reason });
   };
   const Asked = panelFor[next];
   const props = { desk, close };
-  const tools: [IconName, string, () => void][] = [
-    ["Plus", t.scoring.runsTitle, pick({ panel: "runs", start: "no_ball" })],
-    ["ArrowLeftRight", t.scoring.swapEnds, () => void swapEnds()],
-    ["UserMinus", t.scoring.retire, pick({ panel: "retire" })],
-    ["Ball", t.scoring.replaceBowler, pick({ panel: "bowler" })],
-    ["TriangleAlert", t.scoring.penalty, pick({ panel: "penalty" })],
-    ["Clock", t.scoring.newTarget, pick({ panel: "target" })],
-    ["Flag", t.scoring.allOut, () => void end("all_out")()],
-  ];
-  if (desk.state.rules.declarations)
-    tools.push(["Flag", t.scoring.declare, () => void end("declared")()]);
+  const help = t.scoring.toolHelp;
+  const playing: Tool[] = [];
+  const rare: Tool[] = [];
+  if (next === "ball") {
+    playing.push(
+      ["Plus", t.scoring.runsTitle, help.runs, pick({ panel: "runs", start: "no_ball" })],
+      ["ArrowLeftRight", t.scoring.swapEnds, help.ends, () => void swapEnds()],
+      ["UserMinus", t.scoring.retire, help.retire, pick({ panel: "retire" })],
+      ["Ball", t.scoring.replaceBowler, help.bowler, pick({ panel: "bowler" })],
+    );
+    rare.push(
+      ["TriangleAlert", t.scoring.penalty, help.penalty, pick({ panel: "penalty" })],
+      ["Clock", t.scoring.newTarget, help.target, pick({ panel: "target" })],
+    );
+    if (desk.state.rules.declarations)
+      rare.push(["Flag", t.scoring.declare, t.scoring.declareHelp, () => void end("declared")]);
+    rare.push(["Flag", t.scoring.allOut, t.scoring.allOutHelp, () => setEnding(true)]);
+  }
+  if (desk.state.toss && next && !desk.fixing)
+    playing.push([
+      "UserPlus",
+      t.scoring.substitute,
+      t.scoring.substituteHelp,
+      pick({ panel: "substitute" }),
+    ]);
   return (
     <div className="hz-pad2">
       {!desk.fixing && <Crease desk={desk} onUndo={onUndo} />}
       {open?.panel === "bowler" && <BowlerPanel {...props} injury />}
+      {open?.panel === "substitute" && <SubstitutePanel {...props} />}
       {open?.panel === "wicket" && <WicketPanel {...props} ball={ball} />}
       {open?.panel === "retire" && <RetirePanel {...props} />}
       {open?.panel === "penalty" && <PenaltyPanel {...props} />}
       {open?.panel === "target" && <TargetPanel {...props} />}
       {open?.panel === "runs" && <RunsPanel {...props} ball={ball} start={open.start} />}
       {open?.panel === "zone" && <ZonePanel {...props} shot={open.shot} />}
-      {!open && Asked && <Asked key={`${next}${innings?.wickets}`} {...props} />}
+      {!open && Asked && (
+        <Asked
+          key={`${next}${innings?.wickets}${desk.state.subs.length}`}
+          desk={desk}
+          close={desk.fixing ? desk.stopFixing : close}
+        />
+      )}
       {!open && next === "ball" && (
         <>
-          {innings?.free_hit && !desk.fixing && (
-            <p className="hz-badge warn m-0 justify-self-start" role="status">
-              <Icon name="Zap" />
-              {t.scoring.freeHit}
-            </p>
-          )}
           <div className="keys">
             {keys.map((key) => (
               <button
@@ -278,6 +334,7 @@ export function CricketPad({
               />
             ))}
           </div>
+          <p className="type-caption text-muted text-center m-0">{t.scoring.holdHint}</p>
           <button type="button" className="hz-key w" onClick={() => setOpen({ panel: "wicket" })}>
             <Icon name="Stumps" size={22} />
             {t.scoring.wicket}
@@ -286,28 +343,31 @@ export function CricketPad({
       )}
       <Sheet title={t.scoring.more} open={more} onClose={() => onMore(false)}>
         <div className="hz-col gap-4">
-          {next === "ball" && (
-            <>
-              <p className="type-callout text-muted m-0">{t.scoring.holdHint}</p>
-              <List>
-                {tools.map(([icon, label, run]) => (
-                  <Row key={label} lead={<Icon name={icon} />} title={label} onPick={run} />
-                ))}
-              </List>
-              <Switch
-                label={t.scoring.askZone}
-                help={t.scoring.askZoneHelp}
-                checked={zones}
-                onChange={(on) => {
-                  localStorage.setItem(zonesKey, on ? "on" : "off");
-                  setZones(on);
-                }}
-              />
-            </>
-          )}
           {matchTools}
+          <Tools title={t.scoring.toolsPlay} tools={playing} />
+          <Tools title={t.scoring.toolsRare} tools={rare} />
+          {next === "ball" && (
+            <Switch
+              label={t.scoring.askZone}
+              help={t.scoring.askZoneHelp}
+              checked={zones}
+              onChange={(on) => {
+                localStorage.setItem(zonesKey, on ? "on" : "off");
+                setZones(on);
+              }}
+            />
+          )}
         </div>
       </Sheet>
+      <Confirm
+        title={t.scoring.allOutAsk(desk.sides[innings?.batting ?? 0]?.name ?? "")}
+        yes={t.scoring.allOutYes}
+        open={ending}
+        onClose={() => setEnding(false)}
+        onYes={() => void end("all_out")}
+      >
+        {t.scoring.canUndo}
+      </Confirm>
     </div>
   );
 }

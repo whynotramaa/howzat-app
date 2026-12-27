@@ -34,6 +34,7 @@ import { CricketHead, CricketPad } from "./cricket-pad";
 import { type Desk, type Side, shortNames } from "./desk";
 import { FootballPad } from "./football-pad";
 import { lock } from "./lock";
+import { Leave } from "./parts";
 import { VolleyballPad } from "./volleyball-pad";
 
 async function hold(match: string): Promise<"held" | "elsewhere"> {
@@ -234,6 +235,7 @@ function useDesk(playing: Playing, fixing: HistoryItem | undefined, onFixed: () 
       const last = playing.history().findLast((x) => x.event.type === type && !x.voided);
       return last && { id: last.event.id, payload: currentPayload(playing.history(), last.event) };
     },
+    stopFixing: onFixed,
     fixing: fixing && {
       ...fixing.event,
       payload: currentPayload(playing.history(), fixing.event),
@@ -260,6 +262,7 @@ function Board({ match, playing }: { match: string; playing: Playing }) {
   const { desk, undo } = useDesk(playing, fixing, () => setFixing(undefined));
   const { board, result } = playing.snapshot;
   const close = () => setShown(undefined);
+  const leave = <Leave match={match} />;
   const corner = (
     <span className="hz-row gap-2 shrink-0">
       <SyncBadge />
@@ -309,14 +312,18 @@ function Board({ match, playing }: { match: string; playing: Playing }) {
       )}
     </>
   );
-  const pad = { corner, onUndo: undo };
+  const pad = { leave, corner, onUndo: undo };
   const { state } = playing.snapshot;
   return (
     <main className="hz-desk">
       <h1 className="sr-only">{t.scoring.title}</h1>
       {desk.sport === "cricket" && (
         <>
-          <CricketHead desk={{ ...desk, state: state as CricketState }} corner={corner} />
+          <CricketHead
+            desk={{ ...desk, state: state as CricketState }}
+            leave={leave}
+            corner={corner}
+          />
           {notice}
           <CricketPad
             key={fixing?.event.id}
@@ -402,6 +409,7 @@ function Entries({
   if (items.length === 0) return <Empty icon="History" title={t.scoring.nothing} />;
   return (
     <>
+      {canFix && <p className="type-callout text-muted m-0">{t.scoring.historyTap}</p>}
       <List>
         {newest.slice(0, count).map((item) => (
           <Row
@@ -411,15 +419,12 @@ function Entries({
               <span className={item.voided ? "line-through text-muted" : ""}>{item.text}</span>
             }
             sub={item.amended ? t.scoring.wasCorrected : undefined}
-            end={
-              canFix &&
+            {...(canFix &&
               !item.voided &&
-              fixable.has(item.event.type) && (
-                <Button size="sm" onClick={() => onFix(item)}>
-                  {t.scoring.fix}
-                </Button>
-              )
-            }
+              fixable.has(item.event.type) && {
+                onPick: () => onFix(item),
+                end: <Icon name="Pencil" size={18} />,
+              })}
           />
         ))}
       </List>

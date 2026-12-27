@@ -10,7 +10,8 @@ import { t } from "../../strings.en";
 import { Button, Chips, Segmented, Stepper } from "../../ui/controls";
 import { ZoneWheel } from "../matches/zones";
 import type { Desk, PanelProps, Side } from "./desk";
-import { Panel, PlayerKeys } from "./parts";
+import { SwapPanel } from "./field";
+import { Panel, PlayerKeys, SideKeys } from "./parts";
 import { TossPicker } from "./toss";
 
 export type CricketDesk = Desk<CricketState>;
@@ -18,7 +19,12 @@ type Props = PanelProps<CricketState>;
 
 export const inningsOf = (desk: CricketDesk) => desk.state.innings.at(-1);
 
-const starters = (side: Side) => side.players.filter((p) => p.starting).map((p) => p.id);
+const lineupOf = (desk: CricketDesk, side: Side) =>
+  desk.state.lineups[desk.sides.indexOf(side)]?.players ?? [];
+export const starters = (desk: CricketDesk, side: Side) =>
+  lineupOf(desk, side)
+    .filter((p) => p.starting)
+    .map((p) => p.id);
 const batsmen = (desk: CricketDesk) => desk.sides[inningsOf(desk)?.batting ?? 0] as Side;
 export const fielders = (desk: CricketDesk) =>
   desk.sides[1 - (inningsOf(desk)?.batting ?? 0)] as Side;
@@ -32,13 +38,16 @@ function Refused<T>({
   desk: CricketDesk;
   type: string;
   options: { id: string; payload: T }[];
-  children: (fine: string[]) => React.ReactNode;
+  children: (fine: string[], why: (id: string) => string) => React.ReactNode;
 }) {
   const wrong = desk.problems(
     type,
     options.map((o) => o.payload),
   );
-  return children(options.filter((_, i) => !wrong[i]).map((o) => o.id));
+  return children(
+    options.filter((_, i) => !wrong[i]).map((o) => o.id),
+    (id) => wrong[options.findIndex((o) => o.id === id)] ?? "",
+  );
 }
 
 export function TossPanel({ desk, close }: Props) {
@@ -47,10 +56,12 @@ export function TossPanel({ desk, close }: Props) {
     if (await desk.enter("cricket.toss", { winner: winner?.id, decision })) close();
   };
   return (
-    <Panel title={t.scoring.toss} sub={t.scoring.tossSub}>
-      <div>
-        <TossPicker sides={desk.sides} onWon={setWinner} />
-      </div>
+    <Panel
+      title={winner ? t.scoring.tossChose(winner.name) : t.scoring.toss}
+      sub={winner ? t.scoring.tossChoseHelp : t.scoring.tossHelp}
+      onClose={desk.fixing ? close : undefined}
+    >
+      <TossPicker sides={desk.sides} onWon={setWinner} />
       <div className="hz-grid2">
         <Button size="lg" icon="Bat" disabled={!winner} onClick={() => void choose("bat")}>
           {t.scoring.bat}
@@ -65,8 +76,8 @@ export function TossPanel({ desk, close }: Props) {
 
 const batsNext = (desk: CricketDesk, type: string) =>
   desk.sides.filter((side, i) => {
-    const [striker, non_striker] = starters(side);
-    const [bowler] = starters(desk.sides[1 - i] as Side);
+    const [striker, non_striker] = starters(desk, side);
+    const [bowler] = starters(desk, desk.sides[1 - i] as Side);
     const open = { batting: side.id, striker, non_striker, bowler };
     return desk.problems(type, [open])[0] === "";
   });
@@ -82,13 +93,7 @@ export function OpenPanel({ desk, close, superOver }: Props & { superOver?: bool
   if (!batting)
     return (
       <Panel title={t.scoring.whoBats}>
-        <div className="hz-grid2">
-          {able.map((s) => (
-            <Button key={s.id} size="lg" onClick={() => setSide(s)}>
-              {s.name}
-            </Button>
-          ))}
-        </div>
+        <SideKeys desk={desk} barred={(s) => !able.includes(s)} onPick={setSide} />
       </Panel>
     );
   const [striker, non_striker] = pair;
@@ -101,7 +106,7 @@ export function OpenPanel({ desk, close, superOver }: Props & { superOver?: bool
         <PlayerKeys
           desk={desk}
           label={t.scoring.openers}
-          players={starters(batting)}
+          players={starters(desk, batting)}
           chosen={pair}
           onPick={(id) => setPair(pair.includes(id) ? pair.filter((x) => x !== id) : [...pair, id])}
         />
@@ -112,12 +117,12 @@ export function OpenPanel({ desk, close, superOver }: Props & { superOver?: bool
     <Panel
       title={t.scoring.opensBowling}
       sub={t.scoring.bowling(bowling.name)}
-      onClose={() => setPair([])}
+      onBack={() => setPair([])}
     >
       <PlayerKeys
         desk={desk}
         label={t.scoring.opensBowling}
-        players={starters(bowling)}
+        players={starters(desk, bowling)}
         onPick={async (bowler) => {
           if (await desk.enter(type, { batting: batting.id, striker, non_striker, bowler }))
             close();
@@ -129,7 +134,7 @@ export function OpenPanel({ desk, close, superOver }: Props & { superOver?: bool
 
 export function BatterPanel({ desk, close }: Props) {
   const [late, setLate] = useState(false);
-  const options = starters(batsmen(desk)).map((id) => ({ id, payload: { batter: id } }));
+  const options = starters(desk, batsmen(desk)).map((id) => ({ id, payload: { batter: id } }));
   return (
     <Panel
       title={late ? t.scoring.whoTimedOut : t.scoring.nextBatter}
@@ -169,7 +174,7 @@ const figures = (innings: CricketInnings | undefined, id: string, balls: number)
 
 export function BowlerPanel({ desk, close, injury }: Props & { injury?: boolean }) {
   const innings = inningsOf(desk);
-  const options = starters(fielders(desk)).map((id) => ({
+  const options = starters(desk, fielders(desk)).map((id) => ({
     id,
     payload: injury ? { bowler: id, injury: true } : { bowler: id },
   }));
@@ -180,11 +185,12 @@ export function BowlerPanel({ desk, close, injury }: Props & { injury?: boolean 
       onClose={injury || desk.fixing ? close : undefined}
     >
       <Refused desk={desk} type="cricket.bowler_change" options={options}>
-        {(fine) => (
+        {(_, why) => (
           <PlayerKeys
             desk={desk}
             label={t.scoring.nextBowler}
-            players={fine}
+            players={options.map((o) => o.id)}
+            why={why}
             note={(id) => <small>{figures(innings, id, desk.state.rules.balls_per_over)}</small>}
             onPick={async (id) => {
               const payload = options.find((o) => o.id === id)?.payload;
@@ -217,7 +223,12 @@ export function WicketPanel({ desk, close, ball }: BallProps) {
     if (await desk.enter("cricket.ball", build(wicket))) close();
   };
   const field = fielders(desk);
-  const keeper = field.players.find((p) => p.keeper && p.starting)?.id;
+  const lineup = lineupOf(desk, field).toSorted((a, b) => Number(b.starting) - Number(a.starting));
+  const keeper = lineup.find((p) => p.keeper && p.starting)?.id;
+  const tagOf = (id: string) => {
+    if (id === keeper) return t.match.keeper;
+    return lineup.some((p) => p.id === id && !p.starting) ? t.scoring.subFielder : "";
+  };
   const problems = desk.problems(
     "cricket.ball",
     outs.map((out) => build({ kind: out, batter: crease.striker })),
@@ -241,7 +252,9 @@ export function WicketPanel({ desk, close, ball }: BallProps) {
       <Panel
         title={kind === "obstructing" ? t.scoring.whoIsOut : (t.scoring.fielder[kind] ?? "")}
         sub={t.scoring.outs[kind]}
-        onClose={() => setKind("")}
+        onBack={() => setKind("")}
+        skip={t.scoring.noFielder}
+        onSkip={kind === "obstructing" ? undefined : () => void enter(wicket)}
       >
         {(kind === "run_out" || kind === "obstructing") && (
           <Segmented
@@ -258,18 +271,22 @@ export function WicketPanel({ desk, close, ball }: BallProps) {
           <PlayerKeys
             desk={desk}
             label={t.scoring.fielder[kind] ?? ""}
-            players={field.players.map((p) => p.id)}
+            players={lineup.map((p) => p.id)}
+            note={(id) => tagOf(id) && <small>{tagOf(id)}</small>}
             onPick={(fielder) => void enter({ ...wicket, fielder })}
           />
         )}
-        <Button full onClick={() => void enter(wicket)}>
-          {kind === "obstructing" ? t.common.save : t.scoring.noFielder}
-        </Button>
+        {kind === "obstructing" && (
+          <Button kind="primary" full onClick={() => void enter(wicket)}>
+            {t.common.save}
+          </Button>
+        )}
       </Panel>
     );
   return (
-    <Panel title={t.scoring.howOut} sub={desk.short(crease.striker)} onClose={close}>
+    <Panel title={t.scoring.howOut(desk.short(crease.striker))} onClose={close}>
       <Chips
+        even
         label={t.scoring.delivery}
         value={delivery}
         onChange={setDelivery}
@@ -383,19 +400,12 @@ export function PenaltyPanel({ desk, close }: Props) {
   return (
     <Panel title={t.scoring.penalty} sub={t.scoring.penaltyHelp} onClose={close}>
       <Stepper label={t.scoring.runs} value={runs} min={1} max={10} onChange={setRuns} />
-      <div className="hz-grid2">
-        {desk.sides.map((side) => (
-          <Button
-            key={side.id}
-            size="lg"
-            onClick={async () => {
-              if (await desk.enter("cricket.penalty_runs", { team: side.id, runs })) close();
-            }}
-          >
-            {side.name}
-          </Button>
-        ))}
-      </div>
+      <SideKeys
+        desk={desk}
+        onPick={async (side) => {
+          if (await desk.enter("cricket.penalty_runs", { team: side.id, runs })) close();
+        }}
+      />
     </Panel>
   );
 }
@@ -428,5 +438,48 @@ export function TargetPanel({ desk, close }: Props) {
         {t.common.save}
       </Button>
     </Panel>
+  );
+}
+
+export function SubstitutePanel({ desk, close }: Props) {
+  const [side, setSide] = useState<Side>();
+  const [reason, setReason] = useState<"planned" | "injury">("planned");
+  const { subs, rules } = desk.state;
+  const left = (at: number) =>
+    Math.max(0, rules.max_subs - subs.filter((s) => s.team === at && !s.injury).length);
+  if (!side)
+    return (
+      <Panel title={t.scoring.whichSide} sub={t.scoring.subHelp} onClose={close}>
+        <SideKeys desk={desk} onPick={setSide}>
+          {(at) => t.scoring.subsLeft(left(at))}
+        </SideKeys>
+      </Panel>
+    );
+  const gone = new Set(subs.map((s) => s.off));
+  const playing = starters(desk, side);
+  return (
+    <SwapPanel
+      key={reason}
+      desk={desk}
+      close={close}
+      side={side}
+      playing={playing}
+      bench={side.players.map((p) => p.id).filter((id) => !playing.includes(id) && !gone.has(id))}
+      extra={reason === "injury" ? { injury: true } : {}}
+      top={
+        <>
+          <Segmented
+            label={t.scoring.subReason}
+            value={reason}
+            onChange={setReason}
+            options={[
+              { value: "planned", label: t.scoring.subPlanned },
+              { value: "injury", label: t.scoring.subInjury },
+            ]}
+          />
+          <p className="type-callout text-muted m-0">{t.scoring.subRules[reason]}</p>
+        </>
+      }
+    />
   );
 }

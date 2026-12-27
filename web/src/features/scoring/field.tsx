@@ -1,58 +1,49 @@
-import { type ReactNode, useState } from "react";
+import { type CSSProperties, type ReactNode, useState } from "react";
 import type { Board, Clock, Court } from "../../data/gen/engine";
 import { countDown, countUp, useNow } from "../../lib/clock";
 import { t } from "../../strings.en";
 import { Crest, Odometer } from "../../ui/brand";
 import { Button, HoldButton } from "../../ui/controls";
 import { Icon, type IconName } from "../../ui/icon";
-import { Badge } from "../../ui/layout";
 import { buzz } from "../../ui/motion";
 import type { Desk, PanelProps, Side } from "./desk";
-import { EachSide, LastEntry, Panel, PlayerKeys } from "./parts";
+import { LastEntry, Panel, PlayerKeys } from "./parts";
 
 type Clocked = { clock: Clock };
 
-export function ClockKey<S extends Clocked>({
-  desk,
-  down,
-  name,
-}: {
-  desk: Desk<S>;
-  down?: boolean;
-  name: string;
-}) {
+export function ClockKey<S extends Clocked>({ desk, down }: { desk: Desk<S>; down?: boolean }) {
   const { clock } = desk.state;
   const now = useNow(clock.running);
-  if (!clock.open) return <Badge>{name}</Badge>;
+  if (!clock.open) return null;
   const time = down ? countDown(clock, now) : countUp(clock, now);
   return (
     <button
       type="button"
-      className="ck"
+      className={`ck${clock.running ? "" : " still"}`}
       aria-label={clock.running ? t.scoring.pauseClock : t.scoring.startClock}
       onClick={() => {
         buzz(8);
         void desk.enter(`${desk.sport}.clock_${clock.running ? "pause" : "resume"}`, {});
       }}
     >
-      <span className="ic">
-        <Icon name={clock.running ? "Pause" : "Play"} size={18} />
-      </span>
+      <Icon name={clock.running ? "Pause" : "Play"} size={18} />
       <b className="hz-num">{time}</b>
-      <span className="hz-onsky pr">{clock.running ? name : t.scoring.paused}</span>
+      {!clock.running && <span>{t.scoring.paused}</span>}
     </button>
   );
 }
 
+export type Corners = { leave: ReactNode; corner: ReactNode };
+
 export function FieldHead<S>({
   desk,
-  lead,
+  leave,
   corner,
+  clock,
   under,
-}: {
+}: Corners & {
   desk: Desk<S>;
-  lead: ReactNode;
-  corner: ReactNode;
+  clock?: ReactNode;
   under: (at: number) => ReactNode;
 }) {
   const [home, away] = desk.snapshot.board.teams as [
@@ -61,20 +52,24 @@ export function FieldHead<S>({
   ];
   return (
     <div className="hz-sky ocean hd">
-      <div className="hz-row hz-between">
-        {lead}
+      <div className="hz-row gap-2">
+        {leave}
+        <b className="hz-grow type-label">{desk.snapshot.board.status}</b>
         {corner}
       </div>
       <div className="vs">
         <Face side={desk.sides[0]}>{under(0)}</Face>
-        <div
-          className="sc"
-          role="img"
-          aria-label={`${home.name} ${home.score}, ${away.name} ${away.score}`}
-        >
-          <Odometer value={home.score} />
-          <i />
-          <Odometer value={away.score} />
+        <div className="mid">
+          <div
+            className="sc"
+            role="img"
+            aria-label={`${home.name} ${home.score}, ${away.name} ${away.score}`}
+          >
+            <Odometer value={home.score} />
+            <i />
+            <Odometer value={away.score} />
+          </div>
+          {clock}
         </div>
         <Face side={desk.sides[1]}>{under(1)}</Face>
       </div>
@@ -113,7 +108,7 @@ export type TrayKey = { icon: IconName; label: string; run: () => void; off?: bo
 
 export function Tray({ keys }: { keys: TrayKey[] }) {
   return (
-    <div className="tray">
+    <div className="tray" style={{ "--n": keys.length } as CSSProperties}>
       {keys.map(({ icon, label, run, off }) => (
         <button
           key={label}
@@ -130,34 +125,6 @@ export function Tray({ keys }: { keys: TrayKey[] }) {
         </button>
       ))}
     </div>
-  );
-}
-
-export function SideKeys<S>({
-  desk,
-  onPick,
-  children,
-  barred,
-}: {
-  desk: Desk<S>;
-  onPick: (side: Side) => void;
-  children: (at: number) => ReactNode;
-  barred?: (at: number) => boolean;
-}) {
-  return (
-    <EachSide desk={desk}>
-      {(side, at) => (
-        <button
-          type="button"
-          className="hz-key big"
-          disabled={barred?.(at)}
-          aria-label={side.name}
-          onClick={() => onPick(side)}
-        >
-          {children(at)}
-        </button>
-      )}
-    </EachSide>
   );
 }
 
@@ -185,31 +152,62 @@ export function SwapPanel<S>({
   playing,
   bench,
   leaving = "",
-}: PanelProps<S> & { side: Side; playing: string[]; bench: string[]; leaving?: string }) {
+  extra,
+  top,
+}: PanelProps<S> & {
+  side: Side;
+  playing: string[];
+  bench: string[];
+  leaving?: string;
+  extra?: object;
+  top?: ReactNode;
+}) {
   const [off, setOff] = useState(leaving);
   const type = `${desk.sport}.substitution`;
-  const wrong = desk.problems(type, off ? bench.map((on) => ({ team: side.id, off, on })) : []);
+  const swap = (from: string, on: string) => ({ team: side.id, off: from, on, ...extra });
+  const from = off ? [off] : playing;
+  const wrong = desk.problems(
+    type,
+    from.flatMap((id) => bench.map((on) => swap(id, on))),
+  );
+  const stopped = (at: number) => {
+    const row = wrong.slice(at * bench.length, (at + 1) * bench.length);
+    return row.every(Boolean) ? (row[0] ?? "") : "";
+  };
+  if (bench.length === 0)
+    return (
+      <Panel title={t.scoring.sub} sub={side.name} onClose={close}>
+        <p className="text-muted m-0">{t.scoring.noBench}</p>
+      </Panel>
+    );
   if (!off)
     return (
       <Panel title={t.scoring.whoGoesOff} sub={side.name} onClose={close}>
-        <PlayerKeys desk={desk} label={t.scoring.whoGoesOff} players={playing} onPick={setOff} />
+        {top}
+        <PlayerKeys
+          desk={desk}
+          label={t.scoring.whoGoesOff}
+          players={playing}
+          why={(id) => stopped(playing.indexOf(id))}
+          onPick={setOff}
+        />
       </Panel>
     );
   return (
     <Panel
       title={t.scoring.whoComesOn}
       sub={t.scoring.goesOff(desk.short(off))}
-      onClose={leaving ? undefined : close}
+      onBack={leaving ? undefined : () => setOff("")}
     >
       <PlayerKeys
         desk={desk}
         label={t.scoring.whoComesOn}
-        players={bench.filter((_, i) => !wrong[i])}
+        players={bench}
+        why={(id) => wrong[bench.indexOf(id)] ?? ""}
         onPick={async (on) => {
-          if (await desk.enter(type, { team: side.id, off, on })) close();
+          if (await desk.enter(type, swap(off, on))) close();
         }}
       />
-      {wrong[0] && wrong.every(Boolean) && <p className="text-live m-0">{wrong[0]}</p>}
     </Panel>
   );
 }

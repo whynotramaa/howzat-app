@@ -90,6 +90,23 @@ test("players to choose from sit four to a row, face above name", async () => {
   phone.close();
 });
 
+test("a substitute comes on, bowls and shows on the scorecard", async () => {
+  const match = await scorer.match(4, ["Luka Pinto"]);
+  const phone = await start(match);
+  for (let i = 0; i < 6; i++) await phone.tap("Dot ball");
+  await phone.tap("Scoring tools");
+  await phone.tap("Substitute");
+  await phone.tap("Falcons");
+  await phone.tap("Ayaan");
+  await phone.tap("Luka");
+  await phone.tap("Luka");
+  await phone.tap("Four");
+  await phone.sees("All saved");
+  await phone.go(`/matches/${match}`);
+  await phone.sees("Luka Pinto on for Ayaan Mir");
+  phone.close();
+});
+
 test("a takeover while the first phone is offline keeps its entries for review", async () => {
   const match = await scorer.match(2);
   const phone = await start(match);

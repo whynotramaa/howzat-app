@@ -1,9 +1,12 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { t } from "../../strings.en";
 import { Crest } from "../../ui/brand";
+import { IconButton } from "../../ui/controls";
 import { Icon } from "../../ui/icon";
-import { buzz, clamp, onDrag, rubber, spring } from "../../ui/motion";
+import { buzz, clamp, confetti, onDrag, rubber, spring } from "../../ui/motion";
 import type { Side } from "./desk";
+
+const cheer = 420;
 
 export function TossPicker({
   sides,
@@ -14,10 +17,9 @@ export function TossPicker({
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [won, setWon] = useState(0);
-  const land = useRef<(way: number, velocity?: number) => void>(() => undefined);
+  const slide = useRef<(way: number, velocity?: number) => void>(() => undefined);
   const settle = useEffectEvent((way: number) => {
     setWon(way);
-    if (way) buzz([8, 40, 16]);
     onWon(way === 0 ? undefined : sides[way < 0 ? 0 : 1]);
   });
   useEffect(() => {
@@ -25,22 +27,37 @@ export function TossPicker({
     const coin = track?.querySelector<HTMLElement>(".coin");
     if (!track || !coin) return;
     let x = 0;
-    let moving: ReturnType<typeof spring> | undefined;
     let from = 0;
+    let landed = 0;
+    let moving: ReturnType<typeof spring> | undefined;
+    let resting: ReturnType<typeof setTimeout> | undefined;
     const reach = () => track.clientWidth / 2 - 44;
     const paint = (next: number) => {
       x = next;
       coin.style.transform = `translateX(${next}px)`;
     };
-    land.current = (way, velocity) => {
-      moving?.();
-      moving = spring(x, way * reach(), paint, { velocity, done: () => settle(way) });
+    const land = (way: number) => {
+      landed = way;
+      settle(way);
+      if (way === 0) return;
+      buzz([8, 40, 16]);
+      confetti(track);
+      resting = setTimeout(() => {
+        moving = spring(x, -reach(), paint, {});
+      }, cheer);
     };
-    return onDrag(coin, {
+    slide.current = (way, velocity) => {
+      moving?.();
+      clearTimeout(resting);
+      if (way === 0 && landed !== 0) land(0);
+      moving = spring(x, way * reach(), paint, { velocity, done: () => land(way) });
+    };
+    const drop = onDrag(coin, {
       start: () => {
+        if (landed !== 0) return false;
         moving?.();
         from = x;
-        settle(0);
+        return true;
       },
       move: ({ dx }) => {
         const to = from + dx;
@@ -50,48 +67,60 @@ export function TossPicker({
       },
       end: ({ vx }) => {
         const aim = x + vx * 0.18;
-        land.current(Math.abs(aim) > reach() * 0.5 ? Math.sign(aim) : 0, vx);
+        slide.current(Math.abs(aim) > reach() * 0.5 ? Math.sign(aim) : 0, vx);
       },
     });
+    return () => {
+      drop();
+      moving?.();
+      clearTimeout(resting);
+    };
   }, []);
   const winner = won === 0 ? undefined : sides[won < 0 ? 0 : 1];
+  const pick = (side: Side, way: number) => (
+    <button
+      type="button"
+      className="pick"
+      disabled={won !== 0}
+      aria-label={t.scoring.tossWonBy(side.name)}
+      onClick={() => slide.current(way)}
+    >
+      <Crest name={side.name} crest={side.crest} />
+      <span className="hz-trunc">{side.name}</span>
+    </button>
+  );
   return (
-    <>
-      <div ref={box} className={`hz-toss${won ? " won" : ""}`}>
-        <button
-          type="button"
-          aria-label={t.scoring.tossWonBy(sides[0].name)}
-          onClick={() => land.current(-1)}
-        >
-          <Crest name={sides[0].name} crest={sides[0].crest} size="lg" />
-        </button>
-        <span className="arr">
-          <Icon name="ChevronLeft" />
-          <Icon name="ChevronLeft" />
+    <div ref={box} className={`hz-toss${won ? " won" : ""}`}>
+      {pick(sides[0], -1)}
+      <span className="arr">
+        <Icon name="ChevronLeft" />
+        <Icon name="ChevronLeft" />
+      </span>
+      <span className="arr">
+        <Icon name="ChevronRight" />
+        <Icon name="ChevronRight" />
+      </span>
+      {pick(sides[1], 1)}
+      <span className="coin">
+        {winner ? (
+          <Crest name={winner.name} crest={winner.crest} />
+        ) : (
+          <Icon name="Coin" size={34} />
+        )}
+      </span>
+      <b className="said" aria-live="polite">
+        {winner && t.scoring.tossWonBy(winner.name)}
+      </b>
+      {winner && (
+        <span className="again">
+          <IconButton
+            kind="plain"
+            icon="RotateCcw"
+            label={t.scoring.tossAgain}
+            onClick={() => slide.current(0)}
+          />
         </span>
-        <span className="arr">
-          <Icon name="ChevronRight" />
-          <Icon name="ChevronRight" />
-        </span>
-        <button
-          type="button"
-          aria-label={t.scoring.tossWonBy(sides[1].name)}
-          onClick={() => land.current(1)}
-        >
-          <Crest name={sides[1].name} crest={sides[1].crest} size="lg" />
-        </button>
-        <span className="coin">
-          {winner ? (
-            <Crest name={winner.name} crest={winner.crest} />
-          ) : (
-            <Icon name="Coin" size={34} />
-          )}
-        </span>
-      </div>
-      <div className={`msg${won ? " ok" : ""}`} aria-live="polite">
-        {winner && <Icon name="Check" />}
-        {winner ? t.scoring.tossWonBy(winner.name) : t.scoring.tossHelp}
-      </div>
-    </>
+      )}
+    </div>
   );
 }

@@ -140,3 +140,15 @@ Every page was checked as a coach and as a player against these questions. A new
 No sparkles or magic wand icon is used anywhere.
 
 Crests follow the app badge: a solid rim, an even keyline, a flat field and one bold symbol, in ten three-colour sets. A crest saved earlier keeps its shape, symbol and colours and is drawn the new way.
+
+## Scoring pads
+
+- The toss lives in one box. The coin slides to the winner, confetti falls, then the winner's
+  badge settles on the left with the result beside it. A redo button in the same box changes it.
+- When both sides share a first colour, the away side's keys use its second colour. Goal and
+  point keys always carry the team name.
+- Pickers keep players who can't be chosen in place, faded, with the engine's reason below.
+- Substitutes sit in Scoring tools for cricket and in the bottom row for the other sports. A
+  full side asks who makes way when someone is moved in from the substitutes.
+- Matter turns "(3)" into a circled digit. That one ligature is removed from the web font so
+  balls faced read as written.

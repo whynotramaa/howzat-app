@@ -7,9 +7,9 @@ import type { Selection } from "../../data/gen/progress";
 import { read } from "../../data/queries";
 import { t } from "../../strings.en";
 import { Avatar } from "../../ui/brand";
-import { Button, SelectField, TextArea, TextField } from "../../ui/controls";
+import { Button, IconButton, SelectField, TextArea, TextField } from "../../ui/controls";
 import { Icon } from "../../ui/icon";
-import { Badge, Banner, Card, Empty, List, Row, Skeleton } from "../../ui/layout";
+import { Banner, Card, Empty, List, Row, Skeleton } from "../../ui/layout";
 import { type Action, MenuButton, Sheet } from "../../ui/overlay";
 
 export type Entrant = PlayerInput & { key: string };
@@ -161,6 +161,7 @@ export function TeamEditor({
   const { academy, side } = usePlace();
   const path = academy && side !== "player" ? `/academies/${academy.id}` : "";
   const [adding, setAdding] = useState<Adding>();
+  const [entering, setEntering] = useState<Entrant>();
   const { players } = team;
   const starting = players.filter((p) => p.starting).length;
   const set = (next: Entrant[]) => onChange({ ...team, players: next });
@@ -174,12 +175,24 @@ export function TeamEditor({
     );
   const change = (key: string, patch: Partial<Entrant>) =>
     set(players.map((p) => (p.key === key ? { ...p, ...patch } : p)));
+  const swap = (on: Entrant, off?: Entrant) =>
+    set(
+      players.map((p) => {
+        if (p.key === on.key) return { ...p, starting: true, libero: false };
+        return p.key === off?.key ? { ...p, starting: false } : p;
+      }),
+    );
+  const move = (p: Entrant) => {
+    if (p.starting) return change(p.key, { starting: false });
+    if (starting >= size) return setEntering(p);
+    swap(p);
+  };
   const actions = (p: Entrant): Action[] => {
     const list: Action[] = [
       {
         label: p.starting ? t.match.toBench : t.match.toStart,
         icon: "ArrowLeftRight",
-        onPick: () => change(p.key, { starting: !p.starting, libero: false }),
+        onPick: () => move(p),
       },
     ];
     if (sport === "cricket" || sport === "football")
@@ -209,6 +222,40 @@ export function TeamEditor({
       });
     return list;
   };
+  const rows = (list: Entrant[]) =>
+    list.length > 0 && (
+      <List>
+        {list.map((p) => (
+          <Row
+            key={p.key}
+            lead={<Avatar id={p.key} size="sm" />}
+            title={p.name}
+            sub={
+              [
+                p.keeper && t.match.keeper,
+                p.libero && t.scoring.libero,
+                !p.person_id && t.common.guest,
+              ]
+                .filter(Boolean)
+                .join(", ") || undefined
+            }
+            end={
+              <>
+                {!p.starting && !p.libero && (
+                  <IconButton
+                    kind="plain"
+                    icon="ArrowLeftRight"
+                    label={t.match.playsNow(p.name)}
+                    onClick={() => move(p)}
+                  />
+                )}
+                <MenuButton label={p.name} actions={actions(p)} />
+              </>
+            }
+          />
+        ))}
+      </List>
+    );
   const myId = me.person?.id ?? "";
   return (
     <Card>
@@ -224,39 +271,22 @@ export function TeamEditor({
             onChange={(name) => onChange({ ...team, name })}
           />
         )}
-        <span className="text-muted type-callout">
-          {t.match.lineupCount(starting, size, players.length - starting)}
-        </span>
         {starting > size && (
           <Banner tone="warn" icon="TriangleAlert">
             {t.match.tooMany(starting - size)}
           </Banner>
         )}
         {players.length > 0 && (
-          <List>
-            {players.map((p) => (
-              <Row
-                key={p.key}
-                lead={<Avatar id={p.key} size="sm" />}
-                title={p.name}
-                sub={
-                  [
-                    p.keeper && t.match.keeper,
-                    p.libero && t.scoring.libero,
-                    !p.person_id && t.common.guest,
-                  ]
-                    .filter(Boolean)
-                    .join(", ") || undefined
-                }
-                end={
-                  <>
-                    {!p.starting && <Badge>{t.match.bench}</Badge>}
-                    <MenuButton label={p.name} actions={actions(p)} />
-                  </>
-                }
-              />
-            ))}
-          </List>
+          <>
+            <b className="type-label">{t.match.playing(starting, size)}</b>
+            {rows(players.filter((p) => p.starting))}
+            <b className="type-label mt-2">{t.match.subsTitle}</b>
+            {starting < players.length ? (
+              rows(players.filter((p) => !p.starting))
+            ) : (
+              <p className="type-callout text-muted m-0">{t.match.subsNone}</p>
+            )}
+          </>
         )}
         {!locked && (
           <>
@@ -284,6 +314,27 @@ export function TeamEditor({
           </>
         )}
       </div>
+      <Sheet
+        title={t.match.makesWay(entering?.name ?? "")}
+        open={Boolean(entering)}
+        onClose={() => setEntering(undefined)}
+      >
+        <List>
+          {players
+            .filter((p) => p.starting)
+            .map((p) => (
+              <Row
+                key={p.key}
+                lead={<Avatar id={p.key} size="sm" />}
+                title={p.name}
+                onPick={() => {
+                  if (entering) swap(entering, p);
+                  setEntering(undefined);
+                }}
+              />
+            ))}
+        </List>
+      </Sheet>
       <Sheet
         title={adding === "guests" ? t.match.guests : t.match.addPlayers}
         open={Boolean(adding)}

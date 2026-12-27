@@ -280,9 +280,20 @@ export function Tabs<T extends string>({ label, options, value, onChange }: Pick
   );
 }
 
-export function Chips<T extends string>({ label, options, value, onChange }: PickProps<T>) {
+export function Chips<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  even,
+}: PickProps<T> & { even?: boolean }) {
   return (
-    <div className="hz-chips" role="radiogroup" aria-label={label} onKeyDown={steer}>
+    <div
+      className={`hz-chips${even ? " even" : ""}`}
+      role="radiogroup"
+      aria-label={label}
+      onKeyDown={steer}
+    >
       {options.map((option, i) => (
         <button
           key={option.value}

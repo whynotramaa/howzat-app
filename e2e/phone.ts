@@ -6,7 +6,8 @@ const find = (name: string) => `(async () => {
   const wanted = ${JSON.stringify(name)};
   const nameOf = (node) => (node.getAttribute("aria-label") || node.innerText || "").replace(/\\s+/g, " ").trim();
   const all = [...document.querySelectorAll("button, a, [role=button], summary")];
-  const open = all.filter((node) => node.checkVisibility() && !node.disabled);
+  const modal = [...document.querySelectorAll("dialog:modal")].at(-1);
+  const open = all.filter((node) => node.checkVisibility() && !node.disabled && (!modal || modal.contains(node)));
   const node = open.find((n) => nameOf(n) === wanted) ?? open.find((n) => nameOf(n).startsWith(wanted));
   if (!node) return null;
   node.scrollIntoView({ block: "center" });

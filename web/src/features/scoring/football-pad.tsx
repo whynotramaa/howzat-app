@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import type { FootballState } from "../../data/gen/engine";
 import { t } from "../../strings.en";
 import { Chips, Segmented } from "../../ui/controls";
@@ -7,18 +7,18 @@ import { buzz, confetti } from "../../ui/motion";
 import type { Desk, PanelProps, Side } from "./desk";
 import {
   ClockKey,
+  type Corners,
   EndPeriod,
   FieldBody,
   FieldHead,
   offNow,
   onNow,
   other,
-  SideKeys,
   StartPeriod,
   SwapPanel,
   Tray,
 } from "./field";
-import { EachSide, Panel, PlayerKeys, sideStyle } from "./parts";
+import { EachSide, Panel, PlayerKeys, SideKeys, sideStyle } from "./parts";
 
 type FootballDesk = Desk<FootballState>;
 type Props = PanelProps<FootballState>;
@@ -48,19 +48,28 @@ function tally(desk: FootballDesk, at: number, play: Play): number {
   );
 }
 
-function GoalPanel({ desk, close, side, at }: Props & { side: Side; at: Date }) {
+function GoalPanel({
+  desk,
+  close,
+  side,
+  at,
+  onScored,
+}: Props & { side: Side; at: Date; onScored: () => void }) {
   const [kind, setKind] = useState("open_play");
   const [scorer, setScorer] = useState("");
   const from = kind === "own_goal" ? other(desk, side) : side;
   const enter = async (who: string, assist?: string) => {
     const goal = { team: side.id, scorer: who, assist, kind };
-    if (await desk.enter("football.goal", goal, at)) close();
+    if (!(await desk.enter("football.goal", goal, at))) return;
+    onScored();
+    close();
   };
   if (scorer)
     return (
       <Panel
         title={t.scoring.whoSetUp}
         sub={t.scoring.scored(desk.short(scorer))}
+        onBack={() => setScorer("")}
         skip={t.scoring.noAssist}
         onSkip={() => void enter(scorer)}
       >
@@ -130,7 +139,11 @@ function CardPanel({ desk, close }: Props) {
   const [card, setCard] = useState<{ side: Side; color: "yellow" | "red" }>();
   if (card)
     return (
-      <Panel title={t.scoring.cardFor[card.color]} sub={card.side.name} onClose={close}>
+      <Panel
+        title={t.scoring.cardFor[card.color]}
+        sub={card.side.name}
+        onBack={() => setCard(undefined)}
+      >
         <PlayerKeys
           desk={desk}
           label={t.scoring.cardFor[card.color]}
@@ -169,7 +182,7 @@ function PenaltyPanel({ desk, close }: Props) {
   const [kick, setKick] = useState<{ side: Side; outcome: string }>();
   if (kick)
     return (
-      <Panel title={t.scoring.whoTookIt} sub={kick.side.name} onClose={close}>
+      <Panel title={t.scoring.whoTookIt} sub={kick.side.name} onBack={() => setKick(undefined)}>
         <PlayerKeys
           desk={desk}
           label={t.scoring.whoTookIt}
@@ -235,7 +248,7 @@ function ShootoutPanel({ desk }: { desk: FootballDesk }) {
       <Panel
         title={t.scoring.whoTakesIt}
         sub={able.length > 0 ? side.name : wrong[0]}
-        onClose={() => setSide(undefined)}
+        onBack={() => setSide(undefined)}
       >
         <PlayerKeys desk={desk} label={t.scoring.whoTakesIt} players={able} onPick={setPlayer} />
       </Panel>
@@ -247,7 +260,7 @@ function ShootoutPanel({ desk }: { desk: FootballDesk }) {
     setSide(undefined);
   };
   return (
-    <Panel title={desk.short(player)} sub={side.name} onClose={() => setPlayer("")}>
+    <Panel title={desk.short(player)} sub={side.name} onBack={() => setPlayer("")}>
       <div className="g2">
         <button type="button" className="hz-key big" onClick={() => void enter(true)}>
           {t.scoring.outcomes.scored}
@@ -268,21 +281,23 @@ function MainKeys({ desk, open }: { desk: FootballDesk; open: (panel: Open) => v
   return (
     <>
       <div className="g2">
-        {desk.sides.map((side) => (
+        {desk.sides.map((side, at) => (
           <button
             key={side.id}
             type="button"
             className="hz-key goal"
-            style={sideStyle(side)}
+            style={sideStyle(desk.sides, at)}
             aria-label={t.scoring.goalFor(side.name)}
-            onClick={(event) => {
+            onClick={() => {
               buzz([14, 50, 14]);
-              confetti(event.currentTarget);
               open({ panel: "goal", side, at: new Date() });
             }}
           >
-            <Icon name="Football" size={24} />
-            {t.scoring.goal}
+            <span className="hz-row gap-2">
+              <Icon name="Football" size={24} />
+              {t.scoring.goal}
+            </span>
+            <small className="hz-trunc">{side.name}</small>
           </button>
         ))}
       </div>
@@ -341,13 +356,10 @@ function subsLeft(desk: FootballDesk, at: number): string {
 
 export function FootballPad({
   desk,
-  corner,
   onUndo,
-}: {
-  desk: FootballDesk;
-  corner: ReactNode;
-  onUndo: () => void;
-}) {
+  ...corners
+}: { desk: FootballDesk; onUndo: () => void } & Corners) {
+  const head = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<Open>();
   const close = () => setOpen(undefined);
   const { board } = desk.snapshot;
@@ -357,15 +369,15 @@ export function FootballPad({
   const sentOff = (at: number) =>
     Object.values(desk.state.courts[at]?.barred ?? {}).filter(Boolean).length;
   return (
-    <div
-      className={`hz-fpad${desk.state.clock.open && !desk.state.clock.running ? " paused" : ""}`}
-    >
-      <FieldHead
-        desk={desk}
-        corner={corner}
-        lead={<ClockKey desk={desk} name={board.status} />}
-        under={(at) => sentOff(at) > 0 && t.scoring.sentOff(sentOff(at))}
-      />
+    <div className="hz-fpad">
+      <div ref={head}>
+        <FieldHead
+          desk={desk}
+          {...corners}
+          clock={<ClockKey desk={desk} />}
+          under={(at) => sentOff(at) > 0 && t.scoring.sentOff(sentOff(at))}
+        />
+      </div>
       <FieldBody desk={desk} onUndo={onUndo}>
         {!open && next === "period_start" && (
           <StartPeriod
@@ -375,7 +387,14 @@ export function FootballPad({
         )}
         {!open && next === "shootout_kick" && <ShootoutPanel desk={desk} />}
         {!open && next === "play" && <MainKeys desk={desk} open={setOpen} />}
-        {open?.panel === "goal" && <GoalPanel {...props} side={open.side} at={open.at} />}
+        {open?.panel === "goal" && (
+          <GoalPanel
+            {...props}
+            side={open.side}
+            at={open.at}
+            onScored={() => !desk.fixing && head.current && confetti(head.current)}
+          />
+        )}
         {open?.panel === "shot" && <ShotPanel {...props} side={open.side} />}
         {open?.panel === "play" && (
           <Panel title={t.scoring.whoPlayed[open.play]} sub={open.side.name} onClose={close}>

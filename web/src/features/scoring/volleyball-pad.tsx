@@ -1,13 +1,12 @@
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import type { VolleyballSet, VolleyballState, VolleyballTouch } from "../../data/gen/engine";
 import { t } from "../../strings.en";
 import { Button, Segmented } from "../../ui/controls";
 import { Icon } from "../../ui/icon";
-import { Badge } from "../../ui/layout";
 import { buzz } from "../../ui/motion";
 import type { Desk, PanelProps, Side } from "./desk";
-import { everyone, FieldBody, FieldHead, other, SideKeys, SwapPanel, Tray } from "./field";
-import { EachSide, Panel, PlayerKeys, sideStyle } from "./parts";
+import { type Corners, everyone, FieldBody, FieldHead, other, SwapPanel, Tray } from "./field";
+import { EachSide, Panel, PlayerKeys, SideKeys, sideStyle } from "./parts";
 
 type VolleyballDesk = Desk<VolleyballState>;
 type Props = PanelProps<VolleyballState>;
@@ -122,9 +121,9 @@ function ErrorPanel({
   return (
     <Panel
       title={t.scoring.whoseError}
-      sub={side.name}
+      sub={`${side.name}. ${t.scoring.pointTo(other(desk, side).name)}`}
       onClose={close}
-      skip={t.common.skip}
+      skip={t.scoring.notSure}
       onSkip={() => void lose()}
     >
       {server && !desk.fixing && (
@@ -132,11 +131,11 @@ function ErrorPanel({
           {t.scoring.serveError(desk.short(server))}
         </Button>
       )}
+      {server && !desk.fixing && <b>{t.scoring.attackError}</b>}
       <PlayerKeys
         desk={desk}
         label={t.scoring.whoseError}
         players={onCourt(desk, side)}
-        note={() => <small>{t.scoring.attackError}</small>}
         onPick={(player) => void lose({ player, kind: "attack" })}
       />
     </Panel>
@@ -185,27 +184,23 @@ function LiberoPanel({ desk, close, side }: Props & { side: Side }) {
 function Serving({ desk, set, at }: { desk: VolleyballDesk; set?: VolleyballSet; at: number }) {
   const server = set?.serving === at ? set.court[at]?.[0] : undefined;
   return (
-    <>
+    <span className="hz-col items-center gap-1 min-w-0">
       {t.scoring.sets(desk.state.sets_won[at] ?? 0)}
       {server && (
-        <>
-          <Icon name="Volleyball" size={14} />
-          <span className="hz-trunc">{desk.short(server)}</span>
-        </>
+        <span className="hz-badge info max-w-full">
+          <Icon name="Volleyball" />
+          <span className="hz-trunc">{t.scoring.serving(desk.short(server))}</span>
+        </span>
       )}
-    </>
+    </span>
   );
 }
 
 export function VolleyballPad({
   desk,
-  corner,
   onUndo,
-}: {
-  desk: VolleyballDesk;
-  corner: ReactNode;
-  onUndo: () => void;
-}) {
+  ...corners
+}: { desk: VolleyballDesk; onUndo: () => void } & Corners) {
   const [open, setOpen] = useState<Open>();
   const [touches, setTouches] = useState<VolleyballTouch[]>([]);
   const close = () => setOpen(undefined);
@@ -228,8 +223,7 @@ export function VolleyballPad({
     <div className="hz-fpad">
       <FieldHead
         desk={desk}
-        corner={corner}
-        lead={<Badge>{board.status}</Badge>}
+        {...corners}
         under={(at) => <Serving desk={desk} set={set} at={at} />}
       />
       <FieldBody desk={desk} onUndo={onUndo}>
@@ -242,15 +236,18 @@ export function VolleyballPad({
                   <button
                     type="button"
                     className="hz-key goal"
-                    style={sideStyle(side)}
+                    style={sideStyle(desk.sides, at)}
                     aria-label={t.scoring.pointFor(side.name)}
                     onClick={() => {
                       buzz(10);
                       void rally({ winner: side.id });
                     }}
                   >
-                    <Icon name="Plus" size={24} />
-                    {t.scoring.point}
+                    <span className="hz-row gap-2">
+                      <Icon name="Plus" size={24} />
+                      {t.scoring.point}
+                    </span>
+                    <small className="hz-trunc">{side.name}</small>
                   </button>
                   <button
                     type="button"
@@ -276,6 +273,7 @@ export function VolleyballPad({
                     onClick={() => setOpen({ panel: "error", side })}
                   >
                     {t.scoring.theirError}
+                    <small>{t.scoring.pointTo(other(desk, side).name)}</small>
                   </button>
                 </div>
               ))}
@@ -319,13 +317,18 @@ export function VolleyballPad({
                   label: t.scoring.timeout,
                   run: () => setOpen({ panel: "timeout" }),
                 },
+                ...(hasLibero
+                  ? [
+                      {
+                        icon: "Jersey" as const,
+                        label: t.scoring.libero,
+                        run: () => setOpen({ panel: "liberoside" }),
+                        off: Boolean(desk.fixing),
+                      },
+                    ]
+                  : []),
               ]}
             />
-            {hasLibero && !desk.fixing && (
-              <Button icon="Jersey" full onClick={() => setOpen({ panel: "liberoside" })}>
-                {t.scoring.libero}
-              </Button>
-            )}
           </>
         )}
         {open?.panel === "how" && (
@@ -333,6 +336,7 @@ export function VolleyballPad({
             title={t.scoring.whoDid[open.how]}
             sub={open.side.name}
             onClose={close}
+            skip={t.scoring.notSure}
             onSkip={async () => {
               if (await rally({ winner: open.side.id, how: open.how })) close();
             }}
@@ -349,7 +353,11 @@ export function VolleyballPad({
         )}
         {open?.panel === "error" && <ErrorPanel {...props} side={open.side} rally={rally} />}
         {open?.panel === "touch" && (
-          <Panel title={t.scoring.whoTouched} sub={t.scoring.touchHelp} onClose={close}>
+          <Panel
+            title={t.scoring.whoTouched[open.kind] ?? ""}
+            sub={t.scoring.touchHelp}
+            onClose={close}
+          >
             {desk.sides.map((side) => (
               <div key={side.id} className="hz-col gap-2">
                 <b className="hz-trunc">{side.name}</b>
@@ -376,9 +384,7 @@ export function VolleyballPad({
           >
             <SideKeys
               desk={desk}
-              barred={(at) =>
-                open.panel === "liberoside" && !desk.sides[at]?.players.some((p) => p.libero)
-              }
+              barred={(side) => open.panel === "liberoside" && !side.players.some((p) => p.libero)}
               onPick={async (side) => {
                 if (open.panel === "subside") return setOpen({ panel: "swap", side });
                 if (open.panel === "liberoside") return setOpen({ panel: "libero", side });
@@ -387,7 +393,8 @@ export function VolleyballPad({
             >
               {(at) => {
                 if (open.panel === "timeout") return t.scoring.timeouts(set?.timeouts[at] ?? 0);
-                if (open.panel === "liberoside") return <Icon name="Jersey" />;
+                if (open.panel === "liberoside")
+                  return set?.libero[at] ? t.scoring.liberoOn : t.scoring.liberoWaits;
                 return t.scoring.subsLeft(desk.state.rules.max_subs - (set?.subs[at] ?? 0));
               }}
             </SideKeys>

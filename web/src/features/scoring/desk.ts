@@ -20,6 +20,7 @@ export type Desk<S> = {
   lastOf: (type: string) => { id: string; payload: unknown } | undefined;
   amend: (target: string, type: string, payload: unknown) => Promise<string | undefined>;
   fixing?: Event;
+  stopFixing: () => void;
 };
 
 export type PanelProps<S> = { desk: Desk<S>; close: () => void };

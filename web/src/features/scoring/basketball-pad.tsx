@@ -1,22 +1,21 @@
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import type { BasketballState } from "../../data/gen/engine";
 import { t } from "../../strings.en";
-import { Icon } from "../../ui/icon";
 import { buzz } from "../../ui/motion";
 import type { Desk, Side } from "./desk";
 import {
   ClockKey,
+  type Corners,
   EndPeriod,
   FieldBody,
   FieldHead,
   offNow,
   onNow,
-  SideKeys,
   StartPeriod,
   SwapPanel,
   Tray,
 } from "./field";
-import { EachSide, Panel, PlayerKeys } from "./parts";
+import { EachSide, Panel, PlayerKeys, SideKeys } from "./parts";
 
 type BasketballDesk = Desk<BasketballState>;
 
@@ -55,7 +54,7 @@ function CourtKeys({
   onWho: (id: string) => void;
 }) {
   return (
-    <EachSide desk={desk}>
+    <EachSide desk={desk} bare>
       {(side) => (
         <fieldset className="hz-col gap-1.5" aria-label={side.name}>
           {onNow(desk, side).map((id) => {
@@ -64,7 +63,7 @@ function CourtKeys({
               <button
                 key={id}
                 type="button"
-                className="hz-key flex items-center gap-2 px-3 min-h-12 type-callout"
+                className="hz-key flex items-center gap-2 px-3 min-h-11 type-callout"
                 aria-pressed={who === id}
                 onClick={() => {
                   buzz(6);
@@ -86,13 +85,9 @@ function CourtKeys({
 
 export function BasketballPad({
   desk,
-  corner,
   onUndo,
-}: {
-  desk: BasketballDesk;
-  corner: ReactNode;
-  onUndo: () => void;
-}) {
+  ...corners
+}: { desk: BasketballDesk; onUndo: () => void } & Corners) {
   const [open, setOpen] = useState<Open>();
   const [who, setWho] = useState("");
   const close = () => setOpen(undefined);
@@ -121,18 +116,25 @@ export function BasketballPad({
       aria-label={t.scoring.hoops[action.key]}
       onClick={() => void act(action)}
     >
-      {big ? t.scoring.hoopsShort[action.key] : t.scoring.hoops[action.key]}
+      {big ? (
+        <>
+          {t.scoring.hoopsShort[action.key]?.[0]}
+          <small>{t.scoring.hoopsShort[action.key]?.[1]}</small>
+        </>
+      ) : (
+        t.scoring.hoops[action.key]
+      )}
     </button>
   );
   const out = sideOf(state.fouled_out);
   const period = (n: number) =>
     n > state.rules.quarters ? t.scoring.overtime : t.scoring.quarter(n);
   return (
-    <div className={`hz-fpad${state.clock.open && !state.clock.running ? " paused" : ""}`}>
+    <div className="hz-fpad">
       <FieldHead
         desk={desk}
-        corner={corner}
-        lead={<ClockKey desk={desk} down name={board.status} />}
+        {...corners}
+        clock={<ClockKey desk={desk} down />}
         under={(at) => (
           <>
             {board.teams[at]?.detail}
@@ -157,6 +159,9 @@ export function BasketballPad({
         {!open && next === "play" && (
           <>
             <CourtKeys desk={desk} who={player} onWho={setWho} />
+            <p className="type-callout text-muted text-center m-0">
+              {player ? t.scoring.courtFor(desk.short(player)) : t.scoring.courtHelp}
+            </p>
             <div className="hz-hoops">
               {scores.map((action) => key(action, true))}
               {actions.map((action) => key(action, false))}
@@ -215,11 +220,9 @@ export function BasketballPad({
               }}
             >
               {(at) =>
-                open.panel === "side" ? (
-                  <Icon name="ArrowLeftRight" />
-                ) : (
-                  t.scoring.timeouts(state.timeouts[at] ?? 0)
-                )
+                open.panel === "side"
+                  ? t.scoring.onBench(offNow(desk, desk.sides[at] as Side).length)
+                  : t.scoring.timeouts(state.timeouts[at] ?? 0)
               }
             </SideKeys>
           </Panel>

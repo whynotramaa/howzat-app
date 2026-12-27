@@ -40,13 +40,13 @@ export class Member {
     return response.status === 204 ? (undefined as T) : ((await response.json()) as T);
   }
 
-  async match(overs: number): Promise<string> {
-    const players = (names: string[]) =>
-      names.map((name, i) => ({
+  async match(overs: number, bench: string[] = []): Promise<string> {
+    const players = (names: string[], waiting: string[] = []) =>
+      [...names, ...waiting].map((name, i) => ({
         person_id: "",
         name,
         role: "",
-        starting: true,
+        starting: i < names.length,
         keeper: i === 0,
         libero: false,
       }));
@@ -62,7 +62,7 @@ export class Member {
       starts_at: new Date().toISOString(),
       teams: [
         { name: "Tigers", players: players(["Aarav Shah", "Neel Rao", "Kabir Khan"]) },
-        { name: "Falcons", players: players(["Sam Dsouza", "Leo Thomas", "Ayaan Mir"]) },
+        { name: "Falcons", players: players(["Sam Dsouza", "Leo Thomas", "Ayaan Mir"], bench) },
       ],
     });
     return view.live.id;

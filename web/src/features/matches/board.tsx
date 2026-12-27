@@ -299,6 +299,23 @@ function Cricket({ state, names }: { state: CricketState; names: Names }) {
         />
       )}
       {innings && <Innings key={at} innings={innings} state={state} names={names} />}
+      {state.subs.length > 0 && (
+        <Section title={t.match.subsTitle}>
+          <List>
+            {state.subs.map((sub) => (
+              <Row
+                key={sub.on}
+                lead={<Icon name="ArrowLeftRight" />}
+                title={t.match.onFor(names(sub.on), names(sub.off))}
+                sub={[state.lineups[sub.team]?.name, sub.injury && t.match.subInjury]
+                  .filter(Boolean)
+                  .join(", ")}
+                end={<span className="hz-mono text-muted">{t.match.subOver(sub.over)}</span>}
+              />
+            ))}
+          </List>
+        </Section>
+      )}
     </>
   );
 }
@@ -492,6 +509,7 @@ function Basketball({ state, names }: { state: BasketballState; names: Names }) 
 }
 
 function Volleyball({ state, names }: { state: VolleyballState; names: Names }) {
+  const swaps = state.sets.flatMap((set, at) => set.pairs.map((pair) => ({ ...pair, at })));
   return (
     <>
       <Card>
@@ -536,17 +554,27 @@ function Volleyball({ state, names }: { state: VolleyballState; names: Names }) 
           ["D", "digs"],
         ]}
       />
+      {swaps.length > 0 && (
+        <Section title={t.match.subsTitle}>
+          <List>
+            {swaps.map(({ starter, sub, back, at }) => (
+              <Row
+                key={`${at}${sub}`}
+                lead={<Icon name="ArrowLeftRight" />}
+                title={t.match.onFor(names(sub), names(starter))}
+                sub={back && t.match.subBack(names(starter))}
+                end={<span className="text-muted">{t.scoring.set(at + 1)}</span>}
+              />
+            ))}
+          </List>
+        </Section>
+      )}
     </>
   );
 }
 
 const flags = (player: Player) =>
-  [
-    t.roles[player.role ?? ""],
-    player.keeper && t.match.keeper,
-    player.libero && t.scoring.libero,
-    !player.starting && t.match.onBench,
-  ]
+  [t.roles[player.role ?? ""], player.keeper && t.match.keeper, player.libero && t.scoring.libero]
     .filter(Boolean)
     .join(", ");
 
@@ -559,22 +587,33 @@ export function Lineups({
   lead?: (id: string) => ReactNode;
   end?: (player: Player) => ReactNode;
 }) {
+  const rows = (players: Player[]) => (
+    <List>
+      {players.map((player) => (
+        <Row
+          key={player.id}
+          lead={lead?.(player.id)}
+          title={player.name}
+          sub={flags(player)}
+          end={end?.(player)}
+        />
+      ))}
+    </List>
+  );
   return lineups.map((team) => (
     <Section key={team.id} title={team.name}>
       {team.players.length === 0 ? (
         <p className="text-muted m-0">{t.match.noPlayers}</p>
       ) : (
-        <List>
-          {team.players.map((player) => (
-            <Row
-              key={player.id}
-              lead={lead?.(player.id)}
-              title={player.name}
-              sub={flags(player)}
-              end={end?.(player)}
-            />
-          ))}
-        </List>
+        <>
+          {rows(team.players.filter((p) => p.starting))}
+          {team.players.some((p) => !p.starting) && (
+            <>
+              <b className="type-label mt-2">{t.match.subsTitle}</b>
+              {rows(team.players.filter((p) => !p.starting))}
+            </>
+          )}
+        </>
       )}
     </Section>
   ));
