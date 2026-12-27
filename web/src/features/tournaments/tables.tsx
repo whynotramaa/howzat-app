@@ -2,9 +2,10 @@ import { useState } from "react";
 import type { Board, Standing, View } from "../../data/gen/tournaments";
 import { grouped } from "../../lib/format";
 import { t } from "../../strings.en";
-import { Avatar, Award } from "../../ui/brand";
+import { Avatar } from "../../ui/brand";
 import { Button, IconButton } from "../../ui/controls";
 import { Badge, Card, Fold, List, Row, Section } from "../../ui/layout";
+import { Medal } from "../../ui/medal";
 import { Sheet } from "../../ui/overlay";
 import { TeamName, type Teams } from "./bits";
 import { faceSeed, useChange } from "./cup";
@@ -158,7 +159,7 @@ export function BestPlayer({ view, teams }: { view: View; teams: Teams }) {
     <Card raised>
       <div className="hz-row gap-4">
         <div className="hz-award">
-          <Award icon="Trophy" />
+          <Medal kind="champions" />
         </div>
         <div className="hz-grow">
           <span className="text-muted type-callout">{t.cup.best}</span>

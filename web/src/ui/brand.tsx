@@ -2,7 +2,7 @@ import { createAvatarDataUri } from "inkfolk";
 import { type CSSProperties, useId } from "react";
 import type { Crest as CrestSpec } from "../data/gen/api";
 import { crestMotifs, crestPatterns, crestShapes } from "./crests";
-import { dotGlyphs, metals, sportGlyphs } from "./drawings";
+import { dotGlyphs } from "./drawings";
 import { badgeArch, badgeName, badgeRings, markPath, wordPath } from "./logo";
 
 const faces = new Map<string, string>();
@@ -195,51 +195,6 @@ export function Logo({ size = 22, named }: { size?: number; named?: boolean }) {
       <path d={markPath} />
       {named && <path d={wordPath} />}
     </svg>
-  );
-}
-
-export function Award({
-  shape = "badge",
-  metal = "gold",
-  icon = "Medal",
-}: {
-  shape?: Shape;
-  metal?: keyof typeof metals;
-  icon?: keyof typeof sportGlyphs;
-}) {
-  const id = useId();
-  const [light, main, dark, ink] = metals[metal];
-  const path = crestShapes[shape].rim;
-  return (
-    <span className="m">
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-        <defs>
-          <linearGradient id={`${id}a`} x1="0" y1="0" x2=".3" y2="1">
-            <stop stopColor={light} />
-            <stop offset=".55" stopColor={main} />
-            <stop offset="1" stopColor={dark} />
-          </linearGradient>
-          <linearGradient id={`${id}b`} x1="0" y1="0" x2=".2" y2="1">
-            <stop stopColor={main} />
-            <stop offset="1" stopColor={dark} />
-          </linearGradient>
-        </defs>
-        <path d={path} fill={`url(#${id}a)`} />
-        <g transform="translate(32 32) scale(.76) translate(-32 -32)">
-          <path d={path} fill={`url(#${id}b)`} />
-          <path d={path} fill="none" stroke={ink} strokeOpacity=".28" strokeWidth="1.5" />
-        </g>
-        <g
-          transform="translate(18.5 18.5) scale(1.12)"
-          fill="none"
-          stroke={ink}
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          dangerouslySetInnerHTML={{ __html: sportGlyphs[icon] }}
-        />
-      </svg>
-    </span>
   );
 }
 

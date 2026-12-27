@@ -39,12 +39,11 @@ type Card struct {
 }
 
 type MatchLine struct {
-	MatchID  string         `json:"match_id"`
-	Title    string         `json:"title"`
-	PlayedAt string         `json:"played_at"`
-	Kind     string         `json:"kind"`
-	Text     string         `json:"text"`
-	Values   map[string]int `json:"values"`
+	MatchID  string `json:"match_id"`
+	Title    string `json:"title"`
+	PlayedAt string `json:"played_at"`
+	Kind     string `json:"kind"`
+	Text     string `json:"text"`
 }
 
 type Honour struct {
@@ -57,16 +56,17 @@ type Honour struct {
 }
 
 type PersonStats struct {
-	Sport   string        `json:"sport"`
-	Role    string        `json:"role"`
-	Scope   string        `json:"scope"`
-	Scopes  []Scope       `json:"scopes"`
-	Stats   []engine.Stat `json:"stats"`
-	Card    Card          `json:"card"`
-	Form    form.State    `json:"form"`
-	Matches []MatchLine   `json:"matches"`
-	Bests   []Honour      `json:"bests"`
-	Badges  []Honour      `json:"badges"`
+	Sport   string         `json:"sport"`
+	Role    string         `json:"role"`
+	Scope   string         `json:"scope"`
+	Scopes  []Scope        `json:"scopes"`
+	Stats   []engine.Stat  `json:"stats"`
+	Charts  []engine.Chart `json:"charts"`
+	Card    Card           `json:"card"`
+	Form    form.State     `json:"form"`
+	Matches []MatchLine    `json:"matches"`
+	Bests   []Honour       `json:"bests"`
+	Badges  []Honour       `json:"badges"`
 }
 
 func (s *Service) mine(c *web.Context) (any, error) {
@@ -107,7 +107,6 @@ func (s *Service) View(c *web.Context, sport, academy, person string) (PersonSta
 				PlayedAt: l.PlayedAt,
 				Kind:     l.Kind,
 				Text:     describe(engine.SportID(sport), l.values),
-				Values:   l.values,
 			})
 		}
 	}
@@ -152,6 +151,7 @@ func (s *Service) fillScopes(c *web.Context, q *db.Queries, out *PersonStats, ac
 	}
 	slices.SortFunc(out.Scopes, func(a, b Scope) int { return cmp.Compare(scopeOrder(a.Key), scopeOrder(b.Key)) })
 	out.Stats = engine.Derive(engine.SportID(out.Sport), counts)
+	out.Charts = engine.Charts(engine.SportID(out.Sport), counts)
 	return nil
 }
 

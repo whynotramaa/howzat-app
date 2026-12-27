@@ -2,6 +2,7 @@ import { useState } from "react";
 import type {
   CricketBall,
   CricketInnings,
+  CricketMiss,
   CricketOpen,
   CricketState,
   CricketWicket,
@@ -28,6 +29,9 @@ export const starters = (desk: CricketDesk, side: Side) =>
 const batsmen = (desk: CricketDesk) => desk.sides[inningsOf(desk)?.batting ?? 0] as Side;
 export const fielders = (desk: CricketDesk) =>
   desk.sides[1 - (inningsOf(desk)?.batting ?? 0)] as Side;
+
+export const keeperOf = (desk: CricketDesk) =>
+  lineupOf(desk, fielders(desk)).find((p) => p.keeper && p.starting)?.id;
 
 function Refused<T>({
   desk,
@@ -208,9 +212,9 @@ type BallProps = Props & { ball: (extra: Partial<CricketBall>) => CricketBall };
 type Delivery = "fair" | "wide" | "no_ball";
 const outs = Object.keys(t.scoring.outs);
 
-export function WicketPanel({ desk, close, ball }: BallProps) {
+export function WicketPanel({ desk, close, ball, start = "" }: BallProps & { start?: string }) {
   const [delivery, setDelivery] = useState<Delivery>("fair");
-  const [kind, setKind] = useState("");
+  const [kind, setKind] = useState(start);
   const crease = ball({});
   const [batter, setBatter] = useState(crease.striker);
   const [runs, setRuns] = useState(0);
@@ -219,12 +223,25 @@ export function WicketPanel({ desk, close, ball }: BallProps) {
     if (delivery === "wide") return ball({ wide: true, byes: ran, wicket });
     return ball({ no_ball: delivery === "no_ball", bat_runs: ran, wicket });
   };
+  const kinds = (
+    <Chips
+      even
+      label={t.scoring.delivery}
+      value={delivery}
+      onChange={setDelivery}
+      options={[
+        { value: "fair", label: t.scoring.fairBall },
+        { value: "wide", label: t.scoring.wide },
+        { value: "no_ball", label: t.scoring.noBall },
+      ]}
+    />
+  );
   const enter = async (wicket: CricketWicket) => {
     if (await desk.enter("cricket.ball", build(wicket))) close();
   };
   const field = fielders(desk);
   const lineup = lineupOf(desk, field).toSorted((a, b) => Number(b.starting) - Number(a.starting));
-  const keeper = lineup.find((p) => p.keeper && p.starting)?.id;
+  const keeper = keeperOf(desk);
   const tagOf = (id: string) => {
     if (id === keeper) return t.match.keeper;
     return lineup.some((p) => p.id === id && !p.starting) ? t.scoring.subFielder : "";
@@ -252,10 +269,11 @@ export function WicketPanel({ desk, close, ball }: BallProps) {
       <Panel
         title={kind === "obstructing" ? t.scoring.whoIsOut : (t.scoring.fielder[kind] ?? "")}
         sub={t.scoring.outs[kind]}
-        onBack={() => setKind("")}
+        onBack={() => (start ? close() : setKind(""))}
         skip={t.scoring.noFielder}
         onSkip={kind === "obstructing" ? undefined : () => void enter(wicket)}
       >
+        {(kind === "run_out" || kind === "obstructing") && kinds}
         {(kind === "run_out" || kind === "obstructing") && (
           <Segmented
             label={t.scoring.whoIsOut}
@@ -285,17 +303,7 @@ export function WicketPanel({ desk, close, ball }: BallProps) {
     );
   return (
     <Panel title={t.scoring.howOut(desk.short(crease.striker))} onClose={close}>
-      <Chips
-        even
-        label={t.scoring.delivery}
-        value={delivery}
-        onChange={setDelivery}
-        options={[
-          { value: "fair", label: t.scoring.fairBall },
-          { value: "wide", label: t.scoring.wide },
-          { value: "no_ball", label: t.scoring.noBall },
-        ]}
-      />
+      {kinds}
       <div className="hz-grid2">
         {outs.map((out, i) => (
           <button
@@ -328,6 +336,7 @@ export function RunsPanel({ desk, close, ball, start }: BallProps & { start: Ext
   return (
     <Panel title={t.scoring.runsTitle} sub={t.scoring.runsHelp[how]} onClose={close}>
       <Chips
+        even
         label={t.scoring.delivery}
         value={how}
         onChange={setHow}
@@ -357,13 +366,69 @@ export function RunsPanel({ desk, close, ball, start }: BallProps & { start: Ext
   );
 }
 
-export function ZonePanel({ desk, close, shot }: Props & { shot: CricketBall }) {
+export function ZonePanel({
+  desk,
+  close,
+  shot,
+  stop,
+}: Props & { shot: CricketBall; stop: () => void }) {
   const enter = async (zone?: number) => {
     if (await desk.enter("cricket.ball", zone ? { ...shot, zone } : shot)) close();
   };
   return (
     <Panel title={t.scoring.whereTo} onSkip={() => void enter()}>
       <ZoneWheel label={t.scoring.whereTo} onPick={(zone) => void enter(zone)} />
+      <Button
+        kind="quiet"
+        size="sm"
+        onClick={() => {
+          stop();
+          void enter();
+        }}
+      >
+        {t.scoring.stopAsking}
+      </Button>
+    </Panel>
+  );
+}
+
+type Missed = "catch" | "run_out" | "stumping" | "misfield";
+
+export function MissPanel({ desk, close }: Props) {
+  const fixing = desk.fixing?.payload as CricketMiss | undefined;
+  const [kind, setKind] = useState((fixing?.kind as Missed | undefined) ?? "catch");
+  const last = desk.lastOf("cricket.ball")?.payload as CricketBall | undefined;
+  const innings = inningsOf(desk);
+  const batter = fixing?.batter ?? last?.striker ?? innings?.striker ?? "";
+  const bowler = fixing?.bowler ?? last?.bowler ?? innings?.bowler ?? "";
+  const enter = async (fielder?: string) => {
+    if (await desk.enter("cricket.miss", { kind, batter, bowler, ...(fielder && { fielder }) }))
+      close();
+  };
+  return (
+    <Panel
+      title={t.scoring.whoMissed[kind]}
+      sub={t.scoring.missedOff(desk.short(batter), desk.short(bowler))}
+      onClose={close}
+      skip={t.scoring.noFielder}
+      onSkip={() => void enter()}
+    >
+      <Chips
+        even
+        label={t.scoring.miss}
+        value={kind}
+        onChange={setKind}
+        options={(Object.keys(t.scoring.missed) as Missed[]).map((value) => ({
+          value,
+          label: t.scoring.missed[value],
+        }))}
+      />
+      <PlayerKeys
+        desk={desk}
+        label={t.scoring.whoMissed[kind]}
+        players={starters(desk, fielders(desk))}
+        onPick={(fielder) => void enter(fielder)}
+      />
     </Panel>
   );
 }

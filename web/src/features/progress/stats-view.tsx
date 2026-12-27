@@ -6,10 +6,11 @@ import type { Honour, PersonStats } from "../../data/gen/stats";
 import { read } from "../../data/queries";
 import { fullDate, shortDay } from "../../lib/format";
 import { t } from "../../strings.en";
-import { Award } from "../../ui/brand";
-import { BarChart } from "../../ui/charts";
-import { SelectField } from "../../ui/controls";
+import { FormChart } from "../../ui/charts";
+import { Chips, SelectField } from "../../ui/controls";
+import { Insight } from "../../ui/insights";
 import { Card, Empty, List, Loaded, Row, Section, Stat } from "../../ui/layout";
+import { Medal } from "../../ui/medal";
 import { Sheet } from "../../ui/overlay";
 import type { Subject } from "./subject";
 
@@ -27,11 +28,11 @@ function Form({ form, mine }: { form: State; mine: boolean }) {
     <Section title={t.form.title}>
       <Card>
         <p className={`m-0 mb-3 ${form.dip ? "text-warn font-semibold" : "text-muted"}`}>{said}</p>
-        <BarChart
+        <FormChart
           label={t.form.chart(oldest.map((m) => m.text).join(", "))}
           first={t.form.earlier}
           last={t.form.latest}
-          bars={oldest.map((m, i) => ({
+          marks={oldest.map((m, i) => ({
             key: m.match_id,
             value: m.value,
             text: m.text,
@@ -52,13 +53,18 @@ function Badges({ badges }: { badges: Honour[] }) {
       <div className="flex flex-wrap gap-4">
         {badges.map((badge) => (
           <button key={badge.key} type="button" className="hz-award" onClick={() => setOpen(badge)}>
-            <Award />
+            <Medal kind={badge.key} />
             <b>{badge.label}</b>
             {fullDate(badge.at)}
           </button>
         ))}
       </div>
       <Sheet title={open?.label ?? ""} open={Boolean(open)} onClose={() => setOpen(undefined)}>
+        {open && (
+          <div className="hz-award big pop mx-auto mb-5">
+            <Medal kind={open.key} />
+          </div>
+        )}
         {open && (
           <List>
             <Row to={`/matches/${open.match_id}`} title={open.match} sub={fullDate(open.at)} />
@@ -70,6 +76,48 @@ function Badges({ badges }: { badges: Honour[] }) {
 }
 
 export const groupsOf = (stats: StatOf[]) => [...new Set(stats.map((s) => s.group))];
+
+const career = "Career";
+const bowling = "Bowling";
+
+function Numbers({ stats }: { stats: PersonStats }) {
+  const groups = groupsOf(stats.stats).filter((group) => group !== career);
+  const first = stats.role === "bowler" && groups.includes(bowling) ? bowling : (groups[0] ?? "");
+  const [part, setPart] = useState(first);
+  const show = (list: StatOf[]) =>
+    list.map((stat) => (
+      <Stat key={stat.key} label={stat.label} value={stat.text || t.common.unknownDash} />
+    ));
+  const cells = (group: string) => {
+    const list = stats.stats.filter((stat) => stat.group === group);
+    const more = list.slice(3);
+    return (
+      <Card>
+        {more.length > 0 && <div className="hz-stats lead">{show(list.slice(0, 3))}</div>}
+        <div className="hz-stats">{show(more.length > 0 ? more : list)}</div>
+      </Card>
+    );
+  };
+  const drawn = (group: string) =>
+    stats.charts
+      .filter((chart) => chart.group === group)
+      .map((chart) => <Insight key={chart.key} chart={chart} />);
+  return (
+    <>
+      {drawn(career)}
+      {cells(career)}
+      <Chips
+        even
+        label={t.insights.part}
+        value={part}
+        onChange={setPart}
+        options={groups.map((group) => ({ value: group, label: group }))}
+      />
+      {cells(part)}
+      {drawn(part)}
+    </>
+  );
+}
 
 export function StatsView({ subject }: { subject: Subject }) {
   const [scope, setScope] = useState("career");
@@ -93,23 +141,7 @@ export function StatsView({ subject }: { subject: Subject }) {
               }))}
             />
             <Form form={s.form} mine={subject.mine} />
-            {groupsOf(s.stats).map((group) => (
-              <Section key={group} title={group}>
-                <Card>
-                  <div className="hz-stats">
-                    {s.stats
-                      .filter((stat) => stat.group === group)
-                      .map((stat) => (
-                        <Stat
-                          key={stat.key}
-                          label={stat.label}
-                          value={stat.text || t.common.unknownDash}
-                        />
-                      ))}
-                  </div>
-                </Card>
-              </Section>
-            ))}
+            <Numbers stats={s} />
             {s.bests.length > 0 && (
               <Section title={t.stats.bests}>
                 <List>

@@ -235,6 +235,10 @@ func TestRejections(t *testing.T) {
 		"sub for the wrong starter": {"volleyball_pairs", 2, "volleyball.substitution", `{"team":"A","off":"s7","on":"s8"}`, "paired_sub"},
 		"starter in another place":  {"volleyball_pairs", 2, "volleyball.substitution", `{"team":"A","off":"s4","on":"s2"}`, "paired_sub"},
 		"third swap of a pair":      {"volleyball_pairs", 4, "volleyball.substitution", `{"team":"A","off":"s2","on":"s7"}`, "paired_sub"},
+		"miss with no reason":       {"cricket_misses", 3, "cricket.miss", `{"kind":"","batter":"a1","bowler":"b1"}`, "bad_miss"},
+		"miss before the innings":   {"cricket_misses", 1, "cricket.miss", `{"kind":"catch","batter":"a1","bowler":"b1"}`, "no_innings"},
+		"miss by the batting side":  {"cricket_misses", 3, "cricket.miss", `{"kind":"catch","batter":"a1","bowler":"b1","fielder":"a2"}`, "unknown_player"},
+		"miss off someone waiting":  {"cricket_misses", 3, "cricket.miss", `{"kind":"catch","batter":"a3","bowler":"b1"}`, "unknown_player"},
 		"undo something older":      {tie, 5, Void, `{"target":"e3"}`, "bad_undo"},
 		"correction breaks a ball": {
 			tie,

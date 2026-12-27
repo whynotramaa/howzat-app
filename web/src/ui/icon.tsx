@@ -23,6 +23,7 @@ import { Clipboard } from "runeicons-react/icons/Clipboard";
 import { ClipboardList } from "runeicons-react/icons/ClipboardList";
 import { Clock } from "runeicons-react/icons/Clock";
 import { CloudDownload } from "runeicons-react/icons/CloudDownload";
+import { CloudRain } from "runeicons-react/icons/CloudRain";
 import { CloudUpload } from "runeicons-react/icons/CloudUpload";
 import { Copy } from "runeicons-react/icons/Copy";
 import { CreditCard } from "runeicons-react/icons/CreditCard";
@@ -36,6 +37,7 @@ import { Flag } from "runeicons-react/icons/Flag";
 import { Gift } from "runeicons-react/icons/Gift";
 import { Globe } from "runeicons-react/icons/Globe";
 import { GripVertical } from "runeicons-react/icons/GripVertical";
+import { Hand } from "runeicons-react/icons/Hand";
 import { History } from "runeicons-react/icons/History";
 import { House } from "runeicons-react/icons/House";
 import { ImagePlus } from "runeicons-react/icons/ImagePlus";
@@ -116,6 +118,7 @@ const rune = {
   ClipboardList,
   Clock,
   CloudDownload,
+  CloudRain,
   CloudUpload,
   Copy,
   CreditCard,
@@ -129,6 +132,7 @@ const rune = {
   Gift,
   Globe,
   GripVertical,
+  Hand,
   History,
   House,
   ImagePlus,

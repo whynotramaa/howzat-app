@@ -1,4 +1,4 @@
-import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type PointerEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { clamp } from "./motion";
 
 export type Dot = { at: number; value: number };
@@ -169,27 +169,41 @@ export function RaceChart({
   );
 }
 
-export type Bar = { key: string; value: number; text: string; title: string; recent: boolean };
+export type Mark = { key: string; value: number; text: string; title: string; recent: boolean };
 
-export function BarChart({
-  bars,
+export const smooth = (points: [number, number][]) =>
+  points
+    .map(([x, y], i) => {
+      const [u, v] = points[i - 1] ?? [x, y];
+      const middle = (u + x) / 2;
+      return i ? `C${middle} ${v} ${middle} ${y} ${x} ${y}` : `M${x} ${y}`;
+    })
+    .join("");
+
+export function FormChart({
+  marks,
   label,
   first,
   last,
 }: {
-  bars: Bar[];
+  marks: Mark[];
   label: string;
   first: string;
   last: string;
 }) {
   const [svg, width] = useWidth();
   const [on, setOn] = useState<number>();
+  const fill = useId();
   const base = 134;
-  const top = Math.max(...bars.map((b) => b.value), 1) * 1.1;
-  const slot = width / Math.max(bars.length, 1);
-  const wide = Math.min(24, slot - 8);
-  const y = (value: number) => base - (value / top) * (base - 16);
-  const shown = on === undefined ? undefined : bars[on];
+  const edge = 14;
+  const top = Math.max(...marks.map((m) => m.value), 1) * 1.1;
+  const step = marks.length > 1 ? (width - edge * 2) / (marks.length - 1) : 0;
+  const x = (i: number) => (step ? edge + i * step : width / 2);
+  const y = (value: number) => base - (value / top) * (base - 20);
+  const best = marks.reduce((at, m, i) => (m.value > (marks[at]?.value ?? 0) ? i : at), 0);
+  const line = smooth(marks.map((m, i) => [x(i), y(m.value)]));
+  const usual = marks.reduce((sum, m) => sum + m.value, 0) / Math.max(marks.length, 1);
+  const shown = on === undefined ? undefined : marks[on];
   return (
     <Frame
       svg={svg}
@@ -198,7 +212,7 @@ export function BarChart({
       tip={
         shown && on !== undefined
           ? {
-              x: clamp(on * slot + slot / 2, 80, width - 80),
+              x: clamp(x(on), 80, width - 80),
               y: y(shown.value),
               text: `${shown.text}, ${shown.title}`,
             }
@@ -206,22 +220,39 @@ export function BarChart({
       }
       onPointerMove={(event) => {
         const box = event.currentTarget.getBoundingClientRect();
-        setOn(clamp(Math.floor((event.clientX - box.left) / slot), 0, bars.length - 1));
+        const at = step ? Math.round((event.clientX - box.left - edge) / step) : 0;
+        setOn(clamp(at, 0, marks.length - 1));
       }}
       onPointerLeave={() => setOn(undefined)}
     >
-      {bars.map((bar, i) => (
-        <rect
-          key={bar.key}
-          x={i * slot + (slot - wide) / 2}
-          y={y(bar.value)}
-          width={wide}
-          height={Math.max(base - y(bar.value), 2)}
-          rx="4"
-          className={bar.recent ? "fill-chart-1" : "fill-line-strong"}
+      <defs>
+        <linearGradient id={fill} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" className="hz-from" />
+          <stop offset="1" className="hz-to" />
+        </linearGradient>
+      </defs>
+      <path d={`${line}V${base}H${x(0)}z`} fill={`url(#${fill})`} />
+      <line className="g dash" x1="0" x2={width} y1={y(usual)} y2={y(usual)} />
+      <path d={line} className="hz-glow" />
+      {marks.map((mark, i) => (
+        <circle
+          key={mark.key}
+          cx={x(i)}
+          cy={y(mark.value)}
+          r={i === on ? 7 : 5}
+          className={mark.recent ? "hz-pt" : "hz-pt old"}
         />
       ))}
-      <line className="g" x1="0" x2={width} y1={base} y2={base} />
+      {marks.length > 1 && on === undefined && (
+        <text
+          className="strong"
+          x={clamp(x(best), 16, width - 16)}
+          y={y(marks[best]?.value ?? 0) - 12}
+          textAnchor="middle"
+        >
+          {marks[best]?.text}
+        </text>
+      )}
       <text x="0" y="156">
         {first}
       </text>

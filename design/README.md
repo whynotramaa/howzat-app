@@ -107,6 +107,11 @@ Built from the same tokens, in both themes.
 | `hz-start` | The first screen, black on paper |
 | `hz-sports` | Sport choice: a faded black and white photo under the name. The chosen one gets its colour back and a tick |
 | `hz-toss` | The toss in one box. The coin slides to the winner, then their badge settles on the left beside the result |
+| `hz-ground` | A cricket ground seen from above. Longer, brighter petals mean more runs. Gold for a batter, red for a bowler being hit |
+| `hz-balls` | One ball for each score, sized by how often it came, with the count right under it |
+| `hz-award` | A badge. No two kinds share the same shape, metal, enamel and picture. Built in layers: a thick edge, a bevelled rim, sunk enamel, raised art and a shine |
+| `hz-around`, `hz-split`, `hz-key-list` | Donuts, rings and dials beside their key |
+| `hz-glow`, `hz-pt`, `hz-from`, `hz-to` | A smooth line with a fading fill, for form and rates |
 | `hz-tile` | Holds the icon that starts a row or a choice. No ground of its own |
 | `hz-actions` | Two or more actions on one item. They sit under its text in two equal columns, full size, and an odd last one fills its row. Never beside the text |
 | `hz-lcard` | The player card: a landscape ID card, small avatar left, name, role and four stats right. Never a large avatar |

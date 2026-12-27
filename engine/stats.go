@@ -53,6 +53,8 @@ var statRules = map[SportID][]statRule{
 		total("fours", "Fours", "Batting"),
 		total("sixes", "Sixes", "Batting"),
 		total("not_outs", "Not outs", "Batting"),
+		total("lives", "Let-offs", "Batting"),
+		total("life_runs", "After let-offs", "Batting"),
 		total("wickets", "Wickets", "Bowling"),
 		ratio("economy", "Economy", "Bowling", "conceded", "balls_bowled", 6, "%.2f").lower(),
 		ratio("bowling_average", "Bowling average", "Bowling", "conceded", "wickets", 1, "%.1f").lower(),
@@ -61,6 +63,11 @@ var statRules = map[SportID][]statRule{
 		total("catches", "Catches", "Fielding"),
 		total("run_outs", "Run outs", "Fielding"),
 		total("stumpings", "Stumpings", "Fielding"),
+		{StatDef{Key: "catch_pct", Label: "Catches held", Group: "Fielding"}, func(v map[string]int) (float64, bool) {
+			chances := v["catches"] + v["dropped"]
+			return float64(v["catches"]) / float64(max(chances, 1)) * 100, chances > 0
+		}, "%.0f%%"},
+		total("misfields", "Misfields", "Fielding").lower(),
 	},
 	Football: {
 		total("matches", "Appearances", "Career"),

@@ -41,6 +41,8 @@ var awards = map[engine.SportID][]award{
 		{"fifty", "Fifty", atLeast("runs", 50)}, {"hundred", "Hundred", atLeast("runs", 100)},
 		{"three_wickets", "3 wickets", atLeast("wickets", 3)}, {"five_wickets", "5 wickets", atLeast("wickets", 5)},
 		{"runs_500", "500 runs", inTotal("runs", 500)}, {"wickets_25", "25 wickets", inTotal("wickets", 25)},
+		{"catches_5", "5 catches", inTotal("catches", 5)}, {"catches_25", "25 catches", inTotal("catches", 25)},
+		{"run_outs_3", "3 run outs", inTotal("run_outs", 3)},
 	},
 	engine.Football: {
 		{"goal", "First goal", atLeast("goals", 1)}, {"hat_trick", "Hat-trick", atLeast("goals", 3)},

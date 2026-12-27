@@ -61,6 +61,18 @@ type CricketBatter struct {
 	Bowler   string  `json:"bowler"`
 	Fielder  string  `json:"fielder"`
 	Progress []Point `json:"progress"`
+	Scored   [7]int  `json:"scored"`
+	Stages   Stages  `json:"stages"`
+	Lives    int     `json:"lives"`
+	LifeRuns int     `json:"life_runs"`
+}
+
+type Stages [3]CricketStage
+
+type CricketStage struct {
+	Runs    int `json:"runs"`
+	Balls   int `json:"balls"`
+	Wickets int `json:"wickets"`
 }
 
 type CricketBowler struct {
@@ -72,6 +84,9 @@ type CricketBowler struct {
 	Dots    int    `json:"dots"`
 	Wides   int    `json:"wides"`
 	NoBalls int    `json:"no_balls"`
+	Gave    [7]int `json:"gave"`
+	Stages  Stages `json:"stages"`
+	Missed  int    `json:"missed"`
 }
 
 type CricketFielder struct {
@@ -79,6 +94,11 @@ type CricketFielder struct {
 	Catches   int    `json:"catches"`
 	RunOuts   int    `json:"run_outs"`
 	Stumpings int    `json:"stumpings"`
+
+	Dropped         int `json:"dropped"`
+	MissedRunOuts   int `json:"missed_run_outs"`
+	MissedStumpings int `json:"missed_stumpings"`
+	Misfields       int `json:"misfields"`
 }
 
 type CricketMark struct {
@@ -103,6 +123,7 @@ type CricketPartnership struct {
 
 type CricketShot struct {
 	Batter string `json:"batter"`
+	Bowler string `json:"bowler"`
 	Zone   int    `json:"zone"`
 	Runs   int    `json:"runs"`
 }
@@ -187,6 +208,13 @@ type CricketSwap struct {
 type CricketPenalty struct {
 	Team string `json:"team"`
 	Runs int    `json:"runs"`
+}
+
+type CricketMiss struct {
+	Kind    string `json:"kind"`
+	Batter  string `json:"batter"`
+	Bowler  string `json:"bowler"`
+	Fielder string `json:"fielder,omitempty"`
 }
 
 type CricketTarget struct {

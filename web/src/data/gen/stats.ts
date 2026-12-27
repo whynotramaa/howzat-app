@@ -56,7 +56,6 @@ export interface MatchLine {
   played_at: string;
   kind: string;
   text: string;
-  values: { [key: string]: number /* int */};
 }
 export interface Honour {
   key: string;
@@ -72,6 +71,7 @@ export interface PersonStats {
   scope: string;
   scopes: Scope[];
   stats: engine.Stat[];
+  charts: engine.Chart[];
   card: Card;
   form: form.State;
   matches: MatchLine[];

@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	version  = 2
+	version  = 4
 	stateKey = "stats_version"
 	allJob   = "stats.all"
 

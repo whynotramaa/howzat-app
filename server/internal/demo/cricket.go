@@ -107,7 +107,44 @@ func (g *game) nextBall(s *engine.CricketState, in *engine.CricketInnings) error
 		return g.add("cricket.bowler_change", engine.CricketBowlerChange{Bowler: g.bowler(s, in)})
 	}
 	g.at = g.at.Add(perBall)
-	return g.add("cricket.ball", g.ball(s, in))
+	b := g.ball(s, in)
+	if err := g.add("cricket.ball", b); err != nil {
+		return err
+	}
+	return g.miss(b)
+}
+
+func (g *game) zone(batter, bowler string) int {
+	likes := func(id string, spread int) int { return int(id[len(id)-1]) * spread % len(engine.CricketZones) }
+	favourite, weak := likes(batter, 3), likes(bowler, 5)
+	zones := make([]int, len(engine.CricketZones))
+	for i := range zones {
+		zones[i] = i
+	}
+	chosen, _ := pick(g.rng, zones, func(zone int) float64 {
+		weight := 1.0
+		if zone == favourite {
+			weight += 3
+		}
+		if zone == weak {
+			weight += 2
+		}
+		return weight
+	})
+	return chosen + 1
+}
+
+func (g *game) miss(b engine.CricketBall) error {
+	s := g.State().(*engine.CricketState)
+	in := s.Innings[len(s.Innings)-1]
+	if in.Closed || b.Zone == 0 || b.BatRuns > 2 || !g.chance(0.05) {
+		return nil
+	}
+	kind, _ := pick(g.rng, []string{"catch", "misfield", "run_out"}, func(k string) float64 {
+		return map[string]float64{"catch": 5, "misfield": 4, "run_out": 1}[k]
+	})
+	fielder, _ := pick(g.rng, starters(s.Lineups[1-in.Batting]), func(p engine.Player) float64 { return 1.4 - g.talent(p.ID) })
+	return g.add("cricket.miss", engine.CricketMiss{Kind: kind, Batter: b.Striker, Bowler: b.Bowler, Fielder: fielder.ID})
 }
 
 func (g *game) ball(s *engine.CricketState, in *engine.CricketInnings) engine.CricketBall {
@@ -136,7 +173,7 @@ func (g *game) ball(s *engine.CricketState, in *engine.CricketInnings) engine.Cr
 	}, func(o outcome) float64 { return o.weight })
 	b.BatRuns, b.Boundary = runs.runs, runs.runs >= 4
 	if runs.runs > 0 {
-		b.Zone = 1 + g.rng.IntN(12)
+		b.Zone = g.zone(in.Striker, in.Bowler)
 	}
 	return b
 }

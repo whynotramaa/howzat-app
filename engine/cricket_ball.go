@@ -19,6 +19,7 @@ func (s *CricketState) ball(in *CricketInnings, e Event) error {
 	}
 	batter, bowler := in.batter(in.Striker), in.bowler(in.Bowler)
 	legal := !b.Wide && !b.NoBall
+	stage := s.stage(in)
 	ran := b.BatRuns + b.Byes + b.LegByes
 	conceded := b.BatRuns
 
@@ -35,7 +36,8 @@ func (s *CricketState) ball(in *CricketInnings, e Event) error {
 		}
 		in.Extras.Byes += b.Byes
 		in.Extras.LegByes += b.LegByes
-		batter.face(b)
+		batter.face(b, stage)
+		bowler.Gave[min(b.BatRuns, 6)]++
 	}
 	total := ran
 	if b.Wide {
@@ -47,9 +49,11 @@ func (s *CricketState) ball(in *CricketInnings, e Event) error {
 	in.Runs += total
 	in.OverRuns += conceded
 	bowler.Runs += conceded
+	bowler.Stages[stage].Runs += conceded
 	if legal {
 		in.Balls++
 		bowler.Balls++
+		bowler.Stages[stage].Balls++
 		if conceded == 0 {
 			bowler.Dots++
 		}
@@ -60,7 +64,7 @@ func (s *CricketState) ball(in *CricketInnings, e Event) error {
 		pair.Balls++
 	}
 	if b.Zone > 0 && !b.Wide {
-		in.Shots = append(in.Shots, CricketShot{Batter: b.Striker, Zone: b.Zone, Runs: b.BatRuns})
+		in.Shots = append(in.Shots, CricketShot{Batter: b.Striker, Bowler: b.Bowler, Zone: b.Zone, Runs: b.BatRuns})
 	}
 	in.ThisOver = append(in.ThisOver, markFor(e.ID, b, total, ran, legal))
 	in.FreeHit = s.Rules.FreeHit && (b.NoBall || (in.FreeHit && b.Wide))
@@ -69,7 +73,7 @@ func (s *CricketState) ball(in *CricketInnings, e Event) error {
 		in.swap()
 	}
 	if b.Wicket != nil {
-		s.dismiss(in, b)
+		s.dismiss(in, b, stage)
 	}
 	if legal && in.Balls%s.Rules.BallsPerOver == 0 {
 		s.finishOver(in, bowler)
@@ -137,13 +141,14 @@ func (s *CricketState) checkWicket(in *CricketInnings, b CricketBall) error {
 	return nil
 }
 
-func (s *CricketState) dismiss(in *CricketInnings, b CricketBall) {
+func (s *CricketState) dismiss(in *CricketInnings, b CricketBall, stage int) {
 	w := b.Wicket
 	out := in.batter(w.Batter)
 	out.Out, out.HowOut, out.Fielder = true, w.Kind, w.Fielder
 	if slices.Contains(bowlerWickets, w.Kind) {
 		out.Bowler = b.Bowler
 		in.bowler(b.Bowler).Wickets++
+		in.bowler(b.Bowler).Stages[stage].Wickets++
 	}
 	if w.Fielder != "" {
 		f := in.fielder(w.Fielder)
@@ -205,9 +210,15 @@ func (s *CricketState) waiting(in *CricketInnings) []string {
 	return ids
 }
 
-func (b *CricketBatter) face(ball CricketBall) {
+func (b *CricketBatter) face(ball CricketBall, stage int) {
 	b.Balls++
 	b.Runs += ball.BatRuns
+	b.Scored[min(ball.BatRuns, 6)]++
+	b.Stages[stage].Balls++
+	b.Stages[stage].Runs += ball.BatRuns
+	if b.Lives > 0 {
+		b.LifeRuns += ball.BatRuns
+	}
 	switch {
 	case ball.BatRuns == 0:
 		b.Dots++

@@ -83,6 +83,8 @@ func (s *CricketState) apply(e Event) error {
 		return s.ball(in, e)
 	case "cricket.bowler_change":
 		return s.changeBowler(in, e)
+	case "cricket.miss":
+		return s.miss(in, e)
 	case "cricket.retire":
 		return s.retire(in, e)
 	case "cricket.batter_in":

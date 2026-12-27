@@ -157,3 +157,22 @@ Crests follow the app badge: a solid rim, an even keyline, a flat field and one 
 
 - Icons have no card, circle or square behind them, in icon buttons, list rows and match timelines.
 - Sport cards use openly licensed photos of known players and events. Credits are in Settings, About.
+
+## Cricket keypad
+
+- Every run from 0 to 6, each extra with its own "+ runs" key, the six usual wickets and a row for
+  misfields, retiring, substitutes and rain are on the pad. Nothing needs a long press.
+- A misfield is its own entry about the last ball: dropped catch, missed run out, missed stumping
+  or misfield. It never changes the score.
+- The rain key takes the target and overs the umpires give. The app does not work out DLS itself,
+  as the brief says.
+- Asking where the ball went is on by default, because the shot maps need it. The scorer can turn
+  it off from the question itself.
+
+## Charts
+
+- What a chart says is worked out in `/engine` from the same counts as the stats. The app only draws.
+- Innings stages follow the length of the match: about the first 30% and last 25% of overs, or 20%
+  each for 40 overs and up.
+- No chart is drawn from nothing. Each has a one-line answer above it.
+- The charts are drawn in the app with the design tokens, so no chart library was added.

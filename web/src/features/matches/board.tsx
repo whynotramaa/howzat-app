@@ -22,7 +22,7 @@ import { Icon, type IconName } from "../../ui/icon";
 import { Card, Empty, List, Row, Section } from "../../ui/layout";
 import { crestOf, StatusBadge } from "./bits";
 import { OverMarks } from "./marks";
-import { ZoneWheel } from "./zones";
+import { ShotMap } from "./shots";
 
 type Names = (id: string) => string;
 
@@ -203,11 +203,10 @@ function Innings({
   const bowlers = new Map(innings.bowlers.map((b) => [b.id, b]));
   const bat = (id: string) => batters.get(id) as CricketBatter;
   const bowl = (id: string) => bowlers.get(id) as CricketInnings["bowlers"][number];
+  const field = (id: string) =>
+    innings.fielders.find((f) => f.id === id) as CricketInnings["fielders"][number];
   const { extras } = innings;
   const extra = Object.values(extras).reduce((sum, n) => sum + n, 0);
-  const zones = t.zones.map((_, i) =>
-    innings.shots.filter((s) => s.zone === i + 1).reduce((sum, s) => sum + s.runs, 0),
-  );
   return (
     <>
       {!innings.closed && innings.this_over.length > 0 && (
@@ -262,13 +261,22 @@ function Innings({
           </List>
         </Section>
       )}
-      {innings.shots.length > 0 && (
-        <Section title={t.match.wheel}>
-          <Card>
-            <ZoneWheel label={t.match.wheel} runs={zones} />
-          </Card>
-        </Section>
+      {innings.fielders.length > 0 && (
+        <Card>
+          <Figures
+            title={t.match.fielding}
+            ids={innings.fielders.map((f) => f.id)}
+            names={names}
+            columns={[
+              ["C", t.match.catches, (id) => field(id).catches],
+              ["RO", t.match.runOuts, (id) => field(id).run_outs],
+              ["St", t.match.stumpings, (id) => field(id).stumpings],
+              ["Drop", t.match.dropped, (id) => field(id).dropped],
+            ]}
+          />
+        </Card>
       )}
+      {innings.shots.length > 0 && <ShotMap innings={innings} names={names} />}
     </>
   );
 }

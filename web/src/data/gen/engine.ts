@@ -54,6 +54,35 @@ export interface BasketballAssist {
 }
 
 //////////
+// source: charts.go
+
+export type ChartKind = string;
+export const GroundChart: ChartKind = "ground";
+export const MixChart: ChartKind = "mix";
+export const CurveChart: ChartKind = "curve";
+export const SliceChart: ChartKind = "slices";
+export const RingChart: ChartKind = "rings";
+export const FunnelChart: ChartKind = "funnel";
+export const TallyChart: ChartKind = "tally";
+export interface Chart {
+  key: string;
+  kind: ChartKind;
+  group: string;
+  title: string;
+  lead: string;
+  total: number /* int */;
+  next: number /* int */;
+  parts: ChartPart[];
+}
+export interface ChartPart {
+  label: string;
+  value: number /* float64 */;
+  of: number /* float64 */;
+  text: string;
+  note: string;
+}
+
+//////////
 // source: clock.go
 
 export interface Clock {
@@ -96,6 +125,10 @@ export interface PlayEvent {
 
 //////////
 // source: cricket.go
+
+
+//////////
+// source: cricket_miss.go
 
 
 //////////
@@ -153,6 +186,16 @@ export interface CricketBatter {
   bowler: string;
   fielder: string;
   progress: Point[];
+  scored: number /* int */[];
+  stages: Stages;
+  lives: number /* int */;
+  life_runs: number /* int */;
+}
+export type Stages = CricketStage[];
+export interface CricketStage {
+  runs: number /* int */;
+  balls: number /* int */;
+  wickets: number /* int */;
 }
 export interface CricketBowler {
   id: string;
@@ -163,12 +206,19 @@ export interface CricketBowler {
   dots: number /* int */;
   wides: number /* int */;
   no_balls: number /* int */;
+  gave: number /* int */[];
+  stages: Stages;
+  missed: number /* int */;
 }
 export interface CricketFielder {
   id: string;
   catches: number /* int */;
   run_outs: number /* int */;
   stumpings: number /* int */;
+  dropped: number /* int */;
+  missed_run_outs: number /* int */;
+  missed_stumpings: number /* int */;
+  misfields: number /* int */;
 }
 export interface CricketMark {
   event_id: string;
@@ -189,6 +239,7 @@ export interface CricketPartnership {
 }
 export interface CricketShot {
   batter: string;
+  bowler: string;
   zone: number /* int */;
   runs: number /* int */;
 }
@@ -264,6 +315,12 @@ export interface CricketSwap {
 export interface CricketPenalty {
   team: string;
   runs: number /* int */;
+}
+export interface CricketMiss {
+  kind: string;
+  batter: string;
+  bowler: string;
+  fielder?: string;
 }
 export interface CricketTarget {
   target: number /* int */;

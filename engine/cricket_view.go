@@ -116,8 +116,15 @@ func (cricket) Stats(st State) []PlayerLine {
 			} else {
 				v["not_outs"]++
 			}
+			b.tally(v)
 			if i, ok := index[b.ID]; ok {
 				lines[i].Progress = b.Progress
+			}
+			if b.Bowler != "" {
+				bump(line(b.Bowler), "took_"+b.HowOut, 1)
+				if b.Fielder == b.Bowler {
+					bump(line(b.Bowler), "own_catches", 1)
+				}
 			}
 		}
 		for _, b := range in.Bowlers {
@@ -133,12 +140,23 @@ func (cricket) Stats(st State) []PlayerLine {
 			v["dots_bowled"] += b.Dots
 			v["wides"] += b.Wides
 			v["no_balls"] += b.NoBalls
+			b.tally(v)
 		}
 		for _, f := range in.Fielders {
 			v := line(f.ID)
 			v["catches"] += f.Catches
 			v["run_outs"] += f.RunOuts
 			v["stumpings"] += f.Stumpings
+			bump(v, "dropped", f.Dropped)
+			bump(v, "missed_run_outs", f.MissedRunOuts)
+			bump(v, "missed_stumpings", f.MissedStumpings)
+			bump(v, "misfields", f.Misfields)
+		}
+		for _, shot := range in.Shots {
+			for who, side := range map[string]string{shot.Batter: "shot", shot.Bowler: "hit"} {
+				bump(line(who), fmt.Sprintf("%s_%d_runs", side, shot.Zone), shot.Runs)
+				bump(line(who), fmt.Sprintf("%s_%d_balls", side, shot.Zone), 1)
+			}
 		}
 	}
 	return lines
@@ -232,6 +250,10 @@ func (cricket) Describe(st State, e Event) string {
 				return name(p.Batter) + " timed out"
 			}
 			return name(p.Batter) + " in"
+		}
+	case "cricket.miss":
+		if p, err := decode[CricketMiss](e); err == nil {
+			return describeMiss(p, name)
 		}
 	case "cricket.retire":
 		if p, err := decode[CricketRetire](e); err == nil {

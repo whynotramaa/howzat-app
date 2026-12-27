@@ -25,6 +25,7 @@ packages:
       db.Person: "db.Person"
       db.PersonSport: "db.PersonSport"
       db.Session: "db.Session"
+      engine.Chart: "engine.Chart"
       engine.Event: "engine.Event"
       engine.Format: "engine.Format"
       engine.Point: "engine.Point"

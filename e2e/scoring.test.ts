@@ -23,10 +23,11 @@ beforeAll(async () => {
 });
 afterAll(() => stand.close());
 
-async function start(match: string): Promise<Phone> {
+async function start(match: string, zones = "off"): Promise<Phone> {
   const phone = await Phone.open(stand.url, stand.dir, scorer);
   await phone.go("/");
   await phone.installed();
+  await phone.view.evaluate(`localStorage.setItem("howzat-zones", "${zones}")`);
   await phone.go(`/matches/${match}/score`);
   await phone.tap("Tigers won the toss");
   await phone.tap("Bat first");
@@ -104,6 +105,28 @@ test("a substitute comes on, bowls and shows on the scorecard", async () => {
   await phone.sees("All saved");
   await phone.go(`/matches/${match}`);
   await phone.sees("Luka Pinto on for Ayaan Mir");
+  phone.close();
+});
+
+test("shots, a dropped catch and a quick wicket reach the scorecard", async () => {
+  const match = await scorer.match(4);
+  const phone = await start(match, "on");
+  await phone.tap("Four");
+  await phone.tap("Cover");
+  await phone.tap("Misfield");
+  await phone.tap("Ayaan");
+  await phone.tap("5 runs");
+  await phone.tap("Stop asking where the ball went");
+  await phone.tap("Bye and runs");
+  await phone.tap("2");
+  await phone.tap("Bowled");
+  await phone.sees("Who is in next?");
+  await phone.until("the wicket saved", async () => (await innings(match))?.balls === 4);
+  const row = (await history(match)).map((r) => (r as Row & { text: string }).text);
+  expect(row).toContain("Aarav Shah dropped by Ayaan Mir");
+  expect(await innings(match)).toMatchObject({ runs: 11, balls: 4 });
+  await phone.go(`/matches/${match}`);
+  await phone.sees("Where the runs came");
   phone.close();
 });
 

@@ -7,12 +7,10 @@ const point = (radius: number, angle: number) =>
 
 export function ZoneWheel({
   value,
-  runs,
   onPick,
   label,
 }: {
   value?: number;
-  runs?: number[];
   onPick?: (zone: number) => void;
   label: string;
 }) {
@@ -24,7 +22,7 @@ export function ZoneWheel({
         const [u, v] = point(142, from + Math.PI / 4);
         const [p, q] = point(108, from + Math.PI / 8);
         const on = value === i + 1;
-        const words = runs ? [zone, String(runs[i] ?? 0)] : zone.split(" ");
+        const words = zone.split(" ");
         const pick = () => {
           buzz(6);
           onPick?.(i + 1);
