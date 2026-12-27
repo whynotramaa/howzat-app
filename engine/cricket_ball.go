@@ -198,7 +198,7 @@ func (s *CricketState) waiting(in *CricketInnings) []string {
 		if !p.Starting || p.ID == in.Striker || p.ID == in.NonStriker {
 			continue
 		}
-		if b := in.batter(p.ID); b == nil || (!b.Out && b.Hurt) {
+		if s.canStillBat(in, p.ID) {
 			ids = append(ids, p.ID)
 		}
 	}

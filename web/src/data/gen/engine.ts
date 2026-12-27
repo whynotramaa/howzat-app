@@ -110,6 +110,7 @@ export interface CricketRules {
   no_ball_runs: number /* int */;
   free_hit: boolean;
   declarations: boolean;
+  max_subs: number /* int */;
 }
 export interface CricketState {
   rules: CricketRules;
@@ -118,6 +119,15 @@ export interface CricketState {
   toss?: CricketToss;
   innings: CricketInnings[];
   carry: number /* int */[];
+  subs: CricketSub[];
+}
+export interface CricketSub {
+  team: number /* int */;
+  off: string;
+  on: string;
+  injury: boolean;
+  innings: number /* int */;
+  over: string;
 }
 export interface CricketToss {
   winner: string;
@@ -244,6 +254,12 @@ export interface CricketRetire {
 export interface CricketBatterIn {
   batter: string;
   timed_out?: boolean;
+}
+export interface CricketSwap {
+  team: string;
+  off: string;
+  on: string;
+  injury?: boolean;
 }
 export interface CricketPenalty {
   team: string;
@@ -447,6 +463,7 @@ export interface VolleyballRules {
   deciding_points: number /* int */;
   win_by: number /* int */;
   max_subs: number /* int */;
+  paired_subs: boolean;
   on_court: number /* int */;
 }
 export interface VolleyballSet {
@@ -456,10 +473,16 @@ export interface VolleyballSet {
   libero: string[];
   replaced: string[];
   subs: number /* int */[];
+  pairs: VolleyballPair[];
   timeouts: number /* int */[];
   switched: boolean;
   won: number /* int */;
   closed: boolean;
+}
+export interface VolleyballPair {
+  starter: string;
+  sub: string;
+  back: boolean;
 }
 export interface VolleyballState {
   rules: VolleyballRules;

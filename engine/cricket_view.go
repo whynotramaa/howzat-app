@@ -89,7 +89,7 @@ func (cricket) Stats(st State) []PlayerLine {
 	index := map[string]int{}
 	for _, t := range s.Lineups {
 		for _, p := range t.Players {
-			if p.Starting {
+			if p.Starting || s.replaced(p.ID) {
 				index[p.ID] = len(lines)
 				lines = append(lines, PlayerLine{PlayerID: p.ID, TeamID: t.ID, Values: map[string]int{"matches": 1}})
 			}
@@ -236,6 +236,14 @@ func (cricket) Describe(st State, e Event) string {
 	case "cricket.retire":
 		if p, err := decode[CricketRetire](e); err == nil {
 			return name(p.Batter) + " retired"
+		}
+	case "cricket.substitution":
+		if p, err := decode[CricketSwap](e); err == nil {
+			text := name(p.On) + " on for " + name(p.Off)
+			if p.Injury {
+				text += ", injured"
+			}
+			return text
 		}
 	case "cricket.penalty_runs":
 		if p, err := decode[CricketPenalty](e); err == nil {

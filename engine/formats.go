@@ -20,9 +20,11 @@ func Formats(sport SportID) []Format {
 		school.QuarterMinutes = 8
 		return formats(named{"10-minute quarters", BasketballDefaults()}, named{"8-minute quarters", school})
 	case Volleyball:
-		short := VolleyballDefaults()
+		long := VolleyballDefaults()
+		long.PairedSubs = true
+		short := long
 		short.Sets = 3
-		return formats(named{"Best of 5", VolleyballDefaults()}, named{"Best of 3", short})
+		return formats(named{"Best of 5", long}, named{"Best of 3", short})
 	}
 	return nil
 }

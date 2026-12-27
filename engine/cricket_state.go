@@ -9,10 +9,11 @@ type CricketRules struct {
 	NoBallRuns        int  `json:"no_ball_runs"`
 	FreeHit           bool `json:"free_hit"`
 	Declarations      bool `json:"declarations"`
+	MaxSubs           int  `json:"max_subs"`
 }
 
 func CricketDefaults() CricketRules {
-	return CricketRules{Overs: 20, BallsPerOver: 6, Players: 11, WideRuns: 1, NoBallRuns: 1, FreeHit: true}
+	return CricketRules{Overs: 20, BallsPerOver: 6, Players: 11, WideRuns: 1, NoBallRuns: 1, FreeHit: true, MaxSubs: 1}
 }
 
 type CricketState struct {
@@ -22,6 +23,16 @@ type CricketState struct {
 	Toss     *CricketToss     `json:"toss"`
 	Innings  []CricketInnings `json:"innings"`
 	Carry    [2]int           `json:"carry"`
+	Subs     []CricketSub     `json:"subs"`
+}
+
+type CricketSub struct {
+	Team    int    `json:"team"`
+	Off     string `json:"off"`
+	On      string `json:"on"`
+	Injury  bool   `json:"injury"`
+	Innings int    `json:"innings"`
+	Over    string `json:"over"`
 }
 
 type CricketToss struct {
@@ -164,6 +175,13 @@ type CricketRetire struct {
 type CricketBatterIn struct {
 	Batter   string `json:"batter"`
 	TimedOut bool   `json:"timed_out,omitempty"`
+}
+
+type CricketSwap struct {
+	Team   string `json:"team"`
+	Off    string `json:"off"`
+	On     string `json:"on"`
+	Injury bool   `json:"injury,omitempty"`
 }
 
 type CricketPenalty struct {

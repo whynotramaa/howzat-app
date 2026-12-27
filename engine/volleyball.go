@@ -7,12 +7,13 @@ import (
 )
 
 type VolleyballRules struct {
-	Sets           int `json:"sets"`
-	Points         int `json:"points"`
-	DecidingPoints int `json:"deciding_points"`
-	WinBy          int `json:"win_by"`
-	MaxSubs        int `json:"max_subs"`
-	OnCourt        int `json:"on_court"`
+	Sets           int  `json:"sets"`
+	Points         int  `json:"points"`
+	DecidingPoints int  `json:"deciding_points"`
+	WinBy          int  `json:"win_by"`
+	MaxSubs        int  `json:"max_subs"`
+	PairedSubs     bool `json:"paired_subs"`
+	OnCourt        int  `json:"on_court"`
 }
 
 func VolleyballDefaults() VolleyballRules {
@@ -20,16 +21,23 @@ func VolleyballDefaults() VolleyballRules {
 }
 
 type VolleyballSet struct {
-	Points   [2]int      `json:"points"`
-	Serving  int         `json:"serving"`
-	Court    [2][]string `json:"court"`
-	Libero   [2]string   `json:"libero"`
-	Replaced [2]string   `json:"replaced"`
-	Subs     [2]int      `json:"subs"`
-	Timeouts [2]int      `json:"timeouts"`
-	Switched bool        `json:"switched"`
-	Won      int         `json:"won"`
-	Closed   bool        `json:"closed"`
+	Points   [2]int           `json:"points"`
+	Serving  int              `json:"serving"`
+	Court    [2][]string      `json:"court"`
+	Libero   [2]string        `json:"libero"`
+	Replaced [2]string        `json:"replaced"`
+	Subs     [2]int           `json:"subs"`
+	Pairs    []VolleyballPair `json:"pairs"`
+	Timeouts [2]int           `json:"timeouts"`
+	Switched bool             `json:"switched"`
+	Won      int              `json:"won"`
+	Closed   bool             `json:"closed"`
+}
+
+type VolleyballPair struct {
+	Starter string `json:"starter"`
+	Sub     string `json:"sub"`
+	Back    bool   `json:"back"`
 }
 
 type VolleyballState struct {
@@ -112,6 +120,7 @@ func (volleyball) Apply(st State, e Event) (State, error) {
 	if n := len(s.Sets); n > 0 {
 		set := &s.Sets[n-1]
 		set.Court = [2][]string{slices.Clone(set.Court[0]), slices.Clone(set.Court[1])}
+		set.Pairs = slices.Clone(set.Pairs)
 	}
 	s.Played, s.Started = maps.Clone(prev.Played), maps.Clone(prev.Started)
 	s.Stats = prev.Stats.clone()
@@ -188,7 +197,7 @@ func (s *VolleyballState) startSet(e Event) error {
 	if serving < 0 {
 		return reject("unknown_team", "Choose who serves first.")
 	}
-	set := VolleyballSet{Serving: serving, Won: -1}
+	set := VolleyballSet{Serving: serving, Won: -1, Pairs: []VolleyballPair{}}
 	for side, t := range s.Lineups {
 		order := slices.Clone(p.Order[t.ID])
 		if order == nil {
@@ -360,9 +369,33 @@ func (s *VolleyballState) substitute(set *VolleyballSet, e Event) error {
 	case set.Subs[side] >= s.Rules.MaxSubs:
 		return reject("no_subs", "%s have used all %d substitutions in this set.", s.Lineups[side].Name, s.Rules.MaxSubs)
 	}
+	if err := s.pair(set, p); err != nil {
+		return err
+	}
 	set.Court[side][at] = p.On
 	set.Subs[side]++
 	s.Played[p.On] = true
+	return nil
+}
+
+func (s *VolleyballState) pair(set *VolleyballSet, p SwapEvent) error {
+	name := s.Lineups.name
+	for i := range set.Pairs {
+		pair := &set.Pairs[i]
+		switch {
+		case p.Off == pair.Sub && p.On == pair.Starter && !pair.Back:
+			pair.Back = true
+			return nil
+		case !s.Rules.PairedSubs:
+		case p.Off == pair.Sub && !pair.Back:
+			return reject("paired_sub", "Only %s can come back for %s in this set.", name(pair.Starter), name(pair.Sub))
+		case p.On == pair.Starter && !pair.Back:
+			return reject("paired_sub", "%s can only come back for %s in this set.", name(pair.Starter), name(pair.Sub))
+		case p.Off == pair.Starter || p.Off == pair.Sub || p.On == pair.Starter || p.On == pair.Sub:
+			return reject("paired_sub", "%s and %s have already swapped both ways in this set.", name(pair.Starter), name(pair.Sub))
+		}
+	}
+	set.Pairs = append(set.Pairs, VolleyballPair{Starter: p.Off, Sub: p.On})
 	return nil
 }
 

@@ -11,7 +11,7 @@ func (cricket) Init(cfg Config, lineups Lineups) (State, error) {
 	if err != nil {
 		return nil, err
 	}
-	if rules.Overs < 1 || rules.BallsPerOver < 1 || rules.Players < 2 || rules.WideRuns < 0 || rules.NoBallRuns < 0 {
+	if rules.Overs < 1 || rules.BallsPerOver < 1 || rules.Players < 2 || rules.WideRuns < 0 || rules.NoBallRuns < 0 || rules.MaxSubs < 0 {
 		return nil, reject("bad_rules", "Overs, balls and players must be above 0.")
 	}
 	if rules.MaxOversPerBowler == 0 {
@@ -20,7 +20,7 @@ func (cricket) Init(cfg Config, lineups Lineups) (State, error) {
 	if err := lineups.check(rules.Players); err != nil {
 		return nil, err
 	}
-	return &CricketState{Rules: rules, Knockout: cfg.Knockout, Lineups: lineups, Innings: []CricketInnings{}}, nil
+	return &CricketState{Rules: rules, Knockout: cfg.Knockout, Lineups: lineups, Innings: []CricketInnings{}, Subs: []CricketSub{}}, nil
 }
 
 func (c cricket) Validate(s State, e Event) error {
@@ -71,6 +71,8 @@ func (s *CricketState) apply(e Event) error {
 		return s.open(e, true)
 	case "cricket.penalty_runs":
 		return s.penalty(e)
+	case "cricket.substitution":
+		return s.substitute(e)
 	}
 	in := s.current()
 	if in == nil {
@@ -211,7 +213,10 @@ func (s *CricketState) changeBowler(in *CricketInnings, e Event) error {
 		return reject("mid_over", "A bowler can only be replaced mid-over for an injury.")
 	case p.Bowler == in.Bowler || p.Bowler == in.PrevBowler:
 		return reject("consecutive_overs", "%s can't bowl two overs in a row.", s.Lineups.name(p.Bowler))
-	case line != nil && line.Balls >= limit:
+	case s.ballsUsed(in, p.Bowler) >= limit:
+		if line == nil || line.Balls < limit {
+			return reject("bowler_limit", "%s takes on the overs of the injured player, and all %d are used.", s.Lineups.name(p.Bowler), s.Rules.MaxOversPerBowler)
+		}
 		return reject("bowler_limit", "%s has bowled the full %d overs.", s.Lineups.name(p.Bowler), s.Rules.MaxOversPerBowler)
 	}
 	in.OverSplit = midOver && in.Balls%s.Rules.BallsPerOver != 0
