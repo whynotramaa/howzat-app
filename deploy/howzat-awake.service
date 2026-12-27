@@ -1,0 +1,9 @@
+[Unit]
+Description=Keep Howzat awake
+After=howzat.service
+
+[Service]
+Type=oneshot
+DynamicUser=true
+EnvironmentFile=/data/howzat.env
+ExecStart=/usr/bin/curl -fsS --max-time 60 -o /dev/null ${APP_URL}/readyz

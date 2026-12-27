@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { Settings } from "../../data/gen/inbox";
 import { type PushState, pushState, turnOffPush, turnOnPush } from "../../data/push";
 import { read, useSave } from "../../data/queries";
+import { phone } from "../../lib/phone";
 import { t } from "../../strings.en";
 import { Button, Switch } from "../../ui/controls";
 import { Icon } from "../../ui/icon";
@@ -23,7 +24,7 @@ function usePush() {
 const reasons: Partial<Record<PushState, string>> = {
   blocked: t.push.blocked,
   install: t.push.install,
-  unsupported: t.push.unsupported,
+  unsupported: phone ? t.push.notInApp : t.push.unsupported,
 };
 
 export function PushSwitch() {

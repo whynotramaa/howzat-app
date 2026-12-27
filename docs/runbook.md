@@ -64,6 +64,33 @@ Set `TICK_SECRET` and have an outside scheduler send this every five minutes aro
 curl -fsS -X POST -H "X-Tick-Secret: $TICK_SECRET" https://example.com/internal/tick
 ```
 
+`KEEP_AWAKE=true` in `howzat.env` starts a timer that opens `APP_URL/readyz` from the server itself every five minutes, from 06:30 to 21:30 India time. The `Health` workflow on GitHub does the same from outside, so it also wakes a paused server and fails when the server stays down for half an hour. It runs once the repository variable `APP_URL` is set under Settings, Secrets and variables, Actions, Variables.
+
+### Instabox
+
+The machine's own files live in `/data` there, so keep ours one level down:
+
+```sh
+sudo HOWZAT_DATA=/data/howzat /opt/howzat/VERSION/deploy/activate.sh VERSION
+instabox port publish howzat 8080
+```
+
+Set `APP_URL` to the printed address, and `TRUST_PROXY=true`. The proxy replaces any `X-Forwarded-For` a caller sends.
+
+On the free plan a run ends after at most 480 minutes and then rests for 5 to 20 minutes. A second full run in a row rests for about an hour, and later ones for two. Going idle overnight clears the count, which is why the health calls stop in the evening. A visit still wakes the server at night.
+
+## Android app
+
+`/android` holds the app. It carries the built screens inside it and talks to one server over HTTPS. It needs Java 17 or newer, Gradle 8.13 or newer and the Android SDK.
+
+```sh
+make apk SERVER=https://example.com VERSION=0.1.0
+```
+
+The result is `android/app/build/outputs/apk/release/app-release.apk`. Leave `SERVER` out and the app asks for the address the first time it opens.
+
+`HOWZAT_KEYSTORE` and `HOWZAT_KEYSTORE_PASSWORD` name the signing key, whose alias is `howzat`. Keep both safe and out of Git. Phones only accept an update signed with the same key and with a higher version. Build a new app when the screens change.
+
 ## Backup and restore
 
 A sealed copy goes off site daily and after each finished tournament. Seven daily and four weekly copies are kept.

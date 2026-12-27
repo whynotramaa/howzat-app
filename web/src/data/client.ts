@@ -1,3 +1,4 @@
+import { saveFile } from "../lib/phone";
 import type { ErrorResponse } from "./gen/api";
 
 export class ApiError extends Error {
@@ -122,9 +123,5 @@ export async function request<T>(path: string, options?: Call): Promise<T> {
 
 export async function download(path: string, name: string, options?: Call) {
   const blob = await (await call(path, options)).blob();
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+  await saveFile(new File([blob], name, { type: blob.type }));
 }

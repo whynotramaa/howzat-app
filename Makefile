@@ -1,7 +1,7 @@
 TYGO := go run github.com/gzuidhof/tygo@v0.2.21
 BIOME := web/node_modules/.bin/biome
 
-.PHONY: dev install engine types format build release deploy check check-format check-vet check-go check-lint check-auth check-web check-e2e
+.PHONY: dev install engine types format build release apk deploy check check-format check-vet check-go check-lint check-auth check-web check-e2e
 
 dev:
 	./deploy/dev.sh
@@ -59,6 +59,10 @@ release: engine
 	cp -R deploy .env.example release/
 	cp -R web/dist release/web/dist
 	cd auth && bun build src/index.ts --compile --outfile ../release/bin/auth
+
+apk: engine
+	cd web && bun run build
+	cd android && gradle -Pserver="$(SERVER)" -Prelease="$(or $(VERSION),0.1.0)" :app:lintRelease :app:assembleRelease
 
 deploy:
 	./deploy/deploy.sh $(HOST)

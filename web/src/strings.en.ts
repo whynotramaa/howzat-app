@@ -140,6 +140,7 @@ export const t = {
     taken: "There's already an account with this email. Sign in instead.",
     unverified: "Confirm your email first. We've sent you a new link.",
     slowDown: "Too many tries. Wait a minute, then try again.",
+    changeServer: "Change server",
     googleFailed: "Google sign-in didn't finish. Try again.",
     noMail: "Password reset by email isn't set up on this server yet.",
     agree: "By continuing you agree to the",
@@ -251,6 +252,7 @@ export const t = {
     blocked: "Notifications are blocked. Allow them in your browser settings for this site.",
     install:
       "On iPhone, add Howzat to your Home Screen first: tap Share, then Add to Home Screen, and open it from there.",
+    notInApp: "The app can't show notifications yet. Your inbox has everything.",
     unsupported: "This browser can't show notifications. Your inbox still has everything.",
     notSetUp:
       "Phone notifications aren't set up on this server yet. Your inbox still has everything.",

@@ -1,6 +1,7 @@
 import { type PointerEvent, useRef, useState } from "react";
 import type { Crest as CrestSpec } from "../../data/gen/api";
 import type { Card } from "../../data/gen/stats";
+import { shareFile } from "../../lib/phone";
 import { t } from "../../strings.en";
 import { Avatar, Crest } from "../../ui/brand";
 import { Button } from "../../ui/controls";
@@ -44,15 +45,7 @@ export function LivingCard({ holder, card }: { holder: Holder; card: Card }) {
     setBusy(true);
     try {
       const image = await drawCard(face.current, holder, card);
-      const file = new File([image], "howzat-card.png", { type: "image/png" });
-      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
-      else {
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(file);
-        link.download = file.name;
-        link.click();
-        URL.revokeObjectURL(link.href);
-      }
+      await shareFile(new File([image], "howzat-card.png", { type: "image/png" }));
     } catch (error) {
       if (!(error instanceof DOMException && error.name === "AbortError"))
         toast({ title: t.card.shareFailed, tone: "live" });

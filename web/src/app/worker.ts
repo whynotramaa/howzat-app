@@ -1,3 +1,4 @@
+import { phone } from "../lib/phone";
 import { t } from "../strings.en";
 import { toast } from "../ui/toast";
 
@@ -10,7 +11,7 @@ function offer(waiting: ServiceWorker) {
 }
 
 export function startWorker() {
-  if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
+  if (!import.meta.env.PROD || phone || !("serviceWorker" in navigator)) return;
   const updating = Boolean(navigator.serviceWorker.controller);
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (updating) window.location.reload();

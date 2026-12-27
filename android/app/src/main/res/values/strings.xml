@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="name">Howzat</string>
+    <string name="server_title">Your Howzat address</string>
+    <string name="server_help">Enter the web address your academy uses for Howzat.</string>
+    <string name="server_hint">https://</string>
+    <string name="server_open">Open</string>
+    <string name="server_checking">Checking the address</string>
+    <string name="server_invalid">Enter an address that starts with https://</string>
+    <string name="server_missing">Couldn\'t find Howzat there. Check the address, or try again in a minute.</string>
+    <string name="saved">Saved to Downloads</string>
+    <string name="not_saved">Couldn\'t save the file. Try again.</string>
+    <string name="no_app">No app on this phone can open that.</string>
+</resources>

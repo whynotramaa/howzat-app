@@ -1,0 +1,10 @@
+[Unit]
+Description=Keep Howzat awake
+
+[Timer]
+OnCalendar=*-*-* 06:30..59/5 Asia/Kolkata
+OnCalendar=*-*-* 07..20:0/5 Asia/Kolkata
+OnCalendar=*-*-* 21:00..30/5 Asia/Kolkata
+
+[Install]
+WantedBy=timers.target

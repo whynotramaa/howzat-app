@@ -1,0 +1,22 @@
+name: Health
+
+on:
+  schedule:
+    - cron: "3/10 1-15 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: health
+
+jobs:
+  ready:
+    if: vars.APP_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Wait for a healthy answer
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: curl -fsS --retry 28 --retry-delay 60 --retry-all-errors --max-time 60 "$APP_URL/readyz"

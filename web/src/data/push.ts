@@ -1,3 +1,4 @@
+import { phone } from "../lib/phone";
 import { send } from "./queries";
 
 export type PushState = "on" | "off" | "blocked" | "install" | "unsupported";
@@ -9,7 +10,7 @@ const installed = () =>
 const apple = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
 
 export async function pushState(): Promise<PushState> {
-  if (!("PushManager" in window) || !("serviceWorker" in navigator))
+  if (phone || !("PushManager" in window) || !("serviceWorker" in navigator))
     return apple() && !installed() ? "install" : "unsupported";
   if (Notification.permission === "denied") return "blocked";
   const registration = await navigator.serviceWorker.getRegistration();

@@ -105,6 +105,9 @@ Choices made where `BRIEF.md` is silent, and questions still open.
 - **Compression:** the API compresses its own answers, so it does not depend on the proxy in front.
 - **Unsent work:** the first time something waits to be sent, the app asks the browser to protect its storage from being cleared.
 
+- **Android app:** the owner asked for an installable app, which `BRIEF.md` lists as not in this build. `/android` is a small shell in plain Java with no libraries. It serves the web screens from inside the app and sends only `/api` to the server, so there is one set of screens. Phone sharing, saving, screen wake and the back button go through `web/src/lib/phone.ts`. Google sign-in and push do not work inside it: Google refuses embedded browsers, and push would need Firebase.
+- **Keeping a free server awake:** health calls run in the daytime only. Calling all night would make Instabox rest the server for longer.
+
 ## Open
 
-- Which always-on server will host real match days? Instabox starts with a 120-minute run limit.
+- Which always-on server will host real match days? The first server is on Instabox's free plan, which rests for a few minutes after eight hours.

@@ -1,7 +1,12 @@
 import { useEffect } from "react";
+import { phone } from "./phone";
 
 export function useAwake() {
   useEffect(() => {
+    if (phone) {
+      phone.awake(true);
+      return () => phone?.awake(false);
+    }
     let lock: WakeLockSentinel | undefined;
     let done = false;
     const hold = async () => {

@@ -15,6 +15,7 @@ import { ApiError, forgetToken } from "../../data/client";
 import type { AppInfo } from "../../data/gen/api";
 import { explain } from "../../data/problems";
 import { queryClient, read, useSave } from "../../data/queries";
+import { phone } from "../../lib/phone";
 import { t } from "../../strings.en";
 import { Logo } from "../../ui/brand";
 import { Button, TextField } from "../../ui/controls";
@@ -118,7 +119,7 @@ function Account({ fresh }: { fresh: boolean }) {
           {problem ? say(problem) : t.entry.googleFailed}
         </Banner>
       )}
-      {info.data?.google && (
+      {info.data?.google && !phone && (
         <>
           <Button
             kind="primary"
@@ -153,7 +154,7 @@ function Account({ fresh }: { fresh: boolean }) {
           type="submit"
           size="lg"
           full
-          kind={info.data?.google ? "plain" : "primary"}
+          kind={info.data?.google && !phone ? "plain" : "primary"}
           busy={enter.isPending}
         >
           {fresh ? t.entry.signUp : t.entry.signIn}
@@ -175,6 +176,11 @@ function Account({ fresh }: { fresh: boolean }) {
             {fresh ? t.entry.signIn : t.entry.signUp}
           </Link>
         </span>
+        {phone?.canMove() && (
+          <Button kind="quiet" onClick={() => phone?.move()}>
+            {t.entry.changeServer}
+          </Button>
+        )}
       </div>
       {fresh && <Agreement />}
     </Gate>

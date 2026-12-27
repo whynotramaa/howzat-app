@@ -6,3 +6,8 @@ dist/
 .env
 .DS_Store
 /web/src/engine/
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/local.properties
+*.jks

@@ -15,17 +15,24 @@ if [ ! -f "$data/howzat.env" ]; then
     "$root/$version/.env.example" >"$data/howzat.env")
   chown howzat "$data/howzat.env"
   echo "Wrote $data/howzat.env. Set APP_URL in it, then run this again:"
-  echo "  sudo $root/$version/deploy/activate.sh $version"
+  echo "  sudo HOWZAT_DATA=$data $root/$version/deploy/activate.sh $version"
   exit 0
 fi
 
 switch() {
   ln -sfn "$root/$1" "$root/next"
   mv -T "$root/next" "$root/current"
-  install -m 644 "$root/current/deploy/howzat.service" "$units/howzat.service"
+  for unit in howzat.service howzat-awake.service howzat-awake.timer; do
+    sed "s#/data#$data#g; s#/opt/howzat#$root#g" "$root/current/deploy/$unit" >"$units/$unit"
+  done
   systemctl daemon-reload
   systemctl enable --quiet howzat
   systemctl restart howzat
+  if grep -q '^KEEP_AWAKE=true' "$data/howzat.env"; then
+    systemctl enable --quiet --now howzat-awake.timer
+  else
+    systemctl disable --quiet --now howzat-awake.timer 2>/dev/null || true
+  fi
 }
 
 ready() {
