@@ -37,6 +37,8 @@ const microphone = (sound: string) => `
   };
 `;
 
+type Spot = { x: number; y: number };
+
 export class Phone {
   private constructor(
     readonly view: Bun.WebView,
@@ -80,10 +82,18 @@ export class Phone {
     }
   }
 
+  private resting(name: string) {
+    let before: Spot | null = null;
+    return this.until(`a control called "${name}"`, async () => {
+      const now = await this.view.evaluate<Spot | null>(find(name));
+      const still = now?.x === before?.x && now?.y === before?.y;
+      before = now;
+      return still && now;
+    });
+  }
+
   async tap(name: string) {
-    const at = await this.until(`a control called "${name}"`, () =>
-      this.view.evaluate<{ x: number; y: number } | null>(find(name)),
-    );
+    const at = await this.resting(name);
     await this.view.click(at.x, at.y);
   }
 
@@ -99,9 +109,7 @@ export class Phone {
   }
 
   async hold(name: string, ms: number) {
-    const at = await this.until(`a control called "${name}"`, () =>
-      this.view.evaluate<{ x: number; y: number } | null>(find(name)),
-    );
+    const at = await this.resting(name);
     const mouse = (type: string) =>
       this.view.cdp("Input.dispatchMouseEvent", { type, ...at, button: "left", clickCount: 1 });
     await mouse("mousePressed");
