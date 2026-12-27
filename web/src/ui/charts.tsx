@@ -3,7 +3,7 @@ import { clamp } from "./motion";
 
 export type Dot = { at: number; value: number };
 
-function useWidth() {
+export function useWidth() {
   const box = useRef<SVGSVGElement>(null);
   const [width, setWidth] = useState(320);
   useEffect(() => {
@@ -23,11 +23,12 @@ const round = (top: number) => {
   return Math.max(2, step * size);
 };
 
-function Frame({
+export function Frame({
   label,
   height,
   tip,
   svg,
+  className = "hz-chart touch-pan-y",
   children,
   onPointerMove,
   onPointerLeave,
@@ -36,6 +37,7 @@ function Frame({
   height: number;
   tip?: { x: number; y: number; text: string };
   svg: React.RefObject<SVGSVGElement | null>;
+  className?: string;
   children: ReactNode;
   onPointerMove: (event: PointerEvent<SVGSVGElement>) => void;
   onPointerLeave: () => void;
@@ -44,7 +46,7 @@ function Frame({
     <div className="relative">
       <svg
         ref={svg}
-        className="hz-chart touch-pan-y"
+        className={className}
         height={height}
         role="img"
         aria-label={label}

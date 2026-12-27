@@ -1,6 +1,8 @@
 package demo
 
 import (
+	"math"
+	"math/rand/v2"
 	"slices"
 	"time"
 
@@ -150,12 +152,15 @@ func (g *game) miss(b engine.CricketBall) error {
 func (g *game) ball(s *engine.CricketState, in *engine.CricketInnings) engine.CricketBall {
 	b := engine.CricketBall{Striker: in.Striker, NonStriker: in.NonStriker, Bowler: in.Bowler}
 	bat, bowl := g.talent(in.Striker), g.talent(in.Bowler)
+	spot := placed(g.rng, bowl)
+	b.Length, b.Line, b.SpotX, b.SpotY = spot.Length, spot.Line, spot.X, spot.Y
+	short := b.Length == 1 || b.Length == 6
 	if g.chance(0.05 - 0.03*bowl) {
 		b.Wide = true
 		return b
 	}
 	b.NoBall = g.chance(0.008)
-	if !b.NoBall && !in.FreeHit && g.chance(0.035+0.05*bowl-0.045*bat) {
+	if !b.NoBall && !in.FreeHit && g.chance(0.035+0.05*bowl-0.045*bat+worse(b.Length == 3 || b.Length == 5, 0.02)) {
 		b.Wicket = g.wicket(s, in)
 		return b
 	}
@@ -168,7 +173,7 @@ func (g *game) ball(s *engine.CricketState, in *engine.CricketInnings) engine.Cr
 		{1, 32},
 		{2, 8},
 		{3, 1},
-		{4, 5 + 12*bat},
+		{4, 5 + 12*bat + worse(short, 9)},
 		{6, 0.5 + 5*bat*bat},
 	}, func(o outcome) float64 { return o.weight })
 	b.BatRuns, b.Boundary = runs.runs, runs.runs >= 4
@@ -176,6 +181,24 @@ func (g *game) ball(s *engine.CricketState, in *engine.CricketInnings) engine.Cr
 		b.Zone = g.zone(in.Striker, in.Bowler)
 	}
 	return b
+}
+
+func worse(yes bool, by float64) float64 {
+	if yes {
+		return by
+	}
+	return 0
+}
+
+func placed(rng *rand.Rand, talent float64) engine.PitchSpot {
+	spread := 1.1 - 0.5*talent
+	depth := min(max(1.9+float64(int(talent*100)%3)*0.6+rng.NormFloat64()*spread, 0), 4.98)
+	across := min(max(1.1+rng.NormFloat64()*spread*0.7, 0), 2.98)
+	if rng.Float64() < 0.04 {
+		depth = 5.5
+	}
+	within := func(at float64) int { return 1 + int((at-math.Floor(at))*98) }
+	return engine.PitchSpot{Length: 1 + int(depth), Line: 1 + int(across), X: within(across), Y: within(depth)}
 }
 
 func (g *game) wicket(s *engine.CricketState, in *engine.CricketInnings) *engine.CricketWicket {

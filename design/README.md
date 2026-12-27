@@ -112,6 +112,14 @@ Built from the same tokens, in both themes.
 | `hz-award` | A badge. No two kinds share the same shape, metal, enamel and picture. Built in layers: a thick edge, a bevelled rim, sunk enamel, raised art and a shine |
 | `hz-around`, `hz-split`, `hz-key-list` | Donuts, rings and dials beside their key |
 | `hz-glow`, `hz-pt`, `hz-from`, `hz-to` | A smooth line with a fading fill, for form and rates |
+| `hz-strip`, `hz-heatkey` | A pitch from the bowler's end with a heat map of where balls landed, the count in each box, and the key under it. The same pitch takes taps for new marks |
+| `hz-web`, `hz-facts` | Skill web against a dashed ring, and the figures for the chosen skill |
+| `hz-lanes`, `hz-lane`, `hz-ends` | A change from the usual level with the band it most likely sits in |
+| `hz-duel`, `hz-beads` | One batter against one bowler, a bead for each ball |
+| `hz-pairs` | Batting partners around a player. A thicker line means more runs a stand |
+| `hz-load`, `hz-scale`, `hz-weeks` | Balls bowled by day and by week |
+| `hz-butterfly` | Room to improve on the left, training on the right |
+| `hz-race`, `hz-turns`, `hz-swing`, `hz-toward` | Win chance, the overs that turned it and who moved it |
 | `hz-tile` | Holds the icon that starts a row or a choice. No ground of its own |
 | `hz-actions` | Two or more actions on one item. They sit under its text in two equal columns, full size, and an odd last one fills its row. Never beside the text |
 | `hz-lcard` | The player card: a landscape ID card, small avatar left, name, role and four stats right. Never a large avatar |

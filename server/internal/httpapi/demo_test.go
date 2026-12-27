@@ -90,6 +90,8 @@ func TestDemoAcademy(t *testing.T) {
 				"match_event",
 				"match_player",
 				"player_match_stats",
+				"match_balls",
+				"nets_spell",
 				"player_totals",
 				"fee_entry",
 				"tournament",

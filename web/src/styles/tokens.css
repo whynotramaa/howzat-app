@@ -83,6 +83,11 @@
   --color-pitch-line: var(--pitch-line);
   --color-on-pitch: var(--on-pitch);
   --color-clay: var(--clay);
+  --color-heat-1: var(--heat-1);
+  --color-heat-2: var(--heat-2);
+  --color-heat-3: var(--heat-3);
+  --color-heat-4: var(--heat-4);
+  --color-heat-5: var(--heat-5);
   --color-gold-1: var(--gold-1);
   --color-gold-2: var(--gold-2);
   --color-gold-3: var(--gold-3);
@@ -171,6 +176,11 @@
   --pitch-line: #7FBFA2;
   --on-pitch: #FFFFFF;
   --clay: #DDBE8C;
+  --heat-1: #2F5BE0;
+  --heat-2: #17A79B;
+  --heat-3: #F6D33C;
+  --heat-4: #F07A1C;
+  --heat-5: #D81E1E;
   --gold-1: #FFF0BF;
   --gold-2: #EBBE4D;
   --gold-3: #A8741A;
@@ -237,6 +247,11 @@
   --pitch-line: #3C7A60;
   --on-pitch: #F1FBF6;
   --clay: #C9A36B;
+  --heat-1: #2F5BE0;
+  --heat-2: #17A79B;
+  --heat-3: #F6D33C;
+  --heat-4: #F07A1C;
+  --heat-5: #D81E1E;
   --gold-1: #FFF0BF;
   --gold-2: #EBBE4D;
   --gold-3: #A8741A;

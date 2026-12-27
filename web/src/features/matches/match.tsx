@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { useParam } from "../../app/params";
+import { lazy, Suspense, useState } from "react";
+import { useAsk, useParam } from "../../app/params";
 import { usePlace } from "../../app/session";
 import { LocalMatch } from "../../data/engine";
 import type { CoachView, StudentRow } from "../../data/gen/academy";
@@ -22,14 +22,28 @@ import {
   Tabs,
   TextField,
 } from "../../ui/controls";
-import { Badge, Banner, Card, Empty, List, Loaded, Page, Row, Section } from "../../ui/layout";
+import {
+  Badge,
+  Banner,
+  Card,
+  Empty,
+  List,
+  Loaded,
+  Page,
+  Row,
+  Section,
+  Skeleton,
+} from "../../ui/layout";
 import { type Action, Confirm, MenuButton, Sheet } from "../../ui/overlay";
 import { shareLink } from "../../ui/share";
 import { lock } from "../scoring/lock";
 import { isOver, MatchTitle } from "./bits";
 import { Lineups, LiveBoard, ScoreTop } from "./board";
 
-type Tab = "score" | "lineups" | "history";
+const StoryView = lazy(() => import("../analysis/story").then((m) => ({ default: m.StoryView })));
+const PlanView = lazy(() => import("../analysis/plan").then((m) => ({ default: m.PlanView })));
+
+type Tab = "score" | "story" | "plan" | "lineups" | "history";
 type Asking = "scorer" | "kind" | "walkover" | "abandoned" | "cancelled" | "reopen";
 
 export function MatchScreen() {
@@ -63,7 +77,10 @@ export function MatchScreen() {
 }
 
 function Shown({ view, connected }: { view: View; connected: boolean }) {
-  const [tab, setTab] = useState<Tab>("score");
+  const { side } = usePlace();
+  const cricket = view.live.sport === "cricket";
+  const planned = cricket && side !== "player" && Boolean(view.academy_id);
+  const [tab, setTab] = useState<Tab>(useAsk("tab") === "plan" && planned ? "plan" : "score");
   const online = useOnline();
   const { live, rights } = view;
   const canScore = (rights.score || rights.manage) && !isOver(live.status);
@@ -105,11 +122,23 @@ function Shown({ view, connected }: { view: View; connected: boolean }) {
         onChange={setTab}
         options={[
           { value: "score", label: t.match.scoreTab },
+          ...(cricket ? [{ value: "story" as const, label: t.analysis.story }] : []),
+          ...(planned ? [{ value: "plan" as const, label: t.analysis.plan }] : []),
           { value: "lineups", label: t.match.lineups },
           { value: "history", label: t.match.historyTab },
         ]}
       />
       {tab === "score" && <LiveBoard live={live} />}
+      <Suspense fallback={<Skeleton />}>
+        {tab === "story" && (
+          <StoryView
+            path={`/matches/${live.id}`}
+            live={live}
+            face={(player) => people.get(player) || player}
+          />
+        )}
+        {tab === "plan" && <PlanView match={live.id} />}
+      </Suspense>
       {tab === "lineups" && (
         <Lineups
           lineups={view.setup.lineups}

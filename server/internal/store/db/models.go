@@ -373,6 +373,12 @@ type Match struct {
 	CreatedAt       string   `json:"created_at"`
 }
 
+type MatchBall struct {
+	MatchID   string   `json:"match_id"`
+	AcademyID *string  `json:"academy_id"`
+	Balls     raw.JSON `json:"balls"`
+}
+
 type MatchEvent struct {
 	ID         string   `json:"id"`
 	MatchID    string   `json:"match_id"`
@@ -451,6 +457,17 @@ type Membership struct {
 	JoinedAt        string `json:"joined_at"`
 	EndedAt         string `json:"ended_at"`
 	ResumedAt       string `json:"resumed_at"`
+}
+
+type NetsSpell struct {
+	ID         string   `json:"id"`
+	AcademyID  string   `json:"academy_id"`
+	PersonID   string   `json:"person_id"`
+	Day        string   `json:"day"`
+	Balls      int      `json:"balls"`
+	Pitch      raw.JSON `json:"pitch"`
+	RecordedBy string   `json:"recorded_by"`
+	RecordedAt string   `json:"recorded_at"`
 }
 
 type NoteRecipient struct {

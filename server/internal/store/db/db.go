@@ -30,6 +30,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.academiesOfStmt, err = db.PrepareContext(ctx, academiesOf); err != nil {
 		return nil, fmt.Errorf("error preparing query AcademiesOf: %w", err)
 	}
+	if q.academyBallsStmt, err = db.PrepareContext(ctx, academyBalls); err != nil {
+		return nil, fmt.Errorf("error preparing query AcademyBalls: %w", err)
+	}
 	if q.academyByCodeStmt, err = db.PrepareContext(ctx, academyByCode); err != nil {
 		return nil, fmt.Errorf("error preparing query AcademyByCode: %w", err)
 	}
@@ -107,6 +110,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	}
 	if q.batchMembersStmt, err = db.PrepareContext(ctx, batchMembers); err != nil {
 		return nil, fmt.Errorf("error preparing query BatchMembers: %w", err)
+	}
+	if q.bowledDaysStmt, err = db.PrepareContext(ctx, bowledDays); err != nil {
+		return nil, fmt.Errorf("error preparing query BowledDays: %w", err)
 	}
 	if q.bumpReportStmt, err = db.PrepareContext(ctx, bumpReport); err != nil {
 		return nil, fmt.Errorf("error preparing query BumpReport: %w", err)
@@ -192,6 +198,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.deleteMatchAvailabilityStmt, err = db.PrepareContext(ctx, deleteMatchAvailability); err != nil {
 		return nil, fmt.Errorf("error preparing query DeleteMatchAvailability: %w", err)
 	}
+	if q.deleteNetsStmt, err = db.PrepareContext(ctx, deleteNets); err != nil {
+		return nil, fmt.Errorf("error preparing query DeleteNets: %w", err)
+	}
 	if q.deleteNoteStmt, err = db.PrepareContext(ctx, deleteNote); err != nil {
 		return nil, fmt.Errorf("error preparing query DeleteNote: %w", err)
 	}
@@ -245,6 +254,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	}
 	if q.dropMatchStmt, err = db.PrepareContext(ctx, dropMatch); err != nil {
 		return nil, fmt.Errorf("error preparing query DropMatch: %w", err)
+	}
+	if q.dropMatchBallsStmt, err = db.PrepareContext(ctx, dropMatchBalls); err != nil {
+		return nil, fmt.Errorf("error preparing query DropMatchBalls: %w", err)
 	}
 	if q.dropMatchLocksStmt, err = db.PrepareContext(ctx, dropMatchLocks); err != nil {
 		return nil, fmt.Errorf("error preparing query DropMatchLocks: %w", err)
@@ -420,6 +432,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.getMergeStmt, err = db.PrepareContext(ctx, getMerge); err != nil {
 		return nil, fmt.Errorf("error preparing query GetMerge: %w", err)
 	}
+	if q.getNetsStmt, err = db.PrepareContext(ctx, getNets); err != nil {
+		return nil, fmt.Errorf("error preparing query GetNets: %w", err)
+	}
 	if q.getNoteStmt, err = db.PrepareContext(ctx, getNote); err != nil {
 		return nil, fmt.Errorf("error preparing query GetNote: %w", err)
 	}
@@ -563,6 +578,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	}
 	if q.insertMergeStmt, err = db.PrepareContext(ctx, insertMerge); err != nil {
 		return nil, fmt.Errorf("error preparing query InsertMerge: %w", err)
+	}
+	if q.insertNetsStmt, err = db.PrepareContext(ctx, insertNets); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertNets: %w", err)
 	}
 	if q.insertNoteStmt, err = db.PrepareContext(ctx, insertNote); err != nil {
 		return nil, fmt.Errorf("error preparing query InsertNote: %w", err)
@@ -843,11 +861,17 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.myAvailabilityStmt, err = db.PrepareContext(ctx, myAvailability); err != nil {
 		return nil, fmt.Errorf("error preparing query MyAvailability: %w", err)
 	}
+	if q.netsOfStmt, err = db.PrepareContext(ctx, netsOf); err != nil {
+		return nil, fmt.Errorf("error preparing query NetsOf: %w", err)
+	}
 	if q.nextEmailsStmt, err = db.PrepareContext(ctx, nextEmails); err != nil {
 		return nil, fmt.Errorf("error preparing query NextEmails: %w", err)
 	}
 	if q.nextJobStmt, err = db.PrepareContext(ctx, nextJob); err != nil {
 		return nil, fmt.Errorf("error preparing query NextJob: %w", err)
+	}
+	if q.nextMatchStmt, err = db.PrepareContext(ctx, nextMatch); err != nil {
+		return nil, fmt.Errorf("error preparing query NextMatch: %w", err)
 	}
 	if q.noteRecipientsStmt, err = db.PrepareContext(ctx, noteRecipients); err != nil {
 		return nil, fmt.Errorf("error preparing query NoteRecipients: %w", err)
@@ -879,6 +903,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.peopleWithRoleStmt, err = db.PrepareContext(ctx, peopleWithRole); err != nil {
 		return nil, fmt.Errorf("error preparing query PeopleWithRole: %w", err)
 	}
+	if q.personBallsStmt, err = db.PrepareContext(ctx, personBalls); err != nil {
+		return nil, fmt.Errorf("error preparing query PersonBalls: %w", err)
+	}
 	if q.personCountsStmt, err = db.PrepareContext(ctx, personCounts); err != nil {
 		return nil, fmt.Errorf("error preparing query PersonCounts: %w", err)
 	}
@@ -893,6 +920,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	}
 	if q.placeSquadMemberStmt, err = db.PrepareContext(ctx, placeSquadMember); err != nil {
 		return nil, fmt.Errorf("error preparing query PlaceSquadMember: %w", err)
+	}
+	if q.playersInStmt, err = db.PrepareContext(ctx, playersIn); err != nil {
+		return nil, fmt.Errorf("error preparing query PlayersIn: %w", err)
 	}
 	if q.pruneIdempotencyStmt, err = db.PrepareContext(ctx, pruneIdempotency); err != nil {
 		return nil, fmt.Errorf("error preparing query PruneIdempotency: %w", err)
@@ -911,6 +941,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	}
 	if q.putAvailabilityStmt, err = db.PrepareContext(ctx, putAvailability); err != nil {
 		return nil, fmt.Errorf("error preparing query PutAvailability: %w", err)
+	}
+	if q.putMatchBallsStmt, err = db.PrepareContext(ctx, putMatchBalls); err != nil {
+		return nil, fmt.Errorf("error preparing query PutMatchBalls: %w", err)
 	}
 	if q.putMatchSnapshotStmt, err = db.PrepareContext(ctx, putMatchSnapshot); err != nil {
 		return nil, fmt.Errorf("error preparing query PutMatchSnapshot: %w", err)
@@ -1086,6 +1119,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.soloNotesAboutStmt, err = db.PrepareContext(ctx, soloNotesAbout); err != nil {
 		return nil, fmt.Errorf("error preparing query SoloNotesAbout: %w", err)
 	}
+	if q.squadCountsStmt, err = db.PrepareContext(ctx, squadCounts); err != nil {
+		return nil, fmt.Errorf("error preparing query SquadCounts: %w", err)
+	}
 	if q.studentStatusStmt, err = db.PrepareContext(ctx, studentStatus); err != nil {
 		return nil, fmt.Errorf("error preparing query StudentStatus: %w", err)
 	}
@@ -1106,6 +1142,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	}
 	if q.tournamentOfStmt, err = db.PrepareContext(ctx, tournamentOf); err != nil {
 		return nil, fmt.Errorf("error preparing query TournamentOf: %w", err)
+	}
+	if q.trainedMinutesStmt, err = db.PrepareContext(ctx, trainedMinutes); err != nil {
+		return nil, fmt.Errorf("error preparing query TrainedMinutes: %w", err)
 	}
 	if q.tryConsentCodeStmt, err = db.PrepareContext(ctx, tryConsentCode); err != nil {
 		return nil, fmt.Errorf("error preparing query TryConsentCode: %w", err)
@@ -1165,6 +1204,11 @@ func (q *Queries) Close() error {
 	if q.academiesOfStmt != nil {
 		if cerr := q.academiesOfStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing academiesOfStmt: %w", cerr)
+		}
+	}
+	if q.academyBallsStmt != nil {
+		if cerr := q.academyBallsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing academyBallsStmt: %w", cerr)
 		}
 	}
 	if q.academyByCodeStmt != nil {
@@ -1295,6 +1339,11 @@ func (q *Queries) Close() error {
 	if q.batchMembersStmt != nil {
 		if cerr := q.batchMembersStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing batchMembersStmt: %w", cerr)
+		}
+	}
+	if q.bowledDaysStmt != nil {
+		if cerr := q.bowledDaysStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing bowledDaysStmt: %w", cerr)
 		}
 	}
 	if q.bumpReportStmt != nil {
@@ -1437,6 +1486,11 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing deleteMatchAvailabilityStmt: %w", cerr)
 		}
 	}
+	if q.deleteNetsStmt != nil {
+		if cerr := q.deleteNetsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing deleteNetsStmt: %w", cerr)
+		}
+	}
 	if q.deleteNoteStmt != nil {
 		if cerr := q.deleteNoteStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing deleteNoteStmt: %w", cerr)
@@ -1525,6 +1579,11 @@ func (q *Queries) Close() error {
 	if q.dropMatchStmt != nil {
 		if cerr := q.dropMatchStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing dropMatchStmt: %w", cerr)
+		}
+	}
+	if q.dropMatchBallsStmt != nil {
+		if cerr := q.dropMatchBallsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropMatchBallsStmt: %w", cerr)
 		}
 	}
 	if q.dropMatchLocksStmt != nil {
@@ -1817,6 +1876,11 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing getMergeStmt: %w", cerr)
 		}
 	}
+	if q.getNetsStmt != nil {
+		if cerr := q.getNetsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getNetsStmt: %w", cerr)
+		}
+	}
 	if q.getNoteStmt != nil {
 		if cerr := q.getNoteStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing getNoteStmt: %w", cerr)
@@ -2055,6 +2119,11 @@ func (q *Queries) Close() error {
 	if q.insertMergeStmt != nil {
 		if cerr := q.insertMergeStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing insertMergeStmt: %w", cerr)
+		}
+	}
+	if q.insertNetsStmt != nil {
+		if cerr := q.insertNetsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertNetsStmt: %w", cerr)
 		}
 	}
 	if q.insertNoteStmt != nil {
@@ -2522,6 +2591,11 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing myAvailabilityStmt: %w", cerr)
 		}
 	}
+	if q.netsOfStmt != nil {
+		if cerr := q.netsOfStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing netsOfStmt: %w", cerr)
+		}
+	}
 	if q.nextEmailsStmt != nil {
 		if cerr := q.nextEmailsStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing nextEmailsStmt: %w", cerr)
@@ -2530,6 +2604,11 @@ func (q *Queries) Close() error {
 	if q.nextJobStmt != nil {
 		if cerr := q.nextJobStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing nextJobStmt: %w", cerr)
+		}
+	}
+	if q.nextMatchStmt != nil {
+		if cerr := q.nextMatchStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing nextMatchStmt: %w", cerr)
 		}
 	}
 	if q.noteRecipientsStmt != nil {
@@ -2582,6 +2661,11 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing peopleWithRoleStmt: %w", cerr)
 		}
 	}
+	if q.personBallsStmt != nil {
+		if cerr := q.personBallsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing personBallsStmt: %w", cerr)
+		}
+	}
 	if q.personCountsStmt != nil {
 		if cerr := q.personCountsStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing personCountsStmt: %w", cerr)
@@ -2605,6 +2689,11 @@ func (q *Queries) Close() error {
 	if q.placeSquadMemberStmt != nil {
 		if cerr := q.placeSquadMemberStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing placeSquadMemberStmt: %w", cerr)
+		}
+	}
+	if q.playersInStmt != nil {
+		if cerr := q.playersInStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing playersInStmt: %w", cerr)
 		}
 	}
 	if q.pruneIdempotencyStmt != nil {
@@ -2635,6 +2724,11 @@ func (q *Queries) Close() error {
 	if q.putAvailabilityStmt != nil {
 		if cerr := q.putAvailabilityStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing putAvailabilityStmt: %w", cerr)
+		}
+	}
+	if q.putMatchBallsStmt != nil {
+		if cerr := q.putMatchBallsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing putMatchBallsStmt: %w", cerr)
 		}
 	}
 	if q.putMatchSnapshotStmt != nil {
@@ -2927,6 +3021,11 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing soloNotesAboutStmt: %w", cerr)
 		}
 	}
+	if q.squadCountsStmt != nil {
+		if cerr := q.squadCountsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing squadCountsStmt: %w", cerr)
+		}
+	}
 	if q.studentStatusStmt != nil {
 		if cerr := q.studentStatusStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing studentStatusStmt: %w", cerr)
@@ -2960,6 +3059,11 @@ func (q *Queries) Close() error {
 	if q.tournamentOfStmt != nil {
 		if cerr := q.tournamentOfStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing tournamentOfStmt: %w", cerr)
+		}
+	}
+	if q.trainedMinutesStmt != nil {
+		if cerr := q.trainedMinutesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing trainedMinutesStmt: %w", cerr)
 		}
 	}
 	if q.tryConsentCodeStmt != nil {
@@ -3078,6 +3182,7 @@ type Queries struct {
 	tx                           *sql.Tx
 	absentFromStmt               *sql.Stmt
 	academiesOfStmt              *sql.Stmt
+	academyBallsStmt             *sql.Stmt
 	academyByCodeStmt            *sql.Stmt
 	activeAcademiesStmt          *sql.Stmt
 	addAnnouncementRecipientStmt *sql.Stmt
@@ -3104,6 +3209,7 @@ type Queries struct {
 	batchIDsOfCoachStmt          *sql.Stmt
 	batchIDsOfMemberStmt         *sql.Stmt
 	batchMembersStmt             *sql.Stmt
+	bowledDaysStmt               *sql.Stmt
 	bumpReportStmt               *sql.Stmt
 	busyMatchesStmt              *sql.Stmt
 	cancelInviteStmt             *sql.Stmt
@@ -3132,6 +3238,7 @@ type Queries struct {
 	decideMergeStmt              *sql.Stmt
 	deleteHolidayStmt            *sql.Stmt
 	deleteMatchAvailabilityStmt  *sql.Stmt
+	deleteNetsStmt               *sql.Stmt
 	deleteNoteStmt               *sql.Stmt
 	deletePersonPushStmt         *sql.Stmt
 	deletePersonSportsStmt       *sql.Stmt
@@ -3150,6 +3257,7 @@ type Queries struct {
 	dropFutureSessionsStmt       *sql.Stmt
 	dropJobStmt                  *sql.Stmt
 	dropMatchStmt                *sql.Stmt
+	dropMatchBallsStmt           *sql.Stmt
 	dropMatchLocksStmt           *sql.Stmt
 	dropMatchSnapshotStmt        *sql.Stmt
 	dropMatchStatsStmt           *sql.Stmt
@@ -3208,6 +3316,7 @@ type Queries struct {
 	getMatchReviewStmt           *sql.Stmt
 	getMatchSnapshotStmt         *sql.Stmt
 	getMergeStmt                 *sql.Stmt
+	getNetsStmt                  *sql.Stmt
 	getNoteStmt                  *sql.Stmt
 	getNotificationStmt          *sql.Stmt
 	getPersonStmt                *sql.Stmt
@@ -3256,6 +3365,7 @@ type Queries struct {
 	insertMatchStatsStmt         *sql.Stmt
 	insertMatchTeamStmt          *sql.Stmt
 	insertMergeStmt              *sql.Stmt
+	insertNetsStmt               *sql.Stmt
 	insertNoteStmt               *sql.Stmt
 	insertNotificationStmt       *sql.Stmt
 	insertPersonStmt             *sql.Stmt
@@ -3349,8 +3459,10 @@ type Queries struct {
 	moveMatchStmt                *sql.Stmt
 	muteStmt                     *sql.Stmt
 	myAvailabilityStmt           *sql.Stmt
+	netsOfStmt                   *sql.Stmt
 	nextEmailsStmt               *sql.Stmt
 	nextJobStmt                  *sql.Stmt
+	nextMatchStmt                *sql.Stmt
 	noteRecipientsStmt           *sql.Stmt
 	notesByStmt                  *sql.Stmt
 	offerHandoverStmt            *sql.Stmt
@@ -3361,17 +3473,20 @@ type Queries struct {
 	pendingJoinStmt              *sql.Stmt
 	pendingJoinOfStmt            *sql.Stmt
 	peopleWithRoleStmt           *sql.Stmt
+	personBallsStmt              *sql.Stmt
 	personCountsStmt             *sql.Stmt
 	personInAcademyStmt          *sql.Stmt
 	personInMatchStmt            *sql.Stmt
 	personMatchStatsStmt         *sql.Stmt
 	placeSquadMemberStmt         *sql.Stmt
+	playersInStmt                *sql.Stmt
 	pruneIdempotencyStmt         *sql.Stmt
 	publishSelectionStmt         *sql.Stmt
 	publishedReportStmt          *sql.Stmt
 	putAttendanceStmt            *sql.Stmt
 	putAuctionSnapshotStmt       *sql.Stmt
 	putAvailabilityStmt          *sql.Stmt
+	putMatchBallsStmt            *sql.Stmt
 	putMatchSnapshotStmt         *sql.Stmt
 	putPersonSportStmt           *sql.Stmt
 	putPushSubscriptionStmt      *sql.Stmt
@@ -3430,6 +3545,7 @@ type Queries struct {
 	settleEmailStmt              *sql.Stmt
 	settleFixtureStmt            *sql.Stmt
 	soloNotesAboutStmt           *sql.Stmt
+	squadCountsStmt              *sql.Stmt
 	studentStatusStmt            *sql.Stmt
 	suspendAcademyStmt           *sql.Stmt
 	tagTrendStmt                 *sql.Stmt
@@ -3437,6 +3553,7 @@ type Queries struct {
 	tournamentLinesStmt          *sql.Stmt
 	tournamentNamesStmt          *sql.Stmt
 	tournamentOfStmt             *sql.Stmt
+	trainedMinutesStmt           *sql.Stmt
 	tryConsentCodeStmt           *sql.Stmt
 	undoImportStmt               *sql.Stmt
 	unmuteStmt                   *sql.Stmt
@@ -3460,6 +3577,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		tx:                           tx,
 		absentFromStmt:               q.absentFromStmt,
 		academiesOfStmt:              q.academiesOfStmt,
+		academyBallsStmt:             q.academyBallsStmt,
 		academyByCodeStmt:            q.academyByCodeStmt,
 		activeAcademiesStmt:          q.activeAcademiesStmt,
 		addAnnouncementRecipientStmt: q.addAnnouncementRecipientStmt,
@@ -3486,6 +3604,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		batchIDsOfCoachStmt:          q.batchIDsOfCoachStmt,
 		batchIDsOfMemberStmt:         q.batchIDsOfMemberStmt,
 		batchMembersStmt:             q.batchMembersStmt,
+		bowledDaysStmt:               q.bowledDaysStmt,
 		bumpReportStmt:               q.bumpReportStmt,
 		busyMatchesStmt:              q.busyMatchesStmt,
 		cancelInviteStmt:             q.cancelInviteStmt,
@@ -3514,6 +3633,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		decideMergeStmt:              q.decideMergeStmt,
 		deleteHolidayStmt:            q.deleteHolidayStmt,
 		deleteMatchAvailabilityStmt:  q.deleteMatchAvailabilityStmt,
+		deleteNetsStmt:               q.deleteNetsStmt,
 		deleteNoteStmt:               q.deleteNoteStmt,
 		deletePersonPushStmt:         q.deletePersonPushStmt,
 		deletePersonSportsStmt:       q.deletePersonSportsStmt,
@@ -3532,6 +3652,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		dropFutureSessionsStmt:       q.dropFutureSessionsStmt,
 		dropJobStmt:                  q.dropJobStmt,
 		dropMatchStmt:                q.dropMatchStmt,
+		dropMatchBallsStmt:           q.dropMatchBallsStmt,
 		dropMatchLocksStmt:           q.dropMatchLocksStmt,
 		dropMatchSnapshotStmt:        q.dropMatchSnapshotStmt,
 		dropMatchStatsStmt:           q.dropMatchStatsStmt,
@@ -3590,6 +3711,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		getMatchReviewStmt:           q.getMatchReviewStmt,
 		getMatchSnapshotStmt:         q.getMatchSnapshotStmt,
 		getMergeStmt:                 q.getMergeStmt,
+		getNetsStmt:                  q.getNetsStmt,
 		getNoteStmt:                  q.getNoteStmt,
 		getNotificationStmt:          q.getNotificationStmt,
 		getPersonStmt:                q.getPersonStmt,
@@ -3638,6 +3760,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		insertMatchStatsStmt:         q.insertMatchStatsStmt,
 		insertMatchTeamStmt:          q.insertMatchTeamStmt,
 		insertMergeStmt:              q.insertMergeStmt,
+		insertNetsStmt:               q.insertNetsStmt,
 		insertNoteStmt:               q.insertNoteStmt,
 		insertNotificationStmt:       q.insertNotificationStmt,
 		insertPersonStmt:             q.insertPersonStmt,
@@ -3731,8 +3854,10 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		moveMatchStmt:                q.moveMatchStmt,
 		muteStmt:                     q.muteStmt,
 		myAvailabilityStmt:           q.myAvailabilityStmt,
+		netsOfStmt:                   q.netsOfStmt,
 		nextEmailsStmt:               q.nextEmailsStmt,
 		nextJobStmt:                  q.nextJobStmt,
+		nextMatchStmt:                q.nextMatchStmt,
 		noteRecipientsStmt:           q.noteRecipientsStmt,
 		notesByStmt:                  q.notesByStmt,
 		offerHandoverStmt:            q.offerHandoverStmt,
@@ -3743,17 +3868,20 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		pendingJoinStmt:              q.pendingJoinStmt,
 		pendingJoinOfStmt:            q.pendingJoinOfStmt,
 		peopleWithRoleStmt:           q.peopleWithRoleStmt,
+		personBallsStmt:              q.personBallsStmt,
 		personCountsStmt:             q.personCountsStmt,
 		personInAcademyStmt:          q.personInAcademyStmt,
 		personInMatchStmt:            q.personInMatchStmt,
 		personMatchStatsStmt:         q.personMatchStatsStmt,
 		placeSquadMemberStmt:         q.placeSquadMemberStmt,
+		playersInStmt:                q.playersInStmt,
 		pruneIdempotencyStmt:         q.pruneIdempotencyStmt,
 		publishSelectionStmt:         q.publishSelectionStmt,
 		publishedReportStmt:          q.publishedReportStmt,
 		putAttendanceStmt:            q.putAttendanceStmt,
 		putAuctionSnapshotStmt:       q.putAuctionSnapshotStmt,
 		putAvailabilityStmt:          q.putAvailabilityStmt,
+		putMatchBallsStmt:            q.putMatchBallsStmt,
 		putMatchSnapshotStmt:         q.putMatchSnapshotStmt,
 		putPersonSportStmt:           q.putPersonSportStmt,
 		putPushSubscriptionStmt:      q.putPushSubscriptionStmt,
@@ -3812,6 +3940,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		settleEmailStmt:              q.settleEmailStmt,
 		settleFixtureStmt:            q.settleFixtureStmt,
 		soloNotesAboutStmt:           q.soloNotesAboutStmt,
+		squadCountsStmt:              q.squadCountsStmt,
 		studentStatusStmt:            q.studentStatusStmt,
 		suspendAcademyStmt:           q.suspendAcademyStmt,
 		tagTrendStmt:                 q.tagTrendStmt,
@@ -3819,6 +3948,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		tournamentLinesStmt:          q.tournamentLinesStmt,
 		tournamentNamesStmt:          q.tournamentNamesStmt,
 		tournamentOfStmt:             q.tournamentOfStmt,
+		trainedMinutesStmt:           q.trainedMinutesStmt,
 		tryConsentCodeStmt:           q.tryConsentCodeStmt,
 		undoImportStmt:               q.undoImportStmt,
 		unmuteStmt:                   q.unmuteStmt,

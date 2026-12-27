@@ -171,6 +171,7 @@ func EraseAcademy(ctx context.Context, tx *sql.Tx, academy string) error {
 	}
 	for _, child := range []struct{ table, key, parent string }{
 		{"match_team", "match_id", "match"}, {"match_player", "match_id", "match"}, {"match_lock", "match_id", "match"}, {"match_snapshot", "match_id", "match"},
+		{"match_balls", "match_id", "match"},
 		{"personal_best", "match_id", "match"}, {"badge", "match_id", "match"}, {"standing", "tournament_id", "tournament"}, {"auction_snapshot", "auction_id", "auction"},
 		{"announcement_recipient", "announcement_id", "announcement"},
 	} {
@@ -223,6 +224,7 @@ func Forget(ctx context.Context, tx *sql.Tx, person string) error {
 		"person_sport",
 		"guardian_consent",
 		"goal",
+		"nets_spell",
 		"alert",
 		"note_recipient",
 		"availability",

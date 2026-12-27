@@ -173,6 +173,10 @@ type CricketBall struct {
 	Boundary   bool           `json:"boundary,omitempty"`
 	Wicket     *CricketWicket `json:"wicket,omitempty"`
 	Zone       int            `json:"zone,omitempty"`
+	Length     int            `json:"length,omitempty"`
+	Line       int            `json:"line,omitempty"`
+	SpotX      int            `json:"spot_x,omitempty"`
+	SpotY      int            `json:"spot_y,omitempty"`
 	SwapStrike *bool          `json:"swap_strike,omitempty"`
 }
 

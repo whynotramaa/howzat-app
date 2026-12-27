@@ -144,6 +144,10 @@ func AcademyOf(m db.Match) string {
 	return *m.AcademyID
 }
 
+func (s *Service) See(c *web.Context) (db.Match, Rights, error) { return s.load(c, s.Store.Q()) }
+
+func (s *Service) SeePublic(c *web.Context) (db.Match, error) { return s.publicMatch(c) }
+
 func (s *Service) load(c *web.Context, q *db.Queries) (db.Match, Rights, error) {
 	m, err := q.GetMatch(c, c.Path("match"))
 	if err != nil {

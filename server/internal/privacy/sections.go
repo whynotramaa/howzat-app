@@ -39,6 +39,7 @@ var sections = []section{
 			WHERE pms.person_id = ?
 			ORDER BY match.starts_at`,
 	},
+	{"Nets bowling", `SELECT day AS "Day", balls AS "Balls", pitch AS "Where they pitched" FROM nets_spell WHERE person_id = ? ORDER BY day`},
 	{"Badges", `SELECT sport AS "Sport", kind AS "Badge", earned_at AS "Earned at" FROM badge WHERE person_id = ?`},
 	{
 		"Coach notes",

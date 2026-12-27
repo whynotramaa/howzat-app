@@ -96,6 +96,7 @@ UNION ALL SELECT CAST('total/' || person_id || '/' || sport || '/' || scope AS T
 UNION ALL SELECT CAST('best/' || person_id || '/' || sport || '/' || personal_best.key AS TEXT), CAST(value || '|' || match_id AS TEXT) FROM personal_best
 UNION ALL SELECT CAST('badge/' || person_id || '/' || sport || '/' || kind AS TEXT), CAST(match_id AS TEXT) FROM badge
 UNION ALL SELECT CAST('snapshot/' || match_id AS TEXT), CAST(seq || '|' || match_snapshot.body AS TEXT) FROM match_snapshot
+UNION ALL SELECT CAST('balls/' || match_id AS TEXT), CAST(balls AS TEXT) FROM match_balls
 UNION ALL SELECT CAST('standing/' || tournament_id || '/' || team_id AS TEXT), CAST(rank || '|' || standing.body AS TEXT) FROM standing
 `
 

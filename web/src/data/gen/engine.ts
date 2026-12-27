@@ -54,6 +54,12 @@ export interface BasketballAssist {
 }
 
 //////////
+// source: chance.go
+
+export interface Odds {
+}
+
+//////////
 // source: charts.go
 
 export type ChartKind = string;
@@ -121,6 +127,38 @@ export interface SwapEvent {
 export interface PlayEvent {
   team: string;
   player?: string;
+}
+
+//////////
+// source: contest.go
+
+export type Verdict = string;
+export const Ahead: Verdict = "ahead";
+export const Even: Verdict = "even";
+export const Behind: Verdict = "behind";
+export const Early: Verdict = "early";
+export interface Duel {
+  rival: string;
+  balls: number /* int */;
+  runs: number /* int */;
+  dots: number /* int */;
+  fours: number /* int */;
+  sixes: number /* int */;
+  outs: number /* int */;
+  strip: number /* int */[];
+  verdict: Verdict;
+  text: string;
+}
+export interface Pair {
+  partner: string;
+  stands: number /* int */;
+  broken: number /* int */;
+  runs: number /* int */;
+  balls: number /* int */;
+  best: number /* int */;
+  average: number /* float64 */;
+  enough: boolean;
+  text: string;
 }
 
 //////////
@@ -286,6 +324,10 @@ export interface CricketBall {
   boundary?: boolean;
   wicket?: CricketWicket;
   zone?: number /* int */;
+  length?: number /* int */;
+  line?: number /* int */;
+  spot_x?: number /* int */;
+  spot_y?: number /* int */;
   swap_strike?: boolean;
 }
 export interface CricketOpen {
@@ -328,6 +370,41 @@ export interface CricketTarget {
 }
 export interface CricketInningsEnd {
   reason: string;
+}
+
+//////////
+// source: delivery.go
+
+export interface Delivery {
+  innings?: number /* int */;
+  side?: number /* int */;
+  over?: number /* int */;
+  ball?: number /* int */;
+  stage?: number /* int */;
+  stand?: number /* int */;
+  batter?: string;
+  partner?: string;
+  bowler?: string;
+  runs?: number /* int */;
+  conceded?: number /* int */;
+  total?: number /* int */;
+  legal?: boolean;
+  wide?: boolean;
+  boundary?: boolean;
+  out?: string;
+  out_id?: string;
+  fielder?: string;
+  zone?: number /* int */;
+  length?: number /* int */;
+  line?: number /* int */;
+  spot_x?: number /* int */;
+  spot_y?: number /* int */;
+  missed?: string;
+  faced?: number /* int */;
+  score?: number /* int */;
+  target?: number /* int */;
+  balls_left?: number /* int */;
+  wickets_left?: number /* int */;
 }
 
 //////////
@@ -498,6 +575,115 @@ export interface HistoryItem {
 }
 
 //////////
+// source: par.go
+
+export interface Phase {
+  balls: number /* int */;
+  runs: number /* int */;
+  wickets: number /* int */;
+}
+export interface Par {
+  phases: Phase[][];
+  scores: number /* int */[];
+  extras: number /* int */;
+  wickets: number /* int */;
+  recorded: number /* int */;
+}
+
+//////////
+// source: pitch.go
+
+export interface PitchSpot {
+  length: number /* int */;
+  line: number /* int */;
+  x: number /* int */;
+  y: number /* int */;
+  runs: number /* int */;
+  wicket: boolean;
+  nets: boolean;
+}
+export interface PitchCell {
+  length: number /* int */;
+  line: number /* int */;
+  balls: number /* int */;
+  nets: number /* int */;
+  runs: number /* int */;
+  dots: number /* int */;
+  wickets: number /* int */;
+}
+export interface PitchMap {
+  balls: number /* int */;
+  nets: number /* int */;
+  lead: string;
+  cells: PitchCell[];
+  spots: PitchSpot[];
+}
+
+//////////
+// source: plan.go
+
+export interface PlanNote {
+  key: string;
+  title: string;
+  text: string;
+  people: string[];
+  zone: number /* int */;
+}
+export interface Plan {
+  batting: PlanNote[];
+  bowling: PlanNote[];
+  field: PlanNote[];
+  rivals: PlanNote[];
+}
+export interface Planner {
+  Own: Player[];
+  Rivals: Player[];
+  Games: Delivery[][];
+  Counts: { [key: string]: { [key: string]: number /* int */}};
+  Loads: { [key: string]: Workload};
+  Par: Par;
+}
+
+//////////
+// source: pressure.go
+
+export interface PressureRow {
+  key: string;
+  label: string;
+  meaning: string;
+  balls: number /* int */;
+  change: number /* float64 */;
+  low: number /* float64 */;
+  high: number /* float64 */;
+  verdict: Verdict;
+}
+export interface Pressure {
+  unit: string;
+  lead: string;
+  needed: number /* int */;
+  rows: PressureRow[];
+}
+
+//////////
+// source: skills.go
+
+export const RecentMatches = 5;
+export interface SkillLevel {
+  key: string;
+  label: string;
+  level: number /* float64 */;
+  enough: boolean;
+  text: string;
+  against: string;
+  minutes: number /* int */;
+}
+export interface SkillWeb {
+  lead: string;
+  next: string;
+  levels: SkillLevel[];
+}
+
+//////////
 // source: stats.go
 
 export interface StatDef {
@@ -509,6 +695,42 @@ export interface StatDef {
 export interface Stat extends StatDef {
   value?: number /* float64 */;
   text: string;
+}
+
+//////////
+// source: story.go
+
+export interface StoryPoint {
+  innings: number /* int */;
+  ball: number /* int */;
+  score: number /* int */;
+  wickets: number /* int */;
+  chance: number /* float64 */;
+  mark: string;
+}
+export interface StoryTurn {
+  innings: number /* int */;
+  over: number /* int */;
+  point: number /* int */;
+  team_id: string;
+  swing: number /* float64 */;
+  from: number /* float64 */;
+  to: number /* float64 */;
+  text: string;
+}
+export interface StoryMover {
+  player_id: string;
+  team_id: string;
+  swing: number /* float64 */;
+  text: string;
+}
+export interface Story {
+  team_id: string;
+  over: boolean;
+  lead: string;
+  points: StoryPoint[];
+  turns: StoryTurn[];
+  movers: StoryMover[];
 }
 
 //////////
@@ -571,4 +793,28 @@ export interface VolleyballLibero {
   team: string;
   libero: string;
   player: string;
+}
+
+//////////
+// source: workload.go
+
+export interface LoadDay {
+  day: string;
+  match: number /* int */;
+  nets: number /* int */;
+}
+export type LoadStatus = string;
+export const LoadNone: LoadStatus = "none";
+export const LoadBuilding: LoadStatus = "building";
+export const LoadSteady: LoadStatus = "steady";
+export const LoadLight: LoadStatus = "light";
+export const LoadRise: LoadStatus = "rise";
+export interface Workload {
+  days: LoadDay[];
+  week: number /* int */;
+  usual: number /* int */;
+  peak: number /* int */;
+  in_a_row: number /* int */;
+  status: LoadStatus;
+  lead: string;
 }

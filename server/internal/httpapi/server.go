@@ -11,6 +11,7 @@ import (
 	"github.com/whynotramaa/howzat-app/server/internal/academy"
 	"github.com/whynotramaa/howzat-app/server/internal/access"
 	"github.com/whynotramaa/howzat-app/server/internal/admin"
+	"github.com/whynotramaa/howzat-app/server/internal/analysis"
 	"github.com/whynotramaa/howzat-app/server/internal/app"
 	"github.com/whynotramaa/howzat-app/server/internal/backup"
 	"github.com/whynotramaa/howzat-app/server/internal/config"
@@ -78,7 +79,8 @@ func New(d app.Deps, tokens access.Verifier, accounts Accounts) *Server {
 	identity.Register(r, d, accounts)
 	academy.Register(r, d)
 	schedule.Register(r, d)
-	matches.Register(r, d)
+	games := matches.Register(r, d)
+	analysis.Register(r, d, games)
 	notes.Register(r, d)
 	figures := stats.Register(r, d)
 	figures.OnRebuilt(progress.Register(r, d, accounts).Rebuilt)

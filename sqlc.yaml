@@ -37,6 +37,8 @@ sql:
           - { column: "match_snapshot.body", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
           - { column: "player_match_stats.counts", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
           - { column: "player_match_stats.progress", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "match_balls.balls", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
+          - { column: "nets_spell.pitch", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
           - { column: "player_totals.counts", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
           - { column: "voice_note.candidates", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }
           - { column: "alert.detail", go_type: { import: "github.com/whynotramaa/howzat-app/server/internal/raw", type: JSON } }

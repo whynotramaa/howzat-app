@@ -103,6 +103,17 @@ func replayAs(ctx context.Context, q *db.Queries, m db.Match, name namer) (*engi
 	return game, nil
 }
 
+func (s *Service) Watch(ctx context.Context, q *db.Queries, m db.Match, public bool) (*engine.Match, error) {
+	if !public {
+		return Replay(ctx, q, m)
+	}
+	name, err := s.publicNames(ctx, q, m)
+	if err != nil {
+		return nil, err
+	}
+	return replayAs(ctx, q, m, name)
+}
+
 func (s *Service) live(ctx context.Context, q *db.Queries, m db.Match, public bool) (LiveMatch, error) {
 	out := LiveMatch{
 		ID:       m.ID,

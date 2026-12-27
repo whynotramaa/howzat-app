@@ -5,7 +5,7 @@ const staff: Side[] = ["coach", "head"];
 const rules: [path: RegExp, sides: Side[]][] = [
   [/^\/(progress|notes|reports|fees)$/, ["player"]],
   [/^\/(reports|fees)\//, ["player"]],
-  [/^\/(squad|plans|record|report-cards)(\/|$)/, staff],
+  [/^\/(squad|analysis|plans|record|report-cards)(\/|$)/, staff],
   [/^\/(people|compare)\//, staff],
   [/^\/(notes\/review|schedule\/new|announcements\/new)$/, staff],
   [/^\/academy\/(requests)$/, staff],

@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useVoice } from "../../app/info";
-import { useParam } from "../../app/params";
+import { useAsk, useParam } from "../../app/params";
 import { useAcademy, usePlace } from "../../app/session";
 import type { ClaimCode, PaperConsent, StudentView } from "../../data/gen/academy";
 import type { Goal, GoalInput } from "../../data/gen/progress";
@@ -12,7 +12,7 @@ import { t } from "../../strings.en";
 import { Avatar } from "../../ui/brand";
 import { Button, LinkButton, SelectField, Tabs, TextField } from "../../ui/controls";
 import { useForm } from "../../ui/form";
-import { Badge, Banner, Card, Empty, Loaded, Page, Paged } from "../../ui/layout";
+import { Badge, Banner, Card, Empty, Loaded, Page, Paged, Skeleton } from "../../ui/layout";
 import { type Action, Confirm, MenuButton, Sheet } from "../../ui/overlay";
 import { ClipButton, savedClip } from "../notes/clip";
 import { DirectionBadge, SkillName, sharedNotes } from "../notes/note-card";
@@ -22,7 +22,11 @@ import { StatsView } from "../progress/stats-view";
 import { type Subject, student } from "../progress/subject";
 import { TrendView } from "../progress/trend-view";
 
-type Tab = "stats" | "notes" | "attendance" | "goals";
+const AnalysisView = lazy(() =>
+  import("../analysis/person-view").then((m) => ({ default: m.AnalysisView })),
+);
+
+type Tab = "stats" | "analysis" | "notes" | "attendance" | "goals";
 
 function StaffNotes({ path }: { path: string }) {
   const notes = useInfiniteQuery(sharedNotes(path));
@@ -240,7 +244,7 @@ export function Person() {
   const path = `${academy}/people/${id}`;
   const person = useQuery(read<StudentView>(path));
   const voice = useVoice();
-  const [tab, setTab] = useState<Tab>("stats");
+  const [tab, setTab] = useState<Tab>(useAsk("tab") === "analysis" ? "analysis" : "stats");
   const [sheet, setSheet] = useState<"" | "claim" | "consent" | "archive">("");
   const close = () => setSheet("");
   const status = useSave((next: string) => send("PUT", `${path}/status`, { status: next }), {
@@ -326,12 +330,18 @@ export function Person() {
               onChange={setTab}
               options={[
                 { value: "stats", label: t.progress.stats },
+                { value: "analysis", label: t.analysis.title },
                 ...(voice ? [{ value: "notes" as const, label: t.progress.notes }] : []),
                 { value: "attendance", label: t.attendance.title },
                 { value: "goals", label: t.progress.goals },
               ]}
             />
             {tab === "stats" && <StatsView subject={subject} />}
+            {tab === "analysis" && (
+              <Suspense fallback={<Skeleton />}>
+                <AnalysisView path={`${path}/analysis`} person={id} player={who} />
+              </Suspense>
+            )}
             {tab === "notes" && (
               <>
                 <TrendView path={`${path}/tags`} sport={sport} />

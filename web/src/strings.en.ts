@@ -4,6 +4,8 @@ const singular = (count: number, many: string) => (count === 1 ? many.replace(/s
 
 const together = new Intl.ListFormat("en-IN", { type: "conjunction" });
 
+type Cell = { balls: number; runs: number; wickets: number; nets: number };
+
 export const t = {
   common: {
     stepOf: (at: number, of: number) => `Step ${at} of ${of}`,
@@ -915,6 +917,167 @@ export const t = {
     other: "Other",
     everyone: "The whole side",
     show: "Show",
+  },
+  analysis: {
+    title: "Analysis",
+    help: "Who to rest, who to pair and what to train next.",
+    open: "Analysis",
+    empty: "Nothing to analyse yet",
+    emptyHelp: "This fills in after the first scored matches.",
+    batting: "Batting",
+    bowling: "Bowling",
+    fielding: "Fielding",
+    rivals: "Watch for",
+    balls: (n: number) => plural(n, "ball"),
+    early: "Not enough yet",
+    skills: "Skill web",
+    against: "Compare with",
+    group: "Age group",
+    past: "Own past",
+    groupRing: (peers: string) => `The dashed ring is the middle of the group. ${peers}`,
+    ownRing: "The dashed ring is the usual level. Outside it, the last 5 matches were better.",
+    skillsNeed: "Not enough matches yet. Each skill shows once there is enough to go on.",
+    trainNext: (skill: string) => `Train next: ${skill.toLowerCase()}`,
+    waiting: (skills: string) => `Not enough yet: ${skills}`,
+    soFar: (n: number, needed: number) => `${Math.min(n, needed)} of ${plural(needed, "ball")}`,
+    trained: (minutes: number) => `${minutes} min trained in 8 weeks`,
+    training: "Weak spots and training",
+    trainingHelp: "Room to improve on the left, minutes trained in 8 weeks on the right.",
+    trainingNote:
+      "Long on the left and short on the right is worth a session. Training and results moving together doesn't prove one caused the other.",
+    room: "Room to improve",
+    minutes: "Minutes trained",
+    pressure: "Under pressure",
+    pressureKey: (unit: string) =>
+      `Change in ${unit} against their own calm balls at the same stage. The band is where the true figure most likely sits. If it touches the middle, luck could explain it.`,
+    below: "Below usual",
+    usual: "Usual",
+    above: "Above usual",
+    needs: (n: number) => `Needs ${n} balls, and as many calm ones, before it says anything`,
+    range: (low: string, high: string) => `Most likely between ${low} and ${high}`,
+    verdicts: {
+      ahead: "Better than usual, more than luck explains",
+      behind: "Below usual, more than luck explains",
+      even: "No clear difference from usual",
+      early: "Not enough yet",
+    } as Record<string, string>,
+    againstBowlers: "Against each bowler",
+    againstBatters: "Against each batter",
+    duelHelp: "The last 18 balls, newest on the right. Judged after 12 balls.",
+    lastBalls: (n: number) => `The last ${plural(n, "ball")}`,
+    battingDuel: {
+      ahead: "On top",
+      behind: "Struggles",
+      even: "Even",
+      early: "Too early",
+    } as Record<string, string>,
+    bowlingDuel: { ahead: "On top", behind: "Costly", even: "Even", early: "Too early" } as Record<
+      string,
+      string
+    >,
+    pairs: "Batting partners",
+    pairsHelp: "A thicker line means more runs each time they bat together.",
+    aStand: "runs a stand",
+    workload: "Bowling workload",
+    noLoad: "No bowling in the last 12 weeks",
+    rise: "Sharp rise",
+    thisWeek: "Last 7 days",
+    usualWeek: "Usual week",
+    inARow: "Days in a row",
+    fewer: "Fewer",
+    moreBalls: "More balls",
+    matchDay: "Match day",
+    tapDay: "Tap a day to see its balls",
+    day: (day: string, match: number, nets: number) =>
+      `${day}: ${[
+        match && `${plural(match, "ball")} in a match`,
+        nets && `${plural(nets, "ball")} in nets`,
+      ]
+        .filter(Boolean)
+        .join(", ")}`,
+    rises: (n: number) => `${plural(n, "bowler")} rose sharply this week. Think about a rest.`,
+    noRises: "Nobody has risen sharply this week.",
+    weekUsual: (week: number, usual: number) => `${week} this week, usually ${usual}`,
+    showAll: (n: number) => `Show all ${n}`,
+    focus: "Train next",
+    focusHelp: "Each player's weakest skill for their age, grouped so you can plan one session.",
+    bestPairs: "Best batting pairs",
+    bestPairsHelp: "At least 3 stands together.",
+    and: (one: string, two: string) => `${one} and ${two}`,
+    nerves: "Better when it's tight",
+    nervesHelp: "Beat their own usual level under pressure by more than luck explains.",
+    nerve: (bowling: boolean, balls: number) =>
+      `${bowling ? "Bowling" : "Batting"}, ${plural(balls, "pressure ball")}`,
+    nextPlans: "Plans for the next matches",
+    story: "Story",
+    plan: "Plan",
+    planFrom: (n: number) => `Only coaches see this. From ${plural(n, "match", "matches")}.`,
+    noPlan: "No plan yet",
+    noPlanHelp: "It needs both line-ups and a few scored matches with the same players.",
+    noStory: "No story yet",
+    noStoryHelp: "The win chance starts moving with the first over.",
+    chance: "Win chance",
+    chanceNote:
+      "An estimate from balls, wickets and runs left. It treats both sides as equally good at the start.",
+    chanceLabel: (home: string, away: string) => `Up is ${home}, down is ${away}`,
+    chanceAt: (score: string, team: string, chance: number) => `${score}: ${team} ${chance}%`,
+    towards: (team: string) => `${team} on top`,
+    firstInnings: "First innings",
+    secondInnings: "Second innings",
+    turns: "Overs that turned it",
+    over: (innings: number, over: number) =>
+      `${innings === 0 ? "First" : "Second"} innings, over ${over}`,
+    gained: (points: number) => `+${points}%`,
+    movers: "Who moved it",
+    moversHelp: "How far each player lifted their side's chance, ball by ball.",
+  },
+  pitch: {
+    title: "Where the balls pitch",
+    batting: "Where balls faced pitched",
+    where: "Where did it pitch?",
+    none: "No balls marked yet. Turn on the pitch question for a bowler while scoring.",
+    tap: "Tap the pitch for the numbers.",
+    tosses: (share: number) => `Full tosses, which never pitch: ${share}%.`,
+    cold: { balls: "Few balls", runs: "Few runs", wickets: "One wicket", nets: "Few balls" },
+    hot: { balls: "Most balls", runs: "Most runs", wickets: "Most wickets", nets: "Most balls" },
+    sides: ["Off", "Mid", "Leg"],
+    lengths: ["Short", "Back of a length", "Good length", "Full", "Yorker", "Full toss"],
+    lines: ["Outside off", "Stumps", "Down leg"],
+    at: (length: number, line: number) =>
+      `${t.pitch.lengths[length - 1]}, ${t.pitch.lines[line - 1]?.toLowerCase()}`,
+    views: { balls: "Balls", runs: "Runs", wickets: "Wickets", nets: "Nets" },
+    cell: (place: string, cell: Cell | undefined, bowling: boolean) =>
+      `${place}: ${
+        cell
+          ? [
+              cell.balls > 0 && plural(cell.balls, "match ball"),
+              cell.balls > 0 && plural(cell.runs, "run"),
+              cell.wickets > 0 &&
+                (bowling ? plural(cell.wickets, "wicket") : `out ${plural(cell.wickets, "time")}`),
+              cell.nets > 0 && `${plural(cell.nets, "ball")} in nets`,
+            ]
+              .filter(Boolean)
+              .join(", ")
+          : "no balls"
+      }`,
+    ask: (name: string) => `Ask where ${name}'s balls pitch`,
+    askHelp: "One more tap after each ball. Turn it on only for bowlers you want a pitch map for.",
+    stop: "Stop asking for this bowler",
+  },
+  nets: {
+    add: "Add nets",
+    who: "Bowler",
+    day: "Day",
+    balls: "Balls bowled",
+    map: "Mark where they pitched",
+    mapHelp: "Tap the spot where each ball landed.",
+    marked: (n: number, of: number) => `${n} of ${of} marked`,
+    undo: "Undo",
+    save: "Save",
+    parcel: (name: string) => `Nets for ${name}`,
+    kept: (n: number) => `${plural(n, "ball")} saved`,
+    entries: (n: number) => plural(n, "nets entry", "nets entries"),
+    removed: "Removed",
   },
   ghost: {
     empty: "No ghost yet",

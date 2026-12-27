@@ -9,10 +9,12 @@ export function ZoneWheel({
   value,
   onPick,
   label,
+  bare,
 }: {
   value?: number;
   onPick?: (zone: number) => void;
   label: string;
+  bare?: boolean;
 }) {
   return (
     <svg className="hz-pitch" viewBox="0 0 300 300" role="group" aria-label={label}>
@@ -45,18 +47,20 @@ export function ZoneWheel({
                 },
               })}
             />
-            <text
-              className={on ? "on" : ""}
-              pointerEvents="none"
-              x={p}
-              y={q - (words.length > 1 ? 3 : -4)}
-            >
-              {words.map((word, line) => (
-                <tspan key={word} x={p} dy={line ? 14 : 0}>
-                  {word}
-                </tspan>
-              ))}
-            </text>
+            {!bare && (
+              <text
+                className={on ? "on" : ""}
+                pointerEvents="none"
+                x={p}
+                y={q - (words.length > 1 ? 3 : -4)}
+              >
+                {words.map((word, line) => (
+                  <tspan key={word} x={p} dy={line ? 14 : 0}>
+                    {word}
+                  </tspan>
+                ))}
+              </text>
+            )}
           </g>
         );
       })}

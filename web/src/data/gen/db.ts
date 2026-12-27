@@ -480,6 +480,105 @@ export interface SuspendAcademyParams {
 }
 
 //////////
+// source: analysis.sql.go
+
+export interface AcademyBallsParams {
+  academy_id?: string;
+  before: string;
+  batch_id: string;
+  most: number /* int64 */;
+}
+export interface AcademyBallsRow {
+  match_id: string;
+  starts_at: string;
+  balls: unknown;
+}
+export interface BowledDaysParams {
+  people: string;
+  since: string;
+  academy_id: string;
+}
+export interface BowledDaysRow {
+  person_id?: string;
+  starts_at: string;
+  balls: number /* int64 */;
+}
+export interface DeleteNetsParams {
+  id: string;
+  academy_id: string;
+}
+export interface GetNetsParams {
+  id: string;
+  academy_id: string;
+}
+export interface InsertNetsParams {
+  id: string;
+  academy_id: string;
+  person_id: string;
+  day: string;
+  balls: number /* int */;
+  pitch: unknown;
+  recorded_by: string;
+  recorded_at: string;
+}
+export interface NetsOfParams {
+  people: string;
+  since: string;
+  academy_id: string;
+}
+export interface NextMatchParams {
+  academy_id?: string;
+  since: string;
+}
+export interface NextMatchRow {
+  id: string;
+  title: string;
+  starts_at: string;
+  batch_id: string;
+}
+export interface PersonBallsParams {
+  person_id?: string;
+  academy_id: string;
+  most: number /* int64 */;
+}
+export interface PersonBallsRow {
+  match_id: string;
+  starts_at: string;
+  balls: unknown;
+}
+export interface PlayersInRow {
+  id: string;
+  person_id?: string;
+  name: string;
+}
+export interface PutMatchBallsParams {
+  match_id: string;
+  academy_id?: string;
+  balls: unknown;
+}
+export interface SquadCountsParams {
+  sport: string;
+  academy_id: string;
+}
+export interface SquadCountsRow {
+  id: string;
+  name: string;
+  birth_date: string;
+  counts: string;
+  batch_ids: string;
+}
+export interface TrainedMinutesParams {
+  person_id: string;
+  since: string;
+  academy_id: string;
+}
+export interface TrainedMinutesRow {
+  skill: string;
+  minutes: number /* int64 */;
+  sessions: number /* int64 */;
+}
+
+//////////
 // source: db.go
 
 export type DBTX = any;
@@ -1454,6 +1553,11 @@ export interface Match {
   reminded_at: string;
   created_at: string;
 }
+export interface MatchBall {
+  match_id: string;
+  academy_id?: string;
+  balls: unknown;
+}
 export interface MatchEvent {
   id: string;
   match_id: string;
@@ -1526,6 +1630,16 @@ export interface Membership {
   joined_at: string;
   ended_at: string;
   resumed_at: string;
+}
+export interface NetsSpell {
+  id: string;
+  academy_id: string;
+  person_id: string;
+  day: string;
+  balls: number /* int */;
+  pitch: unknown;
+  recorded_by: string;
+  recorded_at: string;
 }
 export interface NoteRecipient {
   note_id: string;

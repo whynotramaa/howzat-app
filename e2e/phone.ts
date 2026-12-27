@@ -72,6 +72,16 @@ export class Phone {
     await this.view.click(at.x, at.y);
   }
 
+  flip = (label: string) =>
+    this.until(`a switch called "${label}"`, () =>
+      this.view.evaluate<boolean>(`(() => {
+        const field = [...document.querySelectorAll("input[type=checkbox]")].find((node) =>
+          node.closest("label, div")?.innerText.includes(${JSON.stringify(label)}) || node.labels?.[0]?.innerText.includes(${JSON.stringify(label)}));
+        field?.click();
+        return Boolean(field);
+      })()`),
+    );
+
   async type(label: string, text: string) {
     const at = await this.until(`a field called "${label}"`, () =>
       this.view.evaluate<{ x: number; y: number } | null>(`(() => {

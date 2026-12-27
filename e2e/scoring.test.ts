@@ -12,6 +12,7 @@ type Seen = {
     snapshot: { state: { innings: { runs: number; balls: number }[] } };
   };
 };
+type Pitched = { length?: number; line?: number; spot_x?: number };
 type Row = { event: { id: string; seq: number } };
 
 let stand: Stand;
@@ -127,6 +128,36 @@ test("shots, a dropped catch and a quick wicket reach the scorecard", async () =
   expect(await innings(match)).toMatchObject({ runs: 11, balls: 4 });
   await phone.go(`/matches/${match}`);
   await phone.sees("Where the runs came");
+  phone.close();
+});
+
+test("a bowler with the pitch question on gets a mark for each ball", async () => {
+  const match = await scorer.match(4);
+  const phone = await start(match);
+  await phone.tap("Scoring tools");
+  await phone.flip("Ask where Sam's balls pitch");
+  await phone.tap("Close");
+  await phone.tap("Dot ball");
+  await phone.tap("Good length, stumps");
+  await phone.tap("Four");
+  await phone.tap("Skip");
+  await phone.tap("Bowled");
+  await phone.tap("Yorker, stumps");
+  await phone.sees("Who is in next?");
+  await phone.until("the wicket saved", async () => (await innings(match))?.balls === 3);
+  const balls = (await history(match))
+    .map((row) => (row as Row & { event: { type: string; payload: Pitched } }).event)
+    .filter((event) => event.type === "cricket.ball")
+    .map((event) => event.payload);
+  expect(balls.map((ball) => [ball.length ?? 0, ball.line ?? 0])).toEqual([
+    [3, 2],
+    [0, 0],
+    [5, 2],
+  ]);
+  expect(balls[0]?.spot_x).toBeGreaterThan(30);
+  await phone.go(`/matches/${match}`);
+  await phone.tap("Story");
+  await phone.sees("Win chance");
   phone.close();
 });
 

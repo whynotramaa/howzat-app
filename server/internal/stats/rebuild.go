@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	version  = 4
+	version  = 5
 	stateKey = "stats_version"
 	allJob   = "stats.all"
 
@@ -155,7 +155,7 @@ func (s *Service) RebuildAndCompare(ctx context.Context) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	for _, table := range []string{"player_match_stats", "player_totals", "personal_best", "badge", "match_snapshot", "standing"} {
+	for _, table := range []string{"player_match_stats", "player_totals", "personal_best", "badge", "match_snapshot", "match_balls", "standing"} {
 		if err := s.Store.Exec(ctx, "DELETE FROM "+table); err != nil {
 			return nil, err
 		}
@@ -195,6 +195,9 @@ func rebuildLines(ctx context.Context, q *db.Queries, m db.Match) ([]string, err
 	if err != nil {
 		return nil, err
 	}
+	if err := q.DropMatchBalls(ctx, m.ID); err != nil {
+		return nil, err
+	}
 	touched := map[string]bool{}
 	for _, p := range old {
 		if p != nil {
@@ -215,6 +218,9 @@ func rebuildLines(ctx context.Context, q *db.Queries, m db.Match) ([]string, err
 	}
 	if m.Status != matches.Finished && m.Status != matches.Confirmed {
 		return keys(touched), nil
+	}
+	if err := saveBalls(ctx, q, m, game); err != nil {
+		return nil, err
 	}
 	players, err := q.ListMatchPlayers(ctx, m.ID)
 	if err != nil {
@@ -243,6 +249,14 @@ func rebuildLines(ctx context.Context, q *db.Queries, m db.Match) ([]string, err
 		}
 	}
 	return keys(touched), nil
+}
+
+func saveBalls(ctx context.Context, q *db.Queries, m db.Match, game *engine.Match) error {
+	balls, err := game.Deliveries()
+	if err != nil || len(balls) == 0 {
+		return err
+	}
+	return q.PutMatchBalls(ctx, db.PutMatchBallsParams{MatchID: m.ID, AcademyID: m.AcademyID, Balls: raw.Of(balls)})
 }
 
 func keys(m map[string]bool) []string {

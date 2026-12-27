@@ -20,12 +20,24 @@ packages:
       db.ListReportVersionsRow: "db.ListReportVersionsRow"
       db.Match: "db.Match"
       db.MatchTeam: "db.MatchTeam"
+      db.NextMatchRow: "db.NextMatchRow"
       db.Notification: "db.Notification"
       db.PendingJoinOfRow: "db.PendingJoinOfRow"
       db.Person: "db.Person"
       db.PersonSport: "db.PersonSport"
       db.Session: "db.Session"
       engine.Chart: "engine.Chart"
+      engine.Duel: "engine.Duel"
+      engine.LoadStatus: "engine.LoadStatus"
+      engine.Pair: "engine.Pair"
+      engine.PitchCell: "engine.PitchCell"
+      engine.PitchMap: "engine.PitchMap"
+      engine.PitchSpot: "engine.PitchSpot"
+      engine.Plan: "engine.Plan"
+      engine.Pressure: "engine.Pressure"
+      engine.PressureRow: "engine.PressureRow"
+      engine.SkillWeb: "engine.SkillWeb"
+      engine.Workload: "engine.Workload"
       engine.Event: "engine.Event"
       engine.Format: "engine.Format"
       engine.Point: "engine.Point"
@@ -55,6 +67,12 @@ packages:
     frontmatter: |
       import type * as backup from "./backup";
       import type * as db from "./db";
+    type_mappings: *types
+  - path: "github.com/whynotramaa/howzat-app/server/internal/analysis"
+    output_path: "web/src/data/gen/analysis.ts"
+    frontmatter: |
+      import type * as db from "./db";
+      import type * as engine from "./engine";
     type_mappings: *types
   - path: "github.com/whynotramaa/howzat-app/server/internal/backup"
     output_path: "web/src/data/gen/backup.ts"

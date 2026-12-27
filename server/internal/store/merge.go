@@ -12,7 +12,7 @@ var personTables = []struct{ table, key string }{
 	{"match_player", "id"}, {"membership", "id"}, {"batch_member", "batch_id"}, {"batch_coach", "batch_id"},
 	{"attendance", "session_id"}, {"availability", "subject_id"}, {"note_recipient", "note_id"}, {"goal", "id"},
 	{"fee_due", "id"}, {"report_card", "id"}, {"squad_member", "id"}, {"notification", "id"},
-	{"announcement_recipient", "announcement_id"}, {"join_request", "id"}, {"person_sport", "sport"},
+	{"announcement_recipient", "announcement_id"}, {"join_request", "id"}, {"person_sport", "sport"}, {"nets_spell", "id"},
 }
 
 func MovePerson(ctx context.Context, tx *sql.Tx, from, into string) (MovedRows, error) {

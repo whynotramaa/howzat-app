@@ -97,6 +97,8 @@ func (s *CricketState) checkBall(in *CricketInnings, b CricketBall) error {
 		return reject("wrong_bowler", "%s is bowling.", s.Lineups.name(in.Bowler))
 	case b.BatRuns < 0 || b.Byes < 0 || b.LegByes < 0 || b.BatRuns+b.Byes+b.LegByes > 12 || b.Zone < 0 || b.Zone > 12:
 		return reject("bad_runs", "Check the runs for this ball.")
+	case b.pitched() != (PitchSpot{}) && !b.pitched().valid():
+		return reject("bad_pitch", "Tap where the ball pitched again.")
 	case b.Wide && b.NoBall:
 		return reject("bad_extra", "A ball is a wide or a no-ball, not both.")
 	case b.Wide && (b.BatRuns > 0 || b.LegByes > 0):

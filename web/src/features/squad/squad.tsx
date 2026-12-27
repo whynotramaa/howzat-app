@@ -85,6 +85,10 @@ export function Squad() {
           <Icon name="FileText" />
           {t.reports.title}
         </Link>
+        <Link to="/analysis">
+          <Icon name="TrendingUp" />
+          {t.analysis.title}
+        </Link>
         <button
           type="button"
           aria-pressed={Boolean(comparing)}

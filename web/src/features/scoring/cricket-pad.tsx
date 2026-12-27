@@ -6,6 +6,7 @@ import { Button, Switch } from "../../ui/controls";
 import { Icon, type IconName } from "../../ui/icon";
 import { List, Row, Section } from "../../ui/layout";
 import { Confirm, Sheet } from "../../ui/overlay";
+import { PitchPicker, type Spot } from "../../ui/pitch-map";
 import { OverMarks } from "../matches/marks";
 import {
   BatterPanel,
@@ -26,7 +27,7 @@ import {
 } from "./cricket-panels";
 import type { PanelProps } from "./desk";
 import type { Corners } from "./field";
-import { Undo } from "./parts";
+import { Panel, Undo } from "./parts";
 
 type Open =
   | { panel: "bowler" | "retire" | "penalty" | "target" | "substitute" | "miss" }
@@ -35,6 +36,9 @@ type Open =
   | { panel: "zone"; shot: CricketBall };
 
 const zonesKey = "howzat-zones";
+const mappedKey = "howzat-pitch";
+
+const mappedBowlers = () => JSON.parse(localStorage.getItem(mappedKey) ?? "[]") as string[];
 
 const panelFor: Record<string, (props: PanelProps<CricketState>) => ReactNode> = {
   toss: TossPanel,
@@ -190,8 +194,29 @@ const Tools = ({ title, tools }: { title: string; tools: Tool[] }) =>
     </Section>
   );
 
+function PitchPanel({
+  onPick,
+  onBack,
+  onSkip,
+  onStop,
+}: {
+  onPick: (spot: Spot) => void;
+  onBack: () => void;
+  onSkip: () => void;
+  onStop: () => void;
+}) {
+  return (
+    <Panel title={t.pitch.where} onBack={onBack} onSkip={onSkip}>
+      <PitchPicker label={t.pitch.where} onPick={onPick} />
+      <Button kind="quiet" size="sm" onClick={onStop}>
+        {t.pitch.stop}
+      </Button>
+    </Panel>
+  );
+}
+
 export function CricketPad({
-  desk,
+  desk: plain,
   onUndo,
   more,
   onMore,
@@ -205,9 +230,30 @@ export function CricketPad({
 }) {
   const [open, setOpen] = useState<Open>();
   const [zones, setZones] = useState(() => localStorage.getItem(zonesKey) !== "off");
+  const [mapped, setMapped] = useState(mappedBowlers);
+  const [placing, setPlacing] = useState<CricketBall>();
   const [ending, setEnding] = useState(false);
-  const innings = inningsOf(desk);
+  const innings = inningsOf(plain);
   const close = () => setOpen(undefined);
+  const enterBall: CricketDesk["enter"] = async (type, payload, at) => {
+    const shot = payload as CricketBall;
+    if (type !== "cricket.ball" || !mapped.includes(plain.face(shot.bowler)) || shot.length)
+      return plain.enter(type, payload, at);
+    setPlacing(shot);
+    return undefined;
+  };
+  const desk: CricketDesk = { ...plain, enter: enterBall };
+  const place = async (shot: CricketBall) => {
+    if (!(await plain.enter("cricket.ball", shot))) return;
+    setPlacing(undefined);
+    close();
+  };
+  const askPitch = (bowler: string, on: boolean) => {
+    const face = plain.face(bowler);
+    const next = on ? [...mapped, face] : mapped.filter((id) => id !== face);
+    localStorage.setItem(mappedKey, JSON.stringify(next));
+    setMapped(next);
+  };
   const fixed = desk.fixing?.type.split(".")[1];
   const next = fixed ?? desk.snapshot.board.next;
   const ball = (extra: Partial<CricketBall>): CricketBall => {
@@ -277,6 +323,22 @@ export function CricketPad({
       t.scoring.substituteHelp,
       pick({ panel: "substitute" }),
     ]);
+  if (placing)
+    return (
+      <div className="hz-pad2">
+        <PitchPanel
+          onPick={({ length, line, x, y }) =>
+            void place({ ...placing, length, line, ...(x > 0 && { spot_x: x, spot_y: y }) })
+          }
+          onBack={() => setPlacing(undefined)}
+          onSkip={() => void place(placing)}
+          onStop={() => {
+            askPitch(placing.bowler, false);
+            void place(placing);
+          }}
+        />
+      </div>
+    );
   return (
     <div className="hz-pad2">
       {!desk.fixing && <Crease desk={desk} onUndo={onUndo} />}
@@ -384,6 +446,14 @@ export function CricketPad({
               help={t.scoring.askZoneHelp}
               checked={zones}
               onChange={askZones}
+            />
+          )}
+          {next === "ball" && innings?.bowler && (
+            <Switch
+              label={t.pitch.ask(plain.short(innings.bowler))}
+              help={t.pitch.askHelp}
+              checked={mapped.includes(plain.face(innings.bowler))}
+              onChange={(on) => askPitch(innings.bowler, on)}
             />
           )}
         </div>

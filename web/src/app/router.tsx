@@ -90,6 +90,7 @@ const record = () => import("../features/record/record");
 const review = () => import("../features/record/review");
 const squad = () => import("../features/squad/squad");
 const person = () => import("../features/squad/person");
+const analysis = () => import("../features/analysis/hub");
 const compare = () => import("../features/squad/compare");
 const progress = () => import("../features/progress/progress");
 const matchList = () => import("../features/matches/list");
@@ -144,6 +145,7 @@ const routes = root.addChildren([
       tabbed("/notes/review", review, "ReviewNotes"),
       tabbed("/record", record, "Record"),
       tabbed("/squad", squad, "Squad"),
+      tabbed("/analysis", analysis, "AnalysisHub"),
       tabbed("/people/$person", person, "Person"),
       tabbed("/compare/$one/$two", compare, "Compare"),
       tabbed("/progress", progress, "Progress"),

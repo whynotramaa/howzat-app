@@ -176,3 +176,20 @@ Crests follow the app badge: a solid rim, an even keyline, a flat field and one 
   each for 40 overs and up.
 - No chart is drawn from nothing. Each has a one-line answer above it.
 - The charts are drawn in the app with the design tokens, so no chart library was added.
+
+## Analysis
+
+- Bowling workload is listed in the brief as not in this build. The owner approved it for 0.4.0.
+  It warns about a sharp rise in balls bowled. It is a prompt for the coach, not medical advice.
+- Players see their own numbers against their own past. The age group, squad table and match plan
+  are for coaches only, because players never see ranks.
+- Pressure compares a player with their own calm balls at the same stage of an innings. It says
+  "below usual" or "above usual" only when the gap is larger than luck explains.
+- Win chance is an estimate from balls, wickets and runs left. It treats both sides as equally good.
+- Below the minimum number of balls, stands or sessions a chart says so and gives no verdict.
+- A pitch mark is one of six lengths, one of three lines and the exact spot inside that box. A mark
+  made from the keyboard has no exact spot and is drawn in the middle of its box.
+- The pitch question is off by default and is turned on for each bowler, on the scorer's phone.
+- Nets are kept apart from match balls in every number and chart.
+- The pitch map uses a blue to red heat scale by the owner's choice. Every box also carries its
+  count, so colour is never the only way to read it.

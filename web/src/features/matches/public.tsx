@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { lazy, Suspense } from "react";
 import { useParam } from "../../app/params";
 import { PublicPage } from "../../app/public";
 import type { LiveMatch } from "../../data/gen/matches";
@@ -8,6 +9,8 @@ import { t } from "../../strings.en";
 import { Badge, Loaded } from "../../ui/layout";
 import { MatchTitle } from "./bits";
 import { LiveBoard, ScoreTop } from "./board";
+
+const StoryView = lazy(() => import("../analysis/story").then((m) => ({ default: m.StoryView })));
 
 export function PublicMatch() {
   const token = useParam("token");
@@ -37,6 +40,11 @@ export function PublicMatch() {
               </Badge>
             )}
             <LiveBoard live={live} />
+            {live.sport === "cricket" && live.seq > 0 && (
+              <Suspense>
+                <StoryView path={path} live={live} open />
+              </Suspense>
+            )}
           </>
         )}
       </Loaded>

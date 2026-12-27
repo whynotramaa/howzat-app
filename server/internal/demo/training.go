@@ -88,6 +88,9 @@ func (g *garden) register(b batch, day time.Time, plan string, left int) error {
 		return err
 	}
 	saved := store.Stamp(from.Add(10 * time.Minute))
+	if err := g.bowlInNets(b, day, left, saved); err != nil {
+		return err
+	}
 	for i, p := range b.students {
 		status, luck := "present", g.rng.Float64()
 		switch {
@@ -108,6 +111,34 @@ func (g *garden) register(b batch, day time.Time, plan string, left int) error {
 		}
 	}
 	return g.q.MarkAttendanceSaved(g, db.MarkAttendanceSavedParams{AttendanceAt: saved, ID: id, AcademyID: g.academy.ID})
+}
+
+func (g *garden) bowlInNets(b batch, day time.Time, left int, saved string) error {
+	if engine.SportID(g.academy.Sport) != engine.Cricket {
+		return nil
+	}
+	turn := 0
+	for _, p := range b.students {
+		if p.role != "bowler" {
+			continue
+		}
+		balls := 18 + g.rng.IntN(13)
+		if turn == 0 && left <= 2 {
+			balls *= 3
+		}
+		turn++
+		spots := make([]engine.PitchSpot, balls/2)
+		for i := range spots {
+			spots[i] = placed(g.rng, 0.6)
+		}
+		if err := g.q.InsertNets(g, db.InsertNetsParams{
+			ID: uuid.NewV7().String(), AcademyID: g.academy.ID, PersonID: p.id, Day: day.Format(time.DateOnly), Balls: balls, Pitch: raw.Of(spots),
+			RecordedBy: b.coach, RecordedAt: saved,
+		}); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (g *garden) speak() error {

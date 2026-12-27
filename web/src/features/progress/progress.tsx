@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useMe, usePlace, useSport } from "../../app/session";
 import type { Shared } from "../../data/gen/notes";
 import { read } from "../../data/queries";
+import { zoneHere } from "../../lib/zones";
 import { t } from "../../strings.en";
 import { Segmented, Tabs } from "../../ui/controls";
-import { List, Page, Row, Tile } from "../../ui/layout";
+import { List, Page, Row, Skeleton, Tile } from "../../ui/layout";
 import { AttendanceView } from "./attendance-view";
 import { GhostView } from "./ghost-view";
 import { GoalsView } from "./goals-view";
@@ -13,7 +14,11 @@ import { StatsView } from "./stats-view";
 import { me as mine } from "./subject";
 import { TrendView } from "./trend-view";
 
-type Tab = "stats" | "ghost" | "skills" | "goals" | "attendance";
+const AnalysisView = lazy(() =>
+  import("../analysis/person-view").then((m) => ({ default: m.AnalysisView })),
+);
+
+type Tab = "stats" | "analysis" | "ghost" | "skills" | "goals" | "attendance";
 
 export function Progress() {
   const me = useMe();
@@ -28,6 +33,7 @@ export function Progress() {
   );
   const tabs: { value: Tab; label: string }[] = [
     { value: "stats", label: t.progress.stats },
+    { value: "analysis", label: t.analysis.title },
     { value: "ghost", label: t.progress.ghost },
     { value: "skills", label: t.progress.skills },
     { value: "goals", label: t.progress.goals },
@@ -48,7 +54,7 @@ export function Progress() {
         value={tab}
         onChange={setTab}
         options={tabs.filter(({ value }) =>
-          academy ? value !== "skills" || noted : value === "stats" || value === "ghost",
+          academy ? value !== "skills" || noted : ["stats", "analysis", "ghost"].includes(value),
         )}
       />
       {tab === "stats" && (
@@ -79,6 +85,15 @@ export function Progress() {
           )}
           <StatsView key={sport} subject={subject} />
         </>
+      )}
+      {tab === "analysis" && (
+        <Suspense fallback={<Skeleton />}>
+          <AnalysisView
+            key={sport}
+            path={`/me/analysis/${sport}?timezone=${academy?.timezone ?? zoneHere()}`}
+            person={me.person?.id ?? ""}
+          />
+        </Suspense>
       )}
       {tab === "ghost" && <GhostView key={sport} subject={subject} />}
       {tab === "skills" && subject.tags && <TrendView path={subject.tags} sport={sport} />}
