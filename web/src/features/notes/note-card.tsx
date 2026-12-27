@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { understand } from "../../data/answers";
 import type { Shared } from "../../data/gen/notes";
 import type { Skill } from "../../data/gen/tags";
-import { read } from "../../data/queries";
+import { pages, read } from "../../data/queries";
 import { ago } from "../../lib/format";
 import { t } from "../../strings.en";
 import { Button } from "../../ui/controls";
@@ -16,6 +16,9 @@ const looks: Record<string, { tone: "warn" | "info" | "good"; icon: IconName }> 
   improving: { tone: "info", icon: "TrendingUp" },
   good: { tone: "good", icon: "CircleCheck" },
 };
+
+export const sharedNotes = (path: string) =>
+  pages<Shared>(path, (last) => ({ before: last.recorded_at, before_id: last.id }));
 
 export function DirectionBadge({ direction }: { direction: string }) {
   const look = looks[direction];

@@ -2,15 +2,13 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useMe, usePlace } from "../../app/session";
-import { request } from "../../data/client";
 import type { ListAnnouncementsRow, Notification } from "../../data/gen/db";
-import type { Page as InboxPage } from "../../data/gen/inbox";
-import { read, send, useSave } from "../../data/queries";
+import { pages, read, send, useSave } from "../../data/queries";
 import { ago } from "../../lib/format";
 import { t } from "../../strings.en";
-import { Button, LinkButton } from "../../ui/controls";
+import { LinkButton } from "../../ui/controls";
 import { Icon, type IconName } from "../../ui/icon";
-import { Card, Empty, List, Loaded, Page } from "../../ui/layout";
+import { Card, Empty, List, Loaded, Page, Paged } from "../../ui/layout";
 
 const icons: Record<string, IconName> = {
   reminder: "AlarmClock",
@@ -48,13 +46,9 @@ function Item({ note }: { note: Notification }) {
 
 export function Inbox() {
   const me = useMe();
-  const inbox = useInfiniteQuery({
-    queryKey: ["me", "notifications"],
-    queryFn: ({ pageParam, signal }) =>
-      request<InboxPage>(`/me/notifications?limit=30&before=${pageParam}`, { signal }),
-    initialPageParam: "",
-    getNextPageParam: (last) => last.next || undefined,
-  });
+  const inbox = useInfiniteQuery(
+    pages<Notification>("/me/notifications", (last) => ({ before: last.id })),
+  );
   const { mutate: markRead } = useSave(
     (upto: string) => send("POST", "/me/notifications/read", { upto }),
     {
@@ -62,18 +56,17 @@ export function Inbox() {
       quiet: true,
     },
   );
-  const newest = inbox.data?.pages[0]?.items[0];
+  const newest = inbox.data?.pages[0]?.[0];
   const unread = me.unread > 0 && !me.read_only;
   useEffect(() => {
     if (!newest || !unread) return;
-    const timer = setTimeout(() => markRead(newest.created_at), 1500);
+    const timer = setTimeout(() => markRead(newest.id), 1500);
     return () => clearTimeout(timer);
   }, [newest, unread, markRead]);
-  const items = inbox.data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <Page title={t.nav.inbox}>
-      <Loaded from={inbox}>
-        {() =>
+      <Paged from={inbox}>
+        {(items) =>
           items.length === 0 ? (
             <Empty title={t.inbox.empty}>{t.inbox.emptyHelp}</Empty>
           ) : (
@@ -84,12 +77,7 @@ export function Inbox() {
             </List>
           )
         }
-      </Loaded>
-      {inbox.hasNextPage && (
-        <Button full busy={inbox.isFetchingNextPage} onClick={() => void inbox.fetchNextPage()}>
-          {t.inbox.older}
-        </Button>
-      )}
+      </Paged>
     </Page>
   );
 }

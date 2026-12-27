@@ -369,7 +369,7 @@ func (s *Service) ofPerson(c *web.Context) (any, error) {
 }
 
 func (s *Service) shared(c *web.Context, p db.ListPersonNotesParams) ([]Shared, error) {
-	p.Before = c.Query("before")
+	p.Before, p.BeforeID = c.Query("before"), c.Query("before_id")
 	rows, err := s.Store.Q().ListPersonNotes(c, p)
 	out := make([]Shared, len(rows))
 	for i, r := range rows {

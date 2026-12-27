@@ -310,7 +310,7 @@ const listPersonNotes = `-- name: ListPersonNotes :many
 SELECT v.id, v.academy_id, v.coach_id, v.batch_id, v.sport, v.status, v.is_private, v.has_audio, v.audio_type, v.duration_ms, v.transcript, v.original_transcript, v.skill, v.direction, v.candidates, v.problem, v.recorded_at, v.confirmed_at, v.deleted_at, nr.understood_at, person.name AS coach, academy.name AS academy
 FROM voice_note v JOIN note_recipient nr ON nr.note_id = v.id JOIN person ON person.id = v.coach_id JOIN academy ON academy.id = v.academy_id
 WHERE nr.person_id = ?1 AND (CAST(?2 AS TEXT) = '' OR v.academy_id = ?2) AND v.status = 'confirmed' AND v.deleted_at = ''
-  AND (CAST(?3 AS INTEGER) = 1 OR v.is_private = 0) AND (CAST(?4 AS TEXT) = '' OR v.recorded_at < ?4)
+  AND (CAST(?3 AS INTEGER) = 1 OR v.is_private = 0) AND (CAST(?4 AS TEXT) = '' OR (v.recorded_at, v.id) < (?4, CAST(?5 AS TEXT)))
 ORDER BY v.recorded_at DESC, v.id DESC LIMIT 50
 `
 
@@ -319,6 +319,7 @@ type ListPersonNotesParams struct {
 	AcademyID string `json:"academy_id"`
 	Staff     int64  `json:"staff"`
 	Before    string `json:"before"`
+	BeforeID  string `json:"before_id"`
 }
 
 type ListPersonNotesRow struct {
@@ -352,6 +353,7 @@ func (q *Queries) ListPersonNotes(ctx context.Context, arg ListPersonNotesParams
 		arg.AcademyID,
 		arg.Staff,
 		arg.Before,
+		arg.BeforeID,
 	)
 	if err != nil {
 		return nil, err

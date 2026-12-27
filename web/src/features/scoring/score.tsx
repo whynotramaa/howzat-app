@@ -425,7 +425,7 @@ function Entries({
       </List>
       {items.length > count && (
         <Button full onClick={() => setCount(count + shownAtOnce)}>
-          {t.scoring.older}
+          {t.common.older}
         </Button>
       )}
     </>

@@ -90,6 +90,22 @@ Short, plain, sentence case. Say what happened and what to do.
 - When a screen needs something new, first try combining what exists. If that fails, add the component here, in both themes with all its states, then use it.
 - When the app and this system disagree, one of them is a bug. Fix it the same day.
 
+## Added for the app
+
+Built from the same tokens, in both themes.
+
+| Class | Use |
+|---|---|
+| `hz-shell`, `hz-dock`, `hz-side` | The app frame: tab bar on phones, sidebar from 1024 px |
+| `hz-host`, `hz-toaster` | Top layer for sheets and dialogs, and for toasts |
+| `hz-desk` | Scoring screen, one column with its own sky |
+| `hz-who`, `hz-hoops`, `hz-order` | Player keys, shot keys and a numbered order in scoring |
+| `hz-squad`, `hz-token` | A team and its players, which can be dragged between teams |
+| `hz-lot`, `hz-lot big` | Auction control, and the same lot on a projector |
+| `hz-stats`, `hz-scroll`, `hz-fold` | A grid of numbers, sideways overflow, and a section that opens |
+| `hz-code`, `hz-qr`, `hz-meter` | Join codes, QR codes and the microphone level |
+| `hz-count`, `hz-demo`, `hz-link`, `hz-prose` | Unread count, demo and view-as strip, text link, legal text |
+
 ## Using it in code
 
 - Load `tokens.css`, `components/bundle.css` and `components/bundle.js`, then call `Howzat.init()`.

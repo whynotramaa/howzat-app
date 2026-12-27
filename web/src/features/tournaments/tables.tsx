@@ -45,7 +45,7 @@ function DrawLots({ at, rows, teams }: { at: string; rows: Standing[]; teams: Te
           </Button>
         }
       >
-        <p className="text-muted mt-0">{t.cup.drawLotsHelp}</p>
+        <p className="text-muted mt-0 mb-3">{t.cup.drawLotsHelp}</p>
         <List>
           {(order ?? []).map((id, i) => (
             <Row

@@ -1,15 +1,13 @@
-import { useQuery } from "@tanstack/react-query";
-import type { Shared } from "../../data/gen/notes";
-import { read } from "../../data/queries";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { t } from "../../strings.en";
-import { Empty, Loaded, Page } from "../../ui/layout";
-import { NoteCard } from "./note-card";
+import { Empty, Page, Paged } from "../../ui/layout";
+import { NoteCard, sharedNotes } from "./note-card";
 
 export function Notes() {
-  const notes = useQuery(read<Shared[]>("/me/notes"));
+  const notes = useInfiniteQuery(sharedNotes("/me/notes"));
   return (
     <Page title={t.notes.title} back="/progress">
-      <Loaded from={notes}>
+      <Paged from={notes}>
         {(rows) =>
           rows.length === 0 ? (
             <Empty icon="MessageSquare" title={t.notes.empty}>
@@ -19,7 +17,7 @@ export function Notes() {
             rows.map((note) => <NoteCard key={note.id} note={note} />)
           )
         }
-      </Loaded>
+      </Paged>
     </Page>
   );
 }

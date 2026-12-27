@@ -12,7 +12,9 @@ DELETE FROM idempotency_key WHERE created_at < ?;
 INSERT INTO audit_log (id, academy_id, actor, action, subject, detail, created_at) VALUES (?, ?, ?, ?, ?, ?, ?);
 
 -- name: ListAudit :many
-SELECT audit_log.*, coalesce(person.name, '') AS actor_name FROM audit_log LEFT JOIN person ON person.id = audit_log.actor
+SELECT audit_log.*, coalesce(actor.name, '') AS actor_name, CAST(coalesce(subject.name, match.title, tournament.name, fee_plan.name, '') AS TEXT) AS about
+FROM audit_log LEFT JOIN person actor ON actor.id = audit_log.actor LEFT JOIN person subject ON subject.id = audit_log.subject
+LEFT JOIN match ON match.id = audit_log.subject LEFT JOIN tournament ON tournament.id = audit_log.subject LEFT JOIN fee_plan ON fee_plan.id = audit_log.subject
 WHERE audit_log.academy_id = @academy_id AND (CAST(@before AS TEXT) = '' OR audit_log.id < @before)
 ORDER BY audit_log.id DESC LIMIT @most;
 

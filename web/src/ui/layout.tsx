@@ -1,4 +1,4 @@
-import type { UseQueryResult } from "@tanstack/react-query";
+import type { InfiniteData, UseInfiniteQueryResult, UseQueryResult } from "@tanstack/react-query";
 import { Link, useRouter } from "@tanstack/react-router";
 import { type ReactNode, useEffect } from "react";
 import { denied, explain, missing } from "../data/problems";
@@ -277,6 +277,25 @@ export function Loaded<T>({
         <Banner icon="WifiOff">{t.states.lastSynced(ago(new Date(from.dataUpdatedAt)))}</Banner>
       )}
       {children(from.data)}
+    </>
+  );
+}
+
+export function Paged<Row>({
+  from,
+  children,
+}: {
+  from: UseInfiniteQueryResult<InfiniteData<Row[]>>;
+  children: (rows: Row[]) => ReactNode;
+}) {
+  return (
+    <>
+      <Loaded from={from}>{(data) => children(data.pages.flat())}</Loaded>
+      {from.hasNextPage && (
+        <Button full busy={from.isFetchingNextPage} onClick={() => void from.fetchNextPage()}>
+          {t.common.older}
+        </Button>
+      )}
     </>
   );
 }

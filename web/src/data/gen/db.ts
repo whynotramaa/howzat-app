@@ -1865,6 +1865,7 @@ export interface ListPersonNotesParams {
   academy_id: string;
   staff: number /* int64 */;
   before: string;
+  before_id: string;
 }
 export interface ListPersonNotesRow {
   id: string;
@@ -2610,6 +2611,7 @@ export interface ListAuditRow {
   detail: unknown;
   created_at: string;
   actor_name: string;
+  about: string;
 }
 export interface ListFailedJobsRow {
   id: string;

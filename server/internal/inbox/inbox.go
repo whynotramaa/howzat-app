@@ -16,11 +16,6 @@ type Service struct {
 	app.Deps
 }
 
-type Page struct {
-	Items []db.Notification `json:"items"`
-	Next  string            `json:"next"`
-}
-
 type ReadInput struct {
 	Upto string `json:"upto"`
 }
@@ -53,13 +48,7 @@ func Register(r *web.Router, d app.Deps) {
 }
 
 func (s *Service) list(c *web.Context) (any, error) {
-	limit := c.QueryInt("limit", 30, 100)
-	items, err := s.Store.Q().ListNotifications(c, db.ListNotificationsParams{PersonID: c.Viewer.PersonID, Before: c.Query("before"), Most: int64(limit)})
-	page := Page{Items: items}
-	if len(items) == limit {
-		page.Next = items[limit-1].ID
-	}
-	return page, err
+	return s.Store.Q().ListNotifications(c, db.ListNotificationsParams{PersonID: c.Viewer.PersonID, Before: c.Query("before"), Most: int64(c.QueryInt("limit", 50, 100))})
 }
 
 func (s *Service) read(c *web.Context) (any, error) {

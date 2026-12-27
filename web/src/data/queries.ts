@@ -1,6 +1,7 @@
 import {
   dehydrate,
   hydrate,
+  infiniteQueryOptions,
   QueryClient,
   queryOptions,
   useMutation,
@@ -41,6 +42,22 @@ export const read = <T>(path: string, open = false) =>
     queryKey: keyOf(path),
     queryFn: ({ signal }) => request<T>(path, { signal, open }),
     meta: { keep: !open && !path.startsWith("/admin") },
+  });
+
+const pageSize = 50;
+
+type Cursor = Record<string, string>;
+
+export const pages = <Row>(path: string, next: (last: Row) => Cursor, first: Cursor = {}) =>
+  infiniteQueryOptions({
+    queryKey: [...keyOf(path), "pages"],
+    queryFn: ({ pageParam, signal }) =>
+      request<Row[]>(`${path}?${new URLSearchParams({ ...first, ...pageParam })}`, { signal }),
+    initialPageParam: {} as Cursor,
+    getNextPageParam: (rows) => {
+      const last = rows[pageSize - 1];
+      return last && next(last);
+    },
   });
 
 export const refresh = (...paths: string[]) =>

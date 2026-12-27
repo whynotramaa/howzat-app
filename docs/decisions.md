@@ -69,6 +69,11 @@ Choices made where `BRIEF.md` is silent, and questions still open.
 | Player of the tournament | Suggested from runs + 20 a wicket + 10 a catch, goals x 3 + assists x 2 + clean sheets x 2, points + rebounds + assists, or points | The brief names no formula |
 | Auction screen link | Shows under-18s by first name and initial | Anyone with the link can open it |
 | Events from an old scorer phone | Check `epoch` before `seq` | They reach review instead of a 409 |
+| Fees while away | Dates that fall between leaving and coming back are not billed | Section 11 is silent. Nobody trained in that time |
+| Fees after leaving or changing plan | Unpaid dues that no longer apply are dropped, unless their date has passed | Families should not be chased for a plan they left |
+| Reminder after a postponement | Sent again for the new time | The first one named the wrong time |
+| Moved more than once | Every move is announced | Only the latest time is useful |
+| Match lists | Upcoming soonest first, past latest first | The next match is the one people look for |
 
 ### Where `/design` changes section 23
 
@@ -89,6 +94,12 @@ Choices made where `BRIEF.md` is silent, and questions still open.
 - **Export:** private coach notes are not part of a person's export. The brief hides them from players everywhere else.
 - **Demo academy:** one per sport for each head coach. Every match is played ball by ball or minute by minute through the engine from a fixed seed. Only a demo's event logs can be deleted, and the database enforces it.
 - **Admin commands:** `howzat backup-keys`, `push-keys`, `restore` and `rebuild`, in `server/cmd/howzat`.
+
+- **Browser tests:** Bun's own `Bun.WebView` drives the end-to-end tests, so there is no test browser library to keep up to date.
+- **Sign-in service:** Better Auth is compiled into one Bun binary. A small supervisor script starts it beside the API and stops both if either ends.
+- **Queries:** every SQL statement is prepared once at start. A statement that no longer matches the tables stops the server from starting.
+- **Compression:** the API compresses its own answers, so it does not depend on the proxy in front.
+- **Unsent work:** the first time something waits to be sent, the app asks the browser to protect its storage from being cleared.
 
 ## Open
 

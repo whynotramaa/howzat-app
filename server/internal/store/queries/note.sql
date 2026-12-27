@@ -45,7 +45,7 @@ FROM voice_note v WHERE v.academy_id = ? AND v.coach_id = ? AND v.status != 'con
 SELECT v.*, nr.understood_at, person.name AS coach, academy.name AS academy
 FROM voice_note v JOIN note_recipient nr ON nr.note_id = v.id JOIN person ON person.id = v.coach_id JOIN academy ON academy.id = v.academy_id
 WHERE nr.person_id = @person_id AND (CAST(@academy_id AS TEXT) = '' OR v.academy_id = @academy_id) AND v.status = 'confirmed' AND v.deleted_at = ''
-  AND (CAST(@staff AS INTEGER) = 1 OR v.is_private = 0) AND (CAST(@before AS TEXT) = '' OR v.recorded_at < @before)
+  AND (CAST(@staff AS INTEGER) = 1 OR v.is_private = 0) AND (CAST(@before AS TEXT) = '' OR (v.recorded_at, v.id) < (@before, CAST(@before_id AS TEXT)))
 ORDER BY v.recorded_at DESC, v.id DESC LIMIT 50;
 
 -- name: MarkUnderstood :execrows

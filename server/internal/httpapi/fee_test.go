@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/whynotramaa/howzat-app/server/internal/fees"
-	"github.com/whynotramaa/howzat-app/server/internal/inbox"
+	"github.com/whynotramaa/howzat-app/server/internal/store/db"
 	"github.com/xuri/excelize/v2"
 )
 
@@ -96,7 +96,7 @@ func TestFeeRemindersGoOutOnceAtEachStage(t *testing.T) {
 	c.charge("once", 28, obj{"person_id": c.bo, "starts_on": "2026-12-01"})
 	seen := func() (n int) {
 		c.Jobs.RunDue(t.Context())
-		for _, i := range into[inbox.Page](c.send("bo", "GET", "/me/notifications", nil)).Items {
+		for _, i := range into[[]db.Notification](c.send("bo", "GET", "/me/notifications", nil)) {
 			if i.Kind == "fee" {
 				n++
 			}

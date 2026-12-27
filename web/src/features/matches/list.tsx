@@ -2,16 +2,13 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { usePlace } from "../../app/session";
 import { answerMatch } from "../../data/answers";
-import { request } from "../../data/client";
-import { keyOf, read } from "../../data/queries";
+import { pages, read } from "../../data/queries";
 import { t } from "../../strings.en";
-import { Button, LinkButton, Segmented } from "../../ui/controls";
+import { LinkButton, Segmented } from "../../ui/controls";
 import { Icon } from "../../ui/icon";
-import { Empty, List, Loaded, Page, Row, Skeleton } from "../../ui/layout";
+import { Empty, List, Loaded, Page, Paged, Row } from "../../ui/layout";
 import { AnswerButtons } from "../schedule/answer";
 import { MatchCard, type MatchRow, MatchTicket } from "./bits";
-
-const pageSize = 50;
 
 function Coming({ path, mine }: { path: string; mine: boolean }) {
   const matches = useQuery(read<MatchRow[]>(path));
@@ -52,32 +49,25 @@ function Coming({ path, mine }: { path: string; mine: boolean }) {
 }
 
 function Past({ path }: { path: string }) {
-  const matches = useInfiniteQuery({
-    queryKey: [...keyOf(path), "past"],
-    queryFn: ({ pageParam }) =>
-      request<MatchRow[]>(`${path}?${new URLSearchParams({ past: "1", ...pageParam })}`),
-    initialPageParam: {},
-    getNextPageParam: (last) => {
-      const oldest = last[pageSize - 1];
-      return oldest && { before: oldest.starts_at, before_id: oldest.id };
-    },
-  });
-  if (matches.isPending) return <Skeleton rows={4} />;
-  const rows = matches.data?.pages.flat() ?? [];
-  if (rows.length === 0) return <Empty icon="Trophy" title={t.match.nonePast} />;
+  const matches = useInfiniteQuery(
+    pages<MatchRow>(path, (last) => ({ before: last.starts_at, before_id: last.id }), {
+      past: "1",
+    }),
+  );
   return (
-    <>
-      <div className="hz-col gap-4">
-        {rows.map((match) => (
-          <MatchCard key={match.id} match={match} />
-        ))}
-      </div>
-      {matches.hasNextPage && (
-        <Button full busy={matches.isFetchingNextPage} onClick={() => void matches.fetchNextPage()}>
-          {t.scoring.older}
-        </Button>
-      )}
-    </>
+    <Paged from={matches}>
+      {(rows) =>
+        rows.length === 0 ? (
+          <Empty icon="Trophy" title={t.match.nonePast} />
+        ) : (
+          <div className="hz-col gap-4">
+            {rows.map((match) => (
+              <MatchCard key={match.id} match={match} />
+            ))}
+          </div>
+        )
+      }
+    </Paged>
   );
 }
 

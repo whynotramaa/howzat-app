@@ -1,9 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useParam } from "../../app/params";
 import { useAcademy, usePlace } from "../../app/session";
 import type { ClaimCode, PaperConsent, StudentView } from "../../data/gen/academy";
-import type { Shared } from "../../data/gen/notes";
 import type { Goal, GoalInput } from "../../data/gen/progress";
 import type { PersonStats } from "../../data/gen/stats";
 import { read, send, useSave } from "../../data/queries";
@@ -12,10 +11,10 @@ import { t } from "../../strings.en";
 import { Avatar } from "../../ui/brand";
 import { Button, LinkButton, SelectField, Tabs, TextField } from "../../ui/controls";
 import { useForm } from "../../ui/form";
-import { Badge, Banner, Card, Empty, Loaded, Page } from "../../ui/layout";
+import { Badge, Banner, Card, Empty, Loaded, Page, Paged } from "../../ui/layout";
 import { type Action, Confirm, MenuButton, Sheet } from "../../ui/overlay";
 import { ClipButton, savedClip } from "../notes/clip";
-import { DirectionBadge, SkillName } from "../notes/note-card";
+import { DirectionBadge, SkillName, sharedNotes } from "../notes/note-card";
 import { AttendanceView } from "../progress/attendance-view";
 import { GhostView } from "../progress/ghost-view";
 import { GoalsView } from "../progress/goals-view";
@@ -26,9 +25,9 @@ import { TrendView } from "../progress/trend-view";
 type Tab = "stats" | "ghost" | "notes" | "attendance" | "goals";
 
 function StaffNotes({ path }: { path: string }) {
-  const notes = useQuery(read<Shared[]>(path));
+  const notes = useInfiniteQuery(sharedNotes(path));
   return (
-    <Loaded from={notes}>
+    <Paged from={notes}>
       {(rows) =>
         rows.length === 0 ? (
           <Empty icon="Mic" title={t.notes.empty}>
@@ -67,7 +66,7 @@ function StaffNotes({ path }: { path: string }) {
           ))
         )
       }
-    </Loaded>
+    </Paged>
   );
 }
 

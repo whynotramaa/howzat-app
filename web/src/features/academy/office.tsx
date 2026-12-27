@@ -2,17 +2,17 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAcademy, usePlace } from "../../app/session";
-import { call, download, request } from "../../data/client";
+import { call, download } from "../../data/client";
 import type { AcademyChange, AnnouncementInput } from "../../data/gen/academy";
 import type { Academy, ListAuditRow } from "../../data/gen/db";
-import { read, send, useSave } from "../../data/queries";
+import { pages, read, send, useSave } from "../../data/queries";
 import { addDays, dateAndTime, isoDay } from "../../lib/format";
 import { t } from "../../strings.en";
 import { contrast, crestColors } from "../../ui/brand";
 import { Button, ManyChips, Stepper, Switch, TextArea, TextField } from "../../ui/controls";
 import { FileDrop } from "../../ui/file";
 import { useForm } from "../../ui/form";
-import { Empty, List, Loaded, Page, Row, Section } from "../../ui/layout";
+import { Empty, List, Loaded, Page, Paged, Row, Section } from "../../ui/layout";
 import { useBatches } from "../schedule/session-form";
 import { CrestMaker } from "./crest-maker";
 
@@ -159,18 +159,13 @@ export function Exports() {
 
 export function Audit() {
   const { path } = useAcademy();
-  const log = useInfiniteQuery({
-    queryKey: ["academies", path, "audit-pages"],
-    queryFn: ({ pageParam, signal }) =>
-      request<ListAuditRow[]>(`${path}/audit?limit=50&before=${pageParam}`, { signal }),
-    initialPageParam: "",
-    getNextPageParam: (last) => (last.length === 50 ? last.at(-1)?.created_at : undefined),
-  });
-  const rows = log.data?.pages.flat() ?? [];
+  const log = useInfiniteQuery(
+    pages<ListAuditRow>(`${path}/audit`, (last) => ({ before: last.id })),
+  );
   return (
     <Page title={t.academy.audit} back="/academy">
-      <Loaded from={log}>
-        {() =>
+      <Paged from={log}>
+        {(rows) =>
           rows.length === 0 ? (
             <Empty icon="History" title={t.audit.empty}>
               {t.audit.emptyHelp}
@@ -181,18 +176,18 @@ export function Audit() {
                 <Row
                   key={row.id}
                   title={t.audit.actions[row.action] ?? row.action.replace(/[._]/g, " ")}
-                  sub={`${row.actor_name || t.audit.system}, ${dateAndTime(row.created_at)}`}
+                  sub={[
+                    row.about,
+                    t.audit.by(row.actor_name || t.audit.system, dateAndTime(row.created_at)),
+                  ]
+                    .filter(Boolean)
+                    .join(". ")}
                 />
               ))}
             </List>
           )
         }
-      </Loaded>
-      {log.hasNextPage && (
-        <Button full busy={log.isFetchingNextPage} onClick={() => void log.fetchNextPage()}>
-          {t.inbox.older}
-        </Button>
-      )}
+      </Paged>
     </Page>
   );
 }

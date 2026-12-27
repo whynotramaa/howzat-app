@@ -65,10 +65,10 @@ func TestInboxSettings(t *testing.T) {
 	}
 	c.session(c.batchB, c.now.Add(time.Hour))
 	c.tick(time.Minute)
-	page := into[inbox.Page](c.send("bo", "GET", "/me/notifications", nil))
-	c.send("bo", "POST", "/me/notifications/read", obj{"upto": page.Items[0].ID}).want(204)
-	if page = into[inbox.Page](c.send("bo", "GET", "/me/notifications", nil)); page.Items[0].ReadAt == "" {
-		t.Fatalf("got %+v", page.Items[0])
+	page := into[[]db.Notification](c.send("bo", "GET", "/me/notifications", nil))
+	c.send("bo", "POST", "/me/notifications/read", obj{"upto": page[0].ID}).want(204)
+	if page = into[[]db.Notification](c.send("bo", "GET", "/me/notifications", nil)); page[0].ReadAt == "" {
+		t.Fatalf("got %+v", page[0])
 	}
 }
 

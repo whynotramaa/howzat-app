@@ -9,7 +9,6 @@ import (
 	"uuid"
 
 	"github.com/whynotramaa/howzat-app/server/internal/bidding"
-	"github.com/whynotramaa/howzat-app/server/internal/inbox"
 	"github.com/whynotramaa/howzat-app/server/internal/league"
 	"github.com/whynotramaa/howzat-app/server/internal/matches"
 	"github.com/whynotramaa/howzat-app/server/internal/store/db"
@@ -257,7 +256,7 @@ func TestMovingAFixtureChecksClashesAndTellsBothTeams(t *testing.T) {
 		t.Fatalf("got %+v", f)
 	}
 	c.Jobs.RunDue(t.Context())
-	told := into[inbox.Page](c.send("bo", "GET", "/me/notifications", nil)).Items
+	told := into[[]db.Notification](c.send("bo", "GET", "/me/notifications", nil))
 	if !slices.ContainsFunc(told, func(n db.Notification) bool { return n.Link == "/matches/"+mine.MatchID }) {
 		t.Fatalf("got %+v", told)
 	}

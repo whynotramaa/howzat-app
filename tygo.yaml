@@ -81,7 +81,6 @@ packages:
   - path: "github.com/whynotramaa/howzat-app/server/internal/inbox"
     output_path: "web/src/data/gen/inbox.ts"
     frontmatter: |
-      import type * as db from "./db";
       import type * as notify from "./notify";
     type_mappings: *types
   - path: "github.com/whynotramaa/howzat-app/server/internal/league"
