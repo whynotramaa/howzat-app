@@ -199,11 +199,17 @@ Crests follow the app badge: a solid rim, an even keyline, a flat field and one 
 
 - Commentary is built from recorded facts: length, line, zone, runs and dismissal. The shot name is
   inferred, so a short ball hit to the leg side reads as a pull. Nothing typed by a person is used.
-- Spoken commentary uses the phone's own voice. No audio leaves or reaches the server.
+- The commentary lines are our own, written after reading how well-known commentators work: few words,
+  warmth, one image at a time. No one's famous line is copied. A ball always gets the same line,
+  because the choice comes from its ID, and the plain entry stays beside it in the record.
+- Spoken commentary is Michael, a Kokoro 82M voice (Apache 2.0), chosen by the owner after hearing
+  ten. The speech service makes each line on our own server through sherpa-onnx, so names never reach
+  another company. Only the last 12 calls of a match can be asked for, each is made once and shared,
+  and clips are deleted after two days. Without the voice installed, phones use their own.
 - Four, six, wicket and extras each have their own colour in the over line, with the figure or letter
   still written on it.
-- New share links name the teams and end in a 10-character code. Only the code is read, so a renamed
-  team keeps its link. Links made earlier keep working.
+- A share link is `/m/` and an 8-character code. Links made earlier, long or with team names, still
+  open and show the same picture.
 - A share link's preview picture is drawn on the server in Go from the design's own shapes and
   letters. A private or missing match shows the plain Howzat card and says nothing else.
 - The timetable shows only the hours in use and folds longer gaps. Matches are drawn as two hours,
@@ -211,8 +217,18 @@ Crests follow the app badge: a solid rim, an even keyline, a flat field and one 
 - The demo academy carries no strip across the top, by the owner's choice, though the brief asks for
   a mark on every screen. The academy page still names it as a demo, with reset and remove.
 
+## Scoring screen
+
+- The picker shows the ball or the shot line under the finger, follows a drag and enters it on
+  lifting. The point a shot reached is kept with the ball as `reach_x` and `reach_y`.
+- Misfield, retire, substitute and new target are in the scoring menu, so the run keys get the room.
+
 ## Voice notes
 
+- By the owner's choice, and unlike the brief, only someone with the coach role can record, only
+  about players, and only from 15 minutes before a session of that player's batch until 30 minutes
+  after it. The server checks this against the time of recording, so a note made offline still
+  arrives. Report comments are typed. Waiting notes can be reviewed at any time.
 - The speech model is NVIDIA Parakeet TDT 0.6B v2 (CC BY 4.0), not VoxNexus. VoxNexus can only be
   downloaded after its owner's form is signed in the academy's own name. The service takes either.
 - Measured on 176 generated English clips, a quarter of them with noise: 152 got the right skill and

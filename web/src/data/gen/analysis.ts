@@ -38,6 +38,10 @@ export interface Person {
 }
 
 //////////
+// source: spoken.go
+
+
+//////////
 // source: squad.go
 
 export interface Load extends Who {

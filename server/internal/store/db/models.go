@@ -371,6 +371,7 @@ type Match struct {
 	FinishedAt      string   `json:"finished_at"`
 	RemindedAt      string   `json:"reminded_at"`
 	CreatedAt       string   `json:"created_at"`
+	OldToken        string   `json:"old_token"`
 }
 
 type MatchBall struct {
@@ -730,6 +731,7 @@ type Tournament struct {
 	Picking     bool     `json:"picking"`
 	TurnAt      string   `json:"turn_at"`
 	CreatedAt   string   `json:"created_at"`
+	OldToken    string   `json:"old_token"`
 }
 
 type TournamentTeam struct {

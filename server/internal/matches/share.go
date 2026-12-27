@@ -8,6 +8,8 @@ import (
 	"github.com/whynotramaa/howzat-app/server/internal/schedule"
 	"github.com/whynotramaa/howzat-app/server/internal/share"
 	"github.com/whynotramaa/howzat-app/server/internal/store"
+	"github.com/whynotramaa/howzat-app/server/internal/store/db"
+	"github.com/whynotramaa/howzat-app/server/internal/web"
 )
 
 func (s *Service) Card(ctx context.Context, slug string) (share.Card, error) {
@@ -15,13 +17,28 @@ func (s *Service) Card(ctx context.Context, slug string) (share.Card, error) {
 	if err != nil {
 		return share.Card{}, err
 	}
+	return s.card(ctx, m)
+}
+
+func (s *Service) CardOf(ctx context.Context, id string) (share.Card, error) {
+	m, err := s.Store.Q().GetMatch(ctx, id)
+	if err != nil {
+		return share.Card{}, err
+	}
+	if !m.IsPublic {
+		return share.Card{}, web.NotFound()
+	}
+	return s.Card(ctx, m.PublicToken)
+}
+
+func (s *Service) card(ctx context.Context, m db.Match) (share.Card, error) {
 	q := s.Store.Q()
 	teams, err := q.ListMatchTeams(ctx, m.ID)
 	if err != nil {
 		return share.Card{}, err
 	}
 	out := share.Card{
-		Path: "/m/" + share.Slug(m.PublicToken, teams[0].Name, teams[1].Name), Key: fmt.Sprintf("%d.%d.%s", m.Epoch, m.Seq, m.Status),
+		Path: "/m/" + m.PublicToken, Key: fmt.Sprintf("%d.%d.%s", m.Epoch, m.Seq, m.Status),
 		Duel: true, Line: m.Summary,
 	}
 	for _, t := range teams {

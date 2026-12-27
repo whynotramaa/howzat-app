@@ -18,7 +18,6 @@ import type { View } from "../../data/gen/matches";
 import { explain } from "../../data/problems";
 import { refresh, useSave } from "../../data/queries";
 import { useAwake } from "../../lib/awake";
-import { clock } from "../../lib/format";
 import { t } from "../../strings.en";
 import { Button, IconButton, LinkButton } from "../../ui/controls";
 import { Icon } from "../../ui/icon";
@@ -28,6 +27,7 @@ import { Sheet } from "../../ui/overlay";
 import { QR } from "../../ui/qr";
 import { toast } from "../../ui/toast";
 import { crestOf, isOver } from "../matches/bits";
+import { Told } from "../matches/history";
 import { SyncBadge } from "../settings/sync";
 import { BasketballPad } from "./basketball-pad";
 import { CricketHead, CricketPad } from "./cricket-pad";
@@ -410,24 +410,17 @@ function Entries({
   return (
     <>
       {canFix && <p className="type-callout text-muted m-0">{t.scoring.historyTap}</p>}
-      <List>
+      <ol className="hz-told">
         {newest.slice(0, count).map((item) => (
-          <Row
+          <Told
             key={item.event.id}
-            lead={<span className="hz-mono text-muted">{clock(item.event.occurred_at)}</span>}
-            title={
-              <span className={item.voided ? "line-through text-muted" : ""}>{item.text}</span>
+            item={item}
+            onPick={
+              canFix && !item.voided && fixable.has(item.event.type) ? () => onFix(item) : undefined
             }
-            sub={item.amended ? t.scoring.wasCorrected : undefined}
-            {...(canFix &&
-              !item.voided &&
-              fixable.has(item.event.type) && {
-                onPick: () => onFix(item),
-                end: <Icon name="Pencil" size={18} />,
-              })}
           />
         ))}
-      </List>
+      </ol>
       {items.length > count && (
         <Button full onClick={() => setCount(count + shownAtOnce)}>
           {t.common.older}

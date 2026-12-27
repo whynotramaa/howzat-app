@@ -17,6 +17,7 @@ type ears struct {
 	heard app.Heard
 	err   error
 	calls int
+	said  []string
 }
 
 func (e *ears) Transcribe(context.Context, []byte) (app.Heard, error) {
@@ -24,10 +25,21 @@ func (e *ears) Transcribe(context.Context, []byte) (app.Heard, error) {
 	return e.heard, e.err
 }
 
+func (e *ears) Say(_ context.Context, text string) ([]byte, error) {
+	e.said = append(e.said, text)
+	return []byte("ID3 " + text), e.err
+}
+
 var clip = []byte("OggS and then some sound")
+
+func (c *club) train(batch string, from, to time.Time) {
+	c.t.Helper()
+	c.send("head", "POST", c.at("/sessions"), obj{"batch_id": batch, "title": "Nets", "starts_at": from, "ends_at": to}).want(200)
+}
 
 func (c *club) record(user string, fields obj) string {
 	c.t.Helper()
+	c.train(c.batchA, c.now, c.now.Add(time.Hour))
 	id := uuid.NewV7().String()
 	body := obj{"id": id, "duration_ms": 6000, "recorded_at": c.now}
 	for k, v := range fields {
@@ -48,6 +60,7 @@ func TestNoteReachesThePlayerOnlyAfterConfirming(t *testing.T) {
 	t.Parallel()
 	c := newClub(t, "cricket")
 	*c.hearing = ears{heard: app.Heard{Text: "late on the front foot"}}
+	c.train(c.batchA, c.now, c.now.Add(time.Hour))
 	c.send("coach", "POST", c.at("/notes"), obj{"id": uuid.NewV7().String(), "people": []string{c.asha}, "recorded_at": c.now}).wantCode(422, "consent_missing")
 	c.consent(c.asha)
 	c.send("coach", "POST", c.at("/notes"), obj{"id": uuid.NewV7().String(), "people": []string{c.bo}, "recorded_at": c.now}).want(403)
@@ -111,6 +124,7 @@ func TestBatchNoteSkipsChildrenWithoutConsent(t *testing.T) {
 	t.Parallel()
 	c := newClub(t, "cricket")
 	*c.hearing = ears{heard: app.Heard{Text: "really good catching"}}
+	c.train(c.batchA, c.now, c.now.Add(time.Hour))
 	zed := c.student("zed", "Zed Khan", "2001-01-01", c.batchA)
 	id := uuid.NewV7().String()
 	body := obj{"id": id, "batch_id": c.batchA, "recorded_at": c.now}
@@ -172,9 +186,33 @@ func TestThreeCorrectionsTeachAPhrase(t *testing.T) {
 	}
 }
 
+func TestVoiceIsForCoachesWhileASessionIsOn(t *testing.T) {
+	t.Parallel()
+	c := newClub(t, "cricket")
+	c.consent(c.asha)
+	from, to := c.now.Add(-2*time.Hour), c.now.Add(-time.Hour)
+	c.train(c.batchA, from, to)
+	at := func(user string, when time.Time, fields obj) reply {
+		body := obj{"id": uuid.NewV7().String(), "recorded_at": when}
+		for k, v := range fields {
+			body[k] = v
+		}
+		return c.send(user, "POST", c.at("/notes"), body)
+	}
+	one, all := obj{"people": []string{c.asha}}, obj{"batch_id": c.batchA}
+	at("head", from, one).wantCode(403, "coaches_only")
+	at("asha", from, one).want(403)
+	at("coach", from.Add(-16*time.Minute), one).wantCode(422, "not_training")
+	at("coach", to.Add(31*time.Minute), one).wantCode(422, "not_training")
+	at("coach", to.Add(31*time.Minute), all).wantCode(422, "not_training")
+	at("coach", from.Add(-14*time.Minute), one).want(200)
+	at("coach", to.Add(29*time.Minute), one).want(200)
+}
+
 func TestBadClipsAreRefused(t *testing.T) {
 	t.Parallel()
 	c := newClub(t, "cricket")
+	c.train(c.batchA, c.now, c.now.Add(time.Hour))
 	c.consent(c.asha)
 	id := uuid.NewV7().String()
 	c.send("coach", "POST", c.at("/notes"), obj{"id": id, "people": []string{c.asha}, "recorded_at": c.now}).want(200)

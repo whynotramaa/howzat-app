@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from "react";
-import type { CricketBall, CricketState } from "../../data/gen/engine";
+import type { CricketBall, CricketBatter, CricketState } from "../../data/gen/engine";
 import { t } from "../../strings.en";
 import { Crest, Odometer } from "../../ui/brand";
 import { Button, Switch } from "../../ui/controls";
@@ -8,6 +8,7 @@ import { List, Row, Section } from "../../ui/layout";
 import { Confirm, Sheet } from "../../ui/overlay";
 import { PitchPicker, type Spot } from "../../ui/pitch-map";
 import { OverMarks } from "../matches/marks";
+import { rate } from "../matches/rate";
 import {
   BatterPanel,
   BowlerPanel,
@@ -71,7 +72,7 @@ export function CricketHead({ desk, leave, corner }: { desk: CricketDesk } & Cor
       </div>
       {innings ? (
         <div className="hz-row hz-between items-end mt-2">
-          <span className="hz-num type-score">
+          <span className="hz-num type-score-hero">
             <Odometer value={`${innings.runs}/${innings.wickets}`} />
           </span>
           <span className="text-right">
@@ -95,6 +96,14 @@ export function CricketHead({ desk, leave, corner }: { desk: CricketDesk } & Cor
 
 const overText = (balls: number, per: number) => `${Math.floor(balls / per)}.${balls % per}`;
 
+const columns: [short: string, name: string, value: (batter: CricketBatter) => ReactNode][] = [
+  ["R", t.scoring.runs, (b) => b.runs],
+  ["B", t.match.balls, (b) => b.balls],
+  ["4s", t.match.fours, (b) => b.fours],
+  ["6s", t.match.sixes, (b) => b.sixes],
+  ["SR", t.match.strikeRate, (b) => rate(b.runs, b.balls, 100)],
+];
+
 function Crease({ desk, onUndo }: { desk: CricketDesk; onUndo: () => void }) {
   const innings = inningsOf(desk);
   if (!innings) return null;
@@ -105,24 +114,40 @@ function Crease({ desk, onUndo }: { desk: CricketDesk; onUndo: () => void }) {
   );
   return (
     <>
-      <div className="bats">
-        {pair.map(
-          (batter, i) =>
-            batter && (
-              <div key={batter.id} className={`bt${i === 0 ? " on" : ""}`}>
-                <span className="n">
-                  {i === 0 && (
-                    <span role="img" aria-label={t.scoring.onStrike}>
-                      <Icon name="Bat" size={16} />
+      <table className="hz-crease">
+        <thead>
+          <tr>
+            <th scope="col">{t.match.batting}</th>
+            {columns.map(([short, name]) => (
+              <th key={short} scope="col" aria-label={name}>
+                {short}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {pair.map(
+            (batter, i) =>
+              batter && (
+                <tr key={batter.id} className={i === 0 ? "on" : ""}>
+                  <th scope="row">
+                    <span className="n">
+                      <span className="hz-trunc">{desk.short(batter.id)}</span>
+                      {i === 0 && (
+                        <span role="img" aria-label={t.scoring.onStrike}>
+                          <Icon name="Bat" size={16} />
+                        </span>
+                      )}
                     </span>
-                  )}
-                  <span className="hz-trunc">{desk.short(batter.id)}</span>
-                </span>{" "}
-                <b>{batter.runs}</b> <small>({batter.balls})</small>
-              </div>
-            ),
-        )}
-      </div>
+                  </th>
+                  {columns.map(([short, , value]) => (
+                    <td key={short}>{value(batter)}</td>
+                  ))}
+                </tr>
+              ),
+          )}
+        </tbody>
+      </table>
       <div className="ovr">
         <div className="hz-row hz-between min-h-6.5">
           {bowler ? (
@@ -152,14 +177,13 @@ function Crease({ desk, onUndo }: { desk: CricketDesk; onUndo: () => void }) {
   );
 }
 
-const keys: { runs: number; label: string; face: ReactNode }[] = [
+const keys: { runs: number; label: string; face: ReactNode; look?: string }[] = [
   { runs: 0, label: t.scoring.dot, face: <span className="dot" /> },
   { runs: 1, label: t.count.runs(1), face: 1 },
   { runs: 2, label: t.count.runs(2), face: 2 },
   { runs: 3, label: t.count.runs(3), face: 3 },
-  { runs: 4, label: t.scoring.four, face: <span className="k4">4</span> },
-  { runs: 5, label: t.count.runs(5), face: 5 },
-  { runs: 6, label: t.scoring.six, face: <span className="k6">6</span> },
+  { runs: 4, label: t.scoring.four, face: 4, look: "four" },
+  { runs: 6, label: t.scoring.six, face: 6, look: "six" },
 ];
 
 const extras = [
@@ -170,14 +194,6 @@ const extras = [
 ] as const;
 
 const quickOuts = ["bowled", "caught", "lbw", "run_out", "stumped", "hit_wicket"];
-
-type TrayKey = [icon: IconName, label: string, open: Open];
-const tray: TrayKey[] = [
-  ["Hand", t.scoring.miss, { panel: "miss" }],
-  ["UserMinus", t.scoring.retireKey, { panel: "retire" }],
-  ["ArrowLeftRight", t.scoring.sub, { panel: "substitute" }],
-  ["CloudRain", t.scoring.rain, { panel: "target" }],
-];
 
 type Tool = [icon: IconName, title: string, help: string, run: () => void];
 
@@ -262,11 +278,12 @@ export function CricketPad({
     };
   };
   const enter = (extra: Partial<CricketBall>) => void desk.enter("cricket.ball", ball(extra));
-  const hit = (runs: number) => {
-    const shot = ball({ bat_runs: runs, boundary: runs === 4 || runs === 6 });
-    if (zones && runs > 0) setOpen({ panel: "zone", shot });
-    else void desk.enter("cricket.ball", shot);
+  const enterShot = async (shot: CricketBall) => {
+    if (zones && shot.bat_runs > 0) return setOpen({ panel: "zone", shot });
+    if (await desk.enter("cricket.ball", shot)) close();
   };
+  const hit = (runs: number) =>
+    void enterShot(ball({ bat_runs: runs, boundary: runs === 4 || runs === 6 }));
   const askZones = (on: boolean) => {
     localStorage.setItem(zonesKey, on ? "on" : "off");
     setZones(on);
@@ -303,9 +320,13 @@ export function CricketPad({
   const rare: Tool[] = [];
   if (next === "ball") {
     playing.push(
+      ["Hand", t.scoring.miss, help.miss, pick({ panel: "miss" })],
+      ["Users", t.scoring.substitute, t.scoring.substituteHelp, pick({ panel: "substitute" })],
+      ["UserMinus", t.scoring.retire, help.retire, pick({ panel: "retire" })],
       ["ArrowLeftRight", t.scoring.swapEnds, help.ends, () => void swapEnds()],
       ["Ball", t.scoring.replaceBowler, help.bowler, pick({ panel: "bowler" })],
     );
+    rare.push(["CloudRain", t.scoring.target, help.target, pick({ panel: "target" })]);
     rare.push(["TriangleAlert", t.scoring.penalty, help.penalty, pick({ panel: "penalty" })]);
     if (desk.state.rules.declarations)
       rare.push(["Flag", t.scoring.declare, t.scoring.declareHelp, () => void end("declared")]);
@@ -336,7 +357,7 @@ export function CricketPad({
     );
   return (
     <div className="hz-pad2">
-      {!desk.fixing && <Crease desk={desk} onUndo={onUndo} />}
+      {!desk.fixing && open?.panel !== "zone" && <Crease desk={desk} onUndo={onUndo} />}
       {open?.panel === "bowler" && <BowlerPanel {...props} injury />}
       {open?.panel === "substitute" && <SubstitutePanel {...props} />}
       {open?.panel === "wicket" && <WicketPanel {...props} ball={ball} start={open.kind} />}
@@ -344,7 +365,14 @@ export function CricketPad({
       {open?.panel === "retire" && <RetirePanel {...props} />}
       {open?.panel === "penalty" && <PenaltyPanel {...props} />}
       {open?.panel === "target" && <TargetPanel {...props} />}
-      {open?.panel === "runs" && <RunsPanel {...props} ball={ball} start={open.start} />}
+      {open?.panel === "runs" && (
+        <RunsPanel
+          {...props}
+          ball={ball}
+          start={open.start}
+          onShot={(shot) => void enterShot(shot)}
+        />
+      )}
       {open?.panel === "zone" && (
         <ZonePanel {...props} shot={open.shot} stop={() => askZones(false)} />
       )}
@@ -362,26 +390,6 @@ export function CricketPad({
       )}
       {!open && next === "ball" && (
         <>
-          <div className="keys">
-            {keys.map((key) => (
-              <button
-                key={key.runs}
-                type="button"
-                className="hz-key"
-                aria-label={key.label}
-                onClick={() => hit(key.runs)}
-              >
-                {key.face}
-              </button>
-            ))}
-            <button
-              type="button"
-              className="hz-key odd"
-              onClick={() => setOpen({ panel: "runs", start: "bat" })}
-            >
-              {t.scoring.oddRuns}
-            </button>
-          </div>
           <div className="ext">
             {extras.map((extra) => (
               <div key={extra.start}>
@@ -398,6 +406,26 @@ export function CricketPad({
                 </button>
               </div>
             ))}
+          </div>
+          <div className="keys">
+            {keys.map((key) => (
+              <button
+                key={key.runs}
+                type="button"
+                className={`hz-key ${key.look ?? ""}`}
+                aria-label={key.label}
+                onClick={() => hit(key.runs)}
+              >
+                {key.face}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="hz-key odd"
+              onClick={() => setOpen({ panel: "runs", start: "bat" })}
+            >
+              {t.scoring.oddRuns}
+            </button>
           </div>
           <div className="outs">
             {quickOuts.map((kind, i) => (
@@ -419,14 +447,6 @@ export function CricketPad({
               <Icon name="Stumps" size={18} />
               {t.scoring.otherOuts}
             </button>
-          </div>
-          <div className="tray">
-            {tray.map(([icon, label, opens]) => (
-              <button key={label} type="button" className="hz-key" onClick={() => setOpen(opens)}>
-                <Icon name={icon} />
-                {label}
-              </button>
-            ))}
           </div>
         </>
       )}

@@ -10,24 +10,17 @@ import (
 	"github.com/whynotramaa/howzat-app/server/internal/secret"
 )
 
-func TestLinksNameTheMatchAndStillFindIt(t *testing.T) {
-	token := "x7k2m9q4pd"
-	for want, names := range map[string][]string{
-		"falcons-v-wolves-x7k2m9q4pd":            {"Falcons", "Wolves"},
-		"st-xaviers-under-14-v-lions-x7k2m9q4pd": {"St. Xavier's Under 14", "Lions"},
-		"x7k2m9q4pd":                             {"सिंह", ""},
-		"a-very-long-tournament-name-x7k2m9q4pd": {"A very long tournament name for the year"},
-	} {
-		if got := Slug(token, names...); got != want {
-			t.Errorf("got %q, want %q", got, want)
-		} else if Token(got) != token {
-			t.Errorf("%q lost its token", got)
+func TestOldLinksLoseTheirNames(t *testing.T) {
+	for range 200 {
+		token := secret.Token()
+		for _, slug := range []string{token, "falcons-v-wolves-" + token} {
+			if got := Token(slug); got != token {
+				t.Fatalf("%q gave %q", slug, got)
+			}
 		}
 	}
-	for range 200 {
-		if long := secret.Token(); Token(long) != long {
-			t.Fatalf("old link %q was cut", long)
-		}
+	if short := secret.Short(); Token(short) != short {
+		t.Fatalf("%q was cut", short)
 	}
 }
 

@@ -56,7 +56,7 @@ function Wheel({ innings, names }: { innings: CricketInnings; names: Names }) {
         value={who}
         onChange={setWho}
       />
-      <Ground key={who} label={t.match.wheel} parts={parts} />
+      <Ground key={who} label={t.match.wheel} parts={parts} rays={chosen.filter((s) => s.x > 0)} />
     </div>
   );
 }

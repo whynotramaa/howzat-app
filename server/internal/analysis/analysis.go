@@ -24,9 +24,10 @@ const (
 
 type Service struct {
 	app.Deps
-	matches *matches.Service
-	stories *shelf[engine.Story]
-	calls   *shelf[[]engine.Call]
+	matches    *matches.Service
+	stories    *shelf[engine.Story]
+	calls      *shelf[[]engine.Call]
+	microphone chan struct{}
 }
 
 type Who struct {
@@ -36,11 +37,14 @@ type Who struct {
 }
 
 func Register(r *web.Router, d app.Deps, m *matches.Service) {
-	s := &Service{Deps: d, matches: m, stories: newShelf[engine.Story](200, d.Now), calls: newShelf[[]engine.Call](200, d.Now)}
+	s := &Service{Deps: d, matches: m, stories: newShelf[engine.Story](200, d.Now), calls: newShelf[[]engine.Call](200, d.Now), microphone: make(chan struct{}, 1)}
+	d.Jobs.Every("old commentary", 6*time.Hour, s.forgetSpoken)
 	r.Handle("GET /me/analysis/{sport}", web.Ready, s.mine)
 	r.Handle("GET /matches/{match}/story", web.Ready, s.story)
 	r.Handle("GET /matches/{match}/commentary", web.Ready, s.commentary)
 	r.Handle("GET /public/matches/{token}/commentary", web.Open, s.publicCommentary)
+	r.Handle("GET /matches/{match}/commentary/{event}/voice", web.Ready, s.spoken)
+	r.Handle("GET /public/matches/{token}/commentary/{event}/voice", web.Open, s.publicSpoken)
 	r.Handle("GET /matches/{match}/plan", web.Ready, s.plan)
 	r.Handle("GET /public/matches/{token}/story", web.Open, s.publicStory)
 	r.Academy("GET /people/{person}/analysis", web.Player, s.person)

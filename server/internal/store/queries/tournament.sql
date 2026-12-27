@@ -12,7 +12,7 @@ SELECT * FROM tournament WHERE id = ? AND academy_id = ?;
 SELECT * FROM tournament WHERE id = ?;
 
 -- name: GetTournamentByToken :one
-SELECT * FROM tournament WHERE public_token = ? AND is_public = 1 AND status IN ('scheduled', 'live', 'finished');
+SELECT * FROM tournament WHERE (public_token = @token OR (old_token = @token AND old_token != '')) AND is_public = 1 AND status IN ('scheduled', 'live', 'finished');
 
 -- name: ListTournaments :many
 SELECT * FROM tournament WHERE academy_id = ? ORDER BY starts_on DESC, id DESC;

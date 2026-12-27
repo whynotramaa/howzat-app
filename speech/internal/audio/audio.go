@@ -1,12 +1,14 @@
 package audio
 
 import (
+	"bytes"
 	"context"
 	"encoding/binary"
 	"fmt"
 	"math"
 	"os"
 	"os/exec"
+	"strconv"
 	"strings"
 )
 
@@ -17,6 +19,7 @@ const (
 	floor        = 0.006
 	aboveNoise   = 2.5
 	longest      = "31"
+	loudness16   = "loudnorm=I=-16:TP=-1.5"
 )
 
 func Convert(ctx context.Context, from, to string) error {
@@ -26,6 +29,22 @@ func Convert(ctx context.Context, from, to string) error {
 		return fmt.Errorf("ffmpeg: %w: %s", err, strings.TrimSpace(string(out)))
 	}
 	return nil
+}
+
+func MP3(ctx context.Context, samples []float32, rate int) ([]byte, error) {
+	raw := make([]byte, 0, len(samples)*4)
+	for _, v := range samples {
+		raw = binary.LittleEndian.AppendUint32(raw, math.Float32bits(v))
+	}
+	at := strconv.Itoa(rate)
+	cmd := exec.CommandContext(ctx, "ffmpeg", "-nostdin", "-v", "error", "-f", "f32le", "-ar", at, "-ac", "1", "-i", "pipe:0",
+		"-af", loudness16, "-ar", at, "-b:a", "64k", "-f", "mp3", "pipe:1")
+	var out, problem bytes.Buffer
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = bytes.NewReader(raw), &out, &problem
+	if err := cmd.Run(); err != nil {
+		return nil, fmt.Errorf("ffmpeg: %w: %s", err, strings.TrimSpace(problem.String()))
+	}
+	return out.Bytes(), nil
 }
 
 func Silent(wavPath string) (bool, error) {

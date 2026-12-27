@@ -46,7 +46,7 @@ func Clean(code string) string {
 
 const (
 	quiet = "abcdefghjkmnpqrstuvwxyz23456789"
-	short = 10
+	short = 8
 )
 
 func Short() string {
@@ -57,5 +57,3 @@ func Short() string {
 	}
 	return string(raw)
 }
-
-func IsShort(s string) bool { return len(s) == short && strings.Trim(s, quiet) == "" }

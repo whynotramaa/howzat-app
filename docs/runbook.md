@@ -22,6 +22,7 @@ The admin panel lists every optional feature that is off and why.
 | Backup | `/opt/howzat/current/bin/howzat backup-keys`. Keep the private key off the server |
 | Voice notes | Run `sudo deploy/speech-model.sh /data/models/speech` once (about 500 MB to download), then set `VOICE_NOTES=true` and restart. Needs 2 GB of memory to spare. Off by default: the app shows them as coming soon, and the speech service does not start |
 | Voice to tags | Model files in `/data/models/speech`. Without them notes still work and coaches choose tags by hand |
+| Commentary voice | Run `sudo deploy/commentary-voice.sh /data/models/commentary` once (about 350 MB to download) and restart. Needs `VOICE_NOTES=true` and 1 GB of memory to spare. Without it phones read the commentary in their own voice |
 
 ## From a published release
 

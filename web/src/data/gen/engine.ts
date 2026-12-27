@@ -142,15 +142,19 @@ export interface Call {
   head: string;
   text: string;
   extra: string;
+  stamp: string;
+  aloud: string;
   end?: OverEnd;
 }
 export interface OverEnd {
   runs: number /* int */;
   wickets: number /* int */;
   score: string;
-  bowler: string;
-  figures: string;
 }
+
+//////////
+// source: commentary_lines.go
+
 
 //////////
 // source: contest.go
@@ -302,6 +306,8 @@ export interface CricketShot {
   batter: string;
   bowler: string;
   zone: number /* int */;
+  x: number /* int */;
+  y: number /* int */;
   runs: number /* int */;
 }
 export interface CricketPitch {
@@ -362,6 +368,8 @@ export interface CricketBall {
   line?: number /* int */;
   spot_x?: number /* int */;
   spot_y?: number /* int */;
+  reach_x?: number /* int */;
+  reach_y?: number /* int */;
   swap_strike?: boolean;
 }
 export interface CricketOpen {
@@ -603,6 +611,11 @@ export interface Snapshot {
 }
 export interface HistoryItem {
   event: Event;
+  kind: string;
+  stamp: string;
+  ball: string;
+  head: string;
+  line: string;
   text: string;
   voided: boolean;
   amended: boolean;

@@ -64,7 +64,7 @@ func (s *CricketState) ball(in *CricketInnings, e Event) error {
 		pair.Balls++
 	}
 	if b.Zone > 0 && !b.Wide {
-		in.Shots = append(in.Shots, CricketShot{Batter: b.Striker, Bowler: b.Bowler, Zone: b.Zone, Runs: b.BatRuns})
+		in.Shots = append(in.Shots, CricketShot{Batter: b.Striker, Bowler: b.Bowler, Zone: b.Zone, X: b.ReachX, Y: b.ReachY, Runs: b.BatRuns})
 	}
 	if b.Length > 0 {
 		in.Pitches = append(in.Pitches, CricketPitch{
@@ -103,6 +103,8 @@ func (s *CricketState) checkBall(in *CricketInnings, b CricketBall) error {
 		return reject("wrong_bowler", "%s is bowling.", s.Lineups.name(in.Bowler))
 	case b.BatRuns < 0 || b.Byes < 0 || b.LegByes < 0 || b.BatRuns+b.Byes+b.LegByes > 12 || b.Zone < 0 || b.Zone > 12:
 		return reject("bad_runs", "Check the runs for this ball.")
+	case (b.ReachX != 0 || b.ReachY != 0) && (b.Zone == 0 || min(b.ReachX, b.ReachY) < 1 || max(b.ReachX, b.ReachY) > spotEdge):
+		return reject("bad_ball", "Choose a spot on the ground.")
 	case b.pitched() != (PitchSpot{}) && !b.pitched().valid():
 		return reject("bad_pitch", "Tap where the ball pitched again.")
 	case b.Wide && b.NoBall:

@@ -210,7 +210,7 @@ func (s *Service) publish(ctx context.Context, id string) {
 		s.Log.Error("live update failed", "match", id, "error", err)
 	}
 	if m.TournamentID != "" {
-		s.Hub.Publish("tournament/"+m.TournamentID, web.Message{Seq: m.Seq, Body: raw.Of(map[string]string{"match": id})})
+		s.Hub.Publish("tournament/"+m.TournamentID, web.Message{Body: raw.Of(map[string]string{"match": id})})
 	}
 }
 

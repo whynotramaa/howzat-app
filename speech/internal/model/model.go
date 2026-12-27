@@ -34,7 +34,7 @@ type Transducer struct {
 }
 
 func Open(dir string, threads int) (*Transducer, error) {
-	if err := verify(dir); err != nil {
+	if err := verify(dir, required); err != nil {
 		return nil, err
 	}
 	at := func(name string) string { return filepath.Join(dir, name) }
@@ -82,7 +82,7 @@ func (t *Transducer) Transcribe(ctx context.Context, wavPath string) (string, er
 	return strings.ToLower(strings.TrimSpace(result.Text)), nil
 }
 
-func verify(dir string) error {
+func verify(dir string, needed []string) error {
 	f, err := os.Open(filepath.Join(dir, checksums))
 	if err != nil {
 		return err
@@ -94,7 +94,7 @@ func verify(dir string) error {
 			listed[strings.TrimPrefix(fields[1], "*")] = fields[0]
 		}
 	}
-	for _, name := range required {
+	for _, name := range needed {
 		if listed[name] == "" {
 			return fmt.Errorf("%s isn't in %s", name, checksums)
 		}

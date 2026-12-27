@@ -26,6 +26,30 @@ func (q *Queries) AddNoteRecipient(ctx context.Context, arg AddNoteRecipientPara
 	return err
 }
 
+const batchTraining = `-- name: BatchTraining :one
+SELECT CAST(count(*) AS INTEGER) FROM session s WHERE s.academy_id = ?1 AND s.batch_id = ?2 AND s.status = 'scheduled'
+AND s.starts_at <= ?3 AND s.ends_at >= ?4
+`
+
+type BatchTrainingParams struct {
+	AcademyID string `json:"academy_id"`
+	BatchID   string `json:"batch_id"`
+	StartsBy  string `json:"starts_by"`
+	EndsFrom  string `json:"ends_from"`
+}
+
+func (q *Queries) BatchTraining(ctx context.Context, arg BatchTrainingParams) (int64, error) {
+	row := q.queryRow(ctx, q.batchTrainingStmt, batchTraining,
+		arg.AcademyID,
+		arg.BatchID,
+		arg.StartsBy,
+		arg.EndsFrom,
+	)
+	var column_1 int64
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
 const confirmNote = `-- name: ConfirmNote :exec
 UPDATE voice_note SET status = 'confirmed', problem = '', transcript = ?, skill = ?, direction = ?, is_private = ?, confirmed_at = ? WHERE id = ? AND academy_id = ?
 `
@@ -540,6 +564,30 @@ func (q *Queries) NoteRecipients(ctx context.Context, arg NoteRecipientsParams) 
 		return nil, err
 	}
 	return items, nil
+}
+
+const personTraining = `-- name: PersonTraining :one
+SELECT CAST(count(*) AS INTEGER) FROM session s JOIN batch_member bm ON bm.batch_id = s.batch_id AND bm.academy_id = s.academy_id AND bm.left_at = ''
+WHERE s.academy_id = ?1 AND bm.person_id = ?2 AND s.status = 'scheduled' AND s.starts_at <= ?3 AND s.ends_at >= ?4
+`
+
+type PersonTrainingParams struct {
+	AcademyID string `json:"academy_id"`
+	PersonID  string `json:"person_id"`
+	StartsBy  string `json:"starts_by"`
+	EndsFrom  string `json:"ends_from"`
+}
+
+func (q *Queries) PersonTraining(ctx context.Context, arg PersonTrainingParams) (int64, error) {
+	row := q.queryRow(ctx, q.personTrainingStmt, personTraining,
+		arg.AcademyID,
+		arg.PersonID,
+		arg.StartsBy,
+		arg.EndsFrom,
+	)
+	var column_1 int64
+	err := row.Scan(&column_1)
+	return column_1, err
 }
 
 const setNoteAudio = `-- name: SetNoteAudio :exec

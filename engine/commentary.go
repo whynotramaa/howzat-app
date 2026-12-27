@@ -10,6 +10,7 @@ const (
 	chaseTalk  = 12
 	dotRun     = 4
 	bowlerHaul = 3
+	bigScore   = 30
 )
 
 type Call struct {
@@ -22,6 +23,8 @@ type Call struct {
 	Head    string   `json:"head"`
 	Text    string   `json:"text"`
 	Extra   string   `json:"extra"`
+	Stamp   string   `json:"stamp"`
+	Aloud   string   `json:"aloud"`
 	End     *OverEnd `json:"end"`
 }
 
@@ -29,8 +32,6 @@ type OverEnd struct {
 	Runs    int    `json:"runs"`
 	Wickets int    `json:"wickets"`
 	Score   string `json:"score"`
-	Bowler  string `json:"bowler"`
-	Figures string `json:"figures"`
 }
 
 type stroke struct{ short, full, plain string }
@@ -76,7 +77,7 @@ func (m *Match) Commentary() ([]Call, error) {
 		}
 		after := state.(*CricketState)
 		if e.Type != "cricket.ball" {
-			if call, ok := aside(m, after, e); ok {
+			if call, ok := talk.aside(after, e); ok {
 				out = append(out, call)
 			}
 			continue
@@ -90,31 +91,135 @@ func (m *Match) Commentary() ([]Call, error) {
 	return out, nil
 }
 
-func aside(m *Match, s *CricketState, e Event) (Call, bool) {
-	kinds := map[string]string{
-		"cricket.miss": "miss", "cricket.bowler_change": "bowler", "cricket.batter_in": "batter", "cricket.innings_start": "start",
-		"cricket.super_over_start": "start", "cricket.innings_end": "end", "cricket.retire": "batter", "cricket.substitution": "swap",
-		"cricket.penalty_runs": "note", "cricket.revised_target": "note", "cricket.toss": "start",
-	}
-	kind, ok := kinds[e.Type]
-	if !ok {
+func (t *talker) aside(s *CricketState, e Event) (Call, bool) {
+	kind, stamp := cricketMoment(e)
+	text := t.voice.event(s, e)
+	if text == "" {
 		return Call{}, false
 	}
-	call := Call{EventID: e.ID, Kind: kind, Text: m.Describe(e)}
+	call := Call{EventID: e.ID, Kind: kind, Stamp: stamp, Text: sentence(text)}
+	call.Aloud = call.Text
 	if n := len(s.Innings) - 1; n >= 0 {
 		in := &s.Innings[n]
 		call.Innings, call.Over = n, max(in.Balls-1, 0)/s.Rules.BallsPerOver
 		if kind == "bowler" || kind == "batter" && in.Bowler == "" {
 			call.Over = in.Balls / s.Rules.BallsPerOver
 		}
-		if kind == "start" {
-			call.Text += ", " + s.Lineups[in.Batting].Name + " to bat"
+		if kind == "end" {
+			call.Stamp = fmt.Sprint(in.Runs)
 		}
 	}
 	return call, true
 }
 
+func (v *voice) event(s *CricketState, e Event) string {
+	name := s.Lineups.name
+	switch e.Type {
+	case "cricket.toss":
+		if p, err := decode[CricketToss](e); err == nil {
+			if side := s.Lineups.team(p.Winner); side >= 0 {
+				return s.Lineups[side].Name + " win the toss and choose to " + p.Decision
+			}
+		}
+	case "cricket.innings_start", "cricket.super_over_start":
+		if len(s.Innings) == 0 {
+			return ""
+		}
+		in := &s.Innings[len(s.Innings)-1]
+		facts := []string{"{T}", s.Lineups[in.Batting].Name, "{N}", fmt.Sprint(in.Target)}
+		if in.Target > 0 {
+			return v.say(e.ID, "chase", chaseStarts, facts...)
+		}
+		return v.say(e.ID, "start", firstStarts, facts...)
+	case "cricket.innings_end":
+		if n := len(s.Innings) - 1; n >= 0 {
+			in := &s.Innings[n]
+			return v.say(e.ID, "end", ends, "{T}", s.Lineups[in.Batting].Name, "{N}", fmt.Sprintf("%d for %d", in.Runs, in.Wickets))
+		}
+	case "cricket.batter_in":
+		if p, err := decode[CricketBatterIn](e); err == nil && !p.TimedOut {
+			return v.say(e.ID, "batter", arrivals, "{X}", name(p.Batter))
+		}
+	case "cricket.bowler_change":
+		if p, err := decode[CricketBowlerChange](e); err == nil {
+			return v.say(e.ID, "bowler", spells, "{X}", name(p.Bowler))
+		}
+	case "cricket.retire":
+		if p, err := decode[CricketRetire](e); err == nil && p.Hurt {
+			return name(p.Batter) + " is hurt and has to leave the field"
+		}
+	case "cricket.substitution":
+		if p, err := decode[CricketSwap](e); err == nil && p.Injury {
+			return name(p.Off) + " is hurt. " + name(p.On) + " comes on"
+		}
+	case "cricket.miss":
+		if p, err := decode[CricketMiss](e); err == nil && len(dropsBy[p.Kind]) > 0 {
+			by := ""
+			if p.Fielder != "" {
+				by = " by " + name(p.Fielder)
+			}
+			return v.say(e.ID, p.Kind, dropsBy[p.Kind], "{by}", by, "{B}", first(name(p.Batter)))
+		}
+	case "cricket.revised_target":
+		if p, err := decode[CricketTarget](e); err == nil {
+			return fmt.Sprintf("New target: %d from %s", p.Target, plural(p.Overs, "over"))
+		}
+	}
+	return cricket{}.Describe(s, e)
+}
+
+func cricketMoment(e Event) (kind, stamp string) {
+	switch e.Type {
+	case "cricket.ball":
+		b, err := decode[CricketBall](e)
+		if err != nil {
+			return "", ""
+		}
+		ran := b.BatRuns + b.Byes + b.LegByes
+		mark := markFor(e.ID, b, ran, ran, !b.Wide && !b.NoBall)
+		return mark.Kind, stampOf(mark.Kind)
+	case "cricket.miss":
+		if p, err := decode[CricketMiss](e); err == nil && p.Kind == "catch" {
+			return "miss", "DROP"
+		}
+		return "miss", ""
+	case "cricket.retire":
+		if p, err := decode[CricketRetire](e); err == nil && p.Hurt {
+			return "injury", "INJ"
+		}
+		return "batter", ""
+	case "cricket.substitution":
+		if p, err := decode[CricketSwap](e); err == nil && p.Injury {
+			return "injury", "INJ"
+		}
+		return "swap", "SUB"
+	case "cricket.penalty_runs":
+		if p, err := decode[CricketPenalty](e); err == nil {
+			return "note", fmt.Sprintf("+%d", p.Runs)
+		}
+	case "cricket.revised_target":
+		if p, err := decode[CricketTarget](e); err == nil {
+			return "note", fmt.Sprint(p.Target)
+		}
+	case "cricket.batter_in":
+		return "batter", ""
+	case "cricket.bowler_change":
+		return "bowler", ""
+	case "cricket.innings_start", "cricket.super_over_start", "cricket.toss":
+		return "start", ""
+	case "cricket.innings_end":
+		return "end", "END"
+	}
+	return "", ""
+}
+
+func stampOf(kind string) string {
+	return map[string]string{"four": "4", "six": "6", "wicket": "W"}[kind]
+}
+
 type talker struct {
+	voice   voice
+	hits    int
 	taken   map[string]int
 	dots    int
 	at      int
@@ -129,7 +234,7 @@ func (t *talker) ball(before, after *CricketState, id string, b CricketBall) Cal
 	name := before.Lineups.name
 	legal := !b.Wide && !b.NoBall
 	if t.taken == nil || t.at != n {
-		*t = talker{taken: map[string]int{}, at: n, over: -1}
+		*t = talker{voice: t.voice, taken: map[string]int{}, at: n, over: -1}
 	}
 	if over := in.Balls / before.Rules.BallsPerOver; over != t.over {
 		t.over, t.runs, t.wickets = over, in.Runs, in.Wickets
@@ -138,58 +243,127 @@ func (t *talker) ball(before, after *CricketState, id string, b CricketBall) Cal
 	mark := markFor(id, b, next.Runs-in.Runs, ran, legal)
 	call := Call{
 		EventID: id, Innings: n, Over: in.Balls / before.Rules.BallsPerOver, Kind: mark.Kind, Mark: mark.Text,
-		Ball: fmt.Sprintf("%d.%d", in.Balls/before.Rules.BallsPerOver, in.Balls%before.Rules.BallsPerOver+1),
+		Ball: ballNumber(in.Balls, before.Rules.BallsPerOver),
 		Head: name(b.Bowler) + " to " + name(b.Striker),
-		Text: tell(b, before),
+		Text: t.voice.ball(id, b, before), Stamp: stampOf(mark.Kind),
 	}
-	call.Extra = strings.Join(t.asides(before, in, next, b), " ")
+	if was, now := in.batter(b.Striker).Runs/50, next.batter(b.Striker).Runs/50; now > was && b.Wicket == nil {
+		call.Stamp = fmt.Sprint(now * 50)
+	}
+	call.Extra = strings.Join(t.asides(before, in, next, id, b), " ")
 	if legal && next.Balls%before.Rules.BallsPerOver == 0 {
-		call.End = t.close(before, next, b)
+		call.End = t.close(before, next)
 	}
+	call.Aloud = aloud(call)
 	return call
 }
 
-func tell(b CricketBall, s *CricketState) string {
-	batter := first(s.Lineups.name(b.Striker))
-	where, big := pitchedAt(b), b.Wicket != nil || b.Boundary
-	var what string
+func aloud(call Call) string {
+	parts := []string{call.Head + ".", call.Text}
+	if call.Extra != "" {
+		parts = append(parts, call.Extra)
+	}
+	if call.End != nil {
+		parts = append(parts, "End of the over. "+strings.Replace(call.End.Score, "/", " for ", 1)+".")
+	}
+	return strings.Join(parts, " ")
+}
+
+func (v *voice) ball(id string, b CricketBall, s *CricketState) string {
+	names := s.Lineups.name
+	runs := b.BatRuns
+	extra := b.Byes + b.LegByes
+	side, shot, out := "", stroked(b), ""
+	if b.Line > 0 {
+		side = []string{"", " outside off", "", " down leg"}[b.Line]
+	}
+	if b.Wicket != nil {
+		out = first(names(b.Wicket.Batter))
+	}
+	facts := []string{
+		"{P}", pitchedAt(b), "{L}", side, "{B}", first(names(b.Striker)), "{W}", first(names(b.Bowler)), "{O}", out,
+		"{S}", present(shot), "{D}", played[shot], "{G}", headed(b), "{C}", fallen(b, s),
+	}
+	say := func(about string, lines []string, more ...string) string {
+		return sentence(v.say(id, about, lines, append(more, facts...)...))
+	}
+	var text string
 	switch {
 	case b.Wicket != nil:
-		what = fallen(b, s)
-	case b.Wide:
-		what = "wide"
-		if side := []string{"", " outside off", "", " down leg"}[b.Line]; side != "" {
-			what += side
+		about, lines := departure(b)
+		text = strings.TrimSuffix(say(about, lines), ".") + "!"
+		if b.Length > 0 {
+			text = pitchedAt(b) + ". " + text
 		}
-		where = ""
-		if b.Byes > 0 {
-			what += fmt.Sprintf(", and they run %d", b.Byes)
+		if b.Wide {
+			text = "Off a wide. " + text
+		}
+	case b.Wide:
+		text = say("wide", wides)
+		if extra > 0 {
+			text += fmt.Sprintf(" They run %d as well.", extra)
 		}
 	case b.Byes > 0:
-		what = "past the bat for " + plural(b.Byes, "bye")
+		text = say("byes", byes, "{N}", plural(b.Byes, "bye"))
 	case b.LegByes > 0:
-		what = "off the pads for " + plural(b.LegByes, "leg bye")
-	case b.BatRuns == 0 && b.Length == 5:
-		what = "dug out"
-	case b.BatRuns == 0:
-		what = "no run"
+		text = say("leg_byes", legByes, "{N}", plural(b.LegByes, "leg bye"))
+	case runs == 0:
+		text = say(fmt.Sprint("dot", b.Length), dots[b.Length])
 	case b.Boundary:
-		what = fmt.Sprintf("%s %ss it %s for %s", batter, stroked(b), headed(b), counted(b.BatRuns))
+		lines, about := fours, "four"
+		if runs == 6 {
+			lines, about = sixes, "six"
+		}
+		lead := ""
+		if b.Length > 0 {
+			lead = say(fmt.Sprint("lead", b.Length), invited[b.Length]) + " "
+			if lead != pitchedAt(b)+". " {
+				about, lines = about+"plain", lines[:1]
+			}
+		}
+		text = lead + say(about, lines)
 	default:
-		what = strings.TrimSpace(played[stroked(b)]+" "+headed(b)) + " for " + counted(b.BatRuns)
-	}
-	if where != "" && big {
-		what = where + ", and " + what
-	} else if where != "" {
-		what = where + ", " + what
+		lines := map[int][]string{1: singles, 2: twos, 3: threes}[runs]
+		if lines == nil {
+			lines = others
+		}
+		text = say(fmt.Sprint("run", min(runs, 4)), lines, "{N}", counted(runs))
+		if b.Length > 0 {
+			text = pitchedAt(b) + ". " + text
+		}
 	}
 	if b.NoBall {
-		what = "no-ball! " + strings.ToUpper(what[:1]) + what[1:]
+		return "No-ball! " + text
 	}
-	if big {
-		return strings.TrimSuffix(sentence(what), ".") + "!"
+	return text
+}
+
+func departure(b CricketBall) (string, []string) {
+	switch b.Wicket.Kind {
+	case "bowled":
+		return "bowled", bowleds
+	case "lbw":
+		return "lbw", lbws
+	case "caught":
+		if b.Wicket.Fielder != "" && b.Wicket.Fielder == b.Bowler {
+			return "returned", returned
+		}
+		return "caught", caughts
+	case "stumped":
+		return "stumped", stumpeds
+	case "run_out":
+		return "run_out", runOuts
+	case "hit_wicket":
+		return "hit_wicket", hitWickets
 	}
-	return sentence(what)
+	return "out", otherOuts
+}
+
+func present(shot string) string {
+	if strings.HasSuffix(shot, "ch") {
+		return shot + "es"
+	}
+	return shot + "s"
 }
 
 func pitchedAt(b CricketBall) string {
@@ -223,14 +397,14 @@ func headed(b CricketBall) string {
 	if b.Zone == 0 || b.Zone > len(places) {
 		return ""
 	}
-	link := "to "
+	link := " to "
 	switch {
 	case b.Boundary && b.BatRuns == 6:
-		link = "over "
+		link = " over "
 	case b.Boundary && (b.Zone == 4 || b.Zone == 5 || b.Zone == 8):
-		link = "past "
+		link = " past "
 	case b.Boundary:
-		link = "through "
+		link = " through "
 	}
 	return link + places[b.Zone-1]
 }
@@ -245,6 +419,9 @@ func counted(runs int) string {
 
 func fallen(b CricketBall, s *CricketState) string {
 	w := b.Wicket
+	if w == nil {
+		return ""
+	}
 	who, helper := first(s.Lineups.name(w.Batter)), s.Lineups.name(w.Fielder)
 	by := func(text string) string {
 		if helper == "" {
@@ -253,84 +430,94 @@ func fallen(b CricketBall, s *CricketState) string {
 		return text + " by " + helper
 	}
 	switch w.Kind {
-	case "bowled":
-		return who + " is bowled"
-	case "lbw":
-		return who + " is out lbw"
 	case "caught":
-		if w.Fielder != "" && w.Fielder == b.Bowler {
-			return who + " is caught and bowled"
-		}
 		if b.Zone > 0 && b.Zone <= len(places) {
 			return by(who + " is caught at " + places[b.Zone-1])
 		}
 		return by(who + " is caught")
 	case "stumped":
-		if b.Wide {
-			return "wide, and " + by(who+" is stumped")
-		}
 		return by(who + " is stumped")
 	case "run_out":
-		text := by(who + " is run out")
-		if n := b.BatRuns + b.Byes + b.LegByes; n > 0 {
-			return plural(n, "run") + ", then " + text
-		}
-		return text
-	case "hit_wicket":
-		return who + " is out hit wicket"
+		return by(who + " is run out")
 	}
 	return who + " is out, " + strings.ReplaceAll(w.Kind, "_", " ")
 }
 
-func (t *talker) asides(s *CricketState, in, next *CricketInnings, b CricketBall) []string {
+func (t *talker) asides(s *CricketState, in, next *CricketInnings, id string, b CricketBall) []string {
 	var out []string
-	add := func(format string, args ...any) { out = append(out, fmt.Sprintf(format, args...)) }
-	name := s.Lineups.name
+	name, team := s.Lineups.name, s.Lineups[in.Batting].Name
+	add := func(about string, lines []string, facts ...string) {
+		out = append(out, t.voice.say(id, about, lines, facts...))
+	}
 	if w := b.Wicket; w != nil {
 		gone := next.batter(w.Batter)
-		add("%s out for %d off %d.", first(name(w.Batter)), gone.Runs, gone.Balls)
+		facts := []string{"{O}", first(name(w.Batter)), "{R}", fmt.Sprint(gone.Runs), "{b}", plural(gone.Balls, "ball")}
+		switch {
+		case b.BatRuns+b.Byes+b.LegByes > 0:
+			out = append(out, plural(b.BatRuns+b.Byes+b.LegByes, "run")+" completed first.")
+			add("farewell", farewells, facts...)
+		case gone.Runs == 0:
+			add("duck", ducks, facts...)
+		case gone.Runs >= bigScore:
+			add("big", bigFarewells, facts...)
+		default:
+			add("farewell", farewells, facts...)
+		}
 	}
 	if was, now := in.batter(b.Striker), next.batter(b.Striker); was.Runs/50 < now.Runs/50 {
-		add("%d up for %s off %s.", now.Runs/50*50, first(name(b.Striker)), plural(now.Balls, "ball"))
+		add("fifty", fifties, "{R}", fmt.Sprint(now.Runs/50*50), "{O}", first(name(b.Striker)), "{b}", plural(now.Balls, "ball"))
 	}
 	if in.Runs/50 < next.Runs/50 {
-		add("%d up for %s.", next.Runs/50*50, s.Lineups[in.Batting].Name)
+		add("team", teamFifties, "{R}", fmt.Sprint(next.Runs/50*50), "{T}", team)
 	}
 	took := b.Wicket != nil && slices.Contains(bowlerWickets, b.Wicket.Kind)
 	if took {
 		t.taken[b.Bowler]++
 		if t.taken[b.Bowler] == 3 {
-			add("Hat-trick for %s!", first(name(b.Bowler)))
+			add("hat_trick", hatTricks, "{O}", first(name(b.Bowler)))
 		} else if n := next.bowler(b.Bowler).Wickets; n >= bowlerHaul {
-			add("%d wickets for %s.", n, first(name(b.Bowler)))
+			add("haul", hauls, "{N}", fmt.Sprint(n), "{O}", first(name(b.Bowler)))
 		}
 	} else if !b.Wide || b.Wicket != nil {
 		t.taken[b.Bowler] = 0
 	}
 	if next.Runs == in.Runs && b.Wicket == nil {
 		if t.dots++; t.dots == dotRun {
-			add("%d dots in a row.", dotRun)
+			add("quiet", quiets)
 		}
 	} else {
 		t.dots = 0
 	}
+	if b.Boundary && b.Wicket == nil {
+		if t.hits++; t.hits > 1 {
+			add("streak", streaks, "{N}", counted(t.hits))
+		}
+	} else {
+		t.hits = 0
+	}
 	left := next.Overs*s.Rules.BallsPerOver - next.Balls
 	switch need := next.Target - next.Runs; {
 	case next.Target > 0 && need <= 0:
-		add("%s win!", s.Lineups[in.Batting].Name)
+		add("win", wins, "{T}", team)
 	case next.Target > 0 && !next.Closed && left <= chaseTalk && left > 0:
-		add("%d needed from %d.", need, left)
+		about, lines := "close", closeChases
+		if need <= left/2 {
+			about, lines = "easy", easyChases
+		} else if need > left*3 {
+			about, lines = "steep", steepChases
+		}
+		add(about, lines, "{N}", fmt.Sprint(need), "{b}", plural(left, "ball"))
+	}
+	for i, line := range out {
+		out[i] = strings.ToUpper(line[:1]) + line[1:]
 	}
 	return out
 }
 
-func (t *talker) close(s *CricketState, in *CricketInnings, b CricketBall) *OverEnd {
-	bowler := in.bowler(b.Bowler)
+func (t *talker) close(s *CricketState, in *CricketInnings) *OverEnd {
 	return &OverEnd{
 		Runs: in.Runs - t.runs, Wickets: in.Wickets - t.wickets,
-		Score:   fmt.Sprintf("%s %d/%d", s.Lineups[in.Batting].Name, in.Runs, in.Wickets),
-		Bowler:  s.Lineups.name(b.Bowler),
-		Figures: fmt.Sprintf("%d for %d off %s", bowler.Wickets, bowler.Runs, plural(bowler.Balls/s.Rules.BallsPerOver, "over")),
+		Score: fmt.Sprintf("%s %d/%d", s.Lineups[in.Batting].Name, in.Runs, in.Wickets),
 	}
 }
 
@@ -342,4 +529,10 @@ func first(name string) string {
 	return word
 }
 
-func sentence(text string) string { return strings.ToUpper(text[:1]) + text[1:] + "." }
+func sentence(text string) string {
+	text = strings.ToUpper(text[:1]) + text[1:]
+	if strings.HasSuffix(text, "!") {
+		return text
+	}
+	return text + "."
+}

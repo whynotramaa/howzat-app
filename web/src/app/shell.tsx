@@ -4,13 +4,14 @@ import { useEffect, useLayoutEffect } from "react";
 import type { Crest as CrestSpec } from "../data/gen/api";
 import type { Me } from "../data/gen/identity";
 import { read, send, useSave } from "../data/queries";
+import { useCoaching } from "../features/record/use-coaching";
 import { useStore } from "../lib/store";
 import { t } from "../strings.en";
 import { Crest } from "../ui/brand";
 import { setLineup } from "../ui/faces";
 import { Glide } from "../ui/glide";
 import { Icon, type IconName } from "../ui/icon";
-import { useAppInfo, useVoice } from "./info";
+import { useAppInfo } from "./info";
 import { choosePlace, placesOf, type Side, useMe, usePlace, useSport, useTheme } from "./session";
 import { sidesFor, spoken } from "./sides";
 import { stopViewing, viewing } from "./viewing";
@@ -69,8 +70,8 @@ function Count({ n }: { n: number }) {
 
 function Dock({ side, unread }: { side: Side; unread: number }) {
   const { pathname } = useLocation();
-  const voice = useVoice();
-  const shown = tabs[side].filter((tab) => voice || tab !== record);
+  const { live } = useCoaching();
+  const shown = tabs[side].filter((tab) => live || tab !== record);
   const current = shown.find((tab) => under(pathname, tab.to));
   return (
     <div className="hz-dock">
@@ -106,9 +107,9 @@ function SideNav({
   crest?: CrestSpec;
 }) {
   const { pathname } = useLocation();
-  const voice = useVoice();
+  const { live } = useCoaching();
   const links = [
-    ...tabs[side].filter((tab) => voice || tab !== record),
+    ...tabs[side].filter((tab) => live || tab !== record),
     ...extras[side],
     { to: "/settings", icon: "Settings", label: t.nav.settings } as Tab,
   ];

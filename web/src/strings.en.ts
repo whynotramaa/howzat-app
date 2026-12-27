@@ -707,8 +707,15 @@ export const t = {
     notOut: "not out",
     outs: { timed_out: "Timed out", retired_out: "Retired out" } as Record<string, string>,
     by: (name: string) => `b ${name}`,
-    extras: (n: number, wides: number, noBalls: number, byes: number, legByes: number) =>
-      `Extras ${n} (wides ${wides}, no-balls ${noBalls}, byes ${byes}, leg byes ${legByes})`,
+    extraKinds: (wides: number, noBalls: number, byes: number, legByes: number) =>
+      [
+        [wides, "wides"],
+        [noBalls, "no-balls"],
+        [byes, "byes"],
+        [legByes, "leg byes"],
+      ].filter(([n]) => n) as [number, string][],
+    extras: (kinds: [number, string][]) =>
+      `Extras: ${kinds.map(([n, kind]) => `${n} ${kind}`).join(", ")}`,
     falls: "Fall of wickets",
     over: (over: string) => `Over ${over}`,
     fielding: "Fielding",
@@ -724,7 +731,6 @@ export const t = {
     allBowlers: "All bowlers",
     noShots: "No shots marked.",
     noPitches: "No balls marked.",
-    marks: { four: "Four", six: "Six", wicket: "Wicket", extra: "Extra" },
     bursts: { four: "Four", six: "Six", wicket: "Wicket", goal: "Goal" },
     commentaryTab: "Commentary",
     allEntries: "Every entry, with times",
@@ -799,6 +805,10 @@ export const t = {
     left: (n: number) => `${n} s left`,
     kept: (name: string) => `Note for ${name} saved`,
     parcel: (name: string) => `Voice note for ${name}`,
+    closed: "No session on",
+    closedHelp: "Voice notes open when your next session starts.",
+    coachesOnly: "For coaches",
+    coachesOnlyHelp: "Only coaches record voice notes.",
     private: "Private note",
     privateHelp: "Coaches only.",
     trouble: {
@@ -1012,17 +1022,12 @@ export const t = {
   commentary: {
     listen: "Listen to commentary",
     stop: "Stop commentary",
-    on: "Commentary is on.",
-    wicketsAloud: " for ",
-    overAloud: (score: string) => `End of the over. ${score}.`,
     over: (n: number) => `Over ${n}`,
-    now: "Now",
     gave: (runs: number, wickets: number) =>
       [runs === 0 ? "Maiden" : plural(runs, "run"), wickets > 0 && plural(wickets, "wicket")]
         .filter(Boolean)
         .join(", "),
     innings: (n: number) => (n === 1 ? "First innings" : n === 2 ? "Second innings" : "Super over"),
-    figures: (name: string, figures: string) => `${name}, ${figures}`,
     earlier: (n: number) => `Show ${plural(n, "earlier over")}`,
     none: "No commentary yet",
   },
@@ -1136,7 +1141,6 @@ export const t = {
     choose: "Choose a player",
     from: "From",
     to: "To",
-    speak: "Speak the comment",
     saveDraft: "Save draft",
     draft: "Draft",
     version: "Version",
@@ -1623,7 +1627,7 @@ export const t = {
     runs: "Runs",
     newTarget: "Rain or lost time",
     newTargetHelp: "Enter the figures from the umpires.",
-    target: "Target",
+    target: "New target",
     overs: "Overs",
     swapEnds: "Swap the batters' ends",
     allOut: "End innings, all out",
@@ -1632,8 +1636,6 @@ export const t = {
     extraRuns: (label: string) => `${label} and runs`,
     oddRuns: "Other",
     otherOuts: "Other ways out",
-    retireKey: "Retire",
-    rain: "Rain, DLS",
     miss: "Misfield",
     missLast: "Misfield on the last ball",
     missed: {
@@ -1658,6 +1660,7 @@ export const t = {
     toolsPlay: "During play",
     toolsRare: "Now and then",
     toolHelp: {
+      miss: "A dropped catch, a missed run out or a misfield",
       runs: "A no-ball hit for four, byes, all-run fours",
       ends: "If the wrong batter is shown on strike",
       retire: "Hurt, or by choice",

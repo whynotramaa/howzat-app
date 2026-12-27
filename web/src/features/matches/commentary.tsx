@@ -1,13 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
+import { ApiError, call as ask } from "../../data/client";
 import type { Call } from "../../data/gen/engine";
 import type { LiveMatch } from "../../data/gen/matches";
 import { keyOf, read } from "../../data/queries";
-import { canSpeak, hush, speak } from "../../lib/speak";
+import { canSpeak, hush, speak, warmUp } from "../../lib/speak";
 import { t } from "../../strings.en";
 import { Button } from "../../ui/controls";
 import { Icon, type IconName } from "../../ui/icon";
-import { Card, Empty, Loaded } from "../../ui/layout";
+import { Empty, Loaded } from "../../ui/layout";
+import { Moment } from "../../ui/moment";
 import { Mark } from "./marks";
 
 type Source = { path: string; live: LiveMatch; open?: boolean };
@@ -34,32 +36,32 @@ function useCalls({ path, live, open = false }: Source) {
   });
 }
 
-const aloud = ({ head, text, extra, end }: Call) =>
-  [
-    head && `${head}.`,
-    text,
-    extra,
-    end && t.commentary.overAloud(end.score.replace("/", t.commentary.wicketsAloud)),
-  ]
-    .filter(Boolean)
-    .join(" ");
+const voiceOf = (path: string, open: boolean, call: Call) => async () => {
+  try {
+    return await (await ask(`${path}/commentary/${call.event_id}/voice`, { open })).blob();
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return undefined;
+    throw error;
+  }
+};
 
-function useListening(calls: Call[] | undefined) {
+function useListening(calls: Call[] | undefined, path: string, open: boolean) {
   const [on, setOn] = useState(false);
   const told = useRef(new Set<string>());
   useEffect(() => {
     if (!on || !calls) return;
     const fresh = calls.filter((call) => !told.current.has(call.event_id));
     for (const call of fresh) told.current.add(call.event_id);
-    for (const call of fresh.slice(-spokenAtOnce)) speak(aloud(call));
-  }, [on, calls]);
+    for (const call of fresh.slice(-spokenAtOnce)) speak(call.aloud, voiceOf(path, open, call));
+  }, [on, calls, path, open]);
   useEffect(() => hush, []);
   const toggle = () => {
     hush();
     if (!on) {
+      warmUp();
       const latest = calls?.at(-1);
       for (const call of calls ?? []) told.current.add(call.event_id);
-      speak([t.commentary.on, latest && aloud(latest)].filter(Boolean).join(" "));
+      if (latest) speak(latest.aloud, voiceOf(path, open, latest));
     }
     setOn(!on);
   };
@@ -67,6 +69,14 @@ function useListening(calls: Call[] | undefined) {
 }
 
 function Line({ call }: { call: Call }) {
+  if (!call.ball && call.stamp)
+    return (
+      <li className="big">
+        <Moment kind={call.kind} stamp={call.stamp}>
+          <b>{call.text}</b>
+        </Moment>
+      </li>
+    );
   if (!call.ball)
     return (
       <li className="aside">
@@ -74,8 +84,21 @@ function Line({ call }: { call: Call }) {
         <span>{call.text}</span>
       </li>
     );
+  if (call.stamp)
+    return (
+      <li className="big">
+        <Moment kind={call.stamp.length > 1 ? "fifty" : call.kind} stamp={call.stamp}>
+          <small>
+            <strong>{call.ball}</strong>
+            {call.head}
+          </small>
+          <b>{call.text}</b>
+          {call.extra && <span className="extra">{call.extra}</span>}
+        </Moment>
+      </li>
+    );
   return (
-    <li className={call.kind}>
+    <li>
       <span className="at">
         <Mark kind={call.kind} text={call.mark} />
         <small>{call.ball}</small>
@@ -91,11 +114,11 @@ function Line({ call }: { call: Call }) {
 
 export function LatestCall(source: Source) {
   const { data } = useCalls(source);
-  const { on, toggle } = useListening(data);
+  const { on, toggle } = useListening(data, source.path, Boolean(source.open));
   const latest = data?.findLast((call) => call.ball);
   if (!latest) return null;
   return (
-    <Card>
+    <div className="hz-col gap-2">
       <ol className="hz-calls" aria-live="polite">
         <Line key={latest.event_id} call={latest} />
       </ol>
@@ -110,7 +133,7 @@ export function LatestCall(source: Source) {
           {on ? t.commentary.stop : t.commentary.listen}
         </Button>
       )}
-    </Card>
+    </div>
   );
 }
 
@@ -141,21 +164,23 @@ export function Commentary(source: Source) {
               ({ key, innings, over, calls: own }) => {
                 const end = own.find((call) => call.end)?.end;
                 return (
-                  <Card key={key}>
-                    <div className="hz-overhead">
+                  <section key={key} className="hz-overtold">
+                    <div className="hz-overline">
                       <b>{t.commentary.over(over + 1)}</b>
                       <span>
-                        {end ? t.commentary.gave(end.runs, end.wickets) : t.commentary.now}
+                        {end
+                          ? t.commentary.gave(end.runs, end.wickets)
+                          : t.commentary.innings(innings + 1)}
                       </span>
-                      <small>{end ? end.score : t.commentary.innings(innings + 1)}</small>
-                      <small>{end && t.commentary.figures(end.bowler, end.figures)}</small>
+                      <hr />
+                      {end && <b>{end.score}</b>}
                     </div>
                     <ol className="hz-calls">
                       {own.map((call) => (
                         <Line key={call.event_id} call={call} />
                       ))}
                     </ol>
-                  </Card>
+                  </section>
                 );
               },
             )}

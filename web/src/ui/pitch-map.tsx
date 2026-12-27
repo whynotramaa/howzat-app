@@ -1,6 +1,7 @@
-import { type MouseEvent, useId, useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import type { PitchCell, PitchMap, PitchSpot } from "../data/gen/engine";
 import { t } from "../strings.en";
+import { type Aimed, useAim } from "./aim";
 import { pressable } from "./analysis";
 import { Segmented } from "./controls";
 import { buzz, clamp } from "./motion";
@@ -12,7 +13,8 @@ const size = { wide: 360, high: 420 };
 const middle = 230;
 const strip = { top: 100, foot: 408 };
 const fullToss = 6;
-const boxes = [
+type Box = { length: number; top: number; deep: number };
+const boxes: Box[] = [
   { length: 5, top: 124, deep: 38 },
   { length: 4, top: 162, deep: 46 },
   { length: 3, top: 208, deep: 54 },
@@ -38,6 +40,35 @@ function placeOf(spot: Spot): [number, number] | undefined {
   if (!box) return undefined;
   const y = box.top + box.deep * (1 - (spot.y || 50) / 100);
   return [across(spot.line - 1 + (spot.x || 50) / 100, y), y];
+}
+
+const near = 97;
+const laneOf = (lane: number) => clamp(Math.floor(lane), 0, 2);
+
+function landed({ x, y }: Aimed): { spot: Spot; at: Aimed } {
+  if (y < near) {
+    const wide = airWide * 1.5;
+    const at = {
+      x: clamp(x, middle - wide, middle + wide),
+      y: clamp(y, air.top, air.top + air.deep),
+    };
+    const line = laneOf((at.x - middle) / airWide + 1.5) + 1;
+    return { at, spot: { length: fullToss, line, x: 0, y: 0 } };
+  }
+  const [first, last] = [boxes[0], boxes[boxes.length - 1]] as [Box, Box];
+  const down = clamp(y, first.top, last.top + last.deep);
+  const box = boxes.findLast((b) => down >= b.top) ?? first;
+  const lane = clamp((((x - middle) / half(down) + 1) * 3) / 2, 0, 3);
+  const line = laneOf(lane) + 1;
+  return {
+    at: { x: across(lane, down), y: down },
+    spot: {
+      length: box.length,
+      line,
+      x: Math.round(clamp((lane - line + 1) * 100, 1, 99)),
+      y: Math.round(clamp((1 - (down - box.top) / box.deep) * 100, 1, 99)),
+    },
+  };
 }
 
 const mownAt = (lane: number) => {
@@ -312,26 +343,20 @@ export function PitchPicker({
   label: string;
 }) {
   const id = useId();
-  const pick = (length: number, line: number, event?: MouseEvent<SVGGElement>) => {
+  const { at, busy, handlers } = useAim((spot) => onPick(landed(spot).spot));
+  const aimed = at && landed(at);
+  const pick = (length: number, line: number) => {
+    if (busy()) return;
     buzz(6);
-    const matrix = event?.currentTarget.ownerSVGElement?.getScreenCTM();
-    const box = boxes.find((b) => b.length === length);
-    if (!event?.detail || !matrix || !box) return onPick({ length, line, x: 0, y: 0 });
-    const { x, y } = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-    const lane = (((x - middle) / half(y) + 1) * 3) / 2 - (line - 1);
-    onPick({
-      length,
-      line,
-      x: Math.round(clamp(lane * 100, 1, 99)),
-      y: Math.round(clamp((1 - (y - box.top) / box.deep) * 100, 1, 99)),
-    });
+    onPick({ length, line, x: 0, y: 0 });
   };
   return (
     <svg
-      className="hz-strip"
+      className="hz-strip aim"
       viewBox={`0 0 ${size.wide} ${size.high}`}
       role="group"
       aria-label={label}
+      {...handlers}
     >
       <Field id={id} />
       <Lines />
@@ -348,7 +373,7 @@ export function PitchPicker({
               role="button"
               tabIndex={0}
               aria-label={t.pitch.at(box.length, line)}
-              onClick={(event) => pick(box.length, line, event)}
+              onClick={() => pick(box.length, line)}
               onKeyDown={(event) => {
                 if (event.key !== "Enter" && event.key !== " ") return;
                 event.preventDefault();
@@ -356,7 +381,9 @@ export function PitchPicker({
               }}
             >
               <path
-                className="cell"
+                className={
+                  aimed?.spot.length === box.length && aimed.spot.line === line ? "cell on" : "cell"
+                }
                 d={
                   box === air
                     ? tossed(line - 1, line)
@@ -376,6 +403,13 @@ export function PitchPicker({
         const place = placeOf(mark);
         return place && <Ball key={`${i}/${mark.length}`} id={id} at={place} />;
       })}
+      {aimed && (
+        <g className="hz-shot">
+          <line x1={middle} y1={size.high} x2={aimed.at.x} y2={aimed.at.y} />
+          <circle className="halo" cx={aimed.at.x} cy={aimed.at.y} r="18" />
+          <Ball id={id} at={[aimed.at.x, aimed.at.y]} />
+        </g>
+      )}
     </svg>
   );
 }

@@ -70,7 +70,15 @@ func (g *garden) train() error {
 			return err
 		}
 	}
-	return nil
+	return g.trainNow(plan)
+}
+
+func (g *garden) trainNow(plan string) error {
+	from := g.Now().Truncate(15 * time.Minute)
+	return g.q.InsertSession(g, db.InsertSessionParams{
+		ID: uuid.NewV7().String(), AcademyID: g.academy.ID, BatchID: g.batches[0].id, GroundID: g.nets, PlanID: plan,
+		Title: "Extra nets", StartsAt: store.Stamp(from), EndsAt: store.Stamp(from.Add(2 * time.Hour)),
+	})
 }
 
 func (g *garden) register(b batch, day time.Time, plan string, left int) error {

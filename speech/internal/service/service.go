@@ -16,6 +16,7 @@ import (
 
 const (
 	maxClip  = 2 << 20
+	maxLine  = 600
 	longest  = 90 * time.Second
 	clipName = "clip"
 	wavName  = "clip.wav"
@@ -25,24 +26,31 @@ type Transcriber interface {
 	Transcribe(ctx context.Context, wavPath string) (string, error)
 }
 
+type Speaker interface {
+	Say(ctx context.Context, text string) ([]float32, int, error)
+}
+
 type Result struct {
 	Text   string `json:"text"`
 	Silent bool   `json:"silent"`
 }
 
 type service struct {
-	engine Transcriber
-	turn   chan struct{}
-	log    *slog.Logger
+	engine     Transcriber
+	speaker    Speaker
+	turn       chan struct{}
+	microphone chan struct{}
+	log        *slog.Logger
 }
 
-func New(engine Transcriber, log *slog.Logger) http.Handler {
-	s := &service{engine: engine, turn: make(chan struct{}, 1), log: log}
+func New(engine Transcriber, speaker Speaker, log *slog.Logger) http.Handler {
+	s := &service{engine: engine, speaker: speaker, turn: make(chan struct{}, 1), microphone: make(chan struct{}, 1), log: log}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
-		answer(w, http.StatusOK, map[string]bool{"ok": true, "model": engine != nil})
+		answer(w, http.StatusOK, map[string]bool{"ok": true, "model": engine != nil, "speaker": speaker != nil})
 	})
 	mux.HandleFunc("POST /transcribe", s.transcribe)
+	mux.HandleFunc("POST /say", s.say)
 	return mux
 }
 
@@ -74,6 +82,39 @@ func (s *service) transcribe(w http.ResponseWriter, r *http.Request) {
 	}
 	s.log.Info("transcribed", "ms", time.Since(started).Milliseconds(), "bytes", len(body), "silent", out.Silent)
 	answer(w, http.StatusOK, out)
+}
+
+func (s *service) say(w http.ResponseWriter, r *http.Request) {
+	if s.speaker == nil {
+		answer(w, http.StatusServiceUnavailable, map[string]string{"error": "no speaker"})
+		return
+	}
+	line, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxLine))
+	if err != nil {
+		answer(w, http.StatusRequestEntityTooLarge, map[string]string{"error": "line too long"})
+		return
+	}
+	ctx := r.Context()
+	select {
+	case s.microphone <- struct{}{}:
+		defer func() { <-s.microphone }()
+	case <-ctx.Done():
+		return
+	}
+	started := time.Now()
+	samples, rate, err := s.speaker.Say(ctx, string(line))
+	var clip []byte
+	if err == nil {
+		clip, err = audio.MP3(ctx, samples, rate)
+	}
+	if err != nil {
+		s.log.Error("line not spoken", "error", err)
+		answer(w, http.StatusUnprocessableEntity, map[string]string{"error": "not spoken"})
+		return
+	}
+	s.log.Info("spoken", "ms", time.Since(started).Milliseconds(), "bytes", len(clip))
+	w.Header().Set("Content-Type", "audio/mpeg")
+	_, _ = w.Write(clip)
 }
 
 func (s *service) run(ctx context.Context, clip []byte) (out Result, err error) {

@@ -9,7 +9,7 @@ import type {
 } from "../../data/gen/engine";
 import { t } from "../../strings.en";
 import { Button, Chips, Segmented, Stepper } from "../../ui/controls";
-import { ZoneWheel } from "../matches/zones";
+import { type Reach, ZoneWheel } from "../matches/zones";
 import type { Desk, PanelProps, Side } from "./desk";
 import { SwapPanel } from "./field";
 import { Panel, PlayerKeys, SideKeys } from "./parts";
@@ -323,7 +323,13 @@ export function WicketPanel({ desk, close, ball, start = "" }: BallProps & { sta
 
 type Extra = "wide" | "no_ball" | "byes" | "leg_byes" | "bat";
 
-export function RunsPanel({ desk, close, ball, start }: BallProps & { start: Extra }) {
+export function RunsPanel({
+  desk,
+  close,
+  ball,
+  start,
+  onShot,
+}: BallProps & { start: Extra; onShot: (shot: CricketBall) => void }) {
   const [how, setHow] = useState<Extra>(start);
   const build = (runs: number): Partial<CricketBall> => {
     if (how === "wide") return { wide: true, byes: runs };
@@ -355,7 +361,9 @@ export function RunsPanel({ desk, close, ball, start }: BallProps & { start: Ext
             type="button"
             className="hz-key"
             onClick={async () => {
-              if (await desk.enter("cricket.ball", ball(build(runs)))) close();
+              const shot = ball(build(runs));
+              if (how === "bat" && runs > 0) onShot(shot);
+              else if (await desk.enter("cricket.ball", shot)) close();
             }}
           >
             {runs}
@@ -372,12 +380,12 @@ export function ZonePanel({
   shot,
   stop,
 }: Props & { shot: CricketBall; stop: () => void }) {
-  const enter = async (zone?: number) => {
-    if (await desk.enter("cricket.ball", zone ? { ...shot, zone } : shot)) close();
+  const enter = async (reach?: Reach) => {
+    if (await desk.enter("cricket.ball", { ...shot, ...reach })) close();
   };
   return (
     <Panel title={t.scoring.whereTo} onSkip={() => void enter()}>
-      <ZoneWheel label={t.scoring.whereTo} onPick={(zone) => void enter(zone)} />
+      <ZoneWheel label={t.scoring.whereTo} onPick={(reach) => void enter(reach)} />
       <Button
         kind="quiet"
         size="sm"

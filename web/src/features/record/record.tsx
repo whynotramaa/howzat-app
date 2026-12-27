@@ -16,6 +16,7 @@ import { toast } from "../../ui/toast";
 import { PushOffer } from "../settings/push";
 import type { Recording } from "./recorder";
 import { Talk } from "./talk";
+import { useCoaching } from "./use-coaching";
 
 type Target = { person?: StudentRow; batch?: BatchView };
 
@@ -47,13 +48,15 @@ function useSendNote(academy: string) {
   };
 }
 
-function Picker({ onPick }: { onPick: (target: Target) => void }) {
+function Picker({ open, onPick }: { open: string[]; onPick: (target: Target) => void }) {
   const { path } = useAcademy();
   const people = useQuery(read<StudentRow[]>(`${path}/people`));
-  const batches = useQuery(read<BatchView[]>(`${path}/batches`));
+  const all = useQuery(read<BatchView[]>(`${path}/batches`));
+  const batches = (all.data ?? []).filter((b) => open.includes(b.id));
   const [batch, setBatch] = useState("");
   const [find, setFind] = useState("");
-  const chosen = batches.data?.find((b) => b.id === batch);
+  const chosen =
+    batches.find((b) => b.id === batch) ?? (batches.length === 1 ? batches[0] : undefined);
   return (
     <>
       <TextField
@@ -64,14 +67,14 @@ function Picker({ onPick }: { onPick: (target: Target) => void }) {
         value={find}
         onChange={setFind}
       />
-      {(batches.data?.length ?? 0) > 1 && (
+      {batches.length > 1 && (
         <Chips
           label={t.schedule.batch}
           value={batch}
           onChange={setBatch}
           options={[
             { value: "", label: t.common.all },
-            ...(batches.data ?? []).map((b) => ({ value: b.id, label: b.name })),
+            ...batches.map((b) => ({ value: b.id, label: b.name })),
           ]}
         />
       )}
@@ -79,7 +82,7 @@ function Picker({ onPick }: { onPick: (target: Target) => void }) {
         {(rows) => {
           const seen = rows.filter(
             (p) =>
-              (!batch || p.batches.includes(batch)) &&
+              p.batches.some((id) => (batch ? id === batch : open.includes(id))) &&
               p.name.toLowerCase().includes(find.trim().toLowerCase()),
           );
           if (seen.length === 0)
@@ -117,6 +120,7 @@ function Picker({ onPick }: { onPick: (target: Target) => void }) {
 
 export function Record() {
   const { path } = useAcademy();
+  const { coach, batches, live } = useCoaching();
   const asked = useAsk("person");
   const people = useQuery(read<StudentRow[]>(`${path}/people`));
   const review = useQuery(read<ListReviewNotesRow[]>(`${path}/notes`));
@@ -125,7 +129,9 @@ export function Record() {
   const [personal, setPersonal] = useState(false);
   const [sent, setSent] = useState(0);
   const send = useSendNote(path);
-  const preset = people.data?.find((p) => p.id === asked);
+  const preset = people.data?.find(
+    (p) => p.id === asked && p.batches.some((id) => batches.includes(id)),
+  );
   const target = picked ?? (preset && !cleared ? { person: preset } : undefined);
   const clear = () => {
     setPicked(undefined);
@@ -145,7 +151,12 @@ export function Record() {
         </List>
       )}
       {sent > 0 && <PushOffer reason={t.push.afterNote} />}
-      {target ? (
+      {!live && (
+        <Empty icon="Mic" title={coach ? t.record.closed : t.record.coachesOnly}>
+          {coach ? t.record.closedHelp : t.record.coachesOnlyHelp}
+        </Empty>
+      )}
+      {live && target && (
         <>
           <Card>
             <div className="hz-row">
@@ -172,9 +183,8 @@ export function Record() {
             onChange={setPersonal}
           />
         </>
-      ) : (
-        <Picker onPick={setPicked} />
       )}
+      {live && !target && <Picker open={batches} onPick={setPicked} />}
     </Page>
   );
 }

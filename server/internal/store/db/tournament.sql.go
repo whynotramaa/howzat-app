@@ -267,7 +267,7 @@ func (q *Queries) GetFixtureOfMatch(ctx context.Context, matchID string) (Fixtur
 }
 
 const getTournament = `-- name: GetTournament :one
-SELECT id, academy_id, organiser, name, sport, format, status, starts_on, ends_on, team_count, squad_size, settings, public_token, is_public, best_player, picking, turn_at, created_at FROM tournament WHERE id = ? AND academy_id = ?
+SELECT id, academy_id, organiser, name, sport, format, status, starts_on, ends_on, team_count, squad_size, settings, public_token, is_public, best_player, picking, turn_at, created_at, old_token FROM tournament WHERE id = ? AND academy_id = ?
 `
 
 type GetTournamentParams struct {
@@ -297,16 +297,17 @@ func (q *Queries) GetTournament(ctx context.Context, arg GetTournamentParams) (T
 		&i.Picking,
 		&i.TurnAt,
 		&i.CreatedAt,
+		&i.OldToken,
 	)
 	return i, err
 }
 
 const getTournamentByToken = `-- name: GetTournamentByToken :one
-SELECT id, academy_id, organiser, name, sport, format, status, starts_on, ends_on, team_count, squad_size, settings, public_token, is_public, best_player, picking, turn_at, created_at FROM tournament WHERE public_token = ? AND is_public = 1 AND status IN ('scheduled', 'live', 'finished')
+SELECT id, academy_id, organiser, name, sport, format, status, starts_on, ends_on, team_count, squad_size, settings, public_token, is_public, best_player, picking, turn_at, created_at, old_token FROM tournament WHERE (public_token = ?1 OR (old_token = ?1 AND old_token != '')) AND is_public = 1 AND status IN ('scheduled', 'live', 'finished')
 `
 
-func (q *Queries) GetTournamentByToken(ctx context.Context, publicToken string) (Tournament, error) {
-	row := q.queryRow(ctx, q.getTournamentByTokenStmt, getTournamentByToken, publicToken)
+func (q *Queries) GetTournamentByToken(ctx context.Context, token string) (Tournament, error) {
+	row := q.queryRow(ctx, q.getTournamentByTokenStmt, getTournamentByToken, token)
 	var i Tournament
 	err := row.Scan(
 		&i.ID,
@@ -327,6 +328,7 @@ func (q *Queries) GetTournamentByToken(ctx context.Context, publicToken string) 
 		&i.Picking,
 		&i.TurnAt,
 		&i.CreatedAt,
+		&i.OldToken,
 	)
 	return i, err
 }
@@ -871,7 +873,7 @@ func (q *Queries) ListTournamentTeams(ctx context.Context, tournamentID string) 
 }
 
 const listTournaments = `-- name: ListTournaments :many
-SELECT id, academy_id, organiser, name, sport, format, status, starts_on, ends_on, team_count, squad_size, settings, public_token, is_public, best_player, picking, turn_at, created_at FROM tournament WHERE academy_id = ? ORDER BY starts_on DESC, id DESC
+SELECT id, academy_id, organiser, name, sport, format, status, starts_on, ends_on, team_count, squad_size, settings, public_token, is_public, best_player, picking, turn_at, created_at, old_token FROM tournament WHERE academy_id = ? ORDER BY starts_on DESC, id DESC
 `
 
 func (q *Queries) ListTournaments(ctx context.Context, academyID string) ([]Tournament, error) {
@@ -902,6 +904,7 @@ func (q *Queries) ListTournaments(ctx context.Context, academyID string) ([]Tour
 			&i.Picking,
 			&i.TurnAt,
 			&i.CreatedAt,
+			&i.OldToken,
 		); err != nil {
 			return nil, err
 		}
@@ -1275,7 +1278,7 @@ func (q *Queries) TournamentLines(ctx context.Context, tournamentID string) ([]T
 }
 
 const tournamentOf = `-- name: TournamentOf :one
-SELECT id, academy_id, organiser, name, sport, format, status, starts_on, ends_on, team_count, squad_size, settings, public_token, is_public, best_player, picking, turn_at, created_at FROM tournament WHERE id = ?
+SELECT id, academy_id, organiser, name, sport, format, status, starts_on, ends_on, team_count, squad_size, settings, public_token, is_public, best_player, picking, turn_at, created_at, old_token FROM tournament WHERE id = ?
 `
 
 func (q *Queries) TournamentOf(ctx context.Context, id string) (Tournament, error) {
@@ -1300,6 +1303,7 @@ func (q *Queries) TournamentOf(ctx context.Context, id string) (Tournament, erro
 		&i.Picking,
 		&i.TurnAt,
 		&i.CreatedAt,
+		&i.OldToken,
 	)
 	return i, err
 }

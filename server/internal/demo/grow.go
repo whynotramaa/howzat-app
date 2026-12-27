@@ -110,6 +110,9 @@ func (g *garden) open() error {
 		}
 		g.coaches = append(g.coaches, id)
 	}
+	if err := academy.AddMember(g, g.q, g.academy.ID, g.academy.CreatedBy, web.Coach, g.academy.CreatedAt); err != nil {
+		return err
+	}
 	for i, group := range groups {
 		b := batch{group: group, id: uuid.NewV7().String(), coach: g.coaches[i%len(g.coaches)]}
 		row := db.InsertBatchParams{
