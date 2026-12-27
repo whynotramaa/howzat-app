@@ -6,11 +6,24 @@ import {
   Outlet,
 } from "@tanstack/react-router";
 import { t } from "../strings.en";
+import { Button } from "../ui/controls";
 import { Empty } from "../ui/layout";
 import { Toaster } from "../ui/toast";
 import { PublicPage } from "./public";
 import { SignedIn } from "./session";
 import { Shell } from "./shell";
+
+const Broken = () => (
+  <main>
+    <Empty
+      icon="CircleAlert"
+      title={t.states.broken}
+      action={<Button onClick={() => location.reload()}>{t.states.reload}</Button>}
+    >
+      {t.states.brokenHelp}
+    </Empty>
+  </main>
+);
 
 type Screens = Record<string, unknown>;
 
@@ -199,4 +212,5 @@ export const router = createRouter({
   routeTree: routes,
   defaultPreload: "intent",
   scrollRestoration: true,
+  defaultErrorComponent: Broken,
 });

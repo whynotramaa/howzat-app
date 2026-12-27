@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	version  = 1
+	version  = 2
 	stateKey = "stats_version"
 	allJob   = "stats.all"
 
@@ -48,7 +48,7 @@ func Register(r *web.Router, d app.Deps) *Service {
 	d.Jobs.On(matches.StatsJob, 5, s.onMatch, nil)
 	d.Jobs.On(PersonJob, 5, s.onPerson, nil)
 	d.Jobs.On(allJob, 3, func(ctx context.Context, _ raw.JSON) error { return s.RebuildAll(ctx) }, nil)
-	d.Jobs.Every("stats version", time.Hour, s.checkVersion)
+	d.Jobs.Every("stats version", time.Minute, s.checkVersion)
 	return s
 }
 

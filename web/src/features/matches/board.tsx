@@ -299,7 +299,7 @@ function Cricket({ state, names }: { state: CricketState; names: Names }) {
         />
       )}
       {innings && <Innings key={at} innings={innings} state={state} names={names} />}
-      {state.subs.length > 0 && (
+      {state.subs?.length > 0 && (
         <Section title={t.match.subsTitle}>
           <List>
             {state.subs.map((sub) => (
@@ -509,7 +509,7 @@ function Basketball({ state, names }: { state: BasketballState; names: Names }) 
 }
 
 function Volleyball({ state, names }: { state: VolleyballState; names: Names }) {
-  const swaps = state.sets.flatMap((set, at) => set.pairs.map((pair) => ({ ...pair, at })));
+  const swaps = state.sets.flatMap((set, at) => (set.pairs ?? []).map((pair) => ({ ...pair, at })));
   return (
     <>
       <Card>

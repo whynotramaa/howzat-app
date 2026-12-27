@@ -53,6 +53,10 @@ export const t = {
     unknown: "Something went wrong. Try again.",
   },
   states: {
+    broken: "This page didn't open",
+    brokenHelp:
+      "Your work is safe. Load it again, and report it from Settings if it keeps happening.",
+    reload: "Load again",
     denied: "You can't see this",
     deniedHelp: "Ask your head coach if you think you should.",
     failed: "Couldn't load this",
@@ -434,6 +438,9 @@ export const t = {
     reportSend: "Send report",
     reportDone: "Thanks. We'll look into it.",
     about: "About",
+    photos: "Photo credits",
+    photoBy: (by: string, licence: string) => `By ${by}, ${licence}. Cropped and faded.`,
+    licence: "Licence",
     version: (v: string) => `Version ${v}`,
     privacy: "Privacy policy",
     terms: "Terms of use",
