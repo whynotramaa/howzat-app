@@ -41,7 +41,7 @@ function Request({ ask }: { ask: ListJoinRequestsRow }) {
         onChange={setBatch}
         options={pickFrom(batches.data, batch ? undefined : t.requests.pick)}
       />
-      <div className="hz-grid2 mt-4">
+      <div className="hz-actions mt-4">
         <Button
           kind="primary"
           disabled={!batch}
@@ -81,27 +81,22 @@ function Merges() {
               ? t.requests.mergeHelp
               : t.requests.merged(fullDate(merge.decided_at))}
           </p>
-          <div className="hz-row gap-2">
+          <div className="hz-actions">
             {merge.status === "requested" ? (
               <>
                 <Button
-                  size="sm"
                   kind="primary"
                   busy={decide.isPending}
                   onClick={() => decide.mutate({ id: merge.id, action: "confirm" })}
                 >
                   {t.requests.mergeYes}
                 </Button>
-                <Button
-                  size="sm"
-                  onClick={() => decide.mutate({ id: merge.id, action: "decline" })}
-                >
+                <Button onClick={() => decide.mutate({ id: merge.id, action: "decline" })}>
                   {t.requests.decline}
                 </Button>
               </>
             ) : (
               <Button
-                size="sm"
                 icon="RotateCcw"
                 busy={decide.isPending}
                 onClick={() => decide.mutate({ id: merge.id, action: "undo" })}

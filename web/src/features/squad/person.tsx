@@ -146,16 +146,11 @@ function CoachGoals({ subject }: { subject: Subject }) {
       <GoalsView
         path={subject.goals}
         extra={(goal) => (
-          <div className="hz-row gap-2 mt-4">
-            <Button size="sm" busy={finish.isPending} onClick={() => finish.mutate(goal)}>
+          <div className="hz-actions mt-4">
+            <Button busy={finish.isPending} onClick={() => finish.mutate(goal)}>
               {goal.done_at ? t.goals.reopen : t.goals.finish}
             </Button>
-            <Button
-              size="sm"
-              kind="quiet"
-              busy={remove.isPending}
-              onClick={() => remove.mutate(goal)}
-            >
+            <Button busy={remove.isPending} onClick={() => remove.mutate(goal)}>
               {t.common.remove}
             </Button>
           </div>

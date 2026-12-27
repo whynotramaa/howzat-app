@@ -141,7 +141,7 @@ function Confirming({ view }: { view: View }) {
     <Card>
       <b>{t.match.checkResult}</b>
       <p className="text-muted mt-1 mb-3">{t.match.checkResultHelp}</p>
-      <div className="hz-row gap-2 flex-wrap">
+      <div className="hz-actions">
         <Button
           kind="primary"
           icon="Check"
@@ -431,32 +431,33 @@ function Reviews({ view }: { view: View }) {
               .map((row) => {
                 const at = rows.indexOf(row);
                 const event = row.event as Event;
+                const problem = words.data?.[at]?.problem;
                 return (
-                  <div key={row.id} className="hz-li flex-wrap">
-                    <span className="hz-grow">
-                      <span className="t block">{words.data?.[at]?.text ?? event.type}</span>
+                  <div key={row.id} className="hz-li flex-col items-stretch py-4">
+                    <div>
+                      <span className="t block wrap-anywhere">
+                        {words.data?.[at]?.text ?? event.type}
+                      </span>
                       <span className="s block">
                         {`${row.sent_by_name}, ${dateAndTime(event.occurred_at)}`}
                       </span>
-                      {words.data?.[at]?.problem && (
-                        <span className="s block text-live">{words.data[at].problem}</span>
-                      )}
-                    </span>
-                    <Button
-                      size="sm"
-                      disabled={decide.isPending}
-                      onClick={() => decide.mutate({ id: row.id, how: "add" })}
-                    >
-                      {t.common.add}
-                    </Button>
-                    <Button
-                      size="sm"
-                      kind="quiet"
-                      disabled={decide.isPending}
-                      onClick={() => decide.mutate({ id: row.id, how: "dismiss" })}
-                    >
-                      {t.match.dismiss}
-                    </Button>
+                      {problem && <span className="s block text-live">{problem}</span>}
+                    </div>
+                    <div className="hz-actions">
+                      <Button
+                        kind="primary"
+                        disabled={decide.isPending || Boolean(problem)}
+                        onClick={() => decide.mutate({ id: row.id, how: "add" })}
+                      >
+                        {t.common.add}
+                      </Button>
+                      <Button
+                        disabled={decide.isPending}
+                        onClick={() => decide.mutate({ id: row.id, how: "dismiss" })}
+                      >
+                        {t.match.dismiss}
+                      </Button>
+                    </div>
                   </div>
                 );
               })}

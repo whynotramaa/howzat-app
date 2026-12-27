@@ -13,7 +13,7 @@ import type {
 } from "../../data/gen/engine";
 import type { LiveMatch } from "../../data/gen/matches";
 import { countDown, countUp, useNow } from "../../lib/clock";
-import { dateAndTime } from "../../lib/format";
+import { shortDay, clock as timeOfDay } from "../../lib/format";
 import { wash } from "../../lib/tint";
 import { t } from "../../strings.en";
 import { Crest } from "../../ui/brand";
@@ -85,7 +85,10 @@ export function ScoreTop({ live }: { live: LiveMatch }) {
             </div>
           ) : (
             <span className="type-callout text-muted">
-              {live.starts_at ? dateAndTime(live.starts_at) : t.match.noDate}
+              {live.starts_at ? shortDay(live.starts_at) : t.match.noDate}
+              {live.starts_at && (
+                <b className="block type-score-sm text-ink">{timeOfDay(live.starts_at)}</b>
+              )}
             </span>
           )}
           {played && timed && <Ticking snapshot={snapshot} />}

@@ -152,12 +152,11 @@ export function Plans() {
             rows.map((plan) => (
               <div key={plan.id}>
                 <DrillList plan={plan} />
-                <div className="hz-row gap-2 mt-3">
-                  <Button size="sm" icon="Pencil" onClick={() => setEditing(plan)}>
+                <div className="hz-actions mt-3">
+                  <Button icon="Pencil" onClick={() => setEditing(plan)}>
                     {t.common.edit}
                   </Button>
                   <Button
-                    size="sm"
                     icon="Copy"
                     onClick={() =>
                       setEditing({ title: t.plans.copyOf(plan.title), drills: plan.drills })
@@ -165,9 +164,7 @@ export function Plans() {
                   >
                     {t.plans.copy}
                   </Button>
-                  <Button size="sm" kind="quiet" onClick={() => setRemoving(plan)}>
-                    {t.common.remove}
-                  </Button>
+                  <Button onClick={() => setRemoving(plan)}>{t.common.remove}</Button>
                 </div>
               </div>
             ))

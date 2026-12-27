@@ -90,11 +90,9 @@ export function SyncScreen() {
         <Card key={problem.id}>
           <b>{problem.title}</b>
           <p className="text-live mt-1 mb-3">{problem.reason}</p>
-          <div className="hz-row gap-2">
-            <Button size="sm" onClick={() => void retry(problem.item)}>
-              {t.common.tryAgain}
-            </Button>
-            <Button size="sm" kind="danger" onClick={() => setDropping(problem)}>
+          <div className="hz-actions">
+            <Button onClick={() => void retry(problem.item)}>{t.common.tryAgain}</Button>
+            <Button kind="danger" onClick={() => setDropping(problem)}>
               {t.settings.discard}
             </Button>
           </div>

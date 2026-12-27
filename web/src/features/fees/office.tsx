@@ -354,13 +354,11 @@ export function FeePlans() {
                     ))}
                   </List>
                 )}
-                <div className="hz-row gap-2">
-                  <Button size="sm" icon="Plus" onClick={() => setAssigning(plan)}>
+                <div className="hz-actions">
+                  <Button icon="Plus" onClick={() => setAssigning(plan)}>
                     {t.fees.assign}
                   </Button>
-                  <Button size="sm" kind="quiet" onClick={() => setArchiving(plan)}>
-                    {t.common.remove}
-                  </Button>
+                  <Button onClick={() => setArchiving(plan)}>{t.common.remove}</Button>
                 </div>
               </Section>
             ))

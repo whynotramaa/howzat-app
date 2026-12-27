@@ -190,11 +190,10 @@ function ReviewCard({ note }: { note: ListReviewNotesRow }) {
           options={candidates.map((c) => ({ value: c.skill, label: label(c.skill) }))}
         />
       )}
-      <div className="hz-row gap-2 mt-4 flex-wrap">
+      <div className="hz-actions mt-4">
         {!busy && tag.skill && tag.direction ? (
           <Button
             kind="primary"
-            size="sm"
             icon={note.is_private ? "Lock" : "Send"}
             busy={confirm.isPending}
             onClick={() => share(note.is_private)}
@@ -202,17 +201,15 @@ function ReviewCard({ note }: { note: ListReviewNotesRow }) {
             {note.is_private ? t.review.keep : t.review.share}
           </Button>
         ) : null}
-        <Button size="sm" kind={tag.skill ? "plain" : "primary"} onClick={() => setOpen("edit")}>
+        <Button kind={tag.skill ? "plain" : "primary"} onClick={() => setOpen("edit")}>
           {tag.skill ? t.common.change : t.review.pick}
         </Button>
         {!busy && tag.skill && tag.direction && !note.is_private && (
-          <Button size="sm" icon="Lock" onClick={() => share(true)}>
+          <Button icon="Lock" onClick={() => share(true)}>
             {t.review.private}
           </Button>
         )}
-        <Button size="sm" kind="quiet" onClick={() => setOpen("delete")}>
-          {t.common.delete}
-        </Button>
+        <Button onClick={() => setOpen("delete")}>{t.common.delete}</Button>
       </div>
       <Sheet title={t.review.tag} open={open === "edit"} onClose={() => setOpen("")}>
         {skills.data && (

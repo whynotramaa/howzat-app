@@ -47,6 +47,7 @@ export function Entries({
   const receipt = useSave((e: ListEntriesRow) =>
     download(`/receipts/${e.receipt_id}`, `receipt-${e.receipt_number}.pdf`),
   );
+  const canReverse = (e: ListEntriesRow) => Boolean(onReverse) && !e.reversed && !e.reverses;
   if (entries.length === 0) return <p className="text-muted m-0">{t.fees.noEntries}</p>;
   return (
     <List>
@@ -57,12 +58,13 @@ export function Entries({
             sub={[fullDate(entry.paid_on), entry.method, entry.reference]
               .filter(Boolean)
               .join(", ")}
-            end={
-              <span className="hz-row gap-2">
-                {entry.reversed && <Badge tone="bad">{t.fees.reversed}</Badge>}
+            end={entry.reversed && <Badge tone="bad">{t.fees.reversed}</Badge>}
+          />
+          {(entry.receipt_id || canReverse(entry)) && (
+            <div className="px-4 pb-4">
+              <div className="hz-actions">
                 {entry.receipt_id && (
                   <Button
-                    size="sm"
                     icon="Receipt"
                     busy={receipt.isPending && receipt.variables === entry}
                     onClick={() => receipt.mutate(entry)}
@@ -70,14 +72,10 @@ export function Entries({
                     {t.fees.receipt(entry.receipt_number)}
                   </Button>
                 )}
-              </span>
-            }
-          />
-          {onReverse && !entry.reversed && !entry.reverses && (
-            <div className="px-4 pb-3">
-              <Button size="sm" kind="quiet" onClick={() => onReverse(entry)}>
-                {t.fees.reverse}
-              </Button>
+                {canReverse(entry) && (
+                  <Button onClick={() => onReverse?.(entry)}>{t.fees.reverse}</Button>
+                )}
+              </div>
             </div>
           )}
         </div>
