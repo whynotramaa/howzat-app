@@ -24,6 +24,7 @@ type Call struct {
 	Text    string   `json:"text"`
 	Extra   string   `json:"extra"`
 	Stamp   string   `json:"stamp"`
+	Aloud   string   `json:"aloud"`
 	End     *OverEnd `json:"end"`
 }
 
@@ -97,6 +98,7 @@ func (t *talker) aside(s *CricketState, e Event) (Call, bool) {
 		return Call{}, false
 	}
 	call := Call{EventID: e.ID, Kind: kind, Stamp: stamp, Text: sentence(text)}
+	call.Aloud = call.Text
 	if n := len(s.Innings) - 1; n >= 0 {
 		in := &s.Innings[n]
 		call.Innings, call.Over = n, max(in.Balls-1, 0)/s.Rules.BallsPerOver
@@ -252,7 +254,19 @@ func (t *talker) ball(before, after *CricketState, id string, b CricketBall) Cal
 	if legal && next.Balls%before.Rules.BallsPerOver == 0 {
 		call.End = t.close(before, next)
 	}
+	call.Aloud = aloud(call)
 	return call
+}
+
+func aloud(call Call) string {
+	parts := []string{call.Head + ".", call.Text}
+	if call.Extra != "" {
+		parts = append(parts, call.Extra)
+	}
+	if call.End != nil {
+		parts = append(parts, "End of the over. "+strings.Replace(call.End.Score, "/", " for ", 1)+".")
+	}
+	return strings.Join(parts, " ")
 }
 
 func (v *voice) ball(id string, b CricketBall, s *CricketState) string {

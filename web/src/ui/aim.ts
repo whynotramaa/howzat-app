@@ -46,8 +46,8 @@ export function useAim(onLand: (at: Aimed) => void) {
         landing.current = setTimeout(() => {
           landing.current = undefined;
           setAt(undefined);
-          onLand(last);
         }, settle);
+        onLand(last);
       },
       onPointerCancel: clear,
     },

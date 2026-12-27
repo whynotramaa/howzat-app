@@ -25,11 +25,15 @@ func (h *Hub) Publish(topic string, m Message) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	for ch := range h.channels[topic] {
+		newest := m
 		select {
-		case <-ch:
+		case waiting := <-ch:
+			if waiting.Seq > m.Seq {
+				newest = waiting
+			}
 		default:
 		}
-		ch <- m
+		ch <- newest
 	}
 }
 

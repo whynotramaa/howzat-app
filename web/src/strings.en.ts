@@ -1022,9 +1022,6 @@ export const t = {
   commentary: {
     listen: "Listen to commentary",
     stop: "Stop commentary",
-    on: "Commentary is on.",
-    wicketsAloud: " for ",
-    overAloud: (score: string) => `End of the over. ${score}.`,
     over: (n: number) => `Over ${n}`,
     gave: (runs: number, wickets: number) =>
       [runs === 0 ? "Maiden" : plural(runs, "run"), wickets > 0 && plural(wickets, "wicket")]

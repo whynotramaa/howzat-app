@@ -33,6 +33,7 @@ const posted = {
 const voiceOn = (model: string, port: number) => ({
   VOICE_NOTES: "true",
   SPEECH_MODEL_DIR: model,
+  COMMENTARY_VOICE_DIR: process.env.COMMENTARY_VOICE_DIR ?? "",
   SPEECH_ADDR: `127.0.0.1:${port}`,
   SPEECH_URL: `http://127.0.0.1:${port}`,
 });

@@ -17,11 +17,17 @@ type ears struct {
 	heard app.Heard
 	err   error
 	calls int
+	said  []string
 }
 
 func (e *ears) Transcribe(context.Context, []byte) (app.Heard, error) {
 	e.calls++
 	return e.heard, e.err
+}
+
+func (e *ears) Say(_ context.Context, text string) ([]byte, error) {
+	e.said = append(e.said, text)
+	return []byte("ID3 " + text), e.err
 }
 
 var clip = []byte("OggS and then some sound")

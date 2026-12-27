@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
+import { ApiError, call as ask } from "../../data/client";
 import type { Call } from "../../data/gen/engine";
 import type { LiveMatch } from "../../data/gen/matches";
 import { keyOf, read } from "../../data/queries";
-import { canSpeak, hush, speak } from "../../lib/speak";
+import { canSpeak, hush, speak, warmUp } from "../../lib/speak";
 import { t } from "../../strings.en";
 import { Button } from "../../ui/controls";
 import { Icon, type IconName } from "../../ui/icon";
@@ -35,32 +36,32 @@ function useCalls({ path, live, open = false }: Source) {
   });
 }
 
-const aloud = ({ head, text, extra, end }: Call) =>
-  [
-    head && `${head}.`,
-    text,
-    extra,
-    end && t.commentary.overAloud(end.score.replace("/", t.commentary.wicketsAloud)),
-  ]
-    .filter(Boolean)
-    .join(" ");
+const voiceOf = (path: string, open: boolean, call: Call) => async () => {
+  try {
+    return await (await ask(`${path}/commentary/${call.event_id}/voice`, { open })).blob();
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return undefined;
+    throw error;
+  }
+};
 
-function useListening(calls: Call[] | undefined) {
+function useListening(calls: Call[] | undefined, path: string, open: boolean) {
   const [on, setOn] = useState(false);
   const told = useRef(new Set<string>());
   useEffect(() => {
     if (!on || !calls) return;
     const fresh = calls.filter((call) => !told.current.has(call.event_id));
     for (const call of fresh) told.current.add(call.event_id);
-    for (const call of fresh.slice(-spokenAtOnce)) speak(aloud(call));
-  }, [on, calls]);
+    for (const call of fresh.slice(-spokenAtOnce)) speak(call.aloud, voiceOf(path, open, call));
+  }, [on, calls, path, open]);
   useEffect(() => hush, []);
   const toggle = () => {
     hush();
     if (!on) {
+      warmUp();
       const latest = calls?.at(-1);
       for (const call of calls ?? []) told.current.add(call.event_id);
-      speak([t.commentary.on, latest && aloud(latest)].filter(Boolean).join(" "));
+      if (latest) speak(latest.aloud, voiceOf(path, open, latest));
     }
     setOn(!on);
   };
@@ -113,7 +114,7 @@ function Line({ call }: { call: Call }) {
 
 export function LatestCall(source: Source) {
   const { data } = useCalls(source);
-  const { on, toggle } = useListening(data);
+  const { on, toggle } = useListening(data, source.path, Boolean(source.open));
   const latest = data?.findLast((call) => call.ball);
   if (!latest) return null;
   return (

@@ -201,7 +201,10 @@ Crests follow the app badge: a solid rim, an even keyline, a flat field and one 
 - The commentary lines are our own, written after reading how well-known commentators work: few words,
   warmth, one image at a time. No one's famous line is copied. A ball always gets the same line,
   because the choice comes from its ID, and the plain entry stays beside it in the record.
-- Spoken commentary uses the phone's own voice. No audio leaves or reaches the server.
+- Spoken commentary is Michael, a Kokoro 82M voice (Apache 2.0), chosen by the owner after hearing
+  ten. The speech service makes each line on our own server through sherpa-onnx, so names never reach
+  another company. Only the last 12 calls of a match can be asked for, each is made once and shared,
+  and clips are deleted after two days. Without the voice installed, phones use their own.
 - Four, six, wicket and extras each have their own colour in the over line, with the figure or letter
   still written on it.
 - A share link is `/m/` and an 8-character code. Links made earlier, long or with team names, still

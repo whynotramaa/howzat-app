@@ -143,6 +143,7 @@ export interface Call {
   text: string;
   extra: string;
   stamp: string;
+  aloud: string;
   end?: OverEnd;
 }
 export interface OverEnd {

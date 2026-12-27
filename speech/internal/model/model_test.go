@@ -27,13 +27,13 @@ func TestChangedModelFilesAreRefused(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, checksums), []byte(sums.String()), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := verify(dir); err != nil {
+	if err := verify(dir, required); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "joiner.onnx"), []byte("changed"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := verify(dir); err == nil || !strings.Contains(err.Error(), "joiner.onnx") {
+	if err := verify(dir, required); err == nil || !strings.Contains(err.Error(), "joiner.onnx") {
 		t.Fatalf("changed file gave %v", err)
 	}
 }
