@@ -1066,7 +1066,7 @@ func (q *Queries) SetMatchPublic(ctx context.Context, arg SetMatchPublicParams) 
 }
 
 const updateMatch = `-- name: UpdateMatch :exec
-UPDATE match SET title = ?, starts_at = ?, ground_id = ?, batch_id = ?, config = ?, status = ? WHERE id = ?
+UPDATE match SET title = ?1, reminded_at = CASE starts_at WHEN ?2 THEN reminded_at ELSE '' END, starts_at = ?2, ground_id = ?3, batch_id = ?4, config = ?5, status = ?6 WHERE id = ?7
 `
 
 type UpdateMatchParams struct {

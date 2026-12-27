@@ -387,7 +387,7 @@ func (s *Service) moveTo(c *web.Context, q *db.Queries, t db.Tournament, f db.Li
 	if err != nil {
 		return err
 	}
-	return s.Notify.Send(c, q, notify.Message{Academy: c.Academy, People: to, Kind: notify.Change, Title: m.Title + " has moved", Body: schedule.When(starts, c.Academy.Timezone), Link: "/matches/" + m.ID, Dedupe: "moved/" + m.ID + "/" + starts + "/" + b.Ground})
+	return s.Notify.Send(c, q, notify.Message{Academy: c.Academy, People: to, Kind: notify.Change, Title: m.Title + " has moved", Body: schedule.When(starts, c.Academy.Timezone), Link: "/matches/" + m.ID, Dedupe: "moved/" + m.ID + "/" + store.Stamp(c.Now)})
 }
 
 func (s *Service) makeMatch(ctx context.Context, q *db.Queries, t db.Tournament, set Settings, f db.ListFixturesRow, teams []db.TournamentTeam, members []db.ListSquadMembersRow) (string, error) {

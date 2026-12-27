@@ -50,20 +50,23 @@ func (q *Queries) AssignFee(ctx context.Context, arg AssignFeeParams) error {
 	return err
 }
 
-const dropFutureDues = `-- name: DropFutureDues :exec
-DELETE FROM fee_due WHERE fee_due.plan_id = ?1 AND fee_due.academy_id = ?2 AND fee_due.due_on > ?3
+const dropStaleDues = `-- name: DropStaleDues :exec
+DELETE FROM fee_due WHERE fee_due.academy_id = ?1 AND fee_due.due_on > ?2
   AND NOT EXISTS (SELECT 1 FROM fee_entry WHERE fee_entry.due_id = fee_due.id)
-  AND NOT EXISTS (SELECT 1 FROM fee_assignment fa LEFT JOIN batch_member bm ON bm.batch_id = fa.batch_id AND bm.left_at = '' WHERE fa.plan_id = fee_due.plan_id AND fa.ends_on = '' AND (fa.person_id = fee_due.person_id OR bm.person_id = fee_due.person_id))
+  AND NOT EXISTS (
+    SELECT 1 FROM fee_assignment fa
+    JOIN membership m ON m.academy_id = fa.academy_id AND m.person_id = fee_due.person_id AND m.role = 'player' AND m.status = 'active'
+    LEFT JOIN batch_member bm ON bm.batch_id = fa.batch_id AND bm.person_id = fee_due.person_id AND bm.left_at = ''
+    WHERE fa.plan_id = fee_due.plan_id AND fa.ends_on = '' AND (fa.person_id = fee_due.person_id OR bm.person_id IS NOT NULL))
 `
 
-type DropFutureDuesParams struct {
-	PlanID    string `json:"plan_id"`
+type DropStaleDuesParams struct {
 	AcademyID string `json:"academy_id"`
 	Today     string `json:"today"`
 }
 
-func (q *Queries) DropFutureDues(ctx context.Context, arg DropFutureDuesParams) error {
-	_, err := q.exec(ctx, q.dropFutureDuesStmt, dropFutureDues, arg.PlanID, arg.AcademyID, arg.Today)
+func (q *Queries) DropStaleDues(ctx context.Context, arg DropStaleDuesParams) error {
+	_, err := q.exec(ctx, q.dropStaleDuesStmt, dropStaleDues, arg.AcademyID, arg.Today)
 	return err
 }
 
@@ -102,7 +105,7 @@ func (q *Queries) EndPlanAssignments(ctx context.Context, arg EndPlanAssignments
 
 const feeTargets = `-- name: FeeTargets :many
 SELECT fee_assignment.id, fee_assignment.plan_id, fee_assignment.starts_on, fee_plan.amount, fee_plan.currency, fee_plan.cycle, fee_plan.due_day,
-  membership.person_id, CAST(coalesce(bm.joined_at, membership.joined_at) AS TEXT) AS since
+  membership.person_id, CAST(max(coalesce(bm.joined_at, membership.joined_at), membership.resumed_at) AS TEXT) AS since
 FROM fee_assignment JOIN fee_plan ON fee_plan.id = fee_assignment.plan_id
 JOIN membership ON membership.academy_id = fee_assignment.academy_id AND membership.role = 'player' AND membership.status = 'active'
 LEFT JOIN batch_member bm ON bm.batch_id = fee_assignment.batch_id AND bm.person_id = membership.person_id AND bm.left_at = ''

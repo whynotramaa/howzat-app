@@ -7,7 +7,7 @@ import (
 	"slices"
 
 	"github.com/whynotramaa/howzat-app/engine"
-	"github.com/whynotramaa/howzat-app/server/internal/academy"
+	"github.com/whynotramaa/howzat-app/server/internal/branding"
 	"github.com/whynotramaa/howzat-app/server/internal/league"
 	"github.com/whynotramaa/howzat-app/server/internal/pdf"
 	"github.com/whynotramaa/howzat-app/server/internal/people"
@@ -380,7 +380,7 @@ func (s *Service) poster(c *web.Context) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	brand, err := academy.Brand(s.Config.DataDir, c.Academy)
+	brand, err := branding.Of(s.Config.DataDir, c.Academy)
 	if err != nil {
 		return nil, err
 	}

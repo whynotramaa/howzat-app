@@ -292,6 +292,10 @@ export interface OutstandingRow {
   amount: number /* int64 */;
   overdue: number /* int64 */;
 }
+export interface OwnsGroundParams {
+  id: string;
+  academy_id: string;
+}
 export interface PendingJoinParams {
   academy_id: string;
   person_id: string;
@@ -338,7 +342,7 @@ export interface SetJoinCodeParams {
 }
 export interface SetMembershipParams {
   status: string;
-  ended_at: string;
+  now: string;
   academy_id: string;
   person_id: string;
   role: string;
@@ -548,8 +552,7 @@ export interface AssignFeeParams {
   person_id: string;
   starts_on: string;
 }
-export interface DropFutureDuesParams {
-  plan_id: string;
+export interface DropStaleDuesParams {
   academy_id: string;
   today: string;
 }
@@ -795,6 +798,7 @@ export interface MembershipsOfRow {
   runs_tournaments: boolean;
   joined_at: string;
   ended_at: string;
+  resumed_at: string;
   academy_name: string;
   academy_sport: string;
   academy_accent: string;
@@ -1505,6 +1509,7 @@ export interface Membership {
   runs_tournaments: boolean;
   joined_at: string;
   ended_at: string;
+  resumed_at: string;
 }
 export interface NoteRecipient {
   note_id: string;
@@ -2385,6 +2390,10 @@ export interface MarkSessionRemindedParams {
 export interface MyAvailabilityParams {
   person_id: string;
   subjects: string[];
+}
+export interface OwnsPlanParams {
+  id: string;
+  academy_id: string;
 }
 export interface PutAttendanceParams {
   session_id: string;

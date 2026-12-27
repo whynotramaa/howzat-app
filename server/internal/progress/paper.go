@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/whynotramaa/howzat-app/server/internal/academy"
+	"github.com/whynotramaa/howzat-app/server/internal/branding"
 	"github.com/whynotramaa/howzat-app/server/internal/pdf"
 	"github.com/whynotramaa/howzat-app/server/internal/store/db"
 	"github.com/whynotramaa/howzat-app/server/internal/web"
@@ -35,7 +35,7 @@ func (s *Service) myReportPDF(c *web.Context) (any, error) {
 }
 
 func (s *Service) paper(a db.Academy, r Report) (web.File, error) {
-	brand, err := academy.Brand(s.Config.DataDir, a)
+	brand, err := branding.Of(s.Config.DataDir, a)
 	if err != nil {
 		return web.File{}, err
 	}

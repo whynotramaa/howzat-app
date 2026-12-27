@@ -25,7 +25,7 @@ UPDATE fee_assignment SET ends_on = ? WHERE plan_id = ? AND academy_id = ? AND e
 
 -- name: FeeTargets :many
 SELECT fee_assignment.id, fee_assignment.plan_id, fee_assignment.starts_on, fee_plan.amount, fee_plan.currency, fee_plan.cycle, fee_plan.due_day,
-  membership.person_id, CAST(coalesce(bm.joined_at, membership.joined_at) AS TEXT) AS since
+  membership.person_id, CAST(max(coalesce(bm.joined_at, membership.joined_at), membership.resumed_at) AS TEXT) AS since
 FROM fee_assignment JOIN fee_plan ON fee_plan.id = fee_assignment.plan_id
 JOIN membership ON membership.academy_id = fee_assignment.academy_id AND membership.role = 'player' AND membership.status = 'active'
 LEFT JOIN batch_member bm ON bm.batch_id = fee_assignment.batch_id AND bm.person_id = membership.person_id AND bm.left_at = ''
@@ -34,10 +34,14 @@ WHERE fee_assignment.academy_id = ? AND fee_assignment.ends_on = '' AND fee_plan
 -- name: InsertFeeDue :exec
 INSERT INTO fee_due (id, academy_id, plan_id, person_id, period, label, amount, currency, due_on) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING;
 
--- name: DropFutureDues :exec
-DELETE FROM fee_due WHERE fee_due.plan_id = @plan_id AND fee_due.academy_id = @academy_id AND fee_due.due_on > @today
+-- name: DropStaleDues :exec
+DELETE FROM fee_due WHERE fee_due.academy_id = @academy_id AND fee_due.due_on > @today
   AND NOT EXISTS (SELECT 1 FROM fee_entry WHERE fee_entry.due_id = fee_due.id)
-  AND NOT EXISTS (SELECT 1 FROM fee_assignment fa LEFT JOIN batch_member bm ON bm.batch_id = fa.batch_id AND bm.left_at = '' WHERE fa.plan_id = fee_due.plan_id AND fa.ends_on = '' AND (fa.person_id = fee_due.person_id OR bm.person_id = fee_due.person_id));
+  AND NOT EXISTS (
+    SELECT 1 FROM fee_assignment fa
+    JOIN membership m ON m.academy_id = fa.academy_id AND m.person_id = fee_due.person_id AND m.role = 'player' AND m.status = 'active'
+    LEFT JOIN batch_member bm ON bm.batch_id = fa.batch_id AND bm.person_id = fee_due.person_id AND bm.left_at = ''
+    WHERE fa.plan_id = fee_due.plan_id AND fa.ends_on = '' AND (fa.person_id = fee_due.person_id OR bm.person_id IS NOT NULL));
 
 -- name: ListDues :many
 SELECT fee_due.*, person.name, fee_plan.name AS plan, academy.name AS academy,

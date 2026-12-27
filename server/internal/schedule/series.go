@@ -7,6 +7,7 @@ import (
 	"uuid"
 
 	"github.com/whynotramaa/howzat-app/server/internal/academy"
+	"github.com/whynotramaa/howzat-app/server/internal/access"
 	"github.com/whynotramaa/howzat-app/server/internal/store"
 	"github.com/whynotramaa/howzat-app/server/internal/store/db"
 	"github.com/whynotramaa/howzat-app/server/internal/web"
@@ -73,6 +74,9 @@ func (s *Service) addSeries(c *web.Context) (any, error) {
 
 func AddSeries(ctx context.Context, q *db.Queries, a db.Academy, in SeriesInput, now time.Time) error {
 	if _, err := q.GetBatch(ctx, db.GetBatchParams{ID: in.BatchID, AcademyID: a.ID}); err != nil {
+		return err
+	}
+	if err := access.Ground(ctx, q, a.ID, in.GroundID); err != nil {
 		return err
 	}
 	for _, day := range in.Weekdays {

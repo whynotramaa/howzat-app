@@ -143,7 +143,7 @@ func (g *garden) collect() error {
 			return err
 		}
 	}
-	if err := fees.Raise(g, g.q, g.academy, g.Now()); err != nil {
+	if err := fees.Settle(g, g.q, g.academy, g.Now()); err != nil {
 		return err
 	}
 	today := g.today.Format(time.DateOnly)

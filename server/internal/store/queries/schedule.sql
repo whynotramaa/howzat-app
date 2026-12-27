@@ -19,7 +19,8 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING;
 SELECT * FROM session WHERE id = ? AND academy_id = ?;
 
 -- name: UpdateSession :exec
-UPDATE session SET title = ?, starts_at = ?, ends_at = ?, ground_id = ?, plan_id = ? WHERE id = ? AND academy_id = ?;
+UPDATE session SET title = @title, reminded_at = CASE starts_at WHEN @starts_at THEN reminded_at ELSE '' END, starts_at = @starts_at, ends_at = @ends_at, ground_id = @ground_id, plan_id = @plan_id
+WHERE id = @id AND academy_id = @academy_id;
 
 -- name: CancelSession :execrows
 UPDATE session SET status = 'cancelled', cancel_reason = ? WHERE id = ? AND academy_id = ? AND status = 'scheduled';
@@ -45,6 +46,9 @@ UPDATE session SET reminded_at = ? WHERE id = ? AND academy_id = ?;
 
 -- name: AllSeries :many
 SELECT * FROM session_series WHERE academy_id = @academy_id AND (ends_on = '' OR ends_on >= @today);
+
+-- name: OwnsPlan :one
+SELECT CAST(count(*) AS INTEGER) FROM session_plan WHERE id = ? AND academy_id = ?;
 
 -- name: GetPlan :one
 SELECT * FROM session_plan WHERE id = ? AND academy_id = ?;

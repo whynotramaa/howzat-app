@@ -70,6 +70,9 @@ func (s *Service) saveBatch(c *web.Context, id string) (any, error) {
 		id = uuid.NewV7().String()
 	}
 	err := s.Store.Tx(c, func(q *db.Queries) error {
+		if err := access.Ground(c, q, c.Academy.ID, in.GroundID); err != nil {
+			return err
+		}
 		if created {
 			if err := q.InsertBatch(c, db.InsertBatchParams{
 				ID: id, AcademyID: c.Academy.ID, Name: in.Name, Sport: c.Academy.Sport, MinAge: in.MinAge, MaxAge: in.MaxAge,

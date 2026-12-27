@@ -19,10 +19,12 @@ SELECT * FROM academy WHERE suspended_at = '';
 
 -- name: AddMembership :exec
 INSERT INTO membership (id, academy_id, person_id, role, status, joined_at) VALUES (?, ?, ?, ?, 'active', ?)
-ON CONFLICT (academy_id, person_id, role) DO UPDATE SET status = 'active', ended_at = '';
+ON CONFLICT (academy_id, person_id, role) DO UPDATE SET resumed_at = CASE status WHEN 'active' THEN resumed_at ELSE excluded.joined_at END, status = 'active', ended_at = '';
 
 -- name: SetMembership :execrows
-UPDATE membership SET status = ?, ended_at = ? WHERE academy_id = ? AND person_id = ? AND role = ?;
+UPDATE membership SET resumed_at = CASE WHEN status != 'active' AND @status = 'active' THEN @now ELSE resumed_at END,
+  ended_at = CASE WHEN @status = 'active' THEN '' ELSE @now END, status = @status
+WHERE academy_id = @academy_id AND person_id = @person_id AND role = @role;
 
 -- name: SetRunsTournaments :exec
 UPDATE membership SET runs_tournaments = ? WHERE academy_id = ? AND person_id = ? AND role = 'coach';
@@ -79,7 +81,7 @@ SELECT batch_id FROM batch_member WHERE academy_id = ? AND person_id = ? AND lef
 -- name: AddBatchMember :exec
 INSERT INTO batch_member (batch_id, person_id, academy_id, joined_at)
 SELECT batch.id, @person_id, batch.academy_id, @joined_at FROM batch WHERE batch.id = @batch_id AND batch.academy_id = @academy_id
-ON CONFLICT (batch_id, person_id) DO UPDATE SET left_at = '';
+ON CONFLICT (batch_id, person_id) DO UPDATE SET joined_at = CASE WHEN left_at IN ('', excluded.joined_at) THEN joined_at ELSE excluded.joined_at END, left_at = '';
 
 -- name: LeaveBatch :exec
 UPDATE batch_member SET left_at = ? WHERE academy_id = ? AND batch_id = ? AND person_id = ? AND left_at = '';
@@ -126,6 +128,9 @@ UPDATE ground SET name = ?, location = ?, slots = ?, opens = ?, closes = ? WHERE
 
 -- name: ArchiveGround :execrows
 UPDATE ground SET archived_at = ? WHERE id = ? AND academy_id = ?;
+
+-- name: OwnsGround :one
+SELECT CAST(count(*) AS INTEGER) FROM ground WHERE id = ? AND academy_id = ?;
 
 -- name: ListGrounds :many
 SELECT * FROM ground WHERE academy_id = ? AND archived_at = '' ORDER BY name;

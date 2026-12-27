@@ -10,6 +10,7 @@ import (
 	"github.com/whynotramaa/howzat-app/engine"
 	"github.com/whynotramaa/howzat-app/server/internal/access"
 	"github.com/whynotramaa/howzat-app/server/internal/audit"
+	"github.com/whynotramaa/howzat-app/server/internal/fees"
 	"github.com/whynotramaa/howzat-app/server/internal/form"
 	"github.com/whynotramaa/howzat-app/server/internal/identity"
 	"github.com/whynotramaa/howzat-app/server/internal/people"
@@ -290,7 +291,7 @@ func (s *Service) updateStudent(c *web.Context) (any, error) {
 				return err
 			}
 		}
-		return nil
+		return fees.Settle(c, q, c.Academy, c.Now)
 	})
 	if err != nil {
 		return nil, err
@@ -306,14 +307,14 @@ func (s *Service) setStatus(c *web.Context) (any, error) {
 	if !slices.Contains([]string{"active", "archived", "left"}, in.Status) {
 		return nil, web.Invalid("bad_status", "Choose active, archived or left.")
 	}
-	id, ended := c.Path("person"), store.Stamp(c.Now)
-	if in.Status == "active" {
-		ended = ""
-	}
+	id := c.Path("person")
 	return nil, s.Store.Tx(c, func(q *db.Queries) error {
-		n, err := q.SetMembership(c, db.SetMembershipParams{Status: in.Status, EndedAt: ended, AcademyID: c.Academy.ID, PersonID: id, Role: string(web.Player)})
+		n, err := q.SetMembership(c, db.SetMembershipParams{Status: in.Status, Now: store.Stamp(c.Now), AcademyID: c.Academy.ID, PersonID: id, Role: string(web.Player)})
 		if err != nil || n == 0 {
 			return missing(err)
+		}
+		if err := fees.Settle(c, q, c.Academy, c.Now); err != nil {
+			return err
 		}
 		return audit.Log(c, q, audit.Entry{Academy: c.Academy.ID, Actor: c.Viewer.PersonID, Action: "student." + in.Status, Subject: id, At: c.Now})
 	})

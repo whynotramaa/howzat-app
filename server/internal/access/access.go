@@ -126,6 +126,20 @@ func Batch(c *web.Context, q *db.Queries, batchID string) error {
 	return nil
 }
 
+func Ground(ctx context.Context, q *db.Queries, academy, ground string) error {
+	if ground == "" {
+		return nil
+	}
+	n, err := q.OwnsGround(ctx, db.OwnsGroundParams{ID: ground, AcademyID: academy})
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		return web.NotFound()
+	}
+	return nil
+}
+
 func Student(c *web.Context, q *db.Queries, personID string) error {
 	var n int64
 	var err error

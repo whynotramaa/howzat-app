@@ -292,7 +292,7 @@ func (s *Service) remind(ctx context.Context) error {
 				s.Log.Info("late reminder dropped", "match", m.ID)
 				return nil
 			}
-			return s.tell(ctx, q, m, notify.Message{Kind: notify.Reminder, Title: m.Title, Body: schedule.When(m.StartsAt, a.Timezone), Dedupe: "reminder/" + m.ID})
+			return s.tell(ctx, q, m, notify.Message{Kind: notify.Reminder, Title: m.Title, Body: schedule.When(m.StartsAt, a.Timezone), Dedupe: "reminder/" + m.ID + "/" + m.StartsAt})
 		}); err != nil {
 			return err
 		}

@@ -119,7 +119,7 @@ func (q *Queries) AddBatchCoach(ctx context.Context, arg AddBatchCoachParams) er
 const addBatchMember = `-- name: AddBatchMember :exec
 INSERT INTO batch_member (batch_id, person_id, academy_id, joined_at)
 SELECT batch.id, ?1, batch.academy_id, ?2 FROM batch WHERE batch.id = ?3 AND batch.academy_id = ?4
-ON CONFLICT (batch_id, person_id) DO UPDATE SET left_at = ''
+ON CONFLICT (batch_id, person_id) DO UPDATE SET joined_at = CASE WHEN left_at IN ('', excluded.joined_at) THEN joined_at ELSE excluded.joined_at END, left_at = ''
 `
 
 type AddBatchMemberParams struct {
@@ -141,7 +141,7 @@ func (q *Queries) AddBatchMember(ctx context.Context, arg AddBatchMemberParams) 
 
 const addMembership = `-- name: AddMembership :exec
 INSERT INTO membership (id, academy_id, person_id, role, status, joined_at) VALUES (?, ?, ?, ?, 'active', ?)
-ON CONFLICT (academy_id, person_id, role) DO UPDATE SET status = 'active', ended_at = ''
+ON CONFLICT (academy_id, person_id, role) DO UPDATE SET resumed_at = CASE status WHEN 'active' THEN resumed_at ELSE excluded.joined_at END, status = 'active', ended_at = ''
 `
 
 type AddMembershipParams struct {
@@ -1304,6 +1304,22 @@ func (q *Queries) Outstanding(ctx context.Context, arg OutstandingParams) (Outst
 	return i, err
 }
 
+const ownsGround = `-- name: OwnsGround :one
+SELECT CAST(count(*) AS INTEGER) FROM ground WHERE id = ? AND academy_id = ?
+`
+
+type OwnsGroundParams struct {
+	ID        string `json:"id"`
+	AcademyID string `json:"academy_id"`
+}
+
+func (q *Queries) OwnsGround(ctx context.Context, arg OwnsGroundParams) (int64, error) {
+	row := q.queryRow(ctx, q.ownsGroundStmt, ownsGround, arg.ID, arg.AcademyID)
+	var column_1 int64
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
 const pendingJoin = `-- name: PendingJoin :one
 SELECT id, academy_id, person_id, batch_id, status, created_at, decided_by, decided_at FROM join_request WHERE academy_id = ? AND person_id = ? AND status = 'pending'
 `
@@ -1503,12 +1519,14 @@ func (q *Queries) SetJoinCode(ctx context.Context, arg SetJoinCodeParams) error 
 }
 
 const setMembership = `-- name: SetMembership :execrows
-UPDATE membership SET status = ?, ended_at = ? WHERE academy_id = ? AND person_id = ? AND role = ?
+UPDATE membership SET resumed_at = CASE WHEN status != 'active' AND ?1 = 'active' THEN ?2 ELSE resumed_at END,
+  ended_at = CASE WHEN ?1 = 'active' THEN '' ELSE ?2 END, status = ?1
+WHERE academy_id = ?3 AND person_id = ?4 AND role = ?5
 `
 
 type SetMembershipParams struct {
 	Status    string `json:"status"`
-	EndedAt   string `json:"ended_at"`
+	Now       string `json:"now"`
 	AcademyID string `json:"academy_id"`
 	PersonID  string `json:"person_id"`
 	Role      string `json:"role"`
@@ -1517,7 +1535,7 @@ type SetMembershipParams struct {
 func (q *Queries) SetMembership(ctx context.Context, arg SetMembershipParams) (int64, error) {
 	result, err := q.exec(ctx, q.setMembershipStmt, setMembership,
 		arg.Status,
-		arg.EndedAt,
+		arg.Now,
 		arg.AcademyID,
 		arg.PersonID,
 		arg.Role,

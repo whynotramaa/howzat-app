@@ -234,9 +234,6 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.dropFixturesStmt, err = db.PrepareContext(ctx, dropFixtures); err != nil {
 		return nil, fmt.Errorf("error preparing query DropFixtures: %w", err)
 	}
-	if q.dropFutureDuesStmt, err = db.PrepareContext(ctx, dropFutureDues); err != nil {
-		return nil, fmt.Errorf("error preparing query DropFutureDues: %w", err)
-	}
 	if q.dropFutureSessionsStmt, err = db.PrepareContext(ctx, dropFutureSessions); err != nil {
 		return nil, fmt.Errorf("error preparing query DropFutureSessions: %w", err)
 	}
@@ -269,6 +266,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	}
 	if q.dropSquadsStmt, err = db.PrepareContext(ctx, dropSquads); err != nil {
 		return nil, fmt.Errorf("error preparing query DropSquads: %w", err)
+	}
+	if q.dropStaleDuesStmt, err = db.PrepareContext(ctx, dropStaleDues); err != nil {
+		return nil, fmt.Errorf("error preparing query DropStaleDues: %w", err)
 	}
 	if q.dropStandingsStmt, err = db.PrepareContext(ctx, dropStandings); err != nil {
 		return nil, fmt.Errorf("error preparing query DropStandings: %w", err)
@@ -854,6 +854,12 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	}
 	if q.outstandingStmt, err = db.PrepareContext(ctx, outstanding); err != nil {
 		return nil, fmt.Errorf("error preparing query Outstanding: %w", err)
+	}
+	if q.ownsGroundStmt, err = db.PrepareContext(ctx, ownsGround); err != nil {
+		return nil, fmt.Errorf("error preparing query OwnsGround: %w", err)
+	}
+	if q.ownsPlanStmt, err = db.PrepareContext(ctx, ownsPlan); err != nil {
+		return nil, fmt.Errorf("error preparing query OwnsPlan: %w", err)
 	}
 	if q.pendingJoinStmt, err = db.PrepareContext(ctx, pendingJoin); err != nil {
 		return nil, fmt.Errorf("error preparing query PendingJoin: %w", err)
@@ -1489,11 +1495,6 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing dropFixturesStmt: %w", cerr)
 		}
 	}
-	if q.dropFutureDuesStmt != nil {
-		if cerr := q.dropFutureDuesStmt.Close(); cerr != nil {
-			err = fmt.Errorf("error closing dropFutureDuesStmt: %w", cerr)
-		}
-	}
 	if q.dropFutureSessionsStmt != nil {
 		if cerr := q.dropFutureSessionsStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing dropFutureSessionsStmt: %w", cerr)
@@ -1547,6 +1548,11 @@ func (q *Queries) Close() error {
 	if q.dropSquadsStmt != nil {
 		if cerr := q.dropSquadsStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing dropSquadsStmt: %w", cerr)
+		}
+	}
+	if q.dropStaleDuesStmt != nil {
+		if cerr := q.dropStaleDuesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropStaleDuesStmt: %w", cerr)
 		}
 	}
 	if q.dropStandingsStmt != nil {
@@ -2524,6 +2530,16 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing outstandingStmt: %w", cerr)
 		}
 	}
+	if q.ownsGroundStmt != nil {
+		if cerr := q.ownsGroundStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing ownsGroundStmt: %w", cerr)
+		}
+	}
+	if q.ownsPlanStmt != nil {
+		if cerr := q.ownsPlanStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing ownsPlanStmt: %w", cerr)
+		}
+	}
 	if q.pendingJoinStmt != nil {
 		if cerr := q.pendingJoinStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing pendingJoinStmt: %w", cerr)
@@ -3098,7 +3114,6 @@ type Queries struct {
 	dropBadgesStmt               *sql.Stmt
 	dropBestsStmt                *sql.Stmt
 	dropFixturesStmt             *sql.Stmt
-	dropFutureDuesStmt           *sql.Stmt
 	dropFutureSessionsStmt       *sql.Stmt
 	dropJobStmt                  *sql.Stmt
 	dropMatchStmt                *sql.Stmt
@@ -3110,6 +3125,7 @@ type Queries struct {
 	dropPushSubscriptionStmt     *sql.Stmt
 	dropSquadMemberStmt          *sql.Stmt
 	dropSquadsStmt               *sql.Stmt
+	dropStaleDuesStmt            *sql.Stmt
 	dropStandingsStmt            *sql.Stmt
 	dropTotalsStmt               *sql.Stmt
 	dropTournamentStmt           *sql.Stmt
@@ -3305,6 +3321,8 @@ type Queries struct {
 	offerHandoverStmt            *sql.Stmt
 	openAlertsStmt               *sql.Stmt
 	outstandingStmt              *sql.Stmt
+	ownsGroundStmt               *sql.Stmt
+	ownsPlanStmt                 *sql.Stmt
 	pendingJoinStmt              *sql.Stmt
 	pendingJoinOfStmt            *sql.Stmt
 	peopleWithRoleStmt           *sql.Stmt
@@ -3474,7 +3492,6 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		dropBadgesStmt:               q.dropBadgesStmt,
 		dropBestsStmt:                q.dropBestsStmt,
 		dropFixturesStmt:             q.dropFixturesStmt,
-		dropFutureDuesStmt:           q.dropFutureDuesStmt,
 		dropFutureSessionsStmt:       q.dropFutureSessionsStmt,
 		dropJobStmt:                  q.dropJobStmt,
 		dropMatchStmt:                q.dropMatchStmt,
@@ -3486,6 +3503,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		dropPushSubscriptionStmt:     q.dropPushSubscriptionStmt,
 		dropSquadMemberStmt:          q.dropSquadMemberStmt,
 		dropSquadsStmt:               q.dropSquadsStmt,
+		dropStaleDuesStmt:            q.dropStaleDuesStmt,
 		dropStandingsStmt:            q.dropStandingsStmt,
 		dropTotalsStmt:               q.dropTotalsStmt,
 		dropTournamentStmt:           q.dropTournamentStmt,
@@ -3681,6 +3699,8 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		offerHandoverStmt:            q.offerHandoverStmt,
 		openAlertsStmt:               q.openAlertsStmt,
 		outstandingStmt:              q.outstandingStmt,
+		ownsGroundStmt:               q.ownsGroundStmt,
+		ownsPlanStmt:                 q.ownsPlanStmt,
 		pendingJoinStmt:              q.pendingJoinStmt,
 		pendingJoinOfStmt:            q.pendingJoinOfStmt,
 		peopleWithRoleStmt:           q.peopleWithRoleStmt,

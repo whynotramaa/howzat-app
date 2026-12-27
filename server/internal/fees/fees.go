@@ -260,15 +260,11 @@ func (s *Service) archivePlan(c *web.Context) (any, error) {
 		if err := q.EndPlanAssignments(c, db.EndPlanAssignmentsParams{EndsOn: today(c.Academy, c.Now), PlanID: p.ID, AcademyID: p.AcademyID}); err != nil {
 			return err
 		}
-		if err := s.dropFuture(c, q, p.ID); err != nil {
+		if err := Settle(c, q, c.Academy, c.Now); err != nil {
 			return err
 		}
 		return s.record(c, q, "fee.plan_archived", p.ID, map[string]any{"name": p.Name})
 	})
-}
-
-func (s *Service) dropFuture(c *web.Context, q *db.Queries, plan string) error {
-	return q.DropFutureDues(c, db.DropFutureDuesParams{PlanID: plan, AcademyID: c.Academy.ID, Today: today(c.Academy, c.Now)})
 }
 
 func (s *Service) assign(c *web.Context) (any, error) {
@@ -304,7 +300,7 @@ func (s *Service) assign(c *web.Context) (any, error) {
 		if err := s.record(c, q, "fee.assigned", p.ID, map[string]any{"batch": in.BatchID, "person": in.PersonID, "starts_on": in.StartsOn}); err != nil {
 			return err
 		}
-		return Raise(c, q, c.Academy, c.Now)
+		return Settle(c, q, c.Academy, c.Now)
 	})
 }
 
@@ -321,7 +317,7 @@ func (s *Service) unassign(c *web.Context) (any, error) {
 		if _, err := q.EndFeeAssignment(c, db.EndFeeAssignmentParams{EndsOn: today(c.Academy, c.Now), ID: given[i].ID, AcademyID: c.Academy.ID}); err != nil {
 			return err
 		}
-		if err := s.dropFuture(c, q, given[i].PlanID); err != nil {
+		if err := Settle(c, q, c.Academy, c.Now); err != nil {
 			return err
 		}
 		return s.record(c, q, "fee.unassigned", given[i].PlanID, map[string]any{"batch": given[i].BatchID, "person": given[i].PersonID})

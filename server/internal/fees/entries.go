@@ -8,8 +8,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/whynotramaa/howzat-app/server/internal/academy"
 	"github.com/whynotramaa/howzat-app/server/internal/access"
+	"github.com/whynotramaa/howzat-app/server/internal/branding"
 	"github.com/whynotramaa/howzat-app/server/internal/money"
 	"github.com/whynotramaa/howzat-app/server/internal/pdf"
 	"github.com/whynotramaa/howzat-app/server/internal/store"
@@ -127,7 +127,7 @@ func (s *Service) receipt(c *web.Context) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	brand, err := academy.Brand(s.Config.DataDir, a)
+	brand, err := branding.Of(s.Config.DataDir, a)
 	if err != nil {
 		return nil, err
 	}

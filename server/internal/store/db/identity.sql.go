@@ -661,7 +661,7 @@ func (q *Queries) MarkMerged(ctx context.Context, arg MarkMergedParams) error {
 }
 
 const membershipsOf = `-- name: MembershipsOf :many
-SELECT membership.id, membership.academy_id, membership.person_id, membership.role, membership.status, membership.runs_tournaments, membership.joined_at, membership.ended_at, academy.name AS academy_name, academy.sport AS academy_sport, academy.accent AS academy_accent, academy.crest AS academy_crest,
+SELECT membership.id, membership.academy_id, membership.person_id, membership.role, membership.status, membership.runs_tournaments, membership.joined_at, membership.ended_at, membership.resumed_at, academy.name AS academy_name, academy.sport AS academy_sport, academy.accent AS academy_accent, academy.crest AS academy_crest,
   academy.logo_type AS academy_logo_type, academy.is_demo AS academy_is_demo, academy.timezone AS academy_timezone, academy.currency AS academy_currency
 FROM membership JOIN academy ON academy.id = membership.academy_id
 WHERE membership.person_id = ? AND membership.status = 'active' ORDER BY academy.name, membership.role
@@ -676,6 +676,7 @@ type MembershipsOfRow struct {
 	RunsTournaments bool     `json:"runs_tournaments"`
 	JoinedAt        string   `json:"joined_at"`
 	EndedAt         string   `json:"ended_at"`
+	ResumedAt       string   `json:"resumed_at"`
 	AcademyName     string   `json:"academy_name"`
 	AcademySport    string   `json:"academy_sport"`
 	AcademyAccent   string   `json:"academy_accent"`
@@ -704,6 +705,7 @@ func (q *Queries) MembershipsOf(ctx context.Context, personID string) ([]Members
 			&i.RunsTournaments,
 			&i.JoinedAt,
 			&i.EndedAt,
+			&i.ResumedAt,
 			&i.AcademyName,
 			&i.AcademySport,
 			&i.AcademyAccent,

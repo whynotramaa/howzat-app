@@ -693,6 +693,22 @@ func (q *Queries) MyAvailability(ctx context.Context, arg MyAvailabilityParams) 
 	return items, nil
 }
 
+const ownsPlan = `-- name: OwnsPlan :one
+SELECT CAST(count(*) AS INTEGER) FROM session_plan WHERE id = ? AND academy_id = ?
+`
+
+type OwnsPlanParams struct {
+	ID        string `json:"id"`
+	AcademyID string `json:"academy_id"`
+}
+
+func (q *Queries) OwnsPlan(ctx context.Context, arg OwnsPlanParams) (int64, error) {
+	row := q.queryRow(ctx, q.ownsPlanStmt, ownsPlan, arg.ID, arg.AcademyID)
+	var column_1 int64
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
 const putAttendance = `-- name: PutAttendance :exec
 INSERT INTO attendance (session_id, person_id, academy_id, status, recorded_by, recorded_at) VALUES (?, ?, ?, ?, ?, ?)
 ON CONFLICT (session_id, person_id) DO UPDATE SET status = excluded.status, recorded_by = excluded.recorded_by, recorded_at = excluded.recorded_at
@@ -982,7 +998,8 @@ func (q *Queries) SessionsToRemind(ctx context.Context, until string) ([]Session
 }
 
 const updateSession = `-- name: UpdateSession :exec
-UPDATE session SET title = ?, starts_at = ?, ends_at = ?, ground_id = ?, plan_id = ? WHERE id = ? AND academy_id = ?
+UPDATE session SET title = ?1, reminded_at = CASE starts_at WHEN ?2 THEN reminded_at ELSE '' END, starts_at = ?2, ends_at = ?3, ground_id = ?4, plan_id = ?5
+WHERE id = ?6 AND academy_id = ?7
 `
 
 type UpdateSessionParams struct {

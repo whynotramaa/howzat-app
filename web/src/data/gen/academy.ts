@@ -137,10 +137,6 @@ export interface ImportSummary {
 }
 
 //////////
-// source: insert.go
-
-
-//////////
 // source: news.go
 
 export interface AnnouncementInput {

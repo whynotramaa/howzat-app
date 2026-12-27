@@ -115,7 +115,7 @@ func (s *Service) removeCoach(c *web.Context) (any, error) {
 		return nil, web.Invalid("self", "You can't remove yourself.")
 	}
 	return nil, s.Store.Tx(c, func(q *db.Queries) error {
-		n, err := q.SetMembership(c, db.SetMembershipParams{Status: "left", EndedAt: store.Stamp(c.Now), AcademyID: c.Academy.ID, PersonID: id, Role: string(web.Coach)})
+		n, err := q.SetMembership(c, db.SetMembershipParams{Status: "left", Now: store.Stamp(c.Now), AcademyID: c.Academy.ID, PersonID: id, Role: string(web.Coach)})
 		if err != nil || n == 0 {
 			return missing(err)
 		}

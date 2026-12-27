@@ -240,6 +240,9 @@ func (s *Service) allow(c *web.Context, q *db.Queries, in Input) error {
 			}
 		}
 	}
+	if err := access.Ground(c, q, in.AcademyID, in.GroundID); err != nil {
+		return err
+	}
 	for _, t := range in.Teams {
 		for _, p := range t.Players {
 			if err := allowPerson(c, q, in.AcademyID, p.PersonID); err != nil {
@@ -427,7 +430,7 @@ func (s *Service) replace(c *web.Context) (any, error) {
 		if old.StartsAt == m.StartsAt {
 			return nil
 		}
-		return s.tell(c, q, m, notify.Message{Kind: notify.Change, Title: m.Title + " has moved", Body: schedule.When(m.StartsAt, c.Academy.Timezone), Dedupe: "moved/" + m.ID + "/" + m.StartsAt})
+		return s.tell(c, q, m, notify.Message{Kind: notify.Change, Title: m.Title + " has moved", Body: schedule.When(m.StartsAt, c.Academy.Timezone), Dedupe: "moved/" + m.ID + "/" + store.Stamp(c.Now)})
 	})
 	if err != nil {
 		return nil, err

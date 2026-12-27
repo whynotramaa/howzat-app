@@ -121,5 +121,5 @@ func (s *Service) assign(c *web.Context, q *db.Queries, m db.Match, person strin
 	if err := q.SetMatchLock(c, db.SetMatchLockParams{Epoch: m.Epoch, Scorer: person, ID: m.ID}); err != nil {
 		return 0, "", err
 	}
-	return m.Epoch, "", s.Notify.Send(c, q, notify.Message{Academy: c.Academy, People: []string{person}, Kind: notify.Change, Title: "You're scoring " + m.Title, Link: "/matches/" + m.ID, Dedupe: "scorer/" + m.ID})
+	return m.Epoch, "", s.Notify.Send(c, q, notify.Message{Academy: c.Academy, People: []string{person}, Kind: notify.Change, Title: "You're scoring " + m.Title, Link: "/matches/" + m.ID, Dedupe: "scorer/" + m.ID + "/" + store.Stamp(c.Now)})
 }

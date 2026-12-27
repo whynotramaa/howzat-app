@@ -13,6 +13,7 @@ import (
 	"github.com/xuri/excelize/v2"
 
 	"github.com/whynotramaa/howzat-app/server/internal/audit"
+	"github.com/whynotramaa/howzat-app/server/internal/fees"
 	"github.com/whynotramaa/howzat-app/server/internal/raw"
 	"github.com/whynotramaa/howzat-app/server/internal/sheet"
 	"github.com/whynotramaa/howzat-app/server/internal/store"
@@ -278,6 +279,9 @@ func (s *Service) undoImport(c *web.Context) (any, error) {
 				return err
 			}
 		}
+		if err := fees.Settle(c, q, c.Academy, c.Now); err != nil {
+			return err
+		}
 		if err := q.UndoImport(c, db.UndoImportParams{UndoneAt: at, ID: r.ID}); err != nil {
 			return err
 		}
@@ -295,7 +299,7 @@ func (s *Service) removeImported(c *web.Context, q *db.Queries, id, at string) e
 	} else if !store.Missing(err) {
 		return err
 	}
-	if _, err := q.SetMembership(c, db.SetMembershipParams{Status: "left", EndedAt: at, AcademyID: c.Academy.ID, PersonID: id, Role: string(web.Player)}); err != nil {
+	if _, err := q.SetMembership(c, db.SetMembershipParams{Status: "left", Now: at, AcademyID: c.Academy.ID, PersonID: id, Role: string(web.Player)}); err != nil {
 		return err
 	}
 	return q.LeaveAllBatches(c, db.LeaveAllBatchesParams{LeftAt: at, AcademyID: c.Academy.ID, PersonID: id})

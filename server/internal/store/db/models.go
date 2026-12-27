@@ -444,6 +444,7 @@ type Membership struct {
 	RunsTournaments bool   `json:"runs_tournaments"`
 	JoinedAt        string `json:"joined_at"`
 	EndedAt         string `json:"ended_at"`
+	ResumedAt       string `json:"resumed_at"`
 }
 
 type NoteRecipient struct {

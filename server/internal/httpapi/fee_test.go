@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/whynotramaa/howzat-app/server/internal/fees"
 	"github.com/whynotramaa/howzat-app/server/internal/inbox"
@@ -127,6 +128,47 @@ func TestUnassigningKeepsWhatIsOwedAndDropsTheFuture(t *testing.T) {
 	if items := into[[]fees.Item](c.send("head", "GET", c.at("/fees"), nil)); len(items) != 1 || items[0].DueOn != "2026-12-25" {
 		t.Fatalf("got %+v", items)
 	}
+}
+
+func TestFeesFollowTheStudent(t *testing.T) {
+	t.Parallel()
+	c := newClub(t, "cricket")
+	c.charge("monthly", 25, obj{"batch_id": c.batchB, "starts_on": "2026-12-01"})
+	c.charge("quarterly", 28, obj{"person_id": c.bo, "starts_on": "2026-12-01"})
+	due := func() (days []string) {
+		t.Helper()
+		for _, i := range into[[]fees.Item](c.send("head", "GET", c.at("/fees"), nil)) {
+			days = append(days, i.DueOn)
+		}
+		slices.Sort(days)
+		return days
+	}
+	want := func(days ...string) {
+		t.Helper()
+		if got := due(); !slices.Equal(got, days) {
+			t.Fatalf("got %v, want %v", got, days)
+		}
+	}
+	status := func(to string) { c.send("head", "PUT", c.at("/people/"+c.bo+"/status"), obj{"status": to}).want(204) }
+	batches := func(ids ...string) {
+		c.send("head", "PATCH", c.at("/people/"+c.bo), obj{"name": "Bo Iyer", "birth_date": "2000-02-01", "batches": ids}).want(200)
+	}
+	want("2026-12-25", "2026-12-28")
+	c.tick(4 * 24 * time.Hour)
+	want("2026-12-25", "2026-12-28", "2027-01-25")
+	batches(c.batchA)
+	want("2026-12-25", "2026-12-28")
+	batches(c.batchB)
+	want("2026-12-25", "2026-12-28", "2027-01-25")
+	status("archived")
+	want("2026-12-25")
+	c.tick(150 * 24 * time.Hour)
+	status("active")
+	want("2026-12-25", "2027-05-25", "2027-06-25")
+	batches(c.batchA)
+	c.tick(150 * 24 * time.Hour)
+	batches(c.batchB)
+	want("2026-12-25", "2027-05-25", "2027-06-28", "2027-09-28", "2027-10-25")
 }
 
 func TestExports(t *testing.T) {

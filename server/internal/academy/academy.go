@@ -1,14 +1,8 @@
 package academy
 
 import (
-	"bytes"
-	"image"
-	_ "image/jpeg"
-	_ "image/png"
 	"io"
 	"net/http"
-	"os"
-	"path/filepath"
 	"strings"
 	"time"
 	"uuid"
@@ -17,7 +11,7 @@ import (
 	"github.com/whynotramaa/howzat-app/server/internal/access"
 	"github.com/whynotramaa/howzat-app/server/internal/app"
 	"github.com/whynotramaa/howzat-app/server/internal/audit"
-	"github.com/whynotramaa/howzat-app/server/internal/pdf"
+	"github.com/whynotramaa/howzat-app/server/internal/branding"
 	"github.com/whynotramaa/howzat-app/server/internal/raw"
 	"github.com/whynotramaa/howzat-app/server/internal/secret"
 	"github.com/whynotramaa/howzat-app/server/internal/store"
@@ -28,7 +22,6 @@ import (
 const (
 	joinCodeLength = 6
 	maxLogo        = 1 << 20
-	maxLogoSide    = 4096
 )
 
 type Service struct {
@@ -194,7 +187,7 @@ func (s *Service) update(c *web.Context) (any, error) {
 	if in.AudioDays < 1 || in.AudioDays > s.Config.AudioRetentionDays {
 		return nil, web.Invalid("bad_audio_days", "Voice clips can be kept for less time, not longer.")
 	}
-	accent, err := ReadableAccent(in.Accent)
+	accent, err := branding.ReadableAccent(in.Accent)
 	if err != nil {
 		return nil, err
 	}
@@ -218,23 +211,12 @@ func (s *Service) newJoinCode(c *web.Context) (any, error) {
 	return map[string]string{"join_code": code}, err
 }
 
-func (s *Service) logoPath(academy string) string {
-	return filepath.Join(s.Config.DataDir, "logos", academy)
-}
-
 func (s *Service) logo(c *web.Context) (any, error) {
-	body, err := Logo(s.Config.DataDir, c.Academy)
-	if err != nil {
-		return nil, err
-	}
-	return web.File{Type: c.Academy.LogoType, Body: body}, nil
-}
-
-func Logo(dataDir string, a db.Academy) ([]byte, error) {
-	if a.LogoType == "" {
+	if c.Academy.LogoType == "" {
 		return nil, web.NotFound()
 	}
-	return os.ReadFile(filepath.Join(dataDir, "logos", a.ID))
+	body, err := branding.Logo(s.Config.DataDir, c.Academy)
+	return web.File{Type: c.Academy.LogoType, Body: body}, err
 }
 
 func (s *Service) putLogo(c *web.Context) (any, error) {
@@ -242,15 +224,8 @@ func (s *Service) putLogo(c *web.Context) (any, error) {
 	if err != nil {
 		return nil, web.Invalid("too_large", "Use a logo smaller than 1 MB.")
 	}
-	kind := http.DetectContentType(body)
-	size, _, err := image.DecodeConfig(bytes.NewReader(body))
-	if err != nil || (kind != "image/png" && kind != "image/jpeg") || size.Width > maxLogoSide || size.Height > maxLogoSide {
-		return nil, web.Invalid("bad_image", "Use a PNG or JPEG logo.")
-	}
-	if err := os.MkdirAll(filepath.Join(s.Config.DataDir, "logos"), 0o750); err != nil {
-		return nil, err
-	}
-	if err := os.WriteFile(s.logoPath(c.Academy.ID), body, 0o600); err != nil {
+	kind, err := branding.PutLogo(s.Config.DataDir, c.Academy.ID, body)
+	if err != nil {
 		return nil, err
 	}
 	return nil, s.Store.Tx(c, func(q *db.Queries) error {
@@ -290,12 +265,4 @@ func (s *Service) batches(c *web.Context) (any, error) {
 		out = append(out, view)
 	}
 	return out, nil
-}
-
-func Brand(dataDir string, a db.Academy) (pdf.Brand, error) {
-	logo, err := Logo(dataDir, a)
-	if a.LogoType == "" {
-		logo, err = nil, nil
-	}
-	return pdf.Brand{Name: a.Name, Place: a.City, Accent: a.Accent, Logo: logo, LogoType: a.LogoType}, err
 }

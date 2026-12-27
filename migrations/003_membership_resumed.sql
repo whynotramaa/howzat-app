@@ -1,0 +1,1 @@
+ALTER TABLE membership ADD COLUMN resumed_at TEXT NOT NULL DEFAULT '';

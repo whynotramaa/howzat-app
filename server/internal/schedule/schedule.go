@@ -139,12 +139,28 @@ func (s *Service) add(c *web.Context) (any, error) {
 		if err := access.Batch(c, q, in.BatchID); err != nil {
 			return err
 		}
+		if err := s.checkPlace(c, q, in); err != nil {
+			return err
+		}
 		return q.InsertSession(c, db.InsertSessionParams{ID: id, AcademyID: c.Academy.ID, BatchID: in.BatchID, GroundID: in.GroundID, PlanID: in.PlanID, Title: in.Title, StartsAt: in.StartsAt, EndsAt: in.EndsAt})
 	})
 	if err != nil {
 		return nil, err
 	}
 	return s.Store.Q().GetSession(c, db.GetSessionParams{ID: id, AcademyID: c.Academy.ID})
+}
+
+func (s *Service) checkPlace(c *web.Context, q *db.Queries, in SessionInput) error {
+	if in.PlanID != "" {
+		n, err := q.OwnsPlan(c, db.OwnsPlanParams{ID: in.PlanID, AcademyID: c.Academy.ID})
+		if err != nil {
+			return err
+		}
+		if n == 0 {
+			return web.NotFound()
+		}
+	}
+	return access.Ground(c, q, c.Academy.ID, in.GroundID)
 }
 
 func (s *Service) mySession(c *web.Context, q *db.Queries) (db.Session, error) {
@@ -171,13 +187,16 @@ func (s *Service) change(c *web.Context) (any, error) {
 		if old.Status == "cancelled" {
 			return web.Conflict("cancelled", "This session was cancelled.")
 		}
+		if err := s.checkPlace(c, q, in); err != nil {
+			return err
+		}
 		if err := q.UpdateSession(c, db.UpdateSessionParams{Title: in.Title, StartsAt: in.StartsAt, EndsAt: in.EndsAt, GroundID: in.GroundID, PlanID: in.PlanID, ID: old.ID, AcademyID: c.Academy.ID}); err != nil {
 			return err
 		}
 		if old.StartsAt == in.StartsAt && old.GroundID == in.GroundID {
 			return nil
 		}
-		return s.tell(c, q, c.Academy, old.BatchID, notify.Message{Kind: notify.Change, Title: in.Title + " has moved", Body: When(in.StartsAt, c.Academy.Timezone), Dedupe: "moved/" + old.ID + "/" + in.StartsAt + "/" + in.GroundID})
+		return s.tell(c, q, c.Academy, old.BatchID, notify.Message{Kind: notify.Change, Title: in.Title + " has moved", Body: When(in.StartsAt, c.Academy.Timezone), Dedupe: "moved/" + old.ID + "/" + store.Stamp(c.Now)})
 	})
 	if err != nil {
 		return nil, err
@@ -263,7 +282,7 @@ func (s *Service) remind(ctx context.Context) error {
 				s.Log.Info("late reminder dropped", "session", session.ID)
 				return nil
 			}
-			return s.tell(ctx, q, a, session.BatchID, notify.Message{Kind: notify.Reminder, Title: session.Title, Body: When(session.StartsAt, a.Timezone), Dedupe: "reminder/" + session.ID})
+			return s.tell(ctx, q, a, session.BatchID, notify.Message{Kind: notify.Reminder, Title: session.Title, Body: When(session.StartsAt, a.Timezone), Dedupe: "reminder/" + session.ID + "/" + session.StartsAt})
 		}); err != nil {
 			return err
 		}
