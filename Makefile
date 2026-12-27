@@ -48,10 +48,15 @@ build: engine
 	go build -o bin/ ./server/cmd/api ./server/cmd/howzat ./speech/cmd/speech
 	cd web && bun run build
 
-release: build
+release: engine
+	cd web && bun run build
 	rm -rf release
-	mkdir -p release/web
-	cp -R bin deploy .env.example release/
+	mkdir -p release/web release/bin release/lib
+	go build -trimpath -ldflags="-s -w" -o release/bin/ ./server/cmd/api ./server/cmd/howzat
+	CGO_LDFLAGS='-Wl,-rpath,$$ORIGIN/../lib' go build -trimpath -ldflags="-s -w" -o release/bin/ ./speech/cmd/speech
+	cp "$$(go list -m -f '{{.Dir}}' github.com/k2-fsa/sherpa-onnx-go-linux)/lib/$$(uname -m)-unknown-linux-gnu/"*.so release/lib/
+	chmod 644 release/lib/*.so
+	cp -R deploy .env.example release/
 	cp -R web/dist release/web/dist
 	cd auth && bun build src/index.ts --compile --outfile ../release/bin/auth
 

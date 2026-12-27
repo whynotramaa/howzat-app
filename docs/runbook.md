@@ -22,6 +22,19 @@ The admin panel lists every optional feature that is off and why.
 | Backup | `/opt/howzat/current/bin/howzat backup-keys`. Keep the private key off the server |
 | Voice to tags | Model files in `/data/models/speech`. Without them notes still work and coaches choose tags by hand |
 
+## From a published release
+
+For 64-bit Intel or AMD Linux with glibc 2.34 or newer, such as Ubuntu 22.04 or Debian 12. No checkout or build tools needed.
+
+```sh
+sha256sum -c howzat-v0.1.0-linux-amd64.tar.gz.sha256
+sudo mkdir -p /opt/howzat
+sudo tar -C /opt/howzat -xzf howzat-v0.1.0-linux-amd64.tar.gz
+sudo /opt/howzat/v0.1.0/deploy/activate.sh v0.1.0
+```
+
+Then continue from step 2 above.
+
 ## Every later deploy
 
 `make deploy HOST=user@server`
