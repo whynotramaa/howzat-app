@@ -12,7 +12,7 @@
 - Icons: Rune Icons only (runeicons.com). No other icon set, no emoji as icons.
   Never a sparkles or magic wand icon.
 - Avatars: our own drawings in `design/avatars`, picked by person ID, sport and playing role.
-  Inkfolk (folk style) only for sports not drawn yet. Never initials. Render locally.
+  Inkfolk (folk style) for every sport except cricket and football. Never initials. Render locally.
 - No Firebase, Redis, Postgres, UI kit or LLM. Ask before adding a dependency.
 - A scoring bug fix starts with a failing golden match.
 - Never claim a test passed without running it.
