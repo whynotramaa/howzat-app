@@ -260,8 +260,10 @@ export function Notifications() {
 
 export function YourData() {
   const me = useMe();
-  const xlsx = useSave(() => download("/me/export?format=xlsx", "howzat-data.xlsx"));
-  const json = useSave(() => download("/me/export", "howzat-data.json"));
+  const xlsx = useSave(() =>
+    download("/me/export?format=xlsx", "howzat-data.xlsx", { method: "POST" }),
+  );
+  const json = useSave(() => download("/me/export", "howzat-data.json", { method: "POST" }));
   const leave = useSave(() => send("DELETE", "/me"), { refresh: ["/me"] });
   return (
     <Page title={t.settings.data} back="/settings">
