@@ -29,18 +29,20 @@ type AuctionEvent struct {
 }
 
 type AuctionPlayer struct {
-	ID    string `json:"id"`
-	Name  string `json:"name"`
-	Role  string `json:"role"`
-	Tier  string `json:"tier"`
-	Score int    `json:"score"`
-	Rated bool   `json:"rated"`
+	ID       string `json:"id"`
+	PersonID string `json:"person_id"`
+	Name     string `json:"name"`
+	Role     string `json:"role"`
+	Tier     string `json:"tier"`
+	Score    int    `json:"score"`
+	Rated    bool   `json:"rated"`
 }
 
 type AuctionView struct {
 	ID           string           `json:"id"`
 	TournamentID string           `json:"tournament_id"`
 	Tournament   string           `json:"tournament"`
+	Sport        string           `json:"sport"`
 	Settings     bidding.Settings `json:"settings"`
 	Status       string           `json:"status"`
 	Auctioneer   string           `json:"auctioneer"`
@@ -386,6 +388,7 @@ func (s *Service) viewAuction(ctx context.Context, q *db.Queries, row db.Auction
 		ID:           row.ID,
 		TournamentID: a.t.ID,
 		Tournament:   a.t.Name,
+		Sport:        a.t.Sport,
 		Settings:     a.set,
 		Status:       row.Status,
 		Auctioneer:   row.Auctioneer,
@@ -421,6 +424,8 @@ func (s *Service) viewAuction(ctx context.Context, q *db.Queries, row db.Auction
 			if p.Name, err = s.publicName(ctx, q, m, i); err != nil {
 				return out, err
 			}
+		} else if m.PersonID != nil {
+			p.PersonID = *m.PersonID
 		}
 		out.Players = append(out.Players, p)
 	}

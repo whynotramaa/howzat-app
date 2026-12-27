@@ -36,4 +36,4 @@ export const byId = <T extends { id: string }>(rows: T[]) => new Map(rows.map((r
 export const teamsInput = (teams: Team[]) =>
   teams.map(({ id, name, crest, guest, captain }) => ({ id, name, crest, guest, captain }));
 
-export const faceSeed = (player: Player) => player.person_id || player.id;
+export const faceSeed = (player: Pick<Player, "id" | "person_id">) => player.person_id || player.id;

@@ -1,4 +1,5 @@
 import { createAvatarDataUri } from "inkfolk";
+import { useLayoutEffect } from "react";
 import { createStore, useStore } from "../lib/store";
 
 type Lineup = { sport: string; roles: Record<string, string> };
@@ -53,6 +54,15 @@ export const setLineup = (sport: string, roles: Record<string, string>) =>
   lineup.set({ sport, roles });
 
 export const useLineup = () => useStore(lineup);
+
+type Cast = { sport: string; players: { id: string; role?: string }[] };
+
+export function useCast(cast?: Cast) {
+  useLayoutEffect(() => {
+    if (cast)
+      setLineup(cast.sport, Object.fromEntries(cast.players.map((p) => [p.id, p.role ?? ""])));
+  }, [cast]);
+}
 
 export function faceOf(id: string): string {
   const { sport, roles } = lineup.get();

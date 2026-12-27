@@ -5,6 +5,7 @@ import { t } from "../../strings.en";
 import { Avatar, Crest, Odometer } from "../../ui/brand";
 import { Badge } from "../../ui/layout";
 import { crestOf } from "../matches/bits";
+import { faceSeed } from "../tournaments/cup";
 import { type Purse, pursesOf, untouched } from "./sale";
 
 const Face = ({ team }: { team: Purse }) => (
@@ -101,7 +102,7 @@ export function LotBoard({
       <div className="hz-row flex-wrap gap-6 my-5" aria-live="polite">
         {player ? (
           <>
-            <Avatar id={player.id} size="xl" />
+            <Avatar id={faceSeed(player)} size="xl" />
             <div className="hz-grow min-w-0">
               <h2 className="who m-0 wrap-anywhere">{player.name}</h2>
               <p className="note text-muted mt-1 mb-3">

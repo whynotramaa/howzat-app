@@ -1,12 +1,14 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { useParam } from "../../app/params";
 import { PublicPage } from "../../app/public";
+import type { Team } from "../../data/gen/engine";
 import type { LiveMatch } from "../../data/gen/matches";
 import { keyOf, read } from "../../data/queries";
 import { useStream } from "../../data/stream";
 import { t } from "../../strings.en";
 import { Tabs } from "../../ui/controls";
+import { useCast } from "../../ui/faces";
 import { Badge, Loaded, Skeleton } from "../../ui/layout";
 import { MatchTitle } from "./bits";
 import { LiveBoard, ScoreTop } from "./board";
@@ -16,6 +18,11 @@ const LatestCall = lazy(() => import("./commentary").then((m) => ({ default: m.L
 const StoryView = lazy(() => import("../analysis/story").then((m) => ({ default: m.StoryView })));
 
 const cricketOn = (live: LiveMatch) => live.sport === "cricket" && live.seq > 0;
+
+const castOf = (live: LiveMatch) => ({
+  sport: live.sport,
+  players: (live.snapshot?.state.lineups ?? []).flatMap((team: Team) => team.players),
+});
 
 type Part = "score" | "commentary" | "story";
 
@@ -52,6 +59,7 @@ export function PublicMatch() {
   const path = `/public/matches/${token}`;
   const client = useQueryClient();
   const match = useQuery(read<LiveMatch>(path, true));
+  useCast(useMemo(() => match.data && castOf(match.data), [match.data]));
   const connected = useStream(
     match.data ? `${path}/stream` : undefined,
     (data) => {

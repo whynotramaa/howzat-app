@@ -367,7 +367,7 @@ func TestAuctionMovesSquadsIntoTheTournament(t *testing.T) {
 		do(bidding.Sold, "", 0)
 	}
 	screen := into[tournaments.AuctionView](c.send("", "GET", "/public/auctions/"+a.ScreenToken, nil))
-	if screen.Control || screen.ScreenToken != "" || screen.State.Teams[0].Left != 70 {
+	if screen.Control || screen.ScreenToken != "" || screen.State.Teams[0].Left != 70 || screen.Sport != "cricket" || screen.Players[0].PersonID != "" || a.Players[0].PersonID == "" {
 		t.Fatalf("got %+v", screen)
 	}
 	do(bidding.Finished, "", 0)

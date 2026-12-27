@@ -18,6 +18,7 @@ export interface AuctionEvent {
 }
 export interface AuctionPlayer {
   id: string;
+  person_id: string;
   name: string;
   role: string;
   tier: string;
@@ -28,6 +29,7 @@ export interface AuctionView {
   id: string;
   tournament_id: string;
   tournament: string;
+  sport: string;
   settings: bidding.Settings;
   status: string;
   auctioneer: string;

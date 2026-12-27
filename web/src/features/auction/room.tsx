@@ -13,6 +13,7 @@ import type { IconName } from "../../ui/icon";
 import { Badge, Banner, List, Loaded, Page, Row, Section } from "../../ui/layout";
 import { type Action, Confirm, MenuButton } from "../../ui/overlay";
 import { shareLink } from "../../ui/share";
+import { faceSeed } from "../tournaments/cup";
 import { LotBoard } from "./lot";
 import { pursesOf, untouched, useAuction } from "./sale";
 
@@ -166,7 +167,7 @@ function Bought({ view }: { view: AuctionView }) {
             {team.squad.map(({ player, price }) => (
               <Row
                 key={player?.id}
-                lead={<Avatar id={player?.id ?? ""} size="sm" />}
+                lead={<Avatar id={player ? faceSeed(player) : ""} size="sm" />}
                 title={player?.name}
                 sub={t.roles[player?.role ?? ""]}
                 end={<span className="hz-mono">{grouped(price)}</span>}
