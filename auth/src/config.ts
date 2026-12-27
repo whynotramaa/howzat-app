@@ -8,12 +8,15 @@ function need(name: string): string {
 
 const secret = need("BETTER_AUTH_SECRET");
 
+const address = (value: string) => value.trim().replace(/\/+$/, "");
+
 export const config = {
   secret,
   internalKey: createHash("sha256").update(`internal:${secret}`).digest("hex"),
   name: process.env.APP_NAME?.trim() || "Howzat",
-  url: (process.env.APP_URL?.trim() || "http://localhost:5173").replace(/\/+$/, ""),
-  apiUrl: (process.env.API_URL?.trim() || "http://127.0.0.1:8080").replace(/\/+$/, ""),
+  url: address(process.env.APP_URL?.trim() || "http://localhost:5173"),
+  otherUrls: (process.env.OTHER_APP_URLS ?? "").split(",").map(address).filter(Boolean),
+  apiUrl: address(process.env.API_URL?.trim() || "http://127.0.0.1:8080"),
   dataDir: process.env.DATA_DIR?.trim() || "/data",
   port: Number(process.env.AUTH_PORT ?? 3001),
   google:

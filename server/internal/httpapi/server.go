@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"context"
+	"crypto/subtle"
 	"log/slog"
 	"net"
 	"net/http"
@@ -101,7 +102,7 @@ func New(d app.Deps, tokens access.Verifier, accounts Accounts) *Server {
 	pages.register(mux, "/join/", plain("/join/"))
 	pages.home(mux)
 	shell(mux, d.Config, d.Log)
-	return &Server{Deps: d, Handler: realIP(d.Config.TrustProxy, squeezeAPI(mux)), Routes: r.Routes, Stats: figures, Demo: samples}
+	return &Server{Deps: d, Handler: realIP(d.Config.TrustProxy, d.Config.FrontSecret, squeezeAPI(mux)), Routes: r.Routes, Stats: figures, Demo: samples}
 }
 
 func squeezeAPI(next http.Handler) http.Handler {
@@ -115,14 +116,24 @@ func squeezeAPI(next http.Handler) http.Handler {
 	})
 }
 
-func realIP(trust bool, next http.Handler) http.Handler {
+const frontHeader = "X-Howzat-Front"
+
+func realIP(trust bool, front string, next http.Handler) http.Handler {
 	if !trust {
 		return next
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		hops := strings.Split(r.Header.Get("X-Forwarded-For"), ",")
-		if ip := net.ParseIP(strings.TrimSpace(hops[len(hops)-1])); ip != nil {
-			r.RemoteAddr = net.JoinHostPort(ip.String(), "0")
+		named := []string{hops[len(hops)-1]}
+		if front != "" && subtle.ConstantTimeCompare([]byte(r.Header.Get(frontHeader)), []byte(front)) == 1 {
+			named = append([]string{r.Header.Get("X-Vercel-Forwarded-For"), r.Header.Get("X-Real-Ip")}, named...)
+		}
+		r.Header.Del(frontHeader)
+		for _, name := range named {
+			if ip := net.ParseIP(strings.TrimSpace(name)); ip != nil {
+				r.RemoteAddr = net.JoinHostPort(ip.String(), "0")
+				break
+			}
 		}
 		next.ServeHTTP(w, r)
 	})

@@ -31,6 +31,9 @@ Choices made where `BRIEF.md` is silent, and questions still open.
 | Excel library | `excelize` | Maintained, BSD licence, reads and writes |
 | `BETTER_AUTH_SECRET` | Required to start | Sign-in and internal calls depend on it |
 | `TRUST_PROXY` | Reads the last `X-Forwarded-For` address when `true` | Rate limits need the visitor's address behind a host's proxy |
+| `OTHER_APP_URLS` | More addresses people may sign in from, such as the one an installed Android app was built with | Moving to a shorter address must not lock out phones |
+| `FRONT_SECRET` | Proves a request came through our own Vercel front, whose visitor address is then used | Without it every visitor would share one rate limit, or could name any address |
+| Vercel | Forwards every page and call to the one server and keeps a copy of `/assets` | Two copies of the app could be on different versions, and link previews are written by the server |
 | Unknown birth date | Treated as under 18 | Private by default |
 | Last ball after a match ends | The scorer can undo it. Any other change needs a coach | A mistaken final wicket is common, and section 3 keeps corrections with coaches |
 | Match result notice | Sent 2 minutes after the end | Gives time to undo a wrong last entry |

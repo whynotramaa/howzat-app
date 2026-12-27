@@ -83,6 +83,19 @@ Keep API keys as Instabox Secrets, each with its own host: `instabox secrets set
 
 On the free plan a run ends after at most 480 minutes and then rests for 5 to 20 minutes. A second full run in a row rests for about an hour, and later ones for two. Going idle overnight clears the count, which is why the health calls stop in the evening. A visit still wakes the server at night.
 
+## A short address through Vercel
+
+Vercel answers at the short address and forwards every page and call to the one server. It keeps a copy of `/assets` only, so there is still one place to deploy.
+
+1. Make a secret with `openssl rand -hex 32`. Put it in `howzat.env` as `FRONT_SECRET`.
+2. In Vercel, import this repository and set Root Directory to `deploy/vercel`. Add `HOWZAT_SERVER`, the server's own HTTPS address, and `FRONT_SECRET`, the same secret. Deploy.
+3. In `howzat.env`, set `APP_URL` to the short address and `OTHER_APP_URLS` to the server's own address. Restart. Android apps built with the older address keep signing in.
+4. Change the repository variable `APP_URL` too, so the health check follows the same path.
+
+For your own domain, add it to the Vercel project under Settings, Domains, then repeat steps 3 and 4 with it. List every address still in use in `OTHER_APP_URLS`, with commas between them.
+
+Vercel's free plan is for personal, non-commercial use. An academy that charges fees needs a paid plan.
+
 ## Android app
 
 `/android` holds the app. It carries the built screens inside it and talks to one server over HTTPS. It needs Java 17 or newer, Gradle 8.13 or newer and the Android SDK.

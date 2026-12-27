@@ -7,7 +7,7 @@ import { Member } from "./member";
 
 const root = join(import.meta.dir, "..");
 
-function freePort(): number {
+export function freePort(): number {
   const probe = Bun.serve({ port: 0, fetch: () => new Response() });
   const { port } = probe;
   void probe.stop(true);
@@ -53,11 +53,12 @@ export class Stand {
     this.url = `http://localhost:${port}`;
   }
 
-  static async open({ mail = false, model = "" } = {}): Promise<Stand> {
+  static async open({ mail = false, model = "", front = "" } = {}): Promise<Stand> {
     const stand = new Stand(await mkdtemp(join(tmpdir(), "howzat-")), freePort(), freePort(), {
       ...(mail && posted),
       ...(model && voiceOn(model, freePort())),
     });
+    if (front) Object.assign(stand.settings, stand.behind(front));
     if (model) {
       stand.speech = stand.run(["bin/speech"]);
       await answers(`${stand.settings.SPEECH_URL}/healthz`);
@@ -66,6 +67,15 @@ export class Stand {
     await answers(`http://127.0.0.1:${stand.authPort}/healthz`);
     await stand.wake();
     return stand;
+  }
+
+  private behind(front: string) {
+    return {
+      APP_URL: front,
+      OTHER_APP_URLS: this.url,
+      TRUST_PROXY: "true",
+      FRONT_SECRET: "a-front-secret",
+    };
   }
 
   private run(command: string[]): Subprocess {

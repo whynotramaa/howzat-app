@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"net/http"
 	"strings"
 	"testing"
 	"time"
@@ -254,5 +255,19 @@ func TestLogsAreAppendOnly(t *testing.T) {
 		if err := c.Store.Exec(t.Context(), stmt); err == nil {
 			t.Errorf("%s was allowed", stmt)
 		}
+	}
+}
+
+func TestIdempotencyKeyRemembersAnEmptyAnswer(t *testing.T) {
+	t.Parallel()
+	c := newClub(t, "cricket")
+	batch := into[db.Batch](c.send("head", "POST", c.at("/batches"), obj{"name": "Juniors"}))
+	for range 2 {
+		if got := c.send("head", "DELETE", c.at("/batches/"+batch.ID), nil, "Idempotency-Key", "gone"); got.Code != http.StatusNoContent || got.Body.Len() > 0 {
+			t.Fatalf("got %d: %s", got.Code, got.Body)
+		}
+	}
+	if _, err := c.Store.Q().GetIdempotency(t.Context(), db.GetIdempotencyParams{UserID: "head", Key: "gone"}); err != nil {
+		t.Fatalf("the answer was not kept: %v", err)
 	}
 }

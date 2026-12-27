@@ -117,6 +117,7 @@ func static(dir string) http.HandlerFunc {
 		}
 		if strings.HasPrefix(name, "/assets/") {
 			h.Set("Cache-Control", "public, max-age=31536000, immutable")
+			h.Set("CDN-Cache-Control", "public, max-age=31536000, immutable")
 		}
 		if name == "/manifest.webmanifest" {
 			h.Set("Content-Type", "application/manifest+json")

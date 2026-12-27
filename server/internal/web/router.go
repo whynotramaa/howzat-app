@@ -191,7 +191,7 @@ func (r *Router) once(c *Context, w *recorder, route Route, key string, h Handle
 		_, _ = w.Write(saved.Body)
 		return
 	}
-	w.copy = &bytes.Buffer{}
+	w.copy = bytes.NewBuffer([]byte{})
 	r.run(c, w, route, h)
 	if w.status >= 500 || !strings.HasPrefix(w.Header().Get("Content-Type"), "application/json") && w.status != http.StatusNoContent {
 		return
