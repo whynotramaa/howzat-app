@@ -6,8 +6,9 @@ import {
   Outlet,
 } from "@tanstack/react-router";
 import { t } from "../strings.en";
-import { Empty, Page } from "../ui/layout";
+import { Empty } from "../ui/layout";
 import { Toaster } from "../ui/toast";
+import { PublicPage } from "./public";
 import { SignedIn } from "./session";
 import { Shell } from "./shell";
 
@@ -25,11 +26,11 @@ const root = createRootRoute({
     </>
   ),
   notFoundComponent: () => (
-    <Page title={t.states.missing} back="/" heading={null}>
+    <PublicPage title={t.states.missing}>
       <Empty icon="Search" title={t.states.missing}>
         {t.states.missingHelp}
       </Empty>
-    </Page>
+    </PublicPage>
   ),
 });
 

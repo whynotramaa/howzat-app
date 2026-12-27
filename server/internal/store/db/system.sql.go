@@ -143,7 +143,7 @@ func (q *Queries) InsertAudit(ctx context.Context, arg InsertAuditParams) error 
 const listAudit = `-- name: ListAudit :many
 SELECT audit_log.id, audit_log.academy_id, audit_log.actor, audit_log."action", audit_log.subject, audit_log.detail, audit_log.created_at, coalesce(actor.name, '') AS actor_name, CAST(coalesce(subject.name, match.title, tournament.name, fee_plan.name, '') AS TEXT) AS about
 FROM audit_log LEFT JOIN person actor ON actor.id = audit_log.actor LEFT JOIN person subject ON subject.id = audit_log.subject
-LEFT JOIN match ON match.id = audit_log.subject LEFT JOIN tournament ON tournament.id = audit_log.subject LEFT JOIN fee_plan ON fee_plan.id = audit_log.subject
+LEFT JOIN match ON match.id = audit_log.subject LEFT JOIN auction ON auction.id = audit_log.subject LEFT JOIN tournament ON tournament.id = coalesce(auction.tournament_id, audit_log.subject) LEFT JOIN fee_plan ON fee_plan.id = audit_log.subject
 WHERE audit_log.academy_id = ?1 AND (CAST(?2 AS TEXT) = '' OR audit_log.id < ?2)
 ORDER BY audit_log.id DESC LIMIT ?3
 `
