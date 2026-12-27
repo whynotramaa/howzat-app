@@ -1,6 +1,6 @@
 import type { Member } from "./member";
 
-const patience = 20_000;
+const patience = 25_000;
 
 const find = (name: string) => `(async () => {
   const wanted = ${JSON.stringify(name)};

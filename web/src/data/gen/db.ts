@@ -956,6 +956,7 @@ export interface ListAcademyMatchesParams {
   academy_id?: string;
   open: number /* int64 */;
   before: string;
+  before_id: string;
   everything: number /* int64 */;
   batches: string[];
 }
@@ -1019,6 +1020,7 @@ export interface ListMyMatchesParams {
   person_id: string;
   open: number /* int64 */;
   before: string;
+  before_id: string;
 }
 export interface ListMyMatchesRow {
   id: string;
