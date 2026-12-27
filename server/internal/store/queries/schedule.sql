@@ -7,6 +7,13 @@ SELECT * FROM session_series WHERE academy_id = @academy_id AND (ends_on = '' OR
 -- name: EndSeries :execrows
 UPDATE session_series SET ends_on = ? WHERE id = ? AND academy_id = ?;
 
+-- name: EndBatchSeries :exec
+UPDATE session_series SET ends_on = @ends_on WHERE academy_id = @academy_id AND batch_id = @batch_id AND (ends_on = '' OR ends_on > @ends_on);
+
+-- name: DropBatchSessions :exec
+DELETE FROM session WHERE session.academy_id = ? AND session.batch_id = ? AND session.starts_at > ? AND session.attendance_at = ''
+AND NOT EXISTS (SELECT 1 FROM attendance a WHERE a.session_id = session.id);
+
 -- name: DropFutureSessions :exec
 DELETE FROM session WHERE session.series_id = ? AND session.academy_id = ? AND session.starts_at > ? AND session.attendance_at = ''
 AND NOT EXISTS (SELECT 1 FROM attendance a WHERE a.session_id = session.id);

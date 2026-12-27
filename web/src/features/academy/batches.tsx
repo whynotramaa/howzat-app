@@ -44,7 +44,7 @@ function BatchForm({ batch, onDone }: { batch?: BatchView; onDone: () => void })
   );
   const [removing, setRemoving] = useState(false);
   const remove = useSave(() => send("DELETE", `${path}/batches/${batch?.id}`), {
-    refresh,
+    refresh: [path],
     after: onDone,
   });
   return (

@@ -164,7 +164,7 @@ func (q *Queries) AddMembership(ctx context.Context, arg AddMembershipParams) er
 }
 
 const archiveBatch = `-- name: ArchiveBatch :execrows
-UPDATE batch SET archived_at = ? WHERE id = ? AND academy_id = ?
+UPDATE batch SET archived_at = ? WHERE id = ? AND academy_id = ? AND archived_at = ''
 `
 
 type ArchiveBatchParams struct {
@@ -469,6 +469,21 @@ func (q *Queries) DecideJoinRequest(ctx context.Context, arg DecideJoinRequestPa
 		return 0, err
 	}
 	return result.RowsAffected()
+}
+
+const emptyBatch = `-- name: EmptyBatch :exec
+UPDATE batch_member SET left_at = ? WHERE academy_id = ? AND batch_id = ? AND left_at = ''
+`
+
+type EmptyBatchParams struct {
+	LeftAt    string `json:"left_at"`
+	AcademyID string `json:"academy_id"`
+	BatchID   string `json:"batch_id"`
+}
+
+func (q *Queries) EmptyBatch(ctx context.Context, arg EmptyBatchParams) error {
+	_, err := q.exec(ctx, q.emptyBatchStmt, emptyBatch, arg.LeftAt, arg.AcademyID, arg.BatchID)
+	return err
 }
 
 const findStudent = `-- name: FindStudent :many

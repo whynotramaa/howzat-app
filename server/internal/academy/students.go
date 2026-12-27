@@ -131,7 +131,7 @@ func (s *Service) squad(c *web.Context) (any, error) {
 		if batch != "" && !slices.Contains(batches, batch) {
 			continue
 		}
-		if !slices.ContainsFunc(batches, func(id string) bool { return mine[id] }) {
+		if !c.Roles.Head && !slices.ContainsFunc(batches, func(id string) bool { return mine[id] }) {
 			continue
 		}
 		state, err := forms.Of(r.ID, r.Role)

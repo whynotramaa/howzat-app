@@ -62,7 +62,7 @@ INSERT INTO batch (id, academy_id, name, sport, min_age, max_age, ground_id, cap
 UPDATE batch SET name = ?, min_age = ?, max_age = ?, ground_id = ?, capacity = ? WHERE id = ? AND academy_id = ?;
 
 -- name: ArchiveBatch :execrows
-UPDATE batch SET archived_at = ? WHERE id = ? AND academy_id = ?;
+UPDATE batch SET archived_at = ? WHERE id = ? AND academy_id = ? AND archived_at = '';
 
 -- name: GetBatch :one
 SELECT * FROM batch WHERE id = ? AND academy_id = ?;
@@ -85,6 +85,9 @@ ON CONFLICT (batch_id, person_id) DO UPDATE SET joined_at = CASE WHEN left_at IN
 
 -- name: LeaveBatch :exec
 UPDATE batch_member SET left_at = ? WHERE academy_id = ? AND batch_id = ? AND person_id = ? AND left_at = '';
+
+-- name: EmptyBatch :exec
+UPDATE batch_member SET left_at = ? WHERE academy_id = ? AND batch_id = ? AND left_at = '';
 
 -- name: LeaveAllBatches :exec
 UPDATE batch_member SET left_at = ? WHERE academy_id = ? AND person_id = ? AND left_at = '';

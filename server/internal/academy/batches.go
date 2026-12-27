@@ -6,6 +6,7 @@ import (
 	"uuid"
 
 	"github.com/whynotramaa/howzat-app/server/internal/access"
+	"github.com/whynotramaa/howzat-app/server/internal/fees"
 	"github.com/whynotramaa/howzat-app/server/internal/store"
 	"github.com/whynotramaa/howzat-app/server/internal/store/db"
 	"github.com/whynotramaa/howzat-app/server/internal/web"
@@ -124,11 +125,21 @@ func missing(err error) error {
 
 func (s *Service) archiveBatch(c *web.Context) (any, error) {
 	return nil, s.Store.Tx(c, func(q *db.Queries) error {
-		n, err := q.ArchiveBatch(c, db.ArchiveBatchParams{ArchivedAt: store.Stamp(c.Now), ID: c.Path("batch"), AcademyID: c.Academy.ID})
+		at, batch, academy := store.Stamp(c.Now), c.Path("batch"), c.Academy.ID
+		n, err := q.ArchiveBatch(c, db.ArchiveBatchParams{ArchivedAt: at, ID: batch, AcademyID: academy})
 		if err != nil || n == 0 {
 			return missing(err)
 		}
-		return nil
+		if err := q.EmptyBatch(c, db.EmptyBatchParams{LeftAt: at, AcademyID: academy, BatchID: batch}); err != nil {
+			return err
+		}
+		if err := q.EndBatchSeries(c, db.EndBatchSeriesParams{EndsOn: c.Now.UTC().AddDate(0, 0, -1).Format(store.Day), AcademyID: academy, BatchID: batch}); err != nil {
+			return err
+		}
+		if err := q.DropBatchSessions(c, db.DropBatchSessionsParams{AcademyID: academy, BatchID: batch, StartsAt: at}); err != nil {
+			return err
+		}
+		return fees.Settle(c, q, c.Academy, c.Now)
 	})
 }
 

@@ -92,6 +92,11 @@ export interface DecideJoinRequestParams {
   id: string;
   academy_id: string;
 }
+export interface EmptyBatchParams {
+  left_at: string;
+  academy_id: string;
+  batch_id: string;
+}
 export interface FindStudentParams {
   academy_id: string;
   name: string;
@@ -2314,10 +2319,20 @@ export interface DeleteHolidayParams {
   id: string;
   academy_id: string;
 }
+export interface DropBatchSessionsParams {
+  academy_id: string;
+  batch_id: string;
+  starts_at: string;
+}
 export interface DropFutureSessionsParams {
   series_id?: string;
   academy_id: string;
   starts_at: string;
+}
+export interface EndBatchSeriesParams {
+  ends_on: string;
+  academy_id: string;
+  batch_id: string;
 }
 export interface EndSeriesParams {
   ends_on: string;

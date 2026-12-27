@@ -228,6 +228,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.dropBadgesStmt, err = db.PrepareContext(ctx, dropBadges); err != nil {
 		return nil, fmt.Errorf("error preparing query DropBadges: %w", err)
 	}
+	if q.dropBatchSessionsStmt, err = db.PrepareContext(ctx, dropBatchSessions); err != nil {
+		return nil, fmt.Errorf("error preparing query DropBatchSessions: %w", err)
+	}
 	if q.dropBestsStmt, err = db.PrepareContext(ctx, dropBests); err != nil {
 		return nil, fmt.Errorf("error preparing query DropBests: %w", err)
 	}
@@ -287,6 +290,12 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	}
 	if q.dumpStatsStmt, err = db.PrepareContext(ctx, dumpStats); err != nil {
 		return nil, fmt.Errorf("error preparing query DumpStats: %w", err)
+	}
+	if q.emptyBatchStmt, err = db.PrepareContext(ctx, emptyBatch); err != nil {
+		return nil, fmt.Errorf("error preparing query EmptyBatch: %w", err)
+	}
+	if q.endBatchSeriesStmt, err = db.PrepareContext(ctx, endBatchSeries); err != nil {
+		return nil, fmt.Errorf("error preparing query EndBatchSeries: %w", err)
 	}
 	if q.endFeeAssignmentStmt, err = db.PrepareContext(ctx, endFeeAssignment); err != nil {
 		return nil, fmt.Errorf("error preparing query EndFeeAssignment: %w", err)
@@ -1485,6 +1494,11 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing dropBadgesStmt: %w", cerr)
 		}
 	}
+	if q.dropBatchSessionsStmt != nil {
+		if cerr := q.dropBatchSessionsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing dropBatchSessionsStmt: %w", cerr)
+		}
+	}
 	if q.dropBestsStmt != nil {
 		if cerr := q.dropBestsStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing dropBestsStmt: %w", cerr)
@@ -1583,6 +1597,16 @@ func (q *Queries) Close() error {
 	if q.dumpStatsStmt != nil {
 		if cerr := q.dumpStatsStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing dumpStatsStmt: %w", cerr)
+		}
+	}
+	if q.emptyBatchStmt != nil {
+		if cerr := q.emptyBatchStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing emptyBatchStmt: %w", cerr)
+		}
+	}
+	if q.endBatchSeriesStmt != nil {
+		if cerr := q.endBatchSeriesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing endBatchSeriesStmt: %w", cerr)
 		}
 	}
 	if q.endFeeAssignmentStmt != nil {
@@ -3112,6 +3136,7 @@ type Queries struct {
 	dismissAlertStmt             *sql.Stmt
 	dropAudioByStmt              *sql.Stmt
 	dropBadgesStmt               *sql.Stmt
+	dropBatchSessionsStmt        *sql.Stmt
 	dropBestsStmt                *sql.Stmt
 	dropFixturesStmt             *sql.Stmt
 	dropFutureSessionsStmt       *sql.Stmt
@@ -3132,6 +3157,8 @@ type Queries struct {
 	dropTournamentTeamStmt       *sql.Stmt
 	dropTournamentTeamsStmt      *sql.Stmt
 	dumpStatsStmt                *sql.Stmt
+	emptyBatchStmt               *sql.Stmt
+	endBatchSeriesStmt           *sql.Stmt
 	endFeeAssignmentStmt         *sql.Stmt
 	endPlanAssignmentsStmt       *sql.Stmt
 	endSeriesStmt                *sql.Stmt
@@ -3490,6 +3517,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		dismissAlertStmt:             q.dismissAlertStmt,
 		dropAudioByStmt:              q.dropAudioByStmt,
 		dropBadgesStmt:               q.dropBadgesStmt,
+		dropBatchSessionsStmt:        q.dropBatchSessionsStmt,
 		dropBestsStmt:                q.dropBestsStmt,
 		dropFixturesStmt:             q.dropFixturesStmt,
 		dropFutureSessionsStmt:       q.dropFutureSessionsStmt,
@@ -3510,6 +3538,8 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		dropTournamentTeamStmt:       q.dropTournamentTeamStmt,
 		dropTournamentTeamsStmt:      q.dropTournamentTeamsStmt,
 		dumpStatsStmt:                q.dumpStatsStmt,
+		emptyBatchStmt:               q.emptyBatchStmt,
+		endBatchSeriesStmt:           q.endBatchSeriesStmt,
 		endFeeAssignmentStmt:         q.endFeeAssignmentStmt,
 		endPlanAssignmentsStmt:       q.endPlanAssignmentsStmt,
 		endSeriesStmt:                q.endSeriesStmt,

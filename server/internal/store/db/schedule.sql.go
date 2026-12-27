@@ -175,6 +175,22 @@ func (q *Queries) DeleteHoliday(ctx context.Context, arg DeleteHolidayParams) (i
 	return result.RowsAffected()
 }
 
+const dropBatchSessions = `-- name: DropBatchSessions :exec
+DELETE FROM session WHERE session.academy_id = ? AND session.batch_id = ? AND session.starts_at > ? AND session.attendance_at = ''
+AND NOT EXISTS (SELECT 1 FROM attendance a WHERE a.session_id = session.id)
+`
+
+type DropBatchSessionsParams struct {
+	AcademyID string `json:"academy_id"`
+	BatchID   string `json:"batch_id"`
+	StartsAt  string `json:"starts_at"`
+}
+
+func (q *Queries) DropBatchSessions(ctx context.Context, arg DropBatchSessionsParams) error {
+	_, err := q.exec(ctx, q.dropBatchSessionsStmt, dropBatchSessions, arg.AcademyID, arg.BatchID, arg.StartsAt)
+	return err
+}
+
 const dropFutureSessions = `-- name: DropFutureSessions :exec
 DELETE FROM session WHERE session.series_id = ? AND session.academy_id = ? AND session.starts_at > ? AND session.attendance_at = ''
 AND NOT EXISTS (SELECT 1 FROM attendance a WHERE a.session_id = session.id)
@@ -188,6 +204,21 @@ type DropFutureSessionsParams struct {
 
 func (q *Queries) DropFutureSessions(ctx context.Context, arg DropFutureSessionsParams) error {
 	_, err := q.exec(ctx, q.dropFutureSessionsStmt, dropFutureSessions, arg.SeriesID, arg.AcademyID, arg.StartsAt)
+	return err
+}
+
+const endBatchSeries = `-- name: EndBatchSeries :exec
+UPDATE session_series SET ends_on = ?1 WHERE academy_id = ?2 AND batch_id = ?3 AND (ends_on = '' OR ends_on > ?1)
+`
+
+type EndBatchSeriesParams struct {
+	EndsOn    string `json:"ends_on"`
+	AcademyID string `json:"academy_id"`
+	BatchID   string `json:"batch_id"`
+}
+
+func (q *Queries) EndBatchSeries(ctx context.Context, arg EndBatchSeriesParams) error {
+	_, err := q.exec(ctx, q.endBatchSeriesStmt, endBatchSeries, arg.EndsOn, arg.AcademyID, arg.BatchID)
 	return err
 }
 
