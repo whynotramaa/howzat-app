@@ -120,7 +120,7 @@ func (s *Service) squad(c *web.Context) (any, error) {
 			top[t.PersonID] = &TagCount{Skill: t.Skill, Direction: t.Direction, Hits: int(t.Hits)}
 		}
 	}
-	forms, err := form.ForAcademy(c, q, c.Academy, s.Config.Form)
+	forms, err := form.ForAcademy(c, q, c.Academy, s.Config.Form, form.Lately)
 	if err != nil {
 		return nil, err
 	}
@@ -134,7 +134,11 @@ func (s *Service) squad(c *web.Context) (any, error) {
 		if !slices.ContainsFunc(batches, func(id string) bool { return mine[id] }) {
 			continue
 		}
-		row := StudentRow{ID: r.ID, Name: r.Name, Role: r.Role, Status: r.Status, Claimed: r.Claimed, Batches: batches, TopTag: top[r.ID], Form: forms.Of(r.ID, r.Role)}
+		state, err := forms.Of(r.ID, r.Role)
+		if err != nil {
+			return nil, err
+		}
+		row := StudentRow{ID: r.ID, Name: r.Name, Role: r.Role, Status: r.Status, Claimed: r.Claimed, Batches: batches, TopTag: top[r.ID], Form: state}
 		if age, ok := people.Age(r.BirthDate, c.Now); ok {
 			row.Age = &age
 		}

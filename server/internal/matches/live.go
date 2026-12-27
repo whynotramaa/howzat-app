@@ -153,11 +153,14 @@ func (s *Service) refresh(ctx context.Context, q *db.Queries, m db.Match) (*engi
 	if err != nil {
 		return nil, err
 	}
-	return game, saveSnapshot(ctx, q, m.ID, game)
+	return game, SaveSnapshot(ctx, q, m.ID, game)
 }
 
-func saveSnapshot(ctx context.Context, q *db.Queries, id string, game *engine.Match) error {
-	return q.PutMatchSnapshot(ctx, db.PutMatchSnapshotParams{MatchID: id, Seq: game.Seq(), Body: raw.Of(game.Snapshot())})
+func SaveSnapshot(ctx context.Context, q *db.Queries, id string, game *engine.Match) error {
+	now := game.Snapshot()
+	return q.PutMatchSnapshot(ctx, db.PutMatchSnapshotParams{
+		MatchID: id, Seq: now.Seq, Body: raw.Of(now), HomeScore: now.Board.Teams[0].Score, AwayScore: now.Board.Teams[1].Score, LiveStatus: now.Board.Status,
+	})
 }
 
 func (s *Service) publish(ctx context.Context, id string) {

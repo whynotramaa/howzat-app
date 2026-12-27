@@ -80,7 +80,7 @@ func (s *Service) due(ctx context.Context, q *db.Queries, a db.Academy) (map[ale
 	if err != nil {
 		return nil, err
 	}
-	book, err := form.ForAcademy(ctx, q, a, s.Config.Form)
+	book, err := form.ForAcademy(ctx, q, a, s.Config.Form, form.Lately)
 	if err != nil {
 		return nil, err
 	}
@@ -103,7 +103,11 @@ func (s *Service) due(ctx context.Context, q *db.Queries, a db.Academy) (map[ale
 	since := s.Now().AddDate(0, 0, -feedbackDays)
 	out := map[alertKey]AlertDetail{}
 	for _, p := range students {
-		if state := book.Of(p.ID, p.Role); state.Dip {
+		state, err := book.Of(p.ID, p.Role)
+		if err != nil {
+			return nil, err
+		}
+		if state.Dip {
 			out[alertKey{p.ID, formDip}] = AlertDetail{Text: fmt.Sprintf("%s: %.1f over the last %d, %.1f before", state.Label, state.Recent, len(state.Matches), state.Before), Matches: state.Matches}
 		}
 		if missed(marks[p.ID]) {

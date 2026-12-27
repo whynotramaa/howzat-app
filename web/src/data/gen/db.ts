@@ -318,7 +318,8 @@ export interface PersonCountsRow {
 }
 export interface RecentCountsParams {
   sport: string;
-  academy_id?: string;
+  most: number /* int64 */;
+  academy_id: string;
 }
 export interface RecentCountsRow {
   person_id?: string;
@@ -1067,6 +1068,9 @@ export interface PutMatchSnapshotParams {
   match_id: string;
   seq: number /* int */;
   body: unknown;
+  home_score: string;
+  away_score: string;
+  live_status: string;
 }
 export interface ResolveMatchReviewParams {
   resolution: string;
@@ -1491,6 +1495,9 @@ export interface MatchSnapshot {
   match_id: string;
   seq: number /* int */;
   body: unknown;
+  home_score: string;
+  away_score: string;
+  live_status: string;
 }
 export interface MatchTeam {
   id: string;

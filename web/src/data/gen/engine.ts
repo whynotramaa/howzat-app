@@ -97,6 +97,10 @@ export interface PlayEvent {
 //////////
 // source: cricket.go
 
+
+//////////
+// source: cricket_state.go
+
 export interface CricketRules {
   overs: number /* int */;
   balls_per_over: number /* int */;

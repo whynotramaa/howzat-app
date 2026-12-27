@@ -233,7 +233,7 @@ func (t *intake) settle(before db.Match) error {
 	if err := t.save(t.c, t.q, t.m); err != nil {
 		return err
 	}
-	if err := saveSnapshot(t.c, t.q, t.m.ID, t.game); err != nil {
+	if err := SaveSnapshot(t.c, t.q, t.m.ID, t.game); err != nil {
 		return err
 	}
 	if before.Status == Finished {

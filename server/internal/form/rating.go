@@ -14,21 +14,29 @@ type Rating struct {
 	Fact  string
 }
 
-func Rate(sport engine.SportID, role string, rows []Row) Rating {
+func Rate(sport engine.SportID, role string, rows []Row) (Rating, error) {
 	total := map[string]int{}
 	for _, r := range rows {
-		engine.Merge(total, r.Counts)
+		counts, err := r.read()
+		if err != nil {
+			return Rating{}, err
+		}
+		engine.Merge(total, counts)
 	}
+	return rate(sport, role, total, len(rows)), nil
+}
+
+func rate(sport engine.SportID, role string, total map[string]int, played int) Rating {
 	matches := total["matches"]
 	if matches == 0 {
 		return Rating{}
 	}
 	each := func(n int) float64 { return float64(n) / float64(matches) }
-	last := fmt.Sprintf(" over the last %d", len(rows))
+	last := fmt.Sprintf(" over the last %d", played)
 	switch {
 	case sport == engine.Cricket && role == "bowler":
-		rate, ok := economy(total)
-		return Rating{Value: -rate, Known: ok, Fact: fmt.Sprintf("Economy %.1f and %s%s", rate, count(total["wickets"], "wicket"), last)}
+		runs, ok := economy(total)
+		return Rating{Value: -runs, Known: ok, Fact: fmt.Sprintf("Economy %.1f and %s%s", runs, count(total["wickets"], "wicket"), last)}
 	case sport == engine.Cricket && role == "all_rounder":
 		return Rating{Value: each(total["runs"] + wicketWorth*total["wickets"]), Known: true, Fact: fmt.Sprintf("%s and %s%s", count(total["runs"], "run"), count(total["wickets"], "wicket"), last)}
 	case sport == engine.Cricket:

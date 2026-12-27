@@ -214,7 +214,7 @@ func (s *Service) addPeople(c *web.Context, q *db.Queries, t db.Tournament, peop
 }
 
 func (s *Service) strengths(ctx context.Context, q *db.Queries, a db.Academy, students []db.ListStudentsRow) (map[string]int, error) {
-	book, err := form.ForAcademy(ctx, q, a, s.Config.Form)
+	book, err := form.ForAcademy(ctx, q, a, s.Config.Form, form.Lately)
 	if err != nil {
 		return nil, err
 	}
@@ -222,7 +222,11 @@ func (s *Service) strengths(ctx context.Context, q *db.Queries, a db.Academy, st
 	for _, p := range students {
 		rows := book.Rows(p.ID)
 		who := lineup.Candidate{ID: p.ID, Role: p.Role, Matches: len(rows)}
-		if rate := form.Rate(engine.SportID(a.Sport), p.Role, rows[:min(len(rows), s.Config.Form.Recent)]); rate.Known {
+		rate, err := form.Rate(engine.SportID(a.Sport), p.Role, rows[:min(len(rows), s.Config.Form.Recent)])
+		if err != nil {
+			return nil, err
+		}
+		if rate.Known {
 			who.Recent = &rate.Value
 		}
 		list = append(list, who)

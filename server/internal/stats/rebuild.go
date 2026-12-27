@@ -209,7 +209,7 @@ func rebuildLines(ctx context.Context, q *db.Queries, m db.Match) ([]string, err
 		return nil, err
 	}
 	if m.Seq > 0 {
-		if err := q.PutMatchSnapshot(ctx, db.PutMatchSnapshotParams{MatchID: m.ID, Seq: game.Seq(), Body: raw.Of(game.Snapshot())}); err != nil {
+		if err := matches.SaveSnapshot(ctx, q, m.ID, game); err != nil {
 			return nil, err
 		}
 	}

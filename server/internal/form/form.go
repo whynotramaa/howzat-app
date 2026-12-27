@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/whynotramaa/howzat-app/engine"
+	"github.com/whynotramaa/howzat-app/server/internal/raw"
 	"github.com/whynotramaa/howzat-app/server/internal/store/db"
 )
 
@@ -11,6 +12,11 @@ const (
 	Measured    = "measured"
 	NotEnough   = "not_enough"
 	NotMeasured = "not_measured"
+)
+
+const (
+	Lately = 60
+	Season = 366
 )
 
 type Rules struct {
@@ -44,7 +50,11 @@ type Row struct {
 	MatchID  string
 	Title    string
 	PlayedAt string
-	Counts   map[string]int
+	Counts   raw.JSON
+}
+
+func (r Row) read() (counts map[string]int, err error) {
+	return counts, r.Counts.Into(&counts)
 }
 
 type measure struct {
@@ -60,9 +70,9 @@ type Book struct {
 	rows  map[string][]Row
 }
 
-func ForAcademy(ctx context.Context, q *db.Queries, a db.Academy, rules Rules) (Book, error) {
+func ForAcademy(ctx context.Context, q *db.Queries, a db.Academy, rules Rules, most int64) (Book, error) {
 	b := Book{sport: engine.SportID(a.Sport), rules: rules, rows: map[string][]Row{}}
-	rows, err := q.RecentCounts(ctx, db.RecentCountsParams{Sport: a.Sport, AcademyID: &a.ID})
+	rows, err := q.RecentCounts(ctx, db.RecentCountsParams{Sport: a.Sport, AcademyID: a.ID, Most: most})
 	if err != nil {
 		return b, err
 	}
@@ -70,18 +80,16 @@ func ForAcademy(ctx context.Context, q *db.Queries, a db.Academy, rules Rules) (
 		if r.PersonID == nil {
 			continue
 		}
-		row := Row{MatchID: r.MatchID, Title: r.Title, PlayedAt: r.PlayedAt}
-		if err := r.Counts.Into(&row.Counts); err != nil {
-			return b, err
-		}
-		b.rows[*r.PersonID] = append(b.rows[*r.PersonID], row)
+		b.rows[*r.PersonID] = append(b.rows[*r.PersonID], Row{r.MatchID, r.Title, r.PlayedAt, r.Counts})
 	}
 	return b, nil
 }
 
 func (b Book) Rows(person string) []Row { return b.rows[person] }
 
-func (b Book) Of(person, role string) State { return Judge(b.sport, role, b.rows[person], b.rules) }
+func (b Book) Of(person, role string) (State, error) {
+	return Judge(b.sport, role, b.rows[person], b.rules)
+}
 
 func ForPerson(ctx context.Context, q *db.Queries, sport engine.SportID, academy, person, role string, rules Rules) (State, error) {
 	rows, err := q.PersonCounts(ctx, db.PersonCountsParams{Sport: string(sport), PersonID: &person, AcademyID: academy})
@@ -90,36 +98,40 @@ func ForPerson(ctx context.Context, q *db.Queries, sport engine.SportID, academy
 	}
 	list := make([]Row, len(rows))
 	for i, r := range rows {
-		list[i] = Row{MatchID: r.MatchID, Title: r.Title, PlayedAt: r.PlayedAt}
-		if err := r.Counts.Into(&list[i].Counts); err != nil {
-			return State{}, err
-		}
+		list[i] = Row{r.MatchID, r.Title, r.PlayedAt, r.Counts}
 	}
-	return Judge(sport, role, list, rules), nil
+	return Judge(sport, role, list, rules)
 }
 
-func Judge(sport engine.SportID, role string, newestFirst []Row, rules Rules) State {
+func Judge(sport engine.SportID, role string, newestFirst []Row, rules Rules) (State, error) {
 	out := State{Status: NotMeasured, Needed: rules.Needed, Matches: []Point{}}
 	m, ok := measureFor(sport, role)
 	if !ok {
-		return out
+		return out, nil
 	}
 	out.Label, out.Status = m.label, NotEnough
 	for _, r := range newestFirst {
-		if v, ok := m.value(r.Counts); ok {
-			out.Matches = append(out.Matches, Point{MatchID: r.MatchID, Title: r.Title, PlayedAt: r.PlayedAt, Value: v, Text: m.text(r.Counts)})
+		counts, err := r.read()
+		if err != nil {
+			return out, err
+		}
+		if v, ok := m.value(counts); ok {
+			out.Matches = append(out.Matches, Point{MatchID: r.MatchID, Title: r.Title, PlayedAt: r.PlayedAt, Value: v, Text: m.text(counts)})
+		}
+		if len(out.Matches) >= max(rules.Needed, rules.Recent+rules.Earlier) {
+			break
 		}
 	}
 	out.Played = len(out.Matches)
 	out.Recent = average(out.Matches[:min(rules.Recent, out.Played)])
 	if out.Played < rules.Needed {
 		out.Matches = out.Matches[:min(rules.Recent, out.Played)]
-		return out
+		return out, nil
 	}
 	out.Before = average(out.Matches[rules.Recent:min(rules.Recent+rules.Earlier, out.Played)])
 	out.Matches = out.Matches[:rules.Recent]
 	if out.Before == 0 {
-		return out
+		return out, nil
 	}
 	out.Status = Measured
 	change := (out.Recent - out.Before) / out.Before * 100
@@ -128,7 +140,7 @@ func Judge(sport engine.SportID, role string, newestFirst []Row, rules Rules) St
 	}
 	out.Change = int(change)
 	out.Dip = change <= -float64(rules.DropPct)
-	return out
+	return out, nil
 }
 
 func average(points []Point) float64 {

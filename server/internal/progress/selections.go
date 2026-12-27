@@ -90,7 +90,7 @@ func (s *Service) candidates(c *web.Context, in SuggestInput) ([]lineup.Candidat
 	if err != nil {
 		return nil, err
 	}
-	book, err := form.ForAcademy(c, q, c.Academy, s.Config.Form)
+	book, err := form.ForAcademy(c, q, c.Academy, s.Config.Form, form.Season)
 	if err != nil {
 		return nil, err
 	}
@@ -122,8 +122,14 @@ func (s *Service) candidates(c *web.Context, in SuggestInput) ([]lineup.Candidat
 			}
 			return rows[:end]
 		}
-		recent := form.Rate(sport, p.Role, rows[:min(len(rows), s.Config.Form.Recent)])
-		whole := form.Rate(sport, p.Role, since(season))
+		recent, err := form.Rate(sport, p.Role, rows[:min(len(rows), s.Config.Form.Recent)])
+		if err != nil {
+			return nil, err
+		}
+		whole, err := form.Rate(sport, p.Role, since(season))
+		if err != nil {
+			return nil, err
+		}
 		who := lineup.Candidate{ID: p.ID, Name: p.Name, Role: p.Role, SecondRole: p.SecondRole, Matches: len(rows), Lately: len(since(lately)), Fact: recent.Fact}
 		if recent.Known {
 			who.Recent = &recent.Value

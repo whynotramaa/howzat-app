@@ -155,13 +155,20 @@ func (q *Queries) GetMatchReview(ctx context.Context, arg GetMatchReviewParams) 
 }
 
 const getMatchSnapshot = `-- name: GetMatchSnapshot :one
-SELECT match_id, seq, body FROM match_snapshot WHERE match_id = ?
+SELECT match_id, seq, body, home_score, away_score, live_status FROM match_snapshot WHERE match_id = ?
 `
 
 func (q *Queries) GetMatchSnapshot(ctx context.Context, matchID string) (MatchSnapshot, error) {
 	row := q.queryRow(ctx, q.getMatchSnapshotStmt, getMatchSnapshot, matchID)
 	var i MatchSnapshot
-	err := row.Scan(&i.MatchID, &i.Seq, &i.Body)
+	err := row.Scan(
+		&i.MatchID,
+		&i.Seq,
+		&i.Body,
+		&i.HomeScore,
+		&i.AwayScore,
+		&i.LiveStatus,
+	)
 	return i, err
 }
 
@@ -404,15 +411,17 @@ func (q *Queries) LinkMatchPlayer(ctx context.Context, arg LinkMatchPlayerParams
 const listAcademyMatches = `-- name: ListAcademyMatches :many
 SELECT m.id, m.academy_id, m.batch_id, m.tournament_id, m.sport, m.kind, m.status, m.title, m.starts_at, m.scorer, m.winner, m.summary,
   h.name AS home, h.crest AS home_crest, a.name AS away, a.crest AS away_crest, h.id AS home_id, a.id AS away_id,
-  CAST(coalesce(json_extract(s.body, '$.board.teams[0].score'), '') AS TEXT) AS home_score, CAST(coalesce(json_extract(s.body, '$.board.teams[1].score'), '') AS TEXT) AS away_score,
-  CAST(coalesce(json_extract(s.body, '$.board.status'), '') AS TEXT) AS live_status,
+  coalesce(s.home_score, '') AS home_score, coalesce(s.away_score, '') AS away_score,
+  coalesce(s.live_status, '') AS live_status,
   CAST(coalesce((SELECT answer FROM availability v WHERE v.subject_id = m.id AND v.person_id = ?1), '') AS TEXT) AS answer
 FROM match m JOIN match_team h ON h.match_id = m.id AND h.side = 0 JOIN match_team a ON a.match_id = m.id AND a.side = 1 LEFT JOIN match_snapshot s ON s.match_id = m.id
-WHERE m.academy_id = ?2 AND (m.status IN ('draft', 'ready', 'live', 'paused')) = CAST(?3 AS INTEGER)
-  AND (CAST(?4 AS TEXT) = '' OR (m.starts_at, m.id) < (?4, CAST(?5 AS TEXT)))
-  AND (CAST(?6 AS INTEGER) = 1 OR m.created_by = ?1 OR m.scorer = ?1 OR m.batch_id IN (/*SLICE:batches*/?)
-    OR EXISTS (SELECT 1 FROM match_player p WHERE p.match_id = m.id AND p.person_id = ?1))
-ORDER BY CASE WHEN m.status IN ('draft', 'ready', 'live', 'paused') THEN m.starts_at END, m.starts_at DESC, m.id DESC LIMIT 50
+WHERE m.id IN (SELECT m.id FROM match m
+  WHERE m.academy_id = ?2 AND (m.status IN ('draft', 'ready', 'live', 'paused')) = CAST(?3 AS INTEGER)
+    AND (CAST(?4 AS TEXT) = '' OR (m.starts_at, m.id) < (?4, CAST(?5 AS TEXT)))
+    AND (CAST(?6 AS INTEGER) = 1 OR m.created_by = ?1 OR m.scorer = ?1 OR m.batch_id IN (/*SLICE:batches*/?)
+      OR EXISTS (SELECT 1 FROM match_player p WHERE p.match_id = m.id AND p.person_id = ?1))
+  ORDER BY CASE WHEN m.status IN ('draft', 'ready', 'live', 'paused') THEN m.starts_at END, m.starts_at DESC, m.id DESC LIMIT 50)
+ORDER BY CASE WHEN m.status IN ('draft', 'ready', 'live', 'paused') THEN m.starts_at END, m.starts_at DESC, m.id DESC
 `
 
 type ListAcademyMatchesParams struct {
@@ -732,14 +741,16 @@ func (q *Queries) ListMatchTeams(ctx context.Context, matchID string) ([]MatchTe
 const listMyMatches = `-- name: ListMyMatches :many
 SELECT m.id, m.academy_id, m.batch_id, m.tournament_id, m.sport, m.kind, m.status, m.title, m.starts_at, m.scorer, m.winner, m.summary,
   h.name AS home, h.crest AS home_crest, a.name AS away, a.crest AS away_crest, h.id AS home_id, a.id AS away_id,
-  CAST(coalesce(json_extract(s.body, '$.board.teams[0].score'), '') AS TEXT) AS home_score, CAST(coalesce(json_extract(s.body, '$.board.teams[1].score'), '') AS TEXT) AS away_score,
-  CAST(coalesce(json_extract(s.body, '$.board.status'), '') AS TEXT) AS live_status,
+  coalesce(s.home_score, '') AS home_score, coalesce(s.away_score, '') AS away_score,
+  coalesce(s.live_status, '') AS live_status,
   CAST(coalesce((SELECT answer FROM availability v WHERE v.subject_id = m.id AND v.person_id = ?1), '') AS TEXT) AS answer
 FROM match m JOIN match_team h ON h.match_id = m.id AND h.side = 0 JOIN match_team a ON a.match_id = m.id AND a.side = 1 LEFT JOIN match_snapshot s ON s.match_id = m.id
-WHERE (m.status IN ('draft', 'ready', 'live', 'paused')) = CAST(?2 AS INTEGER) AND (CAST(?3 AS TEXT) = '' OR (m.starts_at, m.id) < (?3, CAST(?4 AS TEXT)))
-  AND (m.created_by = ?1 OR m.scorer = ?1 OR EXISTS (SELECT 1 FROM match_player p WHERE p.match_id = m.id AND p.person_id = ?1)
-    OR m.batch_id IN (SELECT bm.batch_id FROM batch_member bm WHERE bm.person_id = ?1 AND bm.left_at = ''))
-ORDER BY CASE WHEN m.status IN ('draft', 'ready', 'live', 'paused') THEN m.starts_at END, m.starts_at DESC, m.id DESC LIMIT 50
+WHERE m.id IN (SELECT m.id FROM match m
+  WHERE (m.status IN ('draft', 'ready', 'live', 'paused')) = CAST(?2 AS INTEGER) AND (CAST(?3 AS TEXT) = '' OR (m.starts_at, m.id) < (?3, CAST(?4 AS TEXT)))
+    AND (m.created_by = ?1 OR m.scorer = ?1 OR EXISTS (SELECT 1 FROM match_player p WHERE p.match_id = m.id AND p.person_id = ?1)
+      OR m.batch_id IN (SELECT bm.batch_id FROM batch_member bm WHERE bm.person_id = ?1 AND bm.left_at = ''))
+  ORDER BY CASE WHEN m.status IN ('draft', 'ready', 'live', 'paused') THEN m.starts_at END, m.starts_at DESC, m.id DESC LIMIT 50)
+ORDER BY CASE WHEN m.status IN ('draft', 'ready', 'live', 'paused') THEN m.starts_at END, m.starts_at DESC, m.id DESC
 `
 
 type ListMyMatchesParams struct {
@@ -951,17 +962,28 @@ func (q *Queries) PersonInMatch(ctx context.Context, arg PersonInMatchParams) (i
 }
 
 const putMatchSnapshot = `-- name: PutMatchSnapshot :exec
-INSERT INTO match_snapshot (match_id, seq, body) VALUES (?, ?, ?) ON CONFLICT (match_id) DO UPDATE SET seq = excluded.seq, body = excluded.body
+INSERT INTO match_snapshot (match_id, seq, body, home_score, away_score, live_status) VALUES (?, ?, ?, ?, ?, ?)
+ON CONFLICT (match_id) DO UPDATE SET seq = excluded.seq, body = excluded.body, home_score = excluded.home_score, away_score = excluded.away_score, live_status = excluded.live_status
 `
 
 type PutMatchSnapshotParams struct {
-	MatchID string   `json:"match_id"`
-	Seq     int      `json:"seq"`
-	Body    raw.JSON `json:"body"`
+	MatchID    string   `json:"match_id"`
+	Seq        int      `json:"seq"`
+	Body       raw.JSON `json:"body"`
+	HomeScore  string   `json:"home_score"`
+	AwayScore  string   `json:"away_score"`
+	LiveStatus string   `json:"live_status"`
 }
 
 func (q *Queries) PutMatchSnapshot(ctx context.Context, arg PutMatchSnapshotParams) error {
-	_, err := q.exec(ctx, q.putMatchSnapshotStmt, putMatchSnapshot, arg.MatchID, arg.Seq, arg.Body)
+	_, err := q.exec(ctx, q.putMatchSnapshotStmt, putMatchSnapshot,
+		arg.MatchID,
+		arg.Seq,
+		arg.Body,
+		arg.HomeScore,
+		arg.AwayScore,
+		arg.LiveStatus,
+	)
 	return err
 }
 

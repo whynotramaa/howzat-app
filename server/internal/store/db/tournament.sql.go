@@ -656,8 +656,8 @@ func (q *Queries) ListAuctions(ctx context.Context, tournamentID string) ([]Auct
 
 const listFixtures = `-- name: ListFixtures :many
 SELECT f.id, f.tournament_id, f.academy_id, f.stage, f.group_no, f.round, f.position, f.home, f.away, f.home_from, f.away_from, f.ground_id, f.slot, f.starts_at, f.ends_at, f.match_id, f.outcome, f.winner, f.metrics, coalesce(ground.name, '') AS ground, coalesce(m.status, '') AS status, coalesce(m.summary, '') AS summary,
-  CAST(coalesce(json_extract(s.body, '$.board.teams[0].score'), '') AS TEXT) AS home_score, CAST(coalesce(json_extract(s.body, '$.board.teams[1].score'), '') AS TEXT) AS away_score,
-  CAST(coalesce(json_extract(s.body, '$.board.status'), '') AS TEXT) AS live_status, coalesce(m.public_token, '') AS match_token, CAST(coalesce(m.is_public, 0) AS INTEGER) AS match_public
+  coalesce(s.home_score, '') AS home_score, coalesce(s.away_score, '') AS away_score,
+  coalesce(s.live_status, '') AS live_status, coalesce(m.public_token, '') AS match_token, CAST(coalesce(m.is_public, 0) AS INTEGER) AS match_public
 FROM fixture f LEFT JOIN ground ON ground.id = f.ground_id LEFT JOIN match m ON m.id = f.match_id LEFT JOIN match_snapshot s ON s.match_id = m.id
 WHERE f.tournament_id = ? ORDER BY CASE f.stage WHEN 'knockout' THEN 1 ELSE 0 END, f.round, f.position
 `

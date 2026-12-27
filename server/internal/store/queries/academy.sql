@@ -112,8 +112,8 @@ WHERE membership.academy_id = ? AND membership.role = 'player' AND membership.st
 
 -- name: AttendanceRates :many
 SELECT attendance.person_id, count(*) AS total, CAST(sum(attendance.status != 'absent') AS INTEGER) AS attended
-FROM attendance JOIN session ON session.id = attendance.session_id
-WHERE attendance.academy_id = ? AND session.starts_at >= ? AND session.status = 'scheduled' GROUP BY attendance.person_id;
+FROM session CROSS JOIN attendance ON attendance.session_id = session.id
+WHERE session.academy_id = ? AND session.starts_at >= ? AND session.status = 'scheduled' GROUP BY attendance.person_id;
 
 -- name: TopTags :many
 SELECT nr.person_id, v.skill, v.direction, count(*) AS hits FROM voice_note v JOIN note_recipient nr ON nr.note_id = v.id
@@ -201,8 +201,8 @@ AND announcement_id IN (SELECT id FROM announcement WHERE academy_id = @academy_
 SELECT count(*) FROM membership WHERE academy_id = ? AND role = 'player' AND status = 'active';
 
 -- name: AttendanceBetween :one
-SELECT count(*) AS total, CAST(coalesce(sum(attendance.status != 'absent'), 0) AS INTEGER) AS attended FROM attendance JOIN session ON session.id = attendance.session_id
-WHERE attendance.academy_id = @academy_id AND session.starts_at >= @since AND session.starts_at < @until;
+SELECT count(*) AS total, CAST(coalesce(sum(attendance.status != 'absent'), 0) AS INTEGER) AS attended FROM session CROSS JOIN attendance ON attendance.session_id = session.id
+WHERE session.academy_id = @academy_id AND session.starts_at >= @since AND session.starts_at < @until;
 
 -- name: CountPendingJoins :one
 SELECT count(*) FROM join_request WHERE academy_id = ? AND status = 'pending';
@@ -211,8 +211,11 @@ SELECT count(*) FROM join_request WHERE academy_id = ? AND status = 'pending';
 SELECT status FROM membership WHERE academy_id = ? AND person_id = ? AND role = 'player';
 
 -- name: RecentCounts :many
-SELECT pms.person_id, pms.match_id, pms.counts, pms.played_at, match.title FROM player_match_stats pms JOIN match ON match.id = pms.match_id
-WHERE pms.sport = @sport AND pms.academy_id = @academy_id AND pms.kind != 'practice' AND pms.person_id IN (SELECT m.person_id FROM membership m WHERE m.academy_id = @academy_id AND m.role = 'player' AND m.status = 'active')
+SELECT pms.person_id, pms.match_id, pms.counts, pms.played_at, match.title
+FROM membership m CROSS JOIN player_match_stats pms ON pms.person_id = m.person_id AND pms.sport = @sport AND pms.played_at > coalesce((
+  SELECT x.played_at FROM player_match_stats x WHERE x.person_id = m.person_id AND x.sport = @sport ORDER BY x.played_at DESC LIMIT 1 OFFSET @most), '')
+JOIN match ON match.id = pms.match_id
+WHERE m.academy_id = @academy_id AND m.role = 'player' AND m.status = 'active' AND pms.academy_id = m.academy_id AND pms.kind != 'practice'
 ORDER BY pms.person_id, pms.played_at DESC, pms.match_id DESC;
 
 -- name: PersonCounts :many

@@ -6,6 +6,8 @@
 export const Measured = "measured";
 export const NotEnough = "not_enough";
 export const NotMeasured = "not_measured";
+export const Lately = 60;
+export const Season = 366;
 export interface Rules {
   Recent: number /* int */;
   Needed: number /* int */;
@@ -34,7 +36,7 @@ export interface Row {
   MatchID: string;
   Title: string;
   PlayedAt: string;
-  Counts: { [key: string]: number /* int */};
+  Counts: unknown;
 }
 export interface Book {
 }

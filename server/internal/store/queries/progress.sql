@@ -11,8 +11,8 @@ SELECT * FROM goal WHERE id = ? AND academy_id = ? AND removed_at = '';
 UPDATE goal SET done_at = ?, removed_at = ? WHERE id = ? AND academy_id = ?;
 
 -- name: RecentRegisters :many
-SELECT attendance.person_id, attendance.status, session.starts_at FROM attendance JOIN session ON session.id = attendance.session_id
-WHERE attendance.academy_id = ? AND session.status = 'scheduled' AND session.starts_at >= ? ORDER BY attendance.person_id, session.starts_at DESC;
+SELECT attendance.person_id, attendance.status, session.starts_at FROM session CROSS JOIN attendance ON attendance.session_id = session.id
+WHERE session.academy_id = ? AND session.status = 'scheduled' AND session.starts_at >= ? ORDER BY attendance.person_id, session.starts_at DESC;
 
 -- name: LastFeedback :many
 SELECT nr.person_id, CAST(max(v.recorded_at) AS TEXT) AS last FROM note_recipient nr JOIN voice_note v ON v.id = nr.note_id

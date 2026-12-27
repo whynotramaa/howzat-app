@@ -795,8 +795,8 @@ func (q *Queries) RaiseAlert(ctx context.Context, arg RaiseAlertParams) error {
 }
 
 const recentRegisters = `-- name: RecentRegisters :many
-SELECT attendance.person_id, attendance.status, session.starts_at FROM attendance JOIN session ON session.id = attendance.session_id
-WHERE attendance.academy_id = ? AND session.status = 'scheduled' AND session.starts_at >= ? ORDER BY attendance.person_id, session.starts_at DESC
+SELECT attendance.person_id, attendance.status, session.starts_at FROM session CROSS JOIN attendance ON attendance.session_id = session.id
+WHERE session.academy_id = ? AND session.status = 'scheduled' AND session.starts_at >= ? ORDER BY attendance.person_id, session.starts_at DESC
 `
 
 type RecentRegistersParams struct {

@@ -200,8 +200,8 @@ func (q *Queries) ArchiveGround(ctx context.Context, arg ArchiveGroundParams) (i
 }
 
 const attendanceBetween = `-- name: AttendanceBetween :one
-SELECT count(*) AS total, CAST(coalesce(sum(attendance.status != 'absent'), 0) AS INTEGER) AS attended FROM attendance JOIN session ON session.id = attendance.session_id
-WHERE attendance.academy_id = ?1 AND session.starts_at >= ?2 AND session.starts_at < ?3
+SELECT count(*) AS total, CAST(coalesce(sum(attendance.status != 'absent'), 0) AS INTEGER) AS attended FROM session CROSS JOIN attendance ON attendance.session_id = session.id
+WHERE session.academy_id = ?1 AND session.starts_at >= ?2 AND session.starts_at < ?3
 `
 
 type AttendanceBetweenParams struct {
@@ -224,8 +224,8 @@ func (q *Queries) AttendanceBetween(ctx context.Context, arg AttendanceBetweenPa
 
 const attendanceRates = `-- name: AttendanceRates :many
 SELECT attendance.person_id, count(*) AS total, CAST(sum(attendance.status != 'absent') AS INTEGER) AS attended
-FROM attendance JOIN session ON session.id = attendance.session_id
-WHERE attendance.academy_id = ? AND session.starts_at >= ? AND session.status = 'scheduled' GROUP BY attendance.person_id
+FROM session CROSS JOIN attendance ON attendance.session_id = session.id
+WHERE session.academy_id = ? AND session.starts_at >= ? AND session.status = 'scheduled' GROUP BY attendance.person_id
 `
 
 type AttendanceRatesParams struct {
@@ -1427,14 +1427,18 @@ func (q *Queries) PersonCounts(ctx context.Context, arg PersonCountsParams) ([]P
 }
 
 const recentCounts = `-- name: RecentCounts :many
-SELECT pms.person_id, pms.match_id, pms.counts, pms.played_at, match.title FROM player_match_stats pms JOIN match ON match.id = pms.match_id
-WHERE pms.sport = ?1 AND pms.academy_id = ?2 AND pms.kind != 'practice' AND pms.person_id IN (SELECT m.person_id FROM membership m WHERE m.academy_id = ?2 AND m.role = 'player' AND m.status = 'active')
+SELECT pms.person_id, pms.match_id, pms.counts, pms.played_at, match.title
+FROM membership m CROSS JOIN player_match_stats pms ON pms.person_id = m.person_id AND pms.sport = ?1 AND pms.played_at > coalesce((
+  SELECT x.played_at FROM player_match_stats x WHERE x.person_id = m.person_id AND x.sport = ?1 ORDER BY x.played_at DESC LIMIT 1 OFFSET ?2), '')
+JOIN match ON match.id = pms.match_id
+WHERE m.academy_id = ?3 AND m.role = 'player' AND m.status = 'active' AND pms.academy_id = m.academy_id AND pms.kind != 'practice'
 ORDER BY pms.person_id, pms.played_at DESC, pms.match_id DESC
 `
 
 type RecentCountsParams struct {
-	Sport     string  `json:"sport"`
-	AcademyID *string `json:"academy_id"`
+	Sport     string `json:"sport"`
+	Most      int64  `json:"most"`
+	AcademyID string `json:"academy_id"`
 }
 
 type RecentCountsRow struct {
@@ -1446,7 +1450,7 @@ type RecentCountsRow struct {
 }
 
 func (q *Queries) RecentCounts(ctx context.Context, arg RecentCountsParams) ([]RecentCountsRow, error) {
-	rows, err := q.query(ctx, q.recentCountsStmt, recentCounts, arg.Sport, arg.AcademyID)
+	rows, err := q.query(ctx, q.recentCountsStmt, recentCounts, arg.Sport, arg.Most, arg.AcademyID)
 	if err != nil {
 		return nil, err
 	}

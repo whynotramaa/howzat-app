@@ -421,9 +421,12 @@ type MatchPlayer struct {
 }
 
 type MatchSnapshot struct {
-	MatchID string   `json:"match_id"`
-	Seq     int      `json:"seq"`
-	Body    raw.JSON `json:"body"`
+	MatchID    string   `json:"match_id"`
+	Seq        int      `json:"seq"`
+	Body       raw.JSON `json:"body"`
+	HomeScore  string   `json:"home_score"`
+	AwayScore  string   `json:"away_score"`
+	LiveStatus string   `json:"live_status"`
 }
 
 type MatchTeam struct {
